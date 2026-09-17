@@ -1,49 +1,9 @@
 fileFormatVersion: 2
-guid: 4a9f8b70f1ada6b4096dfa0bd6ee918d
+guid: 4c41683eda15ba845be0fac32c6f5947
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects:
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Ch33_body
-    second: {fileID: 2100000, guid: 9bc7088e227d5b54c99dbec14416a407, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: Ch33_hair
-    second: {fileID: 2100000, guid: 94f238c00e9a70d44a570ae40691137f, type: 2}
-  - first:
-      type: UnityEngine:Texture2D
-      assembly: UnityEngine.CoreModule
-      name: Ch33_1001_Diffuse
-    second: {fileID: 2800000, guid: 27f46a2349a6dac4190b1857d0165c12, type: 3}
-  - first:
-      type: UnityEngine:Texture2D
-      assembly: UnityEngine.CoreModule
-      name: Ch33_1001_Glossiness
-    second: {fileID: 2800000, guid: 5b82d7b2223ad4148a3e6e6d98c6fd9d, type: 3}
-  - first:
-      type: UnityEngine:Texture2D
-      assembly: UnityEngine.CoreModule
-      name: Ch33_1001_Normal
-    second: {fileID: 2800000, guid: 444debe343c6896418c3dc0e21688981, type: 3}
-  - first:
-      type: UnityEngine:Texture2D
-      assembly: UnityEngine.CoreModule
-      name: Ch33_1001_Specular
-    second: {fileID: 2800000, guid: bf7e51bbeb4757e43b1b5bcec2d97857, type: 3}
-  - first:
-      type: UnityEngine:Texture2D
-      assembly: UnityEngine.CoreModule
-      name: Ch33_1002_Diffuse
-    second: {fileID: 2800000, guid: 89c222ae0d8da0f4c990318ad6d3c5a5, type: 3}
-  - first:
-      type: UnityEngine:Texture2D
-      assembly: UnityEngine.CoreModule
-      name: Ch33_1002_Normal
-    second: {fileID: 2800000, guid: adb288bf2a5a1384686c3da840201075, type: 3}
+  externalObjects: {}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -63,7 +23,7 @@ ModelImporter:
     animationDoRetargetingWarnings: 0
     importAnimatedCustomProperties: 0
     importConstraints: 0
-    animationCompression: 1
+    animationCompression: 3
     animationRotationError: 0.5
     animationPositionError: 0.5
     animationScaleError: 0.5
@@ -140,13 +100,13 @@ ModelImporter:
     globalScale: 1
     rootMotionBoneName: 
     hasTranslationDoF: 0
-    hasExtraRoot: 0
+    hasExtraRoot: 1
     skeletonHasParents: 1
   lastHumanDescriptionAvatarSource: {instanceID: 0}
   autoGenerateAvatarMappingIfUnspecified: 1
-  animationType: 2
+  animationType: 3
   humanoidOversampling: 1
-  avatarSetup: 0
+  avatarSetup: 1
   addHumanoidExtraRootOnlyWhenUsingAvatar: 1
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
