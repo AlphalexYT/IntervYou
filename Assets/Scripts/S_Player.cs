@@ -6,6 +6,7 @@ public class S_Player : MonoBehaviour
 {
     float vitesse = 3f;
     Vector2 direction;
+    PlayerPrefs playerPrefs;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -28,6 +29,6 @@ public class S_Player : MonoBehaviour
     void Update()
     {
         transform.Translate(new Vector3(0, 0f,direction.y) * vitesse * Time.deltaTime);
-        transform.Rotate(new Vector3(0, direction.x,0) * (vitesse*6) * Time.deltaTime);
+        transform.Rotate(new Vector3(0, direction.x,0) * (vitesse*50) * Time.deltaTime);
     }
 }
