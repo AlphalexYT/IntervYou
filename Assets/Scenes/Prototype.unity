@@ -10486,7 +10486,7 @@ Terrain:
   m_GameObject: {fileID: 1552010690}
   m_Enabled: 1
   serializedVersion: 6
-  m_TerrainData: {fileID: 15600000, guid: 63b523f4098cb5b4bb277af803a478ce, type: 2}
+  m_TerrainData: {fileID: 0}
   m_TreeDistance: 2000
   m_TreeBillboardDistance: 50
   m_TreeCrossFadeLength: 5
@@ -13045,7 +13045,6 @@ SceneRoots:
   - {fileID: 234973469}
   - {fileID: 1098683942}
   - {fileID: 461980076}
-  - {fileID: 1371090044}
   - {fileID: 2111552608}
   - {fileID: 5929484}
   - {fileID: 334625728}
@@ -13058,3 +13057,4 @@ SceneRoots:
   - {fileID: 274180515}
   - {fileID: 662222030}
   - {fileID: 2135182723}
+  - {fileID: 1371090044}
