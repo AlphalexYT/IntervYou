@@ -1,0 +1,116 @@
+:root
+{
+    --primary: #1F3864;
+    --secondary: #2E5C99;
+    --secondary-light: #4F81BD;
+    --accent: #C8892B;
+    --success: #3E8E5A;
+
+    --background: #F5F7FA;
+    --card: #FFFFFF;
+    background-color: #E9EEF5;
+}
+
+#app-title
+{
+    font-size: 36px;
+    unity-font-style: bold;
+
+    color: #1F3864;
+
+    margin-bottom: 10px;
+}
+
+#sidebar
+{
+    width: 280px;
+    background-color: #1F3864;
+
+    flex-direction: column;
+
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-top: 20px;
+}
+
+#content
+{
+    flex-grow: 1;
+
+    background-color: #F5F7FA;
+
+    padding-left: 30px;
+    padding-right: 30px;
+    padding-top: 20px;
+}
+
+.primary-button
+{
+    background-color: #2E5C99;
+    color: white;
+
+    border-radius: 8px;
+}
+
+.accent-button
+{
+    background-color: #C8892B;
+    color: white;
+
+    border-radius: 8px;
+}
+
+#login-view
+{
+    width: 450px;
+
+    margin-left: auto;
+    margin-right: auto;
+
+    margin-top: 120px;
+
+    padding: 25px;
+
+    background-color: white;
+
+    border-radius: 10px;
+
+    flex-direction: column;
+}
+
+#login-title
+{
+    font-size: 28px;
+
+    unity-font-style: bold;
+
+    margin-bottom: 20px;
+}
+
+#login-button
+{
+    margin-top: 15px;
+
+    height: 45px;
+
+    background-color: #2E5C99;
+
+    color: white;
+
+    border-radius: 8px;
+}
+
+
+
+#error-label
+{
+    margin-top: 10px;
+
+    color: red;
+}
+
+
+#dashboard-view
+{
+    display: none;
+}

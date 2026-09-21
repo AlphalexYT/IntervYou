@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ui="UnityEngine.UIElements"
+    xmlns:uie="UnityEditor.UIElements"
+    xsi:noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd"
+>
+
+    <ui:Style src="../USS/MainLayout.uss" />
+<ui:VisualElement name="root">
+
+   <ui:VisualElement name="login-view">
+
+    <ui:Label
+    text="Interview Simulator"
+    name="app-title"/>
+
+    <ui:Label
+    text="Portail Enseignant"
+    name="login-title"/>
+
+    <ui:Label text="Courriel"/>
+
+    <ui:TextField
+       name="email-field"/>
+
+    <ui:Label text="Mot de passe"/>
+
+    <ui:TextField
+        name="password-field"/>
+
+    <ui:Button
+        text="Se connecter"
+        name="login-button"/>
+
+    <ui:Label
+        text=""
+        name="error-label"/>
+
+  </ui:VisualElement>
+
+  <ui:VisualElement name="dashboard-view">
+  </ui:VisualElement>
+
+</ui:VisualElement>
+  
+
+</ui:UXML>
+

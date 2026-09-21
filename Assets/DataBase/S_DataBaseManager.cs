@@ -56,6 +56,8 @@ public class DatabaseManager : MonoBehaviour
 
         CreateTableCritereEvaluation(connection);
         CreateTableEvaluation(connection);
+
+        SeedEnseignant(connection);
     }
     private void CreateTableEnseignant(SqliteConnection connection)
     {
@@ -486,5 +488,31 @@ public class DatabaseManager : MonoBehaviour
         }
 
         Debug.Log("Table Evaluation créée");
+    }
+
+    private void SeedEnseignant(SqliteConnection connection)
+    {
+        string sql = @"
+        INSERT OR IGNORE INTO Enseignant
+        (
+            prenom,
+            nom,
+            courriel,
+            motDePasseHash
+        )
+        VALUES
+        (
+            'Irénée',
+            'AKAKPO',
+            'parfait@test.com',
+            '1234'
+        );
+        ";
+
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = sql;
+            command.ExecuteNonQuery();
+        }
     }
 }
