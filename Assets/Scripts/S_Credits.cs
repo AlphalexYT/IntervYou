@@ -23,7 +23,7 @@ public class S_Credits : MonoBehaviour
     }
 
     public void OuvrirEtudiant()   => Charger("scene_etudiant");
-    public void OuvrirEnseignant() => Charger("scene_enseignant");
+    public void OuvrirEnseignant() => Charger("Parcours_Enseignant");
 
     private void Charger(string nomScene)
     {
