@@ -19,6 +19,8 @@ public class DatabaseManager : MonoBehaviour
             "InterviewSimulator.db"
         );
 
+        Debug.Log("DB Manager : " + dbPath);
+
         connectionString = $"Data Source={dbPath}";
 
         using (var connection = new SqliteConnection(connectionString))

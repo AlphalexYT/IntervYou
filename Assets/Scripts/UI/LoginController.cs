@@ -10,28 +10,36 @@ public class LoginController : MonoBehaviour
 
     private Button loginButton;
 
+    
+
     private Label errorLabel;
 
     private AuthService authService;
 
     private void OnEnable()
     {
-        uiDocument = GetComponent<UIDocument>();
+        Debug.Log("LoginController chargé");
 
-        authService = new AuthService();
+        uiDocument = GetComponent<UIDocument>();
 
         var root = uiDocument.rootVisualElement;
 
         emailField = root.Q<TextField>("email-field");
         passwordField = root.Q<TextField>("password-field");
-        passwordField.isPasswordField = true;
 
         loginButton = root.Q<Button>("login-button");
 
         errorLabel = root.Q<Label>("error-label");
 
+        authService = new AuthService();   
+
+        Debug.Log(loginButton == null
+            ? "Bouton introuvable"
+            : "Bouton trouvé");
+
         loginButton.clicked += Login;
     }
+
     private void Login()
     {
         string email = emailField.value.Trim();

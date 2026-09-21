@@ -2,7 +2,7 @@ using Microsoft.Data.Sqlite;
 using UnityEngine;
 using System.IO;
 
-public class AuthService : MonoBehaviour
+public class AuthService 
 {
     private string connectionString;
 
@@ -17,6 +17,7 @@ public class AuthService : MonoBehaviour
     }
 
     public bool Authenticate(
+
         string courriel,
         string motDePasse
     )
@@ -25,6 +26,9 @@ public class AuthService : MonoBehaviour
                new SqliteConnection(connectionString))
         {
             connection.Open();
+
+            Debug.Log($"Courriel reçu : {courriel}");
+            Debug.Log($"Mot de passe reçu : {motDePasse}");
 
             string sql = @"
                 SELECT COUNT(*)
