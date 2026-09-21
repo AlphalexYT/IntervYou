@@ -1,0 +1,490 @@
+using UnityEngine;
+using Microsoft.Data.Sqlite;
+using System.IO;
+
+public class DatabaseManager : MonoBehaviour
+{
+    void Start()
+    {
+        CreateDatabase();
+
+        Debug.Log("Base de données initialisée");
+    }
+    private string connectionString;
+
+    private void CreateDatabase()
+    {
+        string dbPath = Path.Combine(
+            Application.persistentDataPath,
+            "InterviewSimulator.db"
+        );
+
+        connectionString = $"Data Source={dbPath}";
+
+        using (var connection = new SqliteConnection(connectionString))
+        {
+            connection.Open();
+
+            InitializeDatabase(connection);
+
+            connection.Close();
+        }
+    }
+
+    private void InitializeDatabase(SqliteConnection connection)
+    {
+         CreateTableEnseignant(connection);
+         CreateTableClasse(connection);
+         CreateTableEtudiant(connection);
+
+         CreateTableActivite(connection);
+         CreateTableNiveau(connection);
+
+         CreateTableQuestionnaire(connection);
+         CreateTableQuestion(connection);
+         CreateTableQuestionnaireQuestion(connection);
+
+         CreateTableGlossaire(connection);
+         CreateTableMotGlossaire(connection);
+         CreateTableQuestionnaireGlossaire(connection);
+
+        CreateTableDeclencheur(connection);
+        CreateTableMotDeclencheur(connection);
+
+        CreateTableTentative(connection);
+        CreateTableReponseTentative(connection);
+
+        CreateTableCritereEvaluation(connection);
+        CreateTableEvaluation(connection);
+    }
+    private void CreateTableEnseignant(SqliteConnection connection)
+    {
+        string sql = @"
+        CREATE TABLE IF NOT EXISTS Enseignant (
+            idEnseignant INTEGER PRIMARY KEY AUTOINCREMENT,
+            prenom TEXT NOT NULL,
+            nom TEXT NOT NULL,
+            courriel TEXT NOT NULL UNIQUE,
+            motDePasseHash TEXT,
+            dateCreation TEXT DEFAULT CURRENT_TIMESTAMP
+        );
+        ";
+
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = sql;
+            command.ExecuteNonQuery();
+        }
+
+        Debug.Log("Table Enseignant créée");
+    }
+    private void CreateTableClasse(SqliteConnection connection)
+    {
+        string sql = @"
+        CREATE TABLE IF NOT EXISTS Classe (
+            idClasse INTEGER PRIMARY KEY AUTOINCREMENT,
+            nomClasse TEXT NOT NULL,
+            session TEXT,
+            idEnseignant INTEGER NOT NULL,
+
+            FOREIGN KEY (idEnseignant)
+                REFERENCES Enseignant(idEnseignant)
+        );
+        ";
+
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = sql;
+            command.ExecuteNonQuery();
+        }
+
+        Debug.Log("Table Classe créée");
+    }
+    private void CreateTableEtudiant(SqliteConnection connection)
+    {
+        string sql = @"
+        CREATE TABLE IF NOT EXISTS Etudiant (
+            idEtudiant INTEGER PRIMARY KEY AUTOINCREMENT,
+            prenom TEXT NOT NULL,
+            nom TEXT NOT NULL,
+            courriel TEXT NOT NULL UNIQUE,
+            dateCreation TEXT DEFAULT CURRENT_TIMESTAMP,
+
+            idClasse INTEGER NOT NULL,
+
+            FOREIGN KEY (idClasse)
+                REFERENCES Classe(idClasse)
+        );
+    ";
+
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = sql;
+            command.ExecuteNonQuery();
+        }
+
+        Debug.Log("Table Etudiant créée");
+    }
+
+    private void CreateTableActivite(SqliteConnection connection)
+    {
+        string sql = @"
+        CREATE TABLE IF NOT EXISTS Activite (
+            idActivite INTEGER PRIMARY KEY AUTOINCREMENT,
+            titre TEXT NOT NULL,
+            description TEXT,
+            dateCreation TEXT DEFAULT CURRENT_TIMESTAMP,
+
+            idEnseignant INTEGER NOT NULL,
+
+            FOREIGN KEY (idEnseignant)
+                REFERENCES Enseignant(idEnseignant)
+        );
+        ";
+
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = sql;
+            command.ExecuteNonQuery();
+        }
+
+        Debug.Log("Table Activite créée");
+    }
+
+    private void CreateTableNiveau(SqliteConnection connection)
+    {
+        string sql = @"
+        CREATE TABLE IF NOT EXISTS Niveau (
+            idNiveau INTEGER PRIMARY KEY AUTOINCREMENT,
+            nom TEXT NOT NULL,
+            description TEXT,
+            ordre INTEGER NOT NULL,
+
+            idActivite INTEGER NOT NULL,
+
+            FOREIGN KEY (idActivite)
+                REFERENCES Activite(idActivite)
+        );
+        ";
+
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = sql;
+            command.ExecuteNonQuery();
+        }
+
+        Debug.Log("Table Niveau créée");
+    }
+
+    private void CreateTableQuestionnaire(SqliteConnection connection)
+    {
+        string sql = @"
+        CREATE TABLE IF NOT EXISTS Questionnaire (
+            idQuestionnaire INTEGER PRIMARY KEY AUTOINCREMENT,
+            titre TEXT NOT NULL,
+            description TEXT,
+
+            idNiveau INTEGER NOT NULL,
+
+            FOREIGN KEY (idNiveau)
+                REFERENCES Niveau(idNiveau)
+        );
+        ";
+
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = sql;
+            command.ExecuteNonQuery();
+        }
+
+        Debug.Log("Table Questionnaire créée");
+    }
+
+    private void CreateTableQuestion(SqliteConnection connection)
+    {
+        string sql = @"
+        CREATE TABLE IF NOT EXISTS Question (
+            idQuestion INTEGER PRIMARY KEY AUTOINCREMENT,
+            texteQuestion TEXT NOT NULL,
+            description TEXT,
+            dateCreation TEXT DEFAULT CURRENT_TIMESTAMP
+        );
+        ";
+
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = sql;
+            command.ExecuteNonQuery();
+        }
+
+        Debug.Log("Table Question créée");
+    }
+
+    private void CreateTableQuestionnaireQuestion(SqliteConnection connection)
+    {
+        string sql = @"
+        CREATE TABLE IF NOT EXISTS QuestionnaireQuestion (
+            idQuestionnaire INTEGER NOT NULL,
+            idQuestion INTEGER NOT NULL,
+
+            ordreAffichage INTEGER,
+            obligatoire INTEGER DEFAULT 1,
+
+            PRIMARY KEY (idQuestionnaire, idQuestion),
+
+            FOREIGN KEY (idQuestionnaire)
+                REFERENCES Questionnaire(idQuestionnaire),
+
+            FOREIGN KEY (idQuestion)
+                REFERENCES Question(idQuestion)
+        );
+        ";
+
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = sql;
+            command.ExecuteNonQuery();
+        }
+
+        Debug.Log("Table QuestionnaireQuestion créée");
+    }
+    private void CreateTableGlossaire(SqliteConnection connection)
+    {
+        string sql = @"
+        CREATE TABLE IF NOT EXISTS Glossaire (
+            idGlossaire INTEGER PRIMARY KEY AUTOINCREMENT,
+            nom TEXT NOT NULL,
+            description TEXT
+        );
+       ";
+
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = sql;
+            command.ExecuteNonQuery();
+        }
+
+        Debug.Log("Table Glossaire créée");
+    }
+
+    private void CreateTableMotGlossaire(SqliteConnection connection)
+    {
+        string sql = @"
+        CREATE TABLE IF NOT EXISTS MotGlossaire (
+            idMotGlossaire INTEGER PRIMARY KEY AUTOINCREMENT,
+            mot TEXT NOT NULL,
+            definition TEXT NOT NULL,
+
+            idGlossaire INTEGER NOT NULL,
+
+            FOREIGN KEY (idGlossaire)
+                REFERENCES Glossaire(idGlossaire)
+        );
+        ";
+
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = sql;
+            command.ExecuteNonQuery();
+        }
+
+        Debug.Log("Table MotGlossaire créée");
+    }
+
+    private void CreateTableQuestionnaireGlossaire(SqliteConnection connection)
+    {
+        string sql = @"
+        CREATE TABLE IF NOT EXISTS QuestionnaireGlossaire (
+            idQuestionnaire INTEGER NOT NULL,
+            idGlossaire INTEGER NOT NULL,
+
+            PRIMARY KEY (idQuestionnaire, idGlossaire),
+
+            FOREIGN KEY (idQuestionnaire)
+                REFERENCES Questionnaire(idQuestionnaire),
+
+            FOREIGN KEY (idGlossaire)
+                REFERENCES Glossaire(idGlossaire)
+        );
+        ";
+
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = sql;
+            command.ExecuteNonQuery();
+        }
+
+        Debug.Log("Table QuestionnaireGlossaire créée");
+    }
+    private void CreateTableDeclencheur(SqliteConnection connection)
+    {
+        string sql = @"
+        CREATE TABLE IF NOT EXISTS Declencheur (
+            idDeclencheur INTEGER PRIMARY KEY AUTOINCREMENT,
+
+            idQuestionSource INTEGER NOT NULL,
+            idQuestionDestination INTEGER NOT NULL,
+
+            FOREIGN KEY (idQuestionSource)
+                REFERENCES Question(idQuestion),
+
+            FOREIGN KEY (idQuestionDestination)
+                REFERENCES Question(idQuestion)
+        );
+       ";
+
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = sql;
+            command.ExecuteNonQuery();
+        }
+
+        Debug.Log("Table Declencheur créée");
+    }
+    private void CreateTableMotDeclencheur(SqliteConnection connection)
+    {
+        string sql = @"
+        CREATE TABLE IF NOT EXISTS MotDeclencheur (
+            idMotDeclencheur INTEGER PRIMARY KEY AUTOINCREMENT,
+
+            mot TEXT NOT NULL,
+
+            idDeclencheur INTEGER NOT NULL,
+
+            FOREIGN KEY (idDeclencheur)
+                REFERENCES Declencheur(idDeclencheur)
+        );
+        ";
+
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = sql;
+            command.ExecuteNonQuery();
+        }
+
+        Debug.Log("Table MotDeclencheur créée");
+    }
+
+    private void CreateTableTentative(SqliteConnection connection)
+    {
+        string sql = @"
+        CREATE TABLE IF NOT EXISTS Tentative (
+            idTentative INTEGER PRIMARY KEY AUTOINCREMENT,
+
+            idEtudiant INTEGER NOT NULL,
+            idQuestionnaire INTEGER NOT NULL,
+
+            dateTentative TEXT DEFAULT CURRENT_TIMESTAMP,
+
+            dureeSecondes INTEGER DEFAULT 0,
+
+            score REAL DEFAULT 0,
+
+            videoPath TEXT,
+
+            estRemise INTEGER DEFAULT 0,
+
+            FOREIGN KEY (idEtudiant)
+                REFERENCES Etudiant(idEtudiant),
+
+            FOREIGN KEY (idQuestionnaire)
+                REFERENCES Questionnaire(idQuestionnaire)
+        );
+        ";
+
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = sql;
+            command.ExecuteNonQuery();
+        }
+
+        Debug.Log("Table Tentative créée");
+    }
+    private void CreateTableReponseTentative(SqliteConnection connection)
+    {
+        string sql = @"
+        CREATE TABLE IF NOT EXISTS ReponseTentative (
+            idReponse INTEGER PRIMARY KEY AUTOINCREMENT,
+
+            idTentative INTEGER NOT NULL,
+            idQuestion INTEGER NOT NULL,
+
+            texteReponse TEXT,
+
+            tempsDebut REAL,
+            tempsFin REAL,
+
+            videoPath TEXT,
+
+            FOREIGN KEY (idTentative)
+                REFERENCES Tentative(idTentative),
+
+            FOREIGN KEY (idQuestion)
+                REFERENCES Question(idQuestion)
+        );
+        ";
+
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = sql;
+            command.ExecuteNonQuery();
+        }
+
+        Debug.Log("Table ReponseTentative créée");
+    }
+    private void CreateTableCritereEvaluation(SqliteConnection connection)
+    {
+        string sql = @"
+        CREATE TABLE IF NOT EXISTS CritereEvaluation (
+            idCritere INTEGER PRIMARY KEY AUTOINCREMENT,
+
+            nom TEXT NOT NULL,
+            description TEXT,
+
+            ponderation REAL DEFAULT 0,
+
+            idEnseignant INTEGER NOT NULL,
+
+            FOREIGN KEY (idEnseignant)
+                REFERENCES Enseignant(idEnseignant)
+        );
+        ";
+
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = sql;
+            command.ExecuteNonQuery();
+        }
+
+        Debug.Log("Table CritereEvaluation créée");
+    }
+
+    private void CreateTableEvaluation(SqliteConnection connection)
+    {
+        string sql = @"
+        CREATE TABLE IF NOT EXISTS Evaluation (
+            idEvaluation INTEGER PRIMARY KEY AUTOINCREMENT,
+
+            idTentative INTEGER NOT NULL,
+            idCritere INTEGER NOT NULL,
+
+            note REAL DEFAULT 0,
+            commentaire TEXT,
+
+            FOREIGN KEY (idTentative)
+                REFERENCES Tentative(idTentative),
+
+            FOREIGN KEY (idCritere)
+                REFERENCES CritereEvaluation(idCritere)
+        );
+       ";
+
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = sql;
+            command.ExecuteNonQuery();
+        }
+
+        Debug.Log("Table Evaluation créée");
+    }
+}
