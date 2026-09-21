@@ -7,8 +7,6 @@ using UnityEngine;
 
 public class Door : MonoBehaviour
 {
-
-
     [System.Serializable]
     public class DoorGet 
     {
@@ -146,19 +144,12 @@ public class Door : MonoBehaviour
     {
         repeatLoop:
         yield return new WaitForSeconds(0.008f);
-
-       
-
-
         if (OpenValue == 88)
         {
-
             RotationOri.transform.Rotate(new Vector3(0, 0, -95 * Time.deltaTime));
            
-
             if ((Angle+2) > RotationOri.transform.localEulerAngles.z)
             {
-
                 door_in_use = false;
                 RotationOri.transform.localEulerAngles = new Vector3(RotationOri.transform.localEulerAngles.x, RotationOri.transform.localEulerAngles.y, Angle);
                 StopCoroutine(DoorStartUsing);
@@ -170,19 +161,16 @@ public class Door : MonoBehaviour
         }
         if (OpenValue == -88)
         {
-
             RotationOri.transform.Rotate(new Vector3(0, 0, 95 * Time.deltaTime));
             
             if (RotationOri.transform.localEulerAngles.z > 358)
             {
-
                 door_in_use = false;
                 RotationOri.transform.localEulerAngles = new Vector3(RotationOri.transform.localEulerAngles.x, RotationOri.transform.localEulerAngles.y, Angle);
                 StopCoroutine(DoorStartUsing);
             }
             if (Angle != RotationOri.transform.localEulerAngles.z)
             {
-
                 goto repeatLoop;
             }
         }
