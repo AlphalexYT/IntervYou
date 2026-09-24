@@ -22,7 +22,7 @@ public class S_Credits : MonoBehaviour
         panelChoix.SetActive(true);
     }
 
-    public void OuvrirEtudiant()   => Charger("scene_etudiant");
+    public void OuvrirEtudiant()   => Charger("Parcours_Etudiant");
     public void OuvrirEnseignant() => Charger("Parcours_Enseignant");
 
     private void Charger(string nomScene)
