@@ -1,0 +1,39 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="EntretienPro.uss" />
+    <ui:VisualElement class="racine">
+        <ui:VisualElement class="barre-laterale">
+            <ui:Label text="EntretienPro" class="logo" />
+            <ui:Label text="ESPACE ÉTUDIANT" style="color: rgb(138, 147, 168); font-size: 11px; margin-bottom: 10px;" />
+            <ui:Label text="Tableau de bord" name="MenuTableauBord" class="menu-item" />
+            <ui:Label text="Salle d'attente" name="MenuSalleAttente" class="menu-item menu-item-actif" />
+            <ui:Label text="Historique" name="MenuHistorique" class="menu-item" />
+        </ui:VisualElement>
+        <ui:ScrollView class="contenu">
+            <ui:Label text="Salle d'attente" class="titre-page" />
+            <ui:Label text="Révise ton vocabulaire et pratique ta prononciation avant de commencer l'entrevue." class="carte-label" style="margin-bottom: 20px;" />
+
+            <ui:Label text="Glossaire — Entrevue Niveau 1" class="titre-section" />
+            <ui:VisualElement class="ligne">
+                <ui:Label text="interview" class="cellule" style="width: 40%;" />
+                <ui:Label text="entrevue" class="cellule" style="width: 60%;" />
+            </ui:VisualElement>
+            <ui:VisualElement class="ligne">
+                <ui:Label text="strength" class="cellule" style="width: 40%;" />
+                <ui:Label text="force" class="cellule" style="width: 60%;" />
+            </ui:VisualElement>
+            <ui:VisualElement class="ligne">
+                <ui:Label text="weakness" class="cellule" style="width: 40%;" />
+                <ui:Label text="faiblesse" class="cellule" style="width: 60%;" />
+            </ui:VisualElement>
+            <ui:VisualElement class="ligne">
+                <ui:Label text="resume" class="cellule" style="width: 40%;" />
+                <ui:Label text="CV" class="cellule" style="width: 60%;" />
+            </ui:VisualElement>
+
+            <ui:VisualElement style="flex-direction: row; margin-top: 24px;">
+                <ui:Button text="Pratiquer la prononciation" name="BoutonPrononciation" class="bouton-secondaire" style="margin-right: 12px;" />
+                <ui:Button text="Commencer l'entrevue" name="BoutonCommencerEntrevue" class="bouton" />
+            </ui:VisualElement>
+        </ui:ScrollView>
+    </ui:VisualElement>
+</ui:UXML>
