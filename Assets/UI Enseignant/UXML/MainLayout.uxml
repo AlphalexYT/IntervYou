@@ -3,47 +3,257 @@
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xmlns:ui="UnityEngine.UIElements"
     xmlns:uie="UnityEditor.UIElements"
-    xsi:noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd"
->
+    xsi:noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd">
 
-    <ui:Style src="../USS/MainLayout.uss" />
-<ui:VisualElement name="root">
+    <ui:Style src="../USS/MainLayout.uss"/>
 
-   <ui:VisualElement name="login-view">
+    <ui:VisualElement name="root">
 
-    <ui:Label
-    text="Interview Simulator"
-    name="app-title"/>
+        <!-- LOGIN -->
 
-    <ui:Label
-    text="Portail Enseignant"
-    name="login-title"/>
+        <ui:VisualElement name="login-view">
 
-    <ui:Label text="Courriel"/>
+            <ui:Label
+                text="Interview Simulator"
+                name="app-title"/>
 
-    <ui:TextField
-       name="email-field"/>
+            <ui:Label
+                text="Teacher Portal"
+                name="login-title"/>
 
-    <ui:Label text="Mot de passe"/>
+            <ui:Label text="Email" class="field-label"/>
+            <ui:TextField name="email-field"/>
 
-    <ui:TextField
-        name="password-field"/>
+            <ui:Label text="Password" class="field-label"/>
+            <ui:TextField name="password-field"/>
 
-    <ui:Button
-        text="Se connecter"
-        name="login-button"/>
+            <ui:Button
+                text="Login"
+                name="login-button"/>
 
-    <ui:Label
-        text=""
-        name="error-label"/>
+            <ui:Label
+                text=""
+                name="error-label"/>
 
-  </ui:VisualElement>
+        </ui:VisualElement>
 
-  <ui:VisualElement name="dashboard-view">
-  </ui:VisualElement>
+        <!-- DASHBOARD -->
 
-</ui:VisualElement>
-  
+        <ui:VisualElement name="dashboard-view">
+
+            <!-- SIDEBAR -->
+
+            <ui:VisualElement name="sidebar">
+
+                <ui:Label
+                    text="Interview Simulator"
+                    name="sidebar-title"/>
+
+                <ui:VisualElement name="sidebar-nav">
+
+                    <ui:Button
+                        text="🏠  Dashboard"
+                        name="dashboard-button"
+                        class="sidebar-item sidebar-item-active"/>
+
+                    <ui:Button
+                        text="📚  Levels"
+                        name="levels-button"
+                        class="sidebar-item"/>
+
+                    <ui:Button
+                        text="📝  Evaluations"
+                        name="evaluations-button"
+                        class="sidebar-item"/>
+
+                    <ui:Button
+                        text="👤  My Account"
+                        name="account-button"
+                        class="sidebar-item"/>
+
+                </ui:VisualElement>
+
+                <ui:VisualElement name="sidebar-spacer"/>
+
+                <ui:Button
+                    text="🚪  Logout"
+                    name="logout-button"
+                    class="sidebar-item sidebar-item-logout"/>
+
+            </ui:VisualElement>
+
+            <!-- CONTENT -->
+
+            <ui:VisualElement name="content">
+
+                <!-- DASHBOARD PAGE -->
+
+                <ui:VisualElement name="dashboard-page">
+
+                    <ui:VisualElement name="header">
+
+                        <ui:VisualElement name="header-titles">
+
+                            <ui:Label
+                                text="Dashboard"
+                                name="dashboard-title"/>
+
+                            <ui:Label
+                                text="Manage interview content and student evaluations."
+                                name="dashboard-subtitle"/>
+
+                        </ui:VisualElement>
+
+                        <ui:VisualElement name="teacher-info">
+
+                            <ui:Label
+                                text="Welcome back, Teacher"
+                                name="teacher-name"/>
+
+                            <ui:Label
+                                text="English Teacher"
+                                name="teacher-role"/>
+
+                            <ui:Label
+                                text="teacher@cegep.ca"
+                                name="teacher-email"/>
+
+                        </ui:VisualElement>
+
+                    </ui:VisualElement>
+
+                    <ui:Label
+                        text="LEVELS"
+                        name="levels-section-title"/>
+
+                    <ui:VisualElement name="levels-grid">
+
+                        <!-- LEVEL 1 -->
+
+                        <ui:VisualElement name="level1-card" class="level-card">
+
+                            <ui:VisualElement class="card-header-row">
+                                <ui:Label text="Level 1" class="card-title"/>
+                                <ui:Label text="3" class="card-badge"/>
+                            </ui:VisualElement>
+
+                            <ui:VisualElement class="card-divider"/>
+
+                            <ui:Label text="Interview Questions: 0" class="card-info"/>
+                            <ui:Label text="Pending Evaluations: 0" class="card-info"/>
+                            <ui:Label text="Students: 0" class="card-info"/>
+                            <ui:Label text="Last Updated: —" class="card-info card-info-muted"/>
+
+                            <ui:Button
+                                text="Manage Level"
+                                name="level1-button"/>
+
+                        </ui:VisualElement>
+
+                        <!-- LEVEL 2 -->
+
+                        <ui:VisualElement name="level2-card" class="level-card">
+
+                            <ui:VisualElement class="card-header-row">
+                                <ui:Label text="Level 2" class="card-title"/>
+                                <ui:Label text="0" class="card-badge card-badge-empty"/>
+                            </ui:VisualElement>
+
+                            <ui:VisualElement class="card-divider"/>
+
+                            <ui:Label text="Interview Questions: 0" class="card-info"/>
+                            <ui:Label text="Pending Evaluations: 0" class="card-info"/>
+                            <ui:Label text="Students: 0" class="card-info"/>
+                            <ui:Label text="Last Updated: —" class="card-info card-info-muted"/>
+
+                            <ui:Button
+                                text="Manage Level"
+                                name="level2-button"/>
+
+                        </ui:VisualElement>
+
+                        <!-- LEVEL 3 -->
+
+                        <ui:VisualElement name="level3-card" class="level-card">
+
+                            <ui:VisualElement class="card-header-row">
+                                <ui:Label text="Level 3" class="card-title"/>
+                                <ui:Label text="0" class="card-badge card-badge-empty"/>
+                            </ui:VisualElement>
+
+                            <ui:VisualElement class="card-divider"/>
+
+                            <ui:Label text="Interview Questions: 0" class="card-info"/>
+                            <ui:Label text="Pending Evaluations: 0" class="card-info"/>
+                            <ui:Label text="Students: 0" class="card-info"/>
+                            <ui:Label text="Last Updated: —" class="card-info card-info-muted"/>
+
+                            <ui:Button
+                                text="Manage Level"
+                                name="level3-button"/>
+
+                        </ui:VisualElement>
+
+                        <!-- LEVEL 4 -->
+
+                        <ui:VisualElement name="level4-card" class="level-card">
+
+                            <ui:VisualElement class="card-header-row">
+                                <ui:Label text="Level 4" class="card-title"/>
+                                <ui:Label text="0" class="card-badge card-badge-empty"/>
+                            </ui:VisualElement>
+
+                            <ui:VisualElement class="card-divider"/>
+
+                            <ui:Label text="Interview Questions: 0" class="card-info"/>
+                            <ui:Label text="Pending Evaluations: 0" class="card-info"/>
+                            <ui:Label text="Students: 0" class="card-info"/>
+                            <ui:Label text="Last Updated: —" class="card-info card-info-muted"/>
+
+                            <ui:Button
+                                text="Manage Level"
+                                name="level4-button"/>
+
+                        </ui:VisualElement>
+
+                    </ui:VisualElement>
+
+                </ui:VisualElement>
+
+                <!-- LEVELS PAGE -->
+
+                <ui:VisualElement name="levels-page">
+
+                    <ui:Label
+                        text="Levels Management"
+                        name="levels-title"/>
+
+                </ui:VisualElement>
+
+                <!-- EVALUATIONS PAGE -->
+
+                <ui:VisualElement name="evaluations-page">
+
+                    <ui:Label
+                        text="Evaluations"
+                        name="evaluations-title"/>
+
+                </ui:VisualElement>
+
+                <!-- ACCOUNT PAGE -->
+
+                <ui:VisualElement name="account-page">
+
+                    <ui:Label
+                        text="My Account"
+                        name="account-title"/>
+
+                </ui:VisualElement>
+
+            </ui:VisualElement>
+
+        </ui:VisualElement>
+
+    </ui:VisualElement>
 
 </ui:UXML>
-
