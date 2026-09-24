@@ -10,18 +10,24 @@ public class S_Controler : MonoBehaviour
     bool interaction = false;
 
     DictationRecognizer dictationRecog;
-    PhraseRecognizer phraseRecog; 
+    PhraseRecognizer phraseRecog;
+
+    delegate void advCheckpoints();
+
+    [SerializeField]
+    public GameObject[] checkpoints;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         // dictationRecog = new DictationRecognizer();
+        
     }
 
     void Interaction()
     {
         interaction = true;
         Interviewer2.GetComponent<Animator>().SetBool("talking", true);
-        
     }
 
     // Update is called once per frame
