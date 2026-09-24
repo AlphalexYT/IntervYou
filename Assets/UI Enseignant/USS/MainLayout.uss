@@ -6,15 +6,28 @@
     --success: #2E7D4F;
     --border: #E1E6EC;
 
+   
+    width: 100%;
+    height: 100%;
+
+    flex-grow: 1;
+
+    justify-content: center;
+    align-items: center;
+
     background-color: #F5F7FA;
 }
+
+
 
 /* ================================================= */
 /* LOGIN                                              */
 /* ================================================= */
 
-#login-view {
-    width: 450px;
+/*#login-view {
+    width: 90%;
+    max-width: 450px;
+    min-width: 300px;
     margin-left: auto;
     margin-right: auto;
     margin-top: 100px;
@@ -24,14 +37,40 @@
     border-width: 1px;
     border-color: var(--border);
     flex-direction: column;
+}*/
+
+#login-view
+{
+    width: 90%;
+
+    max-width: 450px;
+
+    min-width: 320px;
+
+    padding: 36px;
+
+    background-color: white;
+
+    border-radius: 14px;
+
+    border-width: 1px;
+    border-color: var(--border);
+
+    flex-direction: column;
 }
 
-#app-title {
-    font-size: 36px;
+
+#app-title
+{
+    font-size: 32px;
+
     -unity-font-style: bold;
+
     color: var(--primary);
+
     align-self: center;
-    margin-bottom: 6px;
+
+    margin-bottom: 8px;
 }
 
 #login-title {
@@ -44,20 +83,56 @@
 .field-label {
     color: #4B5563;
     font-size: 13px;
-    margin-bottom: 4px;
-    margin-top: 10px;
+    margin-bottom: 6px;
+    margin-top: 14px;
 }
 
-#login-button {
-    height: 46px;
-    margin-top: 22px;
-    background-color: var(--secondary);
-    color: white;
+/* Unity's TextField splits into a wrapper (TextField) and an inner
+   input box (.unity-text-field__input) — the wrapper itself has no
+   visible box, so we style the inner input directly. */
+
+#login-view TextField {
+    margin-bottom: 0;
+    width: 100%;
+}
+
+#login-view TextField > .unity-text-field__input {
+    background-color: #F9FAFB;
+    border-width: 1px;
+    border-color: #D1D5DB;
     border-radius: 8px;
-    border-width: 0;
-    -unity-font-style: bold;
-    transition-property: background-color;
+    padding: 0 12px;
+    height: 42px;
+    color: #1F2937;
+    font-size: 14px;
+    transition-property: border-color;
     transition-duration: 0.15s;
+}
+
+#login-view TextField:focus > .unity-text-field__input {
+    border-color: var(--secondary-light);
+    border-width: 2px;
+}
+
+#login-view TextField:hover > .unity-text-field__input {
+    border-color: #9CA3AF;
+}
+
+#login-button
+{
+    height: 48px;
+
+    margin-top: 24px;
+
+    background-color: var(--secondary);
+
+    color: white;
+
+    border-radius: 8px;
+
+    border-width: 0;
+
+    -unity-font-style: bold;
 }
 
 #login-button:hover {
@@ -81,7 +156,10 @@
 }
 
 #sidebar {
-    width: 220px;
+    width: 20%;
+    min-width: 190px;
+    max-width: 250px;
+    flex-shrink: 0;
     background-color: var(--primary);
     flex-direction: column;
     padding: 22px 16px;
@@ -149,7 +227,9 @@
 
 #content {
     flex-grow: 1;
-    padding: 40px 48px;
+    flex-shrink: 1;
+    min-width: 0;
+    padding: 3% 4%;
     background-color: #F5F7FA;
 }
 
@@ -161,8 +241,9 @@
     flex-direction: column;
 }
 
-#header {
+#page-header {
     flex-direction: row;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: flex-start;
     margin-bottom: 34px;
@@ -173,22 +254,26 @@
 
 #header-titles {
     flex-direction: column;
+    flex-shrink: 1;
+    min-width: 220px;
 }
 
-#dashboard-title {
+#teacher-info {
+    align-items: flex-end;
+    flex-shrink: 0;
+    margin-top: 6px;
+}
+
+#page-title {
     font-size: 30px;
     -unity-font-style: bold;
     color: var(--primary);
 }
 
-#dashboard-subtitle {
+#page-subtitle {
     font-size: 14px;
     color: #6B7280;
     margin-top: 4px;
-}
-
-#teacher-info {
-    align-items: flex-end;
 }
 
 #teacher-name {
@@ -232,7 +317,11 @@
 /* ================================================= */
 
 .level-card {
-    width: 320px;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 320px;
+    min-width: 280px;
+    max-width: 480px;
     min-height: 230px;
     margin-right: 24px;
     margin-bottom: 24px;
@@ -322,12 +411,5 @@
 #evaluations-page,
 #account-page {
     display: none;
-}
-
-#levels-title,
-#evaluations-title,
-#account-title {
-    font-size: 28px;
-    -unity-font-style: bold;
-    color: var(--primary);
+    flex-direction: column;
 }

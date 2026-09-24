@@ -25,7 +25,7 @@
             <ui:TextField name="email-field"/>
 
             <ui:Label text="Password" class="field-label"/>
-            <ui:TextField name="password-field"/>
+            <ui:TextField name="password-field" password="true"/>
 
             <ui:Button
                 text="Login"
@@ -86,41 +86,43 @@
 
             <ui:VisualElement name="content">
 
+                <!-- PERSISTENT PAGE HEADER (visible on every page) -->
+
+                <ui:VisualElement name="page-header">
+
+                    <ui:VisualElement name="header-titles">
+
+                        <ui:Label
+                            text="Dashboard"
+                            name="page-title"/>
+
+                        <ui:Label
+                            text="Manage interview content and student evaluations."
+                            name="page-subtitle"/>
+
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="teacher-info">
+
+                        <ui:Label
+                            text="Welcome back, Teacher"
+                            name="teacher-name"/>
+
+                        <ui:Label
+                            text="English Teacher"
+                            name="teacher-role"/>
+
+                        <ui:Label
+                            text="teacher@cegep.ca"
+                            name="teacher-email"/>
+
+                    </ui:VisualElement>
+
+                </ui:VisualElement>
+
                 <!-- DASHBOARD PAGE -->
 
                 <ui:VisualElement name="dashboard-page">
-
-                    <ui:VisualElement name="header">
-
-                        <ui:VisualElement name="header-titles">
-
-                            <ui:Label
-                                text="Dashboard"
-                                name="dashboard-title"/>
-
-                            <ui:Label
-                                text="Manage interview content and student evaluations."
-                                name="dashboard-subtitle"/>
-
-                        </ui:VisualElement>
-
-                        <ui:VisualElement name="teacher-info">
-
-                            <ui:Label
-                                text="Welcome back, Teacher"
-                                name="teacher-name"/>
-
-                            <ui:Label
-                                text="English Teacher"
-                                name="teacher-role"/>
-
-                            <ui:Label
-                                text="teacher@cegep.ca"
-                                name="teacher-email"/>
-
-                        </ui:VisualElement>
-
-                    </ui:VisualElement>
 
                     <ui:Label
                         text="LEVELS"
@@ -223,31 +225,19 @@
                 <!-- LEVELS PAGE -->
 
                 <ui:VisualElement name="levels-page">
-
-                    <ui:Label
-                        text="Levels Management"
-                        name="levels-title"/>
-
+                    <!-- title now lives in #page-title, set from C# on navigation -->
                 </ui:VisualElement>
 
                 <!-- EVALUATIONS PAGE -->
 
                 <ui:VisualElement name="evaluations-page">
-
-                    <ui:Label
-                        text="Evaluations"
-                        name="evaluations-title"/>
-
+                    <!-- title now lives in #page-title, set from C# on navigation -->
                 </ui:VisualElement>
 
                 <!-- ACCOUNT PAGE -->
 
                 <ui:VisualElement name="account-page">
-
-                    <ui:Label
-                        text="My Account"
-                        name="account-title"/>
-
+                    <!-- title now lives in #page-title, set from C# on navigation -->
                 </ui:VisualElement>
 
             </ui:VisualElement>
