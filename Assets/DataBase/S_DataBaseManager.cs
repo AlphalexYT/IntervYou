@@ -494,6 +494,8 @@ public class DatabaseManager : MonoBehaviour
 
     private void SeedEnseignant(SqliteConnection connection)
     {
+        Debug.Log("SeedEnseignant exécuté");
+
         string sql = @"
         INSERT OR IGNORE INTO Enseignant
         (

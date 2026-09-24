@@ -20,6 +20,8 @@ public class AuthService
 
         string courriel,
         string motDePasse
+
+
     )
     {
         using (var connection =
@@ -56,6 +58,36 @@ public class AuthService
                     (long)command.ExecuteScalar();
 
                 return count > 0;
+            }
+        }
+    }
+
+    public void AfficherEnseignants()
+    {
+        using (var connection =
+               new SqliteConnection(connectionString))
+        {
+            connection.Open();
+
+            string sql = @"
+            SELECT courriel, motDePasseHash
+            FROM Enseignant;
+        ";
+
+            using (var command = connection.CreateCommand())
+            {
+                command.CommandText = sql;
+
+                using (var reader =
+                       command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        Debug.Log(
+                            $"Courriel BD : {reader.GetString(0)} | Mot de passe BD : {reader.GetString(1)}"
+                        );
+                    }
+                }
             }
         }
     }

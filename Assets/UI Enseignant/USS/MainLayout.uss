@@ -1,116 +1,333 @@
-:root
-{
+:root {
     --primary: #1F3864;
     --secondary: #2E5C99;
     --secondary-light: #4F81BD;
     --accent: #C8892B;
-    --success: #3E8E5A;
-
-    --background: #F5F7FA;
-    --card: #FFFFFF;
-    background-color: #E9EEF5;
-}
-
-#app-title
-{
-    font-size: 36px;
-    unity-font-style: bold;
-
-    color: #1F3864;
-
-    margin-bottom: 10px;
-}
-
-#sidebar
-{
-    width: 280px;
-    background-color: #1F3864;
-
-    flex-direction: column;
-
-    padding-left: 16px;
-    padding-right: 16px;
-    padding-top: 20px;
-}
-
-#content
-{
-    flex-grow: 1;
+    --success: #2E7D4F;
+    --border: #E1E6EC;
 
     background-color: #F5F7FA;
-
-    padding-left: 30px;
-    padding-right: 30px;
-    padding-top: 20px;
 }
 
-.primary-button
-{
-    background-color: #2E5C99;
-    color: white;
+/* ================================================= */
+/* LOGIN                                              */
+/* ================================================= */
 
-    border-radius: 8px;
-}
-
-.accent-button
-{
-    background-color: #C8892B;
-    color: white;
-
-    border-radius: 8px;
-}
-
-#login-view
-{
+#login-view {
     width: 450px;
-
     margin-left: auto;
     margin-right: auto;
-
-    margin-top: 120px;
-
-    padding: 25px;
-
+    margin-top: 100px;
+    padding: 36px;
     background-color: white;
-
-    border-radius: 10px;
-
+    border-radius: 14px;
+    border-width: 1px;
+    border-color: var(--border);
     flex-direction: column;
 }
 
-#login-title
-{
-    font-size: 28px;
-
-    unity-font-style: bold;
-
-    margin-bottom: 20px;
+#app-title {
+    font-size: 36px;
+    -unity-font-style: bold;
+    color: var(--primary);
+    align-self: center;
+    margin-bottom: 6px;
 }
 
-#login-button
-{
-    margin-top: 15px;
-
-    height: 45px;
-
-    background-color: #2E5C99;
-
-    color: white;
-
-    border-radius: 8px;
+#login-title {
+    font-size: 18px;
+    color: #6B7280;
+    align-self: center;
+    margin-bottom: 28px;
 }
 
-
-
-#error-label
-{
+.field-label {
+    color: #4B5563;
+    font-size: 13px;
+    margin-bottom: 4px;
     margin-top: 10px;
-
-    color: red;
 }
 
+#login-button {
+    height: 46px;
+    margin-top: 22px;
+    background-color: var(--secondary);
+    color: white;
+    border-radius: 8px;
+    border-width: 0;
+    -unity-font-style: bold;
+    transition-property: background-color;
+    transition-duration: 0.15s;
+}
 
-#dashboard-view
-{
+#login-button:hover {
+    background-color: var(--secondary-light);
+}
+
+#error-label {
+    margin-top: 10px;
+    color: #C0392B;
+}
+
+/* ================================================= */
+/* DASHBOARD LAYOUT                                   */
+/* ================================================= */
+
+#dashboard-view {
     display: none;
+    flex-direction: row;
+    width: 100%;
+    height: 100%;
+}
+
+#sidebar {
+    width: 220px;
+    background-color: var(--primary);
+    flex-direction: column;
+    padding: 22px 16px;
+}
+
+#sidebar-title {
+    color: white;
+    font-size: 19px;
+    -unity-font-style: bold;
+    margin-bottom: 4px;
+    margin-left: 8px;
+}
+
+#sidebar-nav {
+    margin-top: 26px;
+}
+
+.sidebar-item {
+    height: 44px;
+    margin-bottom: 6px;
+    background-color: rgba(255, 255, 255, 0);
+    color: rgba(255, 255, 255, 0.85);
+    border-radius: 8px;
+    border-width: 0;
+    border-left-width: 3px;
+    border-left-color: rgba(255, 255, 255, 0);
+    -unity-text-align: middle-left;
+    padding-left: 14px;
+    font-size: 14px;
+    transition-property: background-color, border-left-color;
+    transition-duration: 0.15s;
+}
+
+.sidebar-item:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-item-active {
+    background-color: var(--secondary);
+    color: white;
+    border-left-color: var(--accent);
+    -unity-font-style: bold;
+}
+
+.sidebar-item-active:hover {
+    background-color: var(--secondary);
+}
+
+#sidebar-spacer {
+    flex-grow: 1;
+}
+
+.sidebar-item-logout {
+    color: rgba(255, 255, 255, 0.6);
+    border-top-width: 1px;
+    border-top-color: rgba(255, 255, 255, 0.12);
+    border-radius: 0;
+    margin-top: 10px;
+    padding-top: 14px;
+}
+
+/* ================================================= */
+/* CONTENT                                            */
+/* ================================================= */
+
+#content {
+    flex-grow: 1;
+    padding: 40px 48px;
+    background-color: #F5F7FA;
+}
+
+/* ================================================= */
+/* DASHBOARD                                          */
+/* ================================================= */
+
+#dashboard-page {
+    flex-direction: column;
+}
+
+#header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 34px;
+    padding-bottom: 22px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--border);
+}
+
+#header-titles {
+    flex-direction: column;
+}
+
+#dashboard-title {
+    font-size: 30px;
+    -unity-font-style: bold;
+    color: var(--primary);
+}
+
+#dashboard-subtitle {
+    font-size: 14px;
+    color: #6B7280;
+    margin-top: 4px;
+}
+
+#teacher-info {
+    align-items: flex-end;
+}
+
+#teacher-name {
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: var(--primary);
+}
+
+#teacher-role {
+    font-size: 12px;
+    color: var(--accent);
+    -unity-font-style: bold;
+    margin-top: 2px;
+}
+
+#teacher-email {
+    font-size: 13px;
+    color: #6B7280;
+    margin-top: 2px;
+}
+
+#levels-section-title {
+    font-size: 13px;
+    color: #6B7280;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+}
+
+/* ================================================= */
+/* LEVELS GRID                                        */
+/* ================================================= */
+
+#levels-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+/* ================================================= */
+/* LEVEL CARDS                                        */
+/* ================================================= */
+
+.level-card {
+    width: 320px;
+    min-height: 230px;
+    margin-right: 24px;
+    margin-bottom: 24px;
+    padding: 22px;
+    background-color: white;
+    border-radius: 14px;
+    border-width: 1px;
+    border-color: var(--border);
+    flex-direction: column;
+    /* USS has no native box-shadow support in most Unity versions,
+       so depth is simulated with a border + hover translate below.
+       If your Unity/UI Toolkit version supports "box-shadow",
+       you can add it here for a real drop shadow. */
+    transition-property: border-color, translate;
+    transition-duration: 0.15s;
+}
+
+.level-card:hover {
+    border-color: var(--secondary-light);
+    translate: 0 -3px;
+}
+
+.card-header-row {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.card-title {
+    font-size: 22px;
+    -unity-font-style: bold;
+    color: var(--primary);
+}
+
+.card-badge {
+    background-color: var(--accent);
+    color: white;
+    font-size: 12px;
+    -unity-font-style: bold;
+    padding: 3px 10px;
+    border-radius: 10px;
+}
+
+.card-badge-empty {
+    background-color: #D1D5DB;
+    color: #4B5563;
+}
+
+.card-divider {
+    height: 1px;
+    background-color: var(--border);
+    margin-bottom: 14px;
+}
+
+.card-info {
+    color: #374151;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.card-info-muted {
+    color: #9CA3AF;
+}
+
+.level-card Button {
+    margin-top: 16px;
+    height: 40px;
+    background-color: var(--secondary);
+    color: white;
+    border-radius: 8px;
+    border-width: 0;
+    -unity-font-style: bold;
+    transition-property: background-color;
+    transition-duration: 0.15s;
+}
+
+.level-card Button:hover {
+    background-color: var(--secondary-light);
+}
+
+/* ================================================= */
+/* OTHER PAGES                                        */
+/* ================================================= */
+
+#levels-page,
+#evaluations-page,
+#account-page {
+    display: none;
+}
+
+#levels-title,
+#evaluations-title,
+#account-title {
+    font-size: 28px;
+    -unity-font-style: bold;
+    color: var(--primary);
 }

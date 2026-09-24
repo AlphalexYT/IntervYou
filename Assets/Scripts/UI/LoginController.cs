@@ -10,7 +10,10 @@ public class LoginController : MonoBehaviour
 
     private Button loginButton;
 
-    
+    private VisualElement loginView;
+    private VisualElement dashboardView;
+
+
 
     private Label errorLabel;
 
@@ -24,6 +27,9 @@ public class LoginController : MonoBehaviour
 
         var root = uiDocument.rootVisualElement;
 
+        loginView = root.Q<VisualElement>("login-view");
+        dashboardView = root.Q<VisualElement>("dashboard-view");
+
         emailField = root.Q<TextField>("email-field");
         passwordField = root.Q<TextField>("password-field");
 
@@ -31,7 +37,8 @@ public class LoginController : MonoBehaviour
 
         errorLabel = root.Q<Label>("error-label");
 
-        authService = new AuthService();   
+        authService = new AuthService();
+
 
         Debug.Log(loginButton == null
             ? "Bouton introuvable"
@@ -72,6 +79,12 @@ public class LoginController : MonoBehaviour
             errorLabel.text = "";
 
             Debug.Log("Connexion réussie");
+
+            loginView.style.display =
+                DisplayStyle.None;
+
+            dashboardView.style.display =
+                DisplayStyle.Flex;
 
             // Dashboard plus tard
         }
