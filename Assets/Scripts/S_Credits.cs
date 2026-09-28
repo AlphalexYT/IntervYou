@@ -1,29 +1,38 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
 
+[RequireComponent(typeof(UIDocument))]
 public class S_Credits : MonoBehaviour
 {
-    [SerializeField] private GameObject panelLogo;
-    [SerializeField] private GameObject panelChoix;
     [SerializeField] private float dureeLogo = 3f;
+    [SerializeField] private string sceneEtudiant = "Parcours_Etudiant";
+    [SerializeField] private string sceneEnseignant = "Parcours_Enseignant";
 
-    private void Start()
+    private VisualElement ecranLogo;
+    private VisualElement ecranChoix;
+
+    private void OnEnable()
     {
-        panelLogo.SetActive(true);
-        panelChoix.SetActive(false);
+        var root = GetComponent<UIDocument>().rootVisualElement;
+        ecranLogo = root.Q<VisualElement>("ecran-logo");
+        ecranChoix = root.Q<VisualElement>("ecran-choix");
+
+        root.Q<Button>("btn-etudiant").clicked += () => Charger(sceneEtudiant);
+        root.Q<Button>("btn-enseignant").clicked += () => Charger(sceneEnseignant);
+
+        ecranLogo.style.display = DisplayStyle.Flex;
+        ecranChoix.style.display = DisplayStyle.None;
         StartCoroutine(AfficherChoix());
     }
 
     private IEnumerator AfficherChoix()
     {
         yield return new WaitForSeconds(dureeLogo);
-        panelLogo.SetActive(false);
-        panelChoix.SetActive(true);
+        ecranLogo.style.display = DisplayStyle.None;
+        ecranChoix.style.display = DisplayStyle.Flex;
     }
-
-    public void OuvrirEtudiant()   => Charger("Parcours_Etudiant");
-    public void OuvrirEnseignant() => Charger("Parcours_Enseignant");
 
     private void Charger(string nomScene)
     {
