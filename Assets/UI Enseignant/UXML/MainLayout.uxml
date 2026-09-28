@@ -8,41 +8,52 @@
     <ui:Style src="../USS/MainLayout.uss"/>
 
     <ui:VisualElement name="root">
+        <!-- LOGIN CONTAINER -->
+        <ui:VisualElement name="login-container">
+            <ui:VisualElement name="login-view">
 
-        <!-- LOGIN -->
+                <ui:VisualElement name="logo-container">
+                    <ui:VisualElement name="logo"/>
+                </ui:VisualElement>
 
-        <ui:VisualElement name="login-view">
+                <ui:Label
+                    text="Interview Simulator"
+                    name="app-title"/>
 
-            <ui:Label
-                text="Interview Simulator"
-                name="app-title"/>
+                <ui:Label
+                    text="Teacher Portal"
+                    name="login-title"/>
 
-            <ui:Label
-                text="Teacher Portal"
-                name="login-title"/>
+                <ui:Label
+                    text="Email"
+                    class="field-label"/>
 
-            <ui:Label text="Email" class="field-label"/>
-            <ui:TextField name="email-field"/>
+                <ui:TextField
+                    name="email-field"/>
 
-            <ui:Label text="Password" class="field-label"/>
-            <ui:TextField name="password-field" password="true"/>
+                <ui:Label
+                    text="Password"
+                    class="field-label"/>
 
-            <ui:Button
-                text="Login"
-                name="login-button"/>
+                <ui:TextField
+                    name="password-field"
+                    password="true"/>
 
-            <ui:Label
-                text=""
-                name="error-label"/>
+                <ui:Button
+                    text="Sign In"
+                    name="login-button"/>
 
+                <ui:Label
+                    text=""
+                    name="error-label"/>
+
+            </ui:VisualElement>
         </ui:VisualElement>
 
-        <!-- DASHBOARD -->
-
+        <!-- DASHBOARD VIEW -->
         <ui:VisualElement name="dashboard-view">
 
             <!-- SIDEBAR -->
-
             <ui:VisualElement name="sidebar">
 
                 <ui:Label
@@ -50,7 +61,6 @@
                     name="sidebar-title"/>
 
                 <ui:VisualElement name="sidebar-nav">
-
                     <ui:Button
                         text="🏠  Dashboard"
                         name="dashboard-button"
@@ -70,7 +80,6 @@
                         text="👤  My Account"
                         name="account-button"
                         class="sidebar-item"/>
-
                 </ui:VisualElement>
 
                 <ui:VisualElement name="sidebar-spacer"/>
@@ -83,167 +92,150 @@
             </ui:VisualElement>
 
             <!-- CONTENT -->
-
             <ui:VisualElement name="content">
 
-                <!-- PERSISTENT PAGE HEADER (visible on every page) -->
-
+                <!-- PERSISTENT PAGE HEADER -->
                 <ui:VisualElement name="page-header">
-
                     <ui:VisualElement name="header-titles">
+                           <ui:Label
+                              text="Dashboard"
+                               name="breadcrumb-label"/>
 
                         <ui:Label
                             text="Dashboard"
                             name="page-title"/>
-
                         <ui:Label
                             text="Manage interview content and student evaluations."
                             name="page-subtitle"/>
-
                     </ui:VisualElement>
 
                     <ui:VisualElement name="teacher-info">
-
                         <ui:Label
                             text="Welcome back, Teacher"
                             name="teacher-name"/>
-
                         <ui:Label
                             text="English Teacher"
                             name="teacher-role"/>
-
                         <ui:Label
                             text="teacher@cegep.ca"
                             name="teacher-email"/>
-
                     </ui:VisualElement>
-
                 </ui:VisualElement>
 
                 <!-- DASHBOARD PAGE -->
-
                 <ui:VisualElement name="dashboard-page">
-
-                    <ui:Label
-                        text="LEVELS"
-                        name="levels-section-title"/>
-
-                    <ui:VisualElement name="levels-grid">
-
-                        <!-- LEVEL 1 -->
-
-                        <ui:VisualElement name="level1-card" class="level-card">
-
-                            <ui:VisualElement class="card-header-row">
-                                <ui:Label text="Level 1" class="card-title"/>
-                                <ui:Label text="3" class="card-badge"/>
-                            </ui:VisualElement>
-
-                            <ui:VisualElement class="card-divider"/>
-
-                            <ui:Label text="Interview Questions: 0" class="card-info"/>
-                            <ui:Label text="Pending Evaluations: 0" class="card-info"/>
-                            <ui:Label text="Students: 0" class="card-info"/>
-                            <ui:Label text="Last Updated: —" class="card-info card-info-muted"/>
-
-                            <ui:Button
-                                text="Manage Level"
-                                name="level1-button"/>
-
+                    <!-- KPI -->
+                    <ui:VisualElement name="stats-row" class="stats-row">
+                        <ui:VisualElement class="stat-card">
+                            <ui:Label text="Levels" class="stat-title"/>
+                            <ui:Label text="0" name="total-levels" class="stat-value"/>
                         </ui:VisualElement>
 
-                        <!-- LEVEL 2 -->
-
-                        <ui:VisualElement name="level2-card" class="level-card">
-
-                            <ui:VisualElement class="card-header-row">
-                                <ui:Label text="Level 2" class="card-title"/>
-                                <ui:Label text="0" class="card-badge card-badge-empty"/>
-                            </ui:VisualElement>
-
-                            <ui:VisualElement class="card-divider"/>
-
-                            <ui:Label text="Interview Questions: 0" class="card-info"/>
-                            <ui:Label text="Pending Evaluations: 0" class="card-info"/>
-                            <ui:Label text="Students: 0" class="card-info"/>
-                            <ui:Label text="Last Updated: —" class="card-info card-info-muted"/>
-
-                            <ui:Button
-                                text="Manage Level"
-                                name="level2-button"/>
-
+                        <ui:VisualElement class="stat-card">
+                            <ui:Label text="Questions" class="stat-title"/>
+                            <ui:Label text="0" name="total-questions" class="stat-value"/>
                         </ui:VisualElement>
 
-                        <!-- LEVEL 3 -->
-
-                        <ui:VisualElement name="level3-card" class="level-card">
-
-                            <ui:VisualElement class="card-header-row">
-                                <ui:Label text="Level 3" class="card-title"/>
-                                <ui:Label text="0" class="card-badge card-badge-empty"/>
-                            </ui:VisualElement>
-
-                            <ui:VisualElement class="card-divider"/>
-
-                            <ui:Label text="Interview Questions: 0" class="card-info"/>
-                            <ui:Label text="Pending Evaluations: 0" class="card-info"/>
-                            <ui:Label text="Students: 0" class="card-info"/>
-                            <ui:Label text="Last Updated: —" class="card-info card-info-muted"/>
-
-                            <ui:Button
-                                text="Manage Level"
-                                name="level3-button"/>
-
+                        <ui:VisualElement class="stat-card">
+                            <ui:Label text="Pending Evaluations" class="stat-title"/>
+                            <ui:Label text="0" name="total-evaluations" class="stat-value"/>
                         </ui:VisualElement>
-
-                        <!-- LEVEL 4 -->
-
-                        <ui:VisualElement name="level4-card" class="level-card">
-
-                            <ui:VisualElement class="card-header-row">
-                                <ui:Label text="Level 4" class="card-title"/>
-                                <ui:Label text="0" class="card-badge card-badge-empty"/>
-                            </ui:VisualElement>
-
-                            <ui:VisualElement class="card-divider"/>
-
-                            <ui:Label text="Interview Questions: 0" class="card-info"/>
-                            <ui:Label text="Pending Evaluations: 0" class="card-info"/>
-                            <ui:Label text="Students: 0" class="card-info"/>
-                            <ui:Label text="Last Updated: —" class="card-info card-info-muted"/>
-
-                            <ui:Button
-                                text="Manage Level"
-                                name="level4-button"/>
-
-                        </ui:VisualElement>
-
                     </ui:VisualElement>
 
+                    <!-- LEVELS -->
+                    <ui:Label text="LEVELS" name="levels-section-title"/>
+                    <ui:ScrollView name="levels-scroll" class="levels-scroll">
+                        <ui:VisualElement name="levels-grid"/>
+                    </ui:ScrollView>
                 </ui:VisualElement>
 
-                <!-- LEVELS PAGE -->
-
+                <!-- PAGES DYNAMIQUES -->
                 <ui:VisualElement name="levels-page">
-                    <!-- title now lives in #page-title, set from C# on navigation -->
-                </ui:VisualElement>
+                <ui:Button
+                          text="← Back"
+                            name="back-to-dashboard-button"/>
 
-                <!-- EVALUATIONS PAGE -->
+    <ui:VisualElement name="questionnaires-header">
 
-                <ui:VisualElement name="evaluations-page">
-                    <!-- title now lives in #page-title, set from C# on navigation -->
-                </ui:VisualElement>
+        <ui:Label
+            text="Questionnaires"
+            name="questionnaires-title"/>
 
-                <!-- ACCOUNT PAGE -->
-
-                <ui:VisualElement name="account-page">
-                    <!-- title now lives in #page-title, set from C# on navigation -->
-                </ui:VisualElement>
-
-            </ui:VisualElement>
-
-        </ui:VisualElement>
+        <ui:Button
+            text="+ Add Questionnaire"
+            name="add-questionnaire-button"/>
 
     </ui:VisualElement>
 
+    <ui:ScrollView
+        name="questionnaires-scroll">
+
+        <ui:VisualElement
+            name="questionnaires-grid"/>
+
+    </ui:ScrollView>
+
+</ui:VisualElement>
+
+<ui:VisualElement name="questionnaire-page">
+
+    <ui:Button
+        text="← Back"
+        name="back-to-questionnaires-button"/>
+
+    <ui:VisualElement name="questions-header">
+
+        <ui:Label
+            text="Questions"
+            name="questions-title"/>
+
+        <ui:Button
+            text="+ Add Question"
+            name="add-question-button"/>
+
+    </ui:VisualElement>
+
+    <ui:ScrollView
+        name="questions-scroll">
+
+        <ui:VisualElement
+            name="questions-grid"/>
+
+    </ui:ScrollView>
+
+</ui:VisualElement>
+
+                <ui:VisualElement name="questions-page">
+
+    <ui:Button
+        text="← Back"
+        name="back-to-questionnaires-button"/>
+
+    <ui:VisualElement name="questions-header">
+
+        <ui:Label
+            text="Questions"
+            name="questions-title"/>
+
+        <ui:Button
+            text="+ Add Question"
+            name="add-question-button"/>
+
+    </ui:VisualElement>
+
+    <ui:ScrollView
+        name="questions-scroll">
+
+        <ui:VisualElement
+            name="questions-grid"/>
+
+    </ui:ScrollView>
+
+</ui:VisualElement>
+                <ui:VisualElement name="evaluations-page"/>
+                <ui:VisualElement name="account-page"/>
+
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
 </ui:UXML>

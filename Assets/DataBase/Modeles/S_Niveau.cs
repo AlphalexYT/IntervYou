@@ -3,7 +3,7 @@ using UnityEngine;
 
 
 [Serializable]
-public class S_Niveau : MonoBehaviour
+public class S_Niveau 
 {
     public int IdNiveau;
     public string Nom;

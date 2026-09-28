@@ -1,31 +1,79 @@
+/* ================================================= */
+/* CONFIGURATION DE LA RACINE GLOBAL                 */
+/* ================================================= */
 :root {
+    /* Vos variables globales */
     --primary: #1F3864;
     --secondary: #2E5C99;
     --secondary-light: #4F81BD;
     --accent: #C8892B;
     --success: #2E7D4F;
     --border: #E1E6EC;
-
-   
-    width: 100%;
-    height: 100%;
-
-    flex-grow: 1;
-
-    justify-content: center;
-    align-items: center;
-
-    background-color: #F5F7FA;
 }
 
-
-
-#dashboard-view {
-    display: none;
-    flex-direction: row;
+/* Cible l'élément <ui:VisualElement name="root"> de votre UXML */
+#root {
+    position: absolute;
     width: 100%;
     height: 100%;
-    /* pas besoin d'align-self ici, il doit s'étirer, pas se centrer */
+    background-color: #F5F7FA;
+    align-items: stretch;
+    justify-content: flex-start;
+}
+
+/* ================================================= */
+/* LOGIN CONTAINER (CENTRAGE PARFAIT)                */
+/* ================================================= */
+#login-container
+{
+    position: absolute;
+    width: 100%;
+    height: 100%;
+
+    /* Ces deux lignes forcent le centrage vertical et horizontal au milieu exact de #root */
+    justify-content: center;
+    align-items: center;
+}
+
+#login-view
+{
+    width: 420px;
+    padding: 40px;
+    background-color: white;
+    border-radius: 16px;
+    border-width: 1px;
+    border-color: #E5E7EB;
+    
+    /* Structure interne en colonne pour les champs */
+    flex-direction: column;
+}
+
+/* ================================================= */
+/* SECURITÉ : MASQUER LE DASHBOARD AU DÉMARRAGE     */
+/* ================================================= */
+
+
+
+
+
+
+
+
+#logo
+{
+    width: 90px;
+    height: 90px;
+
+    min-width: 90px;
+    min-height: 90px;
+
+    flex-shrink: 0;
+
+    background-image: resource("logo");
+
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
 }
 
 
@@ -33,123 +81,147 @@
 /* LOGIN                                              */
 /* ================================================= */
 
-#login-view {
-    width: 90%;
-    max-width: 450px;
-    min-width: 320px;
-    padding: 36px;
-    background-color: white;
-    border-radius: 14px;
-    border-width: 1px;
-    border-color: var(--border);
-    flex-direction: column;
-    align-self: center;
-    margin-top: 12%;
-
-    flex-shrink: 0;   
-}
+/* ================================================= */
+/* LOGIN                                              */
+/* ================================================= */
 
 
 
-#app-title {
-    font-size: 32px;
-    -unity-font-style: bold;
-    color: var(--primary);
-    align-self: center;
-    margin-bottom: 8px;
-
-    white-space: normal;      
-    -unity-text-align: middle-center;
-    max-width: 100%;
-}
 
 
 
-#login-title {
-    font-size: 18px;
-    color: #6B7280;
-    align-self: center;
-    margin-bottom: 28px;
-}
 
-.field-label {
-    color: #4B5563;
-    font-size: 13px;
-    margin-bottom: 6px;
-    margin-top: 14px;
-}
+#logo-container
+{
+    height: 100px;
 
+    min-height: 100px;
 
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
 
-#login-view TextField {
-    margin-bottom: 0;
-    width: 100%;
-}
-
-#login-view TextField > .unity-text-field__input {
-    background-color: #F9FAFB;
-    border-width: 1px;
-    border-color: #D1D5DB;
-    border-radius: 8px;
-    padding: 0 12px;
-    height: 42px;
-    color: #1F2937;
-    font-size: 14px;
-    transition-property: border-color;
-    transition-duration: 0.15s;
-}
-
-#login-view TextField:focus > .unity-text-field__input {
-    border-color: var(--secondary-light);
-    border-width: 2px;
-}
-
-#login-view TextField:hover > .unity-text-field__input {
-    border-color: #9CA3AF;
-}
-
-#login-button {
-    height: 48px;
-    margin-top: 24px;
-    margin-bottom: 0;   
-    background-color: var(--secondary);
-    color: white;
-    border-radius: 8px;
-    border-width: 0;
-    -unity-font-style: bold;
     flex-shrink: 0;
 }
 
+#app-title
+{
+    font-size: 30px;
 
-#login-button:hover {
-    background-color: var(--secondary-light);
+    -unity-font-style: bold;
+
+    color: #1F3864;
+
+    margin-bottom: 6px;
+
+    align-self: center;
 }
 
-#error-label {
+#login-title
+{
+    font-size: 16px;
+
+    color: #6B7280;
+
+    align-self: center;
+
+    margin-bottom: 28px;
+}
+
+.field-label
+{
+    font-size: 13px;
+
+    color: #4B5563;
+
+    margin-bottom: 6px;
+
+    margin-top: 14px;
+}
+
+#login-view TextField
+{
+    margin-bottom: 12px;
+}
+
+#login-view TextField > .unity-text-field__input
+{
+    height: 44px;
+
+    border-radius: 8px;
+
+    border-width: 1px;
+
+    border-color: #D1D5DB;
+
+    background-color: #F9FAFB;
+
+    padding-left: 12px;
+}
+
+#login-button
+{
+    height: 48px;
+
+    margin-top: 16px;
+
+    background-color: #2E5C99;
+
+    color: white;
+
+    border-radius: 10px;
+
+    -unity-font-style: bold;
+}
+
+#login-button:hover
+{
+    background-color: #4F81BD;
+}
+
+#error-label
+{
+    color: #DC2626;
+
     margin-top: 10px;
-    color: #C0392B;
 }
-
 /* ================================================= */
 /* DASHBOARD LAYOUT                                   */
 /* ================================================= */
 
-#dashboard-view {
+#dashboard-view
+{
     display: none;
+
     flex-direction: row;
+
     width: 100%;
     height: 100%;
+
+    flex-grow: 1;
+
+    align-self: stretch;
 }
 
-#sidebar {
-    width: 20%;
-    min-width: 190px;
-    max-width: 250px;
-    flex-shrink: 0;
+#sidebar
+{
+    width: 240px;
+
+    min-width: 240px;
+
+    height: 100%;
+
+    flex-grow: 0;
+
+    align-self: stretch;
+
     background-color: var(--primary);
+
     flex-direction: column;
-    padding: 22px 16px;
+
+    padding: 24px;
 }
+
 
 #sidebar-title {
     color: white;
@@ -210,32 +282,125 @@
 /* ================================================= */
 /* CONTENT                                            */
 /* ================================================= */
-
-#content {
+#content
+{
     flex-grow: 1;
-    flex-shrink: 1;
+
+    width: 100%;
+
     min-width: 0;
-    padding: 3% 4%;
+
+    padding: 30px;
+
     background-color: #F5F7FA;
+
+    flex-direction: column;
+
+    
+
+    align-self: stretch;
 }
 
 /* ================================================= */
 /* DASHBOARD                                          */
 /* ================================================= */
-
-#dashboard-page {
+#dashboard-page
+{
     flex-direction: column;
+
+    flex-grow: 1;
+
+    width: 100%;
+
+    min-height: 100%;
 }
 
-#page-header {
+.stats-row
+{
     flex-direction: row;
+
     flex-wrap: wrap;
+
+    width: 100%;
+
+    margin-bottom: 32px;
+}
+
+.stat-card
+{
+    flex-grow: 1;
+
+    flex-basis: 250px;
+
+    min-width: 220px;
+
+    min-height: 110px;
+
+    margin-right: 20px;
+    margin-bottom: 20px;
+
+    padding: 20px;
+
+    background-color: white;
+
+    border-radius: 14px;
+
+    border-width: 1px;
+    border-color: var(--border);
+}
+
+
+.stat-title
+{
+    font-size: 13px;
+
+    color: #6B7280;
+}
+
+.stat-value
+{
+    margin-top: 10px;
+
+    font-size: 34px;
+
+    color: var(--primary);
+
+    -unity-font-style: bold;
+}
+
+
+#page-header
+{
+    flex-direction: row;
+
     justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 34px;
-    padding-bottom: 22px;
-    border-bottom-width: 1px;
-    border-bottom-color: var(--border);
+
+    align-items: center;
+
+    width: 100%;
+
+    min-height: 120px;
+
+    padding: 25px 35px;
+
+    margin-bottom: 30px;
+
+    background-color: #98A869;
+
+    border-radius: 16px;
+
+    border-width: 1px;
+    border-color: #D8E3F0;
+}
+
+
+#breadcrumb-label
+{
+    font-size: 12px;
+
+    color: #64748B;
+
+    margin-bottom: 6px;
 }
 
 #header-titles {
@@ -244,21 +409,35 @@
     min-width: 220px;
 }
 
-#teacher-info {
+#teacher-info
+{
     align-items: flex-end;
-    flex-shrink: 0;
-    margin-top: 6px;
+
+    padding: 12px 18px;
+
+    background-color: #F8FAFC;
+
+    border-radius: 12px;
+
+    border-width: 1px;
+    border-color: #E5E7EB;
 }
 
-#page-title {
-    font-size: 30px;
+#page-title
+{
+    font-size: 34px;
+
     -unity-font-style: bold;
+
     color: var(--primary);
 }
 
-#page-subtitle {
+#page-subtitle
+{
     font-size: 14px;
-    color: #6B7280;
+
+    color: #64748B;
+
     margin-top: 4px;
 }
 
@@ -293,100 +472,195 @@
 /* LEVELS GRID                                        */
 /* ================================================= */
 
-#levels-grid {
+#levels-scroll
+{
+    flex-grow: 1;
+
+    border-width: 0;
+
+    background-color: transparent;
+}
+
+#levels-grid
+{
     flex-direction: row;
+
     flex-wrap: wrap;
+
+    width: 100%;
+
+    align-items: flex-start;
+
+    margin-top: 10px;
 }
 
 /* ================================================= */
-/* LEVEL CARDS                                        */
+/* LEVEL                                    */
 /* ================================================= */
 
-.level-card {
+
+.level-card
+{
     flex-grow: 1;
-    flex-shrink: 1;
+
     flex-basis: 320px;
-    min-width: 280px;
-    max-width: 480px;
-    min-height: 230px;
-    margin-right: 24px;
-    margin-bottom: 24px;
-    padding: 22px;
+
+    min-width: 300px;
+
+    max-width: 400px;
+
+    min-height: 220px;
+
+    margin-right: 20px;
+    margin-bottom: 20px;
+
+    padding: 20px;
+
     background-color: white;
+
     border-radius: 14px;
+
     border-width: 1px;
     border-color: var(--border);
+
     flex-direction: column;
-    /* USS has no native box-shadow support in most Unity versions,
-       so depth is simulated with a border + hover translate below.
-       If your Unity/UI Toolkit version supports "box-shadow",
-       you can add it here for a real drop shadow. */
-    transition-property: border-color, translate;
-    transition-duration: 0.15s;
 }
 
-.level-card:hover {
-    border-color: var(--secondary-light);
-    translate: 0 -3px;
+.card-title
+{
+    font-size: 24px;
+
+    -unity-font-style: bold;
+
+    color: var(--primary);
+
+    margin-bottom: 4px;
 }
 
-.card-header-row {
+.card-description
+{
+    font-size: 13px;
+
+    color: #6B7280;
+
+    margin-bottom: 20px;
+}
+
+.card-stat
+{
+    font-size: 14px;
+
+    color: #374151;
+
+    margin-bottom: 8px;
+}
+
+.level-open-button
+{
+    margin-top: auto;
+
+    height: 42px;
+
+    background-color: var(--secondary);
+
+    color: white;
+
+    border-radius: 8px;
+
+    -unity-font-style: bold;
+}
+
+.level-open-button:hover
+{
+    background-color: var(--secondary-light);
+}
+
+.card-info
+{
+    font-size: 13px;
+
+    color: #6B7280;
+
+    margin-bottom: 15px;
+}
+
+
+#questionnaires-header
+{
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 12px;
 }
 
-.card-title {
-    font-size: 22px;
-    -unity-font-style: bold;
+#questionnaires-grid
+{
+    flex-direction: row;
+
+    flex-wrap: wrap;
+
+    margin-top: 20px;
+}
+
+.questionnaire-card
+{
+    width: 320px;
+
+    min-height: 180px;
+
+    margin-right: 20px;
+    margin-bottom: 20px;
+
+    padding: 20px;
+
+    background-color: white;
+
+    border-radius: 14px;
+
+    border-width: 1px;
+    border-color: var(--border);
+}
+
+.questionnaire-title
+{
+    font-size: 20px;
+
     color: var(--primary);
-}
 
-.card-badge {
-    background-color: var(--accent);
-    color: white;
-    font-size: 12px;
     -unity-font-style: bold;
-    padding: 3px 10px;
-    border-radius: 10px;
 }
 
-.card-badge-empty {
-    background-color: #D1D5DB;
-    color: #4B5563;
-}
+.questionnaire-description
+{
+    margin-top: 10px;
 
-.card-divider {
-    height: 1px;
-    background-color: var(--border);
-    margin-bottom: 14px;
-}
+    color: #6B7280;
 
-.card-info {
-    color: #374151;
     font-size: 13px;
-    margin-bottom: 6px;
 }
 
-.card-info-muted {
-    color: #9CA3AF;
-}
+.questionnaire-stat
+{
+    margin-top: 15px;
 
-.level-card Button {
-    margin-top: 16px;
-    height: 40px;
-    background-color: var(--secondary);
-    color: white;
-    border-radius: 8px;
-    border-width: 0;
+    color: var(--secondary);
+
     -unity-font-style: bold;
-    transition-property: background-color;
-    transition-duration: 0.15s;
 }
 
-.level-card Button:hover {
-    background-color: var(--secondary-light);
+.questionnaire-actions
+{
+    flex-direction: row;
+
+    margin-top: 20px;
+}
+
+.questionnaire-actions Button
+{
+    height: 34px;
+
+    min-width: 70px;
+
+    margin-right: 8px;
 }
 
 /* ================================================= */
