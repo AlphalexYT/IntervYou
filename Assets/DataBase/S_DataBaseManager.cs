@@ -64,6 +64,7 @@ public class DatabaseManager : MonoBehaviour
         SeedEnseignant(connection);
         SeedNiveaux(connection);
         SeedQuestionnaires(connection);
+        SeedQuestions(connection);
     }
     private void CreateTableEnseignant(SqliteConnection connection)
     {
@@ -210,13 +211,17 @@ public class DatabaseManager : MonoBehaviour
     private void CreateTableQuestion(SqliteConnection connection)
     {
         string sql = @"
+
         CREATE TABLE IF NOT EXISTS Question (
-            idQuestion INTEGER PRIMARY KEY AUTOINCREMENT,
-            texteQuestion TEXT NOT NULL,
-            description TEXT,
-            dateCreation TEXT DEFAULT CURRENT_TIMESTAMP
-        );
-        ";
+    idQuestion INTEGER PRIMARY KEY AUTOINCREMENT,
+    texte TEXT NOT NULL,
+    ordre INTEGER NOT NULL,
+    idQuestionnaire INTEGER NOT NULL,
+
+    FOREIGN KEY (idQuestionnaire)
+        REFERENCES Questionnaire(idQuestionnaire)
+           );
+            ";
 
         using (var command = connection.CreateCommand())
         {
@@ -606,6 +611,42 @@ public class DatabaseManager : MonoBehaviour
         }
 
         Debug.Log("Questionnaires créés");
+    }
+
+    private void SeedQuestions(
+
+    SqliteConnection connection
+)
+    {
+        string sql = @"
+    INSERT OR IGNORE INTO Question
+         (
+    idQuestion,
+    texte,
+    ordre,
+    idQuestionnaire
+          )
+VALUES
+
+(1,'Tell me about yourself.',1,1),
+(2,'What are your strengths?',2,1),
+(3,'Why do you want this job?',3,1),
+
+(4,'Describe a difficult situation.',1,2),
+(5,'How did you solve it?',2,2),
+
+(6,'What is polymorphism?',1,3),
+(7,'Explain encapsulation.',2,3);
+    ";
+
+        using (var command =
+            connection.CreateCommand())
+        {
+            command.CommandText = sql;
+            command.ExecuteNonQuery();
+        }
+
+        Debug.Log("Questions créées");
     }
 
 }

@@ -97,6 +97,10 @@
                 <!-- PERSISTENT PAGE HEADER -->
                 <ui:VisualElement name="page-header">
                     <ui:VisualElement name="header-titles">
+                           <ui:Label
+                              text="Dashboard"
+                               name="breadcrumb-label"/>
+
                         <ui:Label
                             text="Dashboard"
                             name="page-title"/>
@@ -148,8 +152,8 @@
                 <!-- PAGES DYNAMIQUES -->
                 <ui:VisualElement name="levels-page">
                 <ui:Button
-    text="← Back"
-    name="back-to-dashboard-button"/>
+                          text="← Back"
+                            name="back-to-dashboard-button"/>
 
     <ui:VisualElement name="questionnaires-header">
 
@@ -173,7 +177,61 @@
 
 </ui:VisualElement>
 
+<ui:VisualElement name="questionnaire-page">
 
+    <ui:Button
+        text="← Back"
+        name="back-to-questionnaires-button"/>
+
+    <ui:VisualElement name="questions-header">
+
+        <ui:Label
+            text="Questions"
+            name="questions-title"/>
+
+        <ui:Button
+            text="+ Add Question"
+            name="add-question-button"/>
+
+    </ui:VisualElement>
+
+    <ui:ScrollView
+        name="questions-scroll">
+
+        <ui:VisualElement
+            name="questions-grid"/>
+
+    </ui:ScrollView>
+
+</ui:VisualElement>
+
+                <ui:VisualElement name="questions-page">
+
+    <ui:Button
+        text="← Back"
+        name="back-to-questionnaires-button"/>
+
+    <ui:VisualElement name="questions-header">
+
+        <ui:Label
+            text="Questions"
+            name="questions-title"/>
+
+        <ui:Button
+            text="+ Add Question"
+            name="add-question-button"/>
+
+    </ui:VisualElement>
+
+    <ui:ScrollView
+        name="questions-scroll">
+
+        <ui:VisualElement
+            name="questions-grid"/>
+
+    </ui:ScrollView>
+
+</ui:VisualElement>
                 <ui:VisualElement name="evaluations-page"/>
                 <ui:VisualElement name="account-page"/>
 

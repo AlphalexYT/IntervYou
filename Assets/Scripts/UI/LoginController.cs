@@ -32,6 +32,17 @@ public class LoginController : MonoBehaviour
     private Label pageSubtitle;
     private Button backToDashboardButton;
 
+    private Label breadcrumbLabel;
+
+    private VisualElement questionnairePage;
+
+    private VisualElement questionsGrid;
+
+    private Button backToQuestionnairesButton;
+
+    private QuestionService questionService;
+    private S_Niveau currentLevel;
+
     private void OnEnable()
     {
         Debug.Log("LoginController chargé");
@@ -69,6 +80,21 @@ public class LoginController : MonoBehaviour
         backToDashboardButton =
           root.Q<Button>("back-to-dashboard-button");
 
+        breadcrumbLabel =
+                  root.Q<Label>("breadcrumb-label");
+
+        questionnairePage =
+            root.Q<VisualElement>("questionnaire-page");
+
+        questionsGrid =
+            root.Q<VisualElement>("questions-grid");
+
+        backToQuestionnairesButton =
+            root.Q<Button>("back-to-questionnaires-button");
+
+        backToQuestionnairesButton.clicked +=
+            BackToQuestionnaires;
+
         backToDashboardButton.clicked += BackToDashboard;
 
         authService = new AuthService();
@@ -76,6 +102,14 @@ public class LoginController : MonoBehaviour
         questionnaireService =
                new QuestionnaireService();
 
+        questionService =
+           new QuestionService();
+
+        questionnairePage.style.display =
+          DisplayStyle.None;
+
+        levelsPage.style.display =
+            DisplayStyle.None;
 
 
 
@@ -86,13 +120,71 @@ public class LoginController : MonoBehaviour
         loginButton.clicked += Login;
     }
 
+    private void LoadQuestions(
+    int idQuestionnaire
+)
+    {
+        questionsGrid.Clear();
+
+        var questions =
+            questionService
+            .GetQuestionsByQuestionnaire(
+                idQuestionnaire
+            );
+
+        foreach (var question in questions)
+        {
+            VisualElement card =
+                new VisualElement();
+
+            card.AddToClassList(
+                "question-card"
+            );
+
+            Label title =
+                new Label(question.Texte);
+
+            title.AddToClassList(
+                "question-title"
+            );
+
+            card.Add(title);
+
+            questionsGrid.Add(card);
+        }
+    }
+
+    private void BackToQuestionnaires()
+    {
+        questionnairePage.style.display =
+            DisplayStyle.None;
+
+        levelsPage.style.display =
+            DisplayStyle.Flex;
+
+        pageTitle.text =
+            currentLevel.Nom;
+
+        pageSubtitle.text =
+            "Manage questionnaires for this level.";
+
+        breadcrumbLabel.text =
+            $"Dashboard > {currentLevel.Nom}";
+    }
+
     private void BackToDashboard()
     {
+        questionnairePage.style.display =
+         DisplayStyle.None;
+
         levelsPage.style.display =
             DisplayStyle.None;
 
         dashboardPage.style.display =
             DisplayStyle.Flex;
+
+        breadcrumbLabel.text =
+              "Dashboard";
 
         pageTitle.text =
             "Dashboard";
@@ -101,6 +193,29 @@ public class LoginController : MonoBehaviour
             "Manage interview content and student evaluations.";
     }
 
+    private void OpenQuestionnaire(
+     S_Questionnaire questionnaire
+ )
+    {
+        levelsPage.style.display =
+            DisplayStyle.None;
+
+        questionnairePage.style.display =
+            DisplayStyle.Flex;
+
+        breadcrumbLabel.text =
+            $"Dashboard > {currentLevel.Nom} > {questionnaire.Titre}";
+
+        pageTitle.text =
+            questionnaire.Titre;
+
+        pageSubtitle.text =
+            "Manage questions for this questionnaire.";
+
+        LoadQuestions(
+            questionnaire.IdQuestionnaire
+        );
+    }
 
     private void LoadQuestionnaires(int idNiveau)
     {
@@ -160,6 +275,11 @@ public class LoginController : MonoBehaviour
             openButton.text =
                 "Open";
 
+            openButton.clicked += () =>
+            {
+                OpenQuestionnaire(questionnaire);
+            };
+
             Button editButton =
                 new Button();
 
@@ -193,6 +313,11 @@ public class LoginController : MonoBehaviour
 
         levelsPage.style.display =
             DisplayStyle.Flex;
+
+        currentLevel = level;
+
+        breadcrumbLabel.text =
+            $"Dashboard > {level.Nom}";
 
         pageTitle.text =
             level.Nom;
@@ -270,37 +395,10 @@ public class LoginController : MonoBehaviour
             openButton.text =
                 "Open Level";
 
-            openButton.clicked += () =>
-            {
-                openButton.clicked += () =>
+              openButton.clicked += () =>
                 {
                     OpenLevel(level);
                 };
-
-                Debug.Log(
-                    $"Ouverture du niveau : {level.Nom}"
-                );
-
-                QuestionnaireService questionnaireService =
-                    new QuestionnaireService();
-
-                var questionnairesDuNiveau =
-                    questionnaireService
-                        .GetQuestionnairesByLevel(
-                            level.IdNiveau
-                        );
-
-                Debug.Log(
-                    $"Questionnaires trouvés : {questionnairesDuNiveau.Count}"
-                );
-
-                foreach (var questionnaire in questionnairesDuNiveau)
-                {
-                    Debug.Log(
-                        questionnaire.Titre
-                    );
-                }
-            };
 
             openButton.AddToClassList(
                 "level-open-button"
