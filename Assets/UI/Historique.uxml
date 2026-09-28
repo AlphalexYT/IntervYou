@@ -1,0 +1,41 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="EntretienPro.uss" />
+    <ui:VisualElement class="racine">
+        <ui:VisualElement class="barre-laterale">
+            <ui:Label text="EntretienPro" class="logo" />
+            <ui:Label text="ESPACE ÉTUDIANT" style="color: rgb(138, 147, 168); font-size: 11px; margin-bottom: 10px;" />
+            <ui:Label text="Tableau de bord" name="MenuTableauBord" class="menu-item" />
+            <ui:Label text="Salle d'attente" name="MenuSalleAttente" class="menu-item" />
+            <ui:Label text="Historique" name="MenuHistorique" class="menu-item menu-item-actif" />
+        </ui:VisualElement>
+        <ui:ScrollView class="contenu">
+            <ui:Label text="Historique des tentatives" class="titre-page" />
+            <ui:Label text="Retrouve ici toutes tes entrevues passées et leurs résultats." class="carte-label" style="margin-bottom: 20px;" />
+
+            <ui:VisualElement class="ligne-entete">
+                <ui:Label text="DATE" class="cellule-entete" style="width: 20%;" />
+                <ui:Label text="QUESTIONNAIRE" class="cellule-entete" style="width: 35%;" />
+                <ui:Label text="NIVEAU" class="cellule-entete" style="width: 20%;" />
+                <ui:Label text="SCORE" class="cellule-entete" style="width: 25%;" />
+            </ui:VisualElement>
+            <ui:VisualElement class="ligne">
+                <ui:Label text="17 sept." class="cellule" style="width: 20%;" />
+                <ui:Label text="Entrevue Niveau 1" class="cellule" style="width: 35%;" />
+                <ui:Label text="Débutant" class="cellule" style="width: 20%;" />
+                <ui:Label text="82 %" class="cellule" style="width: 25%;" />
+            </ui:VisualElement>
+            <ui:VisualElement class="ligne">
+                <ui:Label text="12 sept." class="cellule" style="width: 20%;" />
+                <ui:Label text="Entrevue Niveau 1" class="cellule" style="width: 35%;" />
+                <ui:Label text="Débutant" class="cellule" style="width: 20%;" />
+                <ui:Label text="74 %" class="cellule" style="width: 25%;" />
+            </ui:VisualElement>
+            <ui:VisualElement class="ligne">
+                <ui:Label text="8 sept." class="cellule" style="width: 20%;" />
+                <ui:Label text="Entrevue Niveau 2" class="cellule" style="width: 35%;" />
+                <ui:Label text="Intermédiaire" class="cellule" style="width: 20%;" />
+                <ui:Label text="68 %" class="cellule" style="width: 25%;" />
+            </ui:VisualElement>
+        </ui:ScrollView>
+    </ui:VisualElement>
+</ui:UXML>
