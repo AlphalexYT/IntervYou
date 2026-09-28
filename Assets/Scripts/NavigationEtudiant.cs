@@ -4,9 +4,8 @@ using UnityEngine.SceneManagement;
 
 // Ce script gère toute la navigation du parcours étudiant :
 // - le retour à la scène d'accueil (Credits)
-// - la connexion
-// - la bascule entre le tableau de bord, la salle d'attente et l'historique
-//   via le menu de gauche.
+// - la connexion, branchée sur la vraie base de données (AuthService)
+// - la bascule entre le tableau de bord, la salle d'attente et l'historique.
 //
 // On glisse les 4 UIDocument dans les cases de l'inspecteur Unity.
 public class NavigationEtudiant : MonoBehaviour
@@ -16,8 +15,14 @@ public class NavigationEtudiant : MonoBehaviour
     public UIDocument ecranSalleAttente;
     public UIDocument ecranHistorique;
 
+    // Le service qui parle à la base de données
+    private AuthService authService;
+
     private void OnEnable()
     {
+        // On prépare le service de connexion à la base
+        authService = new AuthService();
+
         // --- Au démarrage : on montre seulement la connexion ---
         Afficher(ecranConnexion);
         Cacher(ecranTableauBord);
@@ -66,7 +71,7 @@ public class NavigationEtudiant : MonoBehaviour
         SceneManager.LoadScene("Credits");
     }
 
-    // --- Connexion ---
+    // --- Connexion (branchée sur la vraie base de données) ---
     private void Connexion()
     {
         var racine = ecranConnexion.rootVisualElement;
@@ -80,7 +85,12 @@ public class NavigationEtudiant : MonoBehaviour
             return;
         }
 
-        if (courriel == "etudiant@cegep.ca" && motDePasse == "1234")
+        // On demande à la base de données si ces identifiants existent.
+        // (Pour l'instant AuthService vérifie la table Enseignant ;
+        //  compte de test : parfait@test.com / 1234)
+        bool connexionReussie = authService.Authenticate(courriel, motDePasse);
+
+        if (connexionReussie)
         {
             messageErreur.text = "";
             AllerAuTableauBord();
