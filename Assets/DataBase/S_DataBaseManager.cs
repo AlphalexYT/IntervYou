@@ -1,6 +1,8 @@
-using UnityEngine;
 using Microsoft.Data.Sqlite;
 using System.IO;
+using Unity.VisualScripting;
+using UnityEditor.MemoryProfiler;
+using UnityEngine;
 
 public class DatabaseManager : MonoBehaviour
 {
@@ -60,6 +62,8 @@ public class DatabaseManager : MonoBehaviour
         CreateTableEvaluation(connection);
 
         SeedEnseignant(connection);
+        SeedNiveaux(connection);
+        SeedQuestionnaires(connection);
     }
     private void CreateTableEnseignant(SqliteConnection connection)
     {
@@ -162,14 +166,13 @@ public class DatabaseManager : MonoBehaviour
             idNiveau INTEGER PRIMARY KEY AUTOINCREMENT,
             nom TEXT NOT NULL,
             description TEXT,
-            ordre INTEGER NOT NULL,
+            ordre INTEGER NOT NULL
 
-            idActivite INTEGER NOT NULL,
-
-            FOREIGN KEY (idActivite)
-                REFERENCES Activite(idActivite)
+            
         );
         ";
+
+        
 
         using (var command = connection.CreateCommand())
         {
@@ -519,4 +522,90 @@ public class DatabaseManager : MonoBehaviour
             command.ExecuteNonQuery();
         }
     }
+    private void SeedNiveaux(SqliteConnection connection)
+    {
+        string sql = @"
+       INSERT OR IGNORE INTO Niveau
+       (
+        idNiveau,
+        nom,
+        description,
+        ordre
+       
+    )
+    VALUES
+    (1,'Level 1','Beginner',1),
+
+    (2,'Level 2','Intermediate',2),
+
+    (3,'Level 3','Advanced',3),
+
+    (4,'Level 4','Expert',4);
+    ";
+
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = sql;
+            command.ExecuteNonQuery();
+        }
+
+        Debug.Log("Niveaux créés");
+
+     
+    }
+
+    private void SeedQuestionnaires(
+     SqliteConnection connection)
+    {
+        string sql = @"
+    INSERT OR IGNORE INTO Questionnaire
+    (
+        idQuestionnaire,
+        titre,
+        description,
+        idNiveau
+    )
+    VALUES
+
+    (1,
+    'General Interview',
+    'Basic interview questions',
+    1),
+
+    (2,
+    'Communication Skills',
+    'Communication questions',
+    1),
+
+    (3,
+    'Technical Interview',
+    'Technical questions',
+    2),
+
+    (4,
+    'Problem Solving',
+    'Problem solving questions',
+    2),
+
+    (5,
+    'Leadership',
+    'Leadership interview',
+    3),
+
+    (6,
+    'Expert Assessment',
+    'Advanced interview',
+    4);
+    ";
+
+        using (var command =
+            connection.CreateCommand())
+        {
+            command.CommandText = sql;
+            command.ExecuteNonQuery();
+        }
+
+        Debug.Log("Questionnaires créés");
+    }
+
 }
