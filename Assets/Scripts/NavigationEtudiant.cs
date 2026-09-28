@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 
-// Ce script gère toute la navigation du parcours étudiant :
+// Ce script gï¿½re toute la navigation du parcours ï¿½tudiant :
 // - la connexion
 // - la bascule entre le tableau de bord, la salle d'attente et l'historique
 //   via le menu de gauche.
@@ -16,7 +16,7 @@ public class NavigationEtudiant : MonoBehaviour
 
     private void OnEnable()
     {
-        // --- Au démarrage : on montre seulement la connexion ---
+        // --- Au dï¿½marrage : on montre seulement la connexion ---
         Afficher(ecranConnexion);
         Cacher(ecranTableauBord);
         Cacher(ecranSalleAttente);
@@ -27,13 +27,13 @@ public class NavigationEtudiant : MonoBehaviour
         if (boutonConnexion != null)
             boutonConnexion.clicked += Connexion;
 
-        // --- Menus branchés sur chaque écran qui a une barre latérale ---
+        // --- Menus branchï¿½s sur chaque ï¿½cran qui a une barre latï¿½rale ---
         BrancherMenus(ecranTableauBord);
         BrancherMenus(ecranSalleAttente);
         BrancherMenus(ecranHistorique);
     }
 
-    // Attache les clics des 3 items de menu sur un écran donné.
+    // Attache les clics des 3 items de menu sur un ï¿½cran donnï¿½.
     private void BrancherMenus(UIDocument ecran)
     {
         var racine = ecran.rootVisualElement;
@@ -76,7 +76,7 @@ public class NavigationEtudiant : MonoBehaviour
         }
     }
 
-    // --- Navigation entre écrans ---
+    // --- Navigation entre ï¿½crans ---
     private void AllerAuTableauBord()
     {
         Cacher(ecranConnexion);
