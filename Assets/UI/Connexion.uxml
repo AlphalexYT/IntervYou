@@ -2,8 +2,9 @@
     <Style src="EntretienPro.uss" />
     <ui:VisualElement class="ecran-connexion">
         <ui:VisualElement class="carte-connexion">
+            <ui:Button text="Retour" name="BoutonRetour" class="bouton-secondaire" style="align-self: flex-start; margin-bottom: 12px;" />
             <ui:Label text="EntretienPro" class="logo-connexion" />
-            /<ui:Label text="Connexion étudiant" class="titre-connexion" />
+            <ui:Label text="Connexion étudiant" class="titre-connexion" />
             <ui:Label text="Courriel" class="etiquette-champ" />
             <ui:TextField name="ChampCourriel" class="champ" />
             <ui:Label text="Mot de passe" class="etiquette-champ" />

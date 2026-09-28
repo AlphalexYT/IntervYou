@@ -1,7 +1,9 @@
 using UnityEngine;
 using UnityEngine.UIElements;
+using UnityEngine.SceneManagement;
 
 // Ce script gère toute la navigation du parcours étudiant :
+// - le retour à la scène d'accueil (Credits)
 // - la connexion
 // - la bascule entre le tableau de bord, la salle d'attente et l'historique
 //   via le menu de gauche.
@@ -22,10 +24,17 @@ public class NavigationEtudiant : MonoBehaviour
         Cacher(ecranSalleAttente);
         Cacher(ecranHistorique);
 
+        var racineConnexion = ecranConnexion.rootVisualElement;
+
         // --- Bouton de connexion ---
-        Button boutonConnexion = ecranConnexion.rootVisualElement.Q<Button>("BoutonConnexion");
+        Button boutonConnexion = racineConnexion.Q<Button>("BoutonConnexion");
         if (boutonConnexion != null)
             boutonConnexion.clicked += Connexion;
+
+        // --- Bouton retour vers la scène d'accueil (Credits) ---
+        Button boutonRetour = racineConnexion.Q<Button>("BoutonRetour");
+        if (boutonRetour != null)
+            boutonRetour.clicked += RetourAccueil;
 
         // --- Menus branchés sur chaque écran qui a une barre latérale ---
         BrancherMenus(ecranTableauBord);
@@ -49,6 +58,12 @@ public class NavigationEtudiant : MonoBehaviour
         Label menuHistorique = racine.Q<Label>("MenuHistorique");
         if (menuHistorique != null)
             menuHistorique.RegisterCallback<ClickEvent>(evt => AllerALHistorique());
+    }
+
+    // --- Retour à la scène d'accueil ---
+    private void RetourAccueil()
+    {
+        SceneManager.LoadScene("Credits");
     }
 
     // --- Connexion ---
