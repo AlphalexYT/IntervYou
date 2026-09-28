@@ -1,0 +1,23 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <Style src="../USS/CreditsLayout.uss" />
+    <ui:VisualElement name="root" class="root">
+        <ui:VisualElement name="watermark" class="watermark" picking-mode="Ignore" />
+
+        <ui:VisualElement name="ecran-logo" class="ecran">
+            <ui:VisualElement class="card card-logo">
+                <ui:Image name="logo-image" class="logo-image" />
+                <ui:Label text="Interview Simulator" class="titre" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="ecran-choix" class="ecran" style="display: none;">
+            <ui:VisualElement class="card">
+                <ui:Image name="logo-small" class="logo-small" />
+                <ui:Label text="Interview Simulator" class="titre" />
+                <ui:Label text="Choisir la connexion" class="sous-titre" />
+                <ui:Button name="btn-etudiant" text="Étudiant" class="bouton bouton-primaire" />
+                <ui:Button name="btn-enseignant" text="Enseignant" class="bouton bouton-secondaire" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
