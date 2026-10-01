@@ -1,0 +1,20 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="EntretienPro.uss" />
+    <ui:VisualElement class="ecran-connexion">
+        <ui:VisualElement class="carte-connexion">
+            <ui:Label text="EntretienPro" class="logo-connexion" />
+            <ui:Label text="Créer un compte" class="titre-connexion" />
+            <ui:Label text="Prénom" class="etiquette-champ" />
+            <ui:TextField name="ChampPrenom" class="champ" />
+            <ui:Label text="Nom" class="etiquette-champ" />
+            <ui:TextField name="ChampNom" class="champ" />
+            <ui:Label text="Courriel" class="etiquette-champ" />
+            <ui:TextField name="ChampCourriel" class="champ" />
+            <ui:Label text="Mot de passe" class="etiquette-champ" />
+            <ui:TextField name="ChampMotDePasse" password="true" class="champ" />
+            <ui:Button text="Créer mon compte" name="BoutonCreer" class="bouton bouton-pleine-largeur" />
+            <ui:Label text="J'ai déjà un compte" name="LienConnexion" class="lien-connexion" style="margin-top: 12px;" />
+            <ui:Label text="" name="MessageErreur" class="message-erreur" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

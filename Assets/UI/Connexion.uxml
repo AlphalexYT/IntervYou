@@ -10,6 +10,7 @@
             <ui:Label text="Mot de passe" class="etiquette-champ" />
             <ui:TextField name="ChampMotDePasse" password="true" class="champ" />
             <ui:Button text="Se connecter" name="BoutonConnexion" class="bouton bouton-pleine-largeur" />
+            <ui:Label text="Créer un compte" name="LienInscription" class="lien-connexion" style="margin-top: 12px;" />
             <ui:Label text="" name="MessageErreur" class="message-erreur" />
         </ui:VisualElement>
     </ui:VisualElement>

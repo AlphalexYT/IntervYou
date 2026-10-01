@@ -2,29 +2,32 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEngine.SceneManagement;
 
-// G�re toute la navigation du parcours �tudiant.
-// On glisse les 5 UIDocument dans les cases de l'inspecteur Unity.
+// Gère toute la navigation du parcours étudiant.
+// On glisse les 6 UIDocument dans les cases de l'inspecteur Unity.
 public class NavigationEtudiant : MonoBehaviour
 {
     public UIDocument ecranConnexion;
+    public UIDocument ecranInscription;
     public UIDocument ecranTableauBord;
     public UIDocument ecranSalleAttente;
     public UIDocument ecranHistorique;
     public UIDocument ecranEntrevue;
 
-    private AuthService authService;
+    private EtudiantAuthService authEtudiant;
 
     private void OnEnable()
     {
-        authService = new AuthService();
+        authEtudiant = new EtudiantAuthService();
 
-        // Au d�marrage : seulement la connexion
+        // Au démarrage : seulement la connexion
         Afficher(ecranConnexion);
+        Cacher(ecranInscription);
         Cacher(ecranTableauBord);
         Cacher(ecranSalleAttente);
         Cacher(ecranHistorique);
         Cacher(ecranEntrevue);
 
+        // --- Écran de connexion ---
         var racineConnexion = ecranConnexion.rootVisualElement;
 
         Button boutonConnexion = racineConnexion.Q<Button>("BoutonConnexion");
@@ -35,6 +38,22 @@ public class NavigationEtudiant : MonoBehaviour
         if (boutonRetour != null)
             boutonRetour.clicked += RetourAccueil;
 
+        Label lienInscription = racineConnexion.Q<Label>("LienInscription");
+        if (lienInscription != null)
+            lienInscription.RegisterCallback<ClickEvent>(evt => AfficherInscription());
+
+        // --- Écran d'inscription ---
+        var racineInscription = ecranInscription.rootVisualElement;
+
+        Button boutonCreer = racineInscription.Q<Button>("BoutonCreer");
+        if (boutonCreer != null)
+            boutonCreer.clicked += Inscrire;
+
+        Label lienConnexion = racineInscription.Q<Label>("LienConnexion");
+        if (lienConnexion != null)
+            lienConnexion.RegisterCallback<ClickEvent>(evt => AfficherConnexion());
+
+        // --- Menus des écrans internes ---
         BrancherMenus(ecranTableauBord);
         BrancherMenus(ecranSalleAttente);
         BrancherMenus(ecranHistorique);
@@ -65,6 +84,32 @@ public class NavigationEtudiant : MonoBehaviour
         Label menuHistorique = racine.Q<Label>("MenuHistorique");
         if (menuHistorique != null)
             menuHistorique.RegisterCallback<ClickEvent>(evt => AllerALHistorique());
+
+        Label menuDeconnexion = racine.Q<Label>("MenuDeconnexion");
+        if (menuDeconnexion != null)
+            menuDeconnexion.RegisterCallback<ClickEvent>(evt => Deconnexion());
+    }
+
+    // --- Déconnexion : vide la session et revient à la connexion ---
+    private void Deconnexion()
+    {
+        SessionEtudiant.Fermer();
+
+        // On vide les champs de l'écran de connexion
+        var r = ecranConnexion.rootVisualElement;
+        TextField courriel = r.Q<TextField>("ChampCourriel");
+        if (courriel != null) courriel.value = "";
+        TextField motDePasse = r.Q<TextField>("ChampMotDePasse");
+        if (motDePasse != null) motDePasse.value = "";
+        Label messageErreur = r.Q<Label>("MessageErreur");
+        if (messageErreur != null) messageErreur.text = "";
+
+        Cacher(ecranInscription);
+        Cacher(ecranTableauBord);
+        Cacher(ecranSalleAttente);
+        Cacher(ecranHistorique);
+        Cacher(ecranEntrevue);
+        Afficher(ecranConnexion);
     }
 
     private void RetourAccueil()
@@ -72,6 +117,7 @@ public class NavigationEtudiant : MonoBehaviour
         SceneManager.LoadScene("Credits");
     }
 
+    // --- Connexion d'un étudiant existant ---
     private void Connexion()
     {
         var racine = ecranConnexion.rootVisualElement;
@@ -85,9 +131,7 @@ public class NavigationEtudiant : MonoBehaviour
             return;
         }
 
-        bool connexionReussie = authService.Authenticate(courriel, motDePasse);
-
-        if (connexionReussie)
+        if (authEtudiant.Connecter(courriel, motDePasse))
         {
             messageErreur.text = "";
             AllerAuTableauBord();
@@ -98,18 +142,70 @@ public class NavigationEtudiant : MonoBehaviour
         }
     }
 
-    private void AllerAuTableauBord()
+    // --- Création d'un nouveau compte étudiant ---
+    private void Inscrire()
+    {
+        var racine = ecranInscription.rootVisualElement;
+        string prenom = racine.Q<TextField>("ChampPrenom").value;
+        string nom = racine.Q<TextField>("ChampNom").value;
+        string courriel = racine.Q<TextField>("ChampCourriel").value;
+        string motDePasse = racine.Q<TextField>("ChampMotDePasse").value;
+        Label messageErreur = racine.Q<Label>("MessageErreur");
+
+        if (string.IsNullOrEmpty(prenom) || string.IsNullOrEmpty(nom)
+            || string.IsNullOrEmpty(courriel) || string.IsNullOrEmpty(motDePasse))
+        {
+            messageErreur.text = "Veuillez remplir tous les champs.";
+            return;
+        }
+
+        string erreur = authEtudiant.Inscrire(prenom, nom, courriel, motDePasse);
+        if (erreur == "")
+        {
+            messageErreur.text = "";
+            AllerAuTableauBord();   // compte créé -> on connecte direct
+        }
+        else
+        {
+            messageErreur.text = erreur;
+        }
+    }
+
+    private void AfficherInscription()
     {
         Cacher(ecranConnexion);
+        Afficher(ecranInscription);
+    }
+
+    private void AfficherConnexion()
+    {
+        Cacher(ecranInscription);
+        Afficher(ecranConnexion);
+    }
+
+    private void AllerAuTableauBord()
+    {
+        EntrevueController controller = ecranEntrevue.GetComponent<EntrevueController>();
+        if (controller != null)
+            controller.ArreterMinuteur();
+
+        Cacher(ecranConnexion);
+        Cacher(ecranInscription);
         Afficher(ecranTableauBord);
         Cacher(ecranSalleAttente);
         Cacher(ecranHistorique);
         Cacher(ecranEntrevue);
+
+        // Met à jour le tableau de bord avec l'étudiant connecté
+        TableauBordController tb = ecranTableauBord.GetComponent<TableauBordController>();
+        if (tb != null)
+            tb.Rafraichir();
     }
 
     private void AllerALaSalleAttente()
     {
         Cacher(ecranConnexion);
+        Cacher(ecranInscription);
         Cacher(ecranTableauBord);
         Afficher(ecranSalleAttente);
         Cacher(ecranHistorique);
@@ -119,6 +215,7 @@ public class NavigationEtudiant : MonoBehaviour
     private void AllerALHistorique()
     {
         Cacher(ecranConnexion);
+        Cacher(ecranInscription);
         Cacher(ecranTableauBord);
         Cacher(ecranSalleAttente);
         Afficher(ecranHistorique);
@@ -128,15 +225,19 @@ public class NavigationEtudiant : MonoBehaviour
     private void AllerALEntrevue()
     {
         Cacher(ecranConnexion);
+        Cacher(ecranInscription);
         Cacher(ecranTableauBord);
         Cacher(ecranSalleAttente);
         Cacher(ecranHistorique);
         Afficher(ecranEntrevue);
 
-        // On d�marre le d�roulement des questions
         EntrevueController controller = ecranEntrevue.GetComponent<EntrevueController>();
         if (controller != null)
             controller.Demarrer();
+
+        IntegrationScene3D scene3D = ecranEntrevue.GetComponent<IntegrationScene3D>();
+        if (scene3D != null)
+            scene3D.Demarrer();
     }
 
     private void Afficher(UIDocument ecran)

@@ -7,20 +7,22 @@
             <ui:Label text="Tableau de bord" name="MenuTableauBord" class="menu-item menu-item-actif" />
             <ui:Label text="Salle d'attente" name="MenuSalleAttente" class="menu-item" />
             <ui:Label text="Historique" name="MenuHistorique" class="menu-item" />
+            <ui:VisualElement style="flex-grow: 1;" />
+            <ui:Label text="Se déconnecter" name="MenuDeconnexion" class="menu-item" style="color: rgb(239, 107, 107);" />
         </ui:VisualElement>
         <ui:ScrollView class="contenu">
-            <ui:Label text="Bonjour, Samuel" class="titre-page" />
+            <ui:Label text="Bonjour," name="TitreBonjour" class="titre-page" />
             <ui:VisualElement class="rangee-stats">
                 <ui:VisualElement class="carte-stat">
-                    <ui:Label text="4" class="carte-chiffre" />
+                    <ui:Label text="0" name="StatEntrevues" class="carte-chiffre" />
                     <ui:Label text="Entrevues complétées" class="carte-label" />
                 </ui:VisualElement>
                 <ui:VisualElement class="carte-stat">
-                    <ui:Label text="82 %" class="carte-chiffre" />
+                    <ui:Label text="—" name="StatScore" class="carte-chiffre" />
                     <ui:Label text="Meilleur score" class="carte-label" />
                 </ui:VisualElement>
                 <ui:VisualElement class="carte-stat">
-                    <ui:Label text="Niveau 1" class="carte-chiffre" />
+                    <ui:Label text="Niveau 1" name="StatNiveau" class="carte-chiffre" />
                     <ui:Label text="Niveau actuel" class="carte-label" />
                 </ui:VisualElement>
             </ui:VisualElement>
@@ -31,18 +33,7 @@
                 <ui:Label text="STATUT" class="cellule-entete" style="width: 20%;" />
                 <ui:Label text="" class="cellule-entete" style="width: 15%;" />
             </ui:VisualElement>
-            <ui:VisualElement class="ligne">
-                <ui:Label text="Entrevue Niveau 1" class="cellule" style="width: 45%;" />
-                <ui:Label text="Débutant" class="cellule" style="width: 20%;" />
-                <ui:Label text="À faire" class="badge-a-evaluer" style="width: 20%;" />
-                <ui:Button text="Commencer" name="BoutonCommencer1" class="bouton" style="width: 15%;" />
-            </ui:VisualElement>
-            <ui:VisualElement class="ligne">
-                <ui:Label text="Entrevue Niveau 2" class="cellule" style="width: 45%;" />
-                <ui:Label text="Intermédiaire" class="cellule" style="width: 20%;" />
-                <ui:Label text="Complété" class="badge-evalue" style="width: 20%;" />
-                <ui:Button text="Revoir" name="BoutonRevoir2" class="bouton-secondaire" style="width: 15%;" />
-            </ui:VisualElement>
+            <ui:VisualElement name="ListePratiques" />
         </ui:ScrollView>
     </ui:VisualElement>
 </ui:UXML>
