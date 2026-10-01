@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEngine.SceneManagement;
 
-// Gère toute la navigation du parcours étudiant.
+// Gï¿½re toute la navigation du parcours ï¿½tudiant.
 // On glisse les 5 UIDocument dans les cases de l'inspecteur Unity.
 public class NavigationEtudiant : MonoBehaviour
 {
@@ -18,7 +18,7 @@ public class NavigationEtudiant : MonoBehaviour
     {
         authService = new AuthService();
 
-        // Au démarrage : seulement la connexion
+        // Au dï¿½marrage : seulement la connexion
         Afficher(ecranConnexion);
         Cacher(ecranTableauBord);
         Cacher(ecranSalleAttente);
@@ -99,13 +99,17 @@ public class NavigationEtudiant : MonoBehaviour
     }
 
     private void AllerAuTableauBord()
-    {
-        Cacher(ecranConnexion);
-        Afficher(ecranTableauBord);
-        Cacher(ecranSalleAttente);
-        Cacher(ecranHistorique);
-        Cacher(ecranEntrevue);
-    }
+{
+    EntrevueController controller = ecranEntrevue.GetComponent<EntrevueController>();
+    if (controller != null)
+        controller.ArreterMinuteur();
+
+    Cacher(ecranConnexion);
+    Afficher(ecranTableauBord);
+    Cacher(ecranSalleAttente);
+    Cacher(ecranHistorique);
+    Cacher(ecranEntrevue);
+}
 
     private void AllerALaSalleAttente()
     {
@@ -126,18 +130,21 @@ public class NavigationEtudiant : MonoBehaviour
     }
 
     private void AllerALEntrevue()
-    {
-        Cacher(ecranConnexion);
-        Cacher(ecranTableauBord);
-        Cacher(ecranSalleAttente);
-        Cacher(ecranHistorique);
-        Afficher(ecranEntrevue);
+{
+    Cacher(ecranConnexion);
+    Cacher(ecranTableauBord);
+    Cacher(ecranSalleAttente);
+    Cacher(ecranHistorique);
+    Afficher(ecranEntrevue);
 
-        // On démarre le déroulement des questions
-        EntrevueController controller = ecranEntrevue.GetComponent<EntrevueController>();
-        if (controller != null)
-            controller.Demarrer();
-    }
+    EntrevueController controller = ecranEntrevue.GetComponent<EntrevueController>();
+    if (controller != null)
+        controller.Demarrer();
+
+    IntegrationScene3D scene3D = ecranEntrevue.GetComponent<IntegrationScene3D>();
+    if (scene3D != null)
+        scene3D.Demarrer();
+}
 
     private void Afficher(UIDocument ecran)
     {
