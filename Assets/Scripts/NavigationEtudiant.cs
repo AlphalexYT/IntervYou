@@ -1,10 +1,11 @@
 using UnityEngine;
 using UnityEngine.UIElements;
+using UnityEngine.SceneManagement;
 
-// Ce script gï¿½re toute la navigation du parcours ï¿½tudiant :
-// - la connexion
-// - la bascule entre le tableau de bord, la salle d'attente et l'historique
-//   via le menu de gauche.
+// Ce script gère toute la navigation du parcours étudiant :
+// - le retour à la scène d'accueil (Credits)
+// - la connexion, branchée sur la vraie base de données (AuthService)
+// - la bascule entre le tableau de bord, la salle d'attente et l'historique.
 //
 // On glisse les 4 UIDocument dans les cases de l'inspecteur Unity.
 public class NavigationEtudiant : MonoBehaviour
@@ -14,26 +15,39 @@ public class NavigationEtudiant : MonoBehaviour
     public UIDocument ecranSalleAttente;
     public UIDocument ecranHistorique;
 
+    // Le service qui parle à la base de données
+    private AuthService authService;
+
     private void OnEnable()
     {
-        // --- Au dï¿½marrage : on montre seulement la connexion ---
+        // On prépare le service de connexion à la base
+        authService = new AuthService();
+
+        // --- Au démarrage : on montre seulement la connexion ---
         Afficher(ecranConnexion);
         Cacher(ecranTableauBord);
         Cacher(ecranSalleAttente);
         Cacher(ecranHistorique);
 
+        var racineConnexion = ecranConnexion.rootVisualElement;
+
         // --- Bouton de connexion ---
-        Button boutonConnexion = ecranConnexion.rootVisualElement.Q<Button>("BoutonConnexion");
+        Button boutonConnexion = racineConnexion.Q<Button>("BoutonConnexion");
         if (boutonConnexion != null)
             boutonConnexion.clicked += Connexion;
 
-        // --- Menus branchï¿½s sur chaque ï¿½cran qui a une barre latï¿½rale ---
+        // --- Bouton retour vers la scène d'accueil (Credits) ---
+        Button boutonRetour = racineConnexion.Q<Button>("BoutonRetour");
+        if (boutonRetour != null)
+            boutonRetour.clicked += RetourAccueil;
+
+        // --- Menus branchés sur chaque écran qui a une barre latérale ---
         BrancherMenus(ecranTableauBord);
         BrancherMenus(ecranSalleAttente);
         BrancherMenus(ecranHistorique);
     }
 
-    // Attache les clics des 3 items de menu sur un ï¿½cran donnï¿½.
+    // Attache les clics des 3 items de menu sur un écran donné.
     private void BrancherMenus(UIDocument ecran)
     {
         var racine = ecran.rootVisualElement;
@@ -51,7 +65,13 @@ public class NavigationEtudiant : MonoBehaviour
             menuHistorique.RegisterCallback<ClickEvent>(evt => AllerALHistorique());
     }
 
-    // --- Connexion ---
+    // --- Retour à la scène d'accueil ---
+    private void RetourAccueil()
+    {
+        SceneManager.LoadScene("Credits");
+    }
+
+    // --- Connexion (branchée sur la vraie base de données) ---
     private void Connexion()
     {
         var racine = ecranConnexion.rootVisualElement;
@@ -65,7 +85,12 @@ public class NavigationEtudiant : MonoBehaviour
             return;
         }
 
-        if (courriel == "etudiant@cegep.ca" && motDePasse == "1234")
+        // On demande à la base de données si ces identifiants existent.
+        // (Pour l'instant AuthService vérifie la table Enseignant ;
+        //  compte de test : parfait@test.com / 1234)
+        bool connexionReussie = authService.Authenticate(courriel, motDePasse);
+
+        if (connexionReussie)
         {
             messageErreur.text = "";
             AllerAuTableauBord();
@@ -76,7 +101,7 @@ public class NavigationEtudiant : MonoBehaviour
         }
     }
 
-    // --- Navigation entre ï¿½crans ---
+    // --- Navigation entre écrans ---
     private void AllerAuTableauBord()
     {
         Cacher(ecranConnexion);
