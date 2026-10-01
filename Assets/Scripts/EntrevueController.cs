@@ -4,9 +4,6 @@ using UnityEngine.UIElements;
 // Gère l'ENVIRONNEMENT de l'entrevue (la partie de Salim) :
 // - affiche la vraie webcam de l'étudiant
 // - fait réagir le niveau micro au vrai volume du son
-//
-// Le rendu 3D du jeu (dans Viewport3D) et les questions jouées pendant la
-// vidéo sont gérés séparément par le coéquipier.
 // À attacher à l'objet EcranEntrevue.
 public class EntrevueController : MonoBehaviour
 {
@@ -26,7 +23,6 @@ public class EntrevueController : MonoBehaviour
     {
         racine = GetComponent<UIDocument>().rootVisualElement;
 
-        // On récupère les 5 barres du micro
         barresMicro = new VisualElement[5];
         for (int i = 0; i < 5; i++)
             barresMicro[i] = racine.Q<VisualElement>("Barre" + (i + 1));
@@ -45,12 +41,19 @@ public class EntrevueController : MonoBehaviour
         Label texte = racine.Q<Label>("WebcamTexte");
 
         if (WebCamTexture.devices.Length == 0)
-            return; // aucune caméra : on laisse le texte "caméra non détectée"
+            return; // aucune caméra
 
-        webcam = new WebCamTexture();
-        webcam.Play();
+        // On ne crée la webcam qu'UNE SEULE fois, puis on la réutilise.
+        // (Recréer une webcam alors que l'ancienne tourne encore fait planter
+        //  l'affichage, car une seule peut utiliser la caméra à la fois.)
+        if (webcam == null)
+        {
+            webcam = new WebCamTexture();
+            webcamRT = new RenderTexture(320, 240, 0);
+        }
 
-        webcamRT = new RenderTexture(320, 240, 0);
+        if (!webcam.isPlaying)
+            webcam.Play();
 
         if (zoneWebcam != null)
             zoneWebcam.style.backgroundImage = Background.FromRenderTexture(webcamRT);
@@ -63,6 +66,10 @@ public class EntrevueController : MonoBehaviour
     {
         if (Microphone.devices.Length == 0)
             return; // aucun micro
+
+        // Si le micro enregistre déjà, on ne le redémarre pas.
+        if (micDevice != null && Microphone.IsRecording(micDevice))
+            return;
 
         micDevice = Microphone.devices[0];
         micClip = Microphone.Start(micDevice, true, 1, 44100);
@@ -90,7 +97,6 @@ public class EntrevueController : MonoBehaviour
         }
     }
 
-    // Calcule le volume actuel du micro (0 = silence, ~1 = fort)
     private float VolumeMicro()
     {
         int position = Microphone.GetPosition(micDevice) - 128;
@@ -103,7 +109,7 @@ public class EntrevueController : MonoBehaviour
         foreach (float e in echantillons)
             somme += e * e;
 
-        return Mathf.Sqrt(somme / echantillons.Length) * 10f; // amplifié
+        return Mathf.Sqrt(somme / echantillons.Length) * 10f;
     }
 
     private void OnDisable()
