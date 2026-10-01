@@ -10390,6 +10390,46 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: -9117174589050864981, guid: 4a9f8b70f1ada6b4096dfa0bd6ee918d, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.0000010397638
+      objectReference: {fileID: 0}
+    - target: {fileID: -9117174589050864981, guid: 4a9f8b70f1ada6b4096dfa0bd6ee918d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.14636578
+      objectReference: {fileID: 0}
+    - target: {fileID: -9117174589050864981, guid: 4a9f8b70f1ada6b4096dfa0bd6ee918d, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.0000014488814
+      objectReference: {fileID: 0}
+    - target: {fileID: -9117174589050864981, guid: 4a9f8b70f1ada6b4096dfa0bd6ee918d, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.9844125
+      objectReference: {fileID: 0}
+    - target: {fileID: -9117174589050864981, guid: 4a9f8b70f1ada6b4096dfa0bd6ee918d, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.05616
+      objectReference: {fileID: 0}
+    - target: {fileID: -9117174589050864981, guid: 4a9f8b70f1ada6b4096dfa0bd6ee918d, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.1663971
+      objectReference: {fileID: 0}
+    - target: {fileID: -9117174589050864981, guid: 4a9f8b70f1ada6b4096dfa0bd6ee918d, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.009492831
+      objectReference: {fileID: 0}
+    - target: {fileID: -9117174589050864981, guid: 4a9f8b70f1ada6b4096dfa0bd6ee918d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 6.166
+      objectReference: {fileID: 0}
+    - target: {fileID: -9117174589050864981, guid: 4a9f8b70f1ada6b4096dfa0bd6ee918d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 19.304
+      objectReference: {fileID: 0}
+    - target: {fileID: -9117174589050864981, guid: 4a9f8b70f1ada6b4096dfa0bd6ee918d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 2.155
+      objectReference: {fileID: 0}
     - target: {fileID: -9086275349830653189, guid: 4a9f8b70f1ada6b4096dfa0bd6ee918d, type: 3}
       propertyPath: m_Name
       value: mixamorig11:LeftHandRing4
@@ -11719,6 +11759,7 @@ MonoBehaviour:
   ecranTableauBord: {fileID: 0}
   ecranSalleAttente: {fileID: 0}
   ecranHistorique: {fileID: 0}
+  ecranEntrevue: {fileID: 0}
 --- !u!114 &1887629643
 MonoBehaviour:
   m_ObjectHideFlags: 0
