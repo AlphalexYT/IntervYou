@@ -749,6 +749,7 @@ GameObject:
   - component: {fileID: 1621623982}
   - component: {fileID: 1621623981}
   - component: {fileID: 1621623983}
+  - component: {fileID: 1621623984}
   m_Layer: 5
   m_Name: EcranEntrevue
   m_TagString: Untagged
@@ -806,6 +807,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a3ac012d260cc744eb91ea2a8d2c315c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EntrevueController
+--- !u!114 &1621623984
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1621623980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5078d72d2ef3c384caa7dea3bc02d52a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IntegrationScene3D
+  nomScenePrototype: Prototype
+  nomCameraDepart: Cam_Start
+  nomCameraEntrevue: Cam_Interview
+  dureeCamStart: 6
+  renderTexture: {fileID: 8400000, guid: 5bc98b29c1dc09949bd2dfe9c56b8c8d, type: 2}
 --- !u!1 &1826727657
 GameObject:
   m_ObjectHideFlags: 0
