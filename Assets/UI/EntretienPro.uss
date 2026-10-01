@@ -1,18 +1,6 @@
 /* ===========================================================
    EntretienPro — Feuille de style (USS)
-   Couleurs reprises de la maquette du prototype.
    =========================================================== */
-
-/* --- Couleurs de base (pour référence) ---
-   Bleu marine (barre latérale) : #1E2A4A
-   Bleu accent (boutons, liens) : #3B6FB0
-   Fond général clair            : #F4F6F9
-   Blanc (cartes)                : #FFFFFF
-   Texte foncé                   : #1E2A4A
-   Texte gris                    : #6B7280
-   Vert (statut évalué)          : #E3F2E1 / texte #2E7D32
-   Beige (statut à évaluer)      : #FDF2DD / texte #B26A00
-*/
 
 /* --- Structure générale --- */
 .racine {
@@ -27,18 +15,13 @@
     background-color: #1E2A4A;
     padding: 20px;
 }
-
 .logo {
     font-size: 22px;
     -unity-font-style: bold;
     color: #FFFFFF;
     margin-bottom: 30px;
 }
-
-.logo-accent {
-    color: #3B6FB0;
-}
-
+.logo-accent { color: #3B6FB0; }
 .menu-item {
     color: #C7D0E0;
     font-size: 15px;
@@ -46,7 +29,6 @@
     margin-bottom: 4px;
     border-radius: 6px;
 }
-
 .menu-item-actif {
     background-color: #FFFFFF;
     color: #1E2A4A;
@@ -58,7 +40,6 @@
     flex-grow: 1;
     padding: 24px 32px;
 }
-
 .titre-page {
     font-size: 24px;
     -unity-font-style: bold;
@@ -66,12 +47,8 @@
     margin-bottom: 20px;
 }
 
-/* --- Cartes de statistiques (en haut) --- */
-.rangee-stats {
-    flex-direction: row;
-    margin-bottom: 24px;
-}
-
+/* --- Cartes de statistiques --- */
+.rangee-stats { flex-direction: row; margin-bottom: 24px; }
 .carte-stat {
     flex-grow: 1;
     background-color: #FFFFFF;
@@ -81,18 +58,8 @@
     border-width: 1px;
     border-color: #E5E9F0;
 }
-
-.carte-chiffre {
-    font-size: 30px;
-    -unity-font-style: bold;
-    color: #1E2A4A;
-}
-
-.carte-label {
-    font-size: 13px;
-    color: #6B7280;
-    margin-top: 4px;
-}
+.carte-chiffre { font-size: 30px; -unity-font-style: bold; color: #1E2A4A; }
+.carte-label { font-size: 13px; color: #6B7280; margin-top: 4px; }
 
 /* --- Sections et tableaux --- */
 .titre-section {
@@ -102,14 +69,12 @@
     margin-top: 10px;
     margin-bottom: 12px;
 }
-
 .ligne-entete {
     flex-direction: row;
     padding-bottom: 8px;
     border-bottom-width: 1px;
     border-bottom-color: #E5E9F0;
 }
-
 .ligne {
     flex-direction: row;
     padding-top: 12px;
@@ -118,17 +83,8 @@
     border-bottom-color: #EEF1F6;
     align-items: center;
 }
-
-.cellule-entete {
-    font-size: 12px;
-    color: #6B7280;
-    -unity-font-style: bold;
-}
-
-.cellule {
-    font-size: 14px;
-    color: #1E2A4A;
-}
+.cellule-entete { font-size: 12px; color: #6B7280; -unity-font-style: bold; }
+.cellule { font-size: 14px; color: #1E2A4A; }
 
 /* --- Boutons --- */
 .bouton {
@@ -139,11 +95,7 @@
     border-radius: 6px;
     border-width: 0;
 }
-
-.bouton:hover {
-    background-color: #315C93;
-}
-
+.bouton:hover { background-color: #315C93; }
 .bouton-secondaire {
     background-color: #FFFFFF;
     color: #1E2A4A;
@@ -154,77 +106,199 @@
     font-size: 13px;
 }
 
-/* --- Champs de saisie (écran de connexion) --- */
-.champ {
-    margin-bottom: 14px;
-    height: 36px;
-    border-radius: 6px;
-}
-
-.message-erreur {
-    color: #C0392B;
-    font-size: 13px;
-    margin-top: 6px;
-}
+/* --- Champs de saisie --- */
+.champ { margin-bottom: 14px; height: 36px; border-radius: 6px; }
+.message-erreur { color: #C0392B; font-size: 13px; margin-top: 6px; }
 
 /* --- Badges de statut --- */
 .badge-a-evaluer {
-    background-color: #FDF2DD;
-    color: #B26A00;
-    padding: 4px 10px;
-    border-radius: 10px;
-    font-size: 12px;
+    background-color: #FDF2DD; color: #B26A00;
+    padding: 4px 10px; border-radius: 10px; font-size: 12px;
 }
-
 .badge-evalue {
-    background-color: #E3F2E1;
-    color: #2E7D32;
-    padding: 4px 10px;
-    border-radius: 10px;
-    font-size: 12px;
+    background-color: #E3F2E1; color: #2E7D32;
+    padding: 4px 10px; border-radius: 10px; font-size: 12px;
 }
 
 /* --- Écran de connexion --- */
 .ecran-connexion {
+    flex-grow: 1; background-color: #F4F6F9;
+    align-items: center; justify-content: center;
+}
+.carte-connexion {
+    width: 360px; background-color: #FFFFFF; border-radius: 12px;
+    padding: 32px; border-width: 1px; border-color: #E5E9F0;
+}
+.logo-connexion {
+    font-size: 24px; -unity-font-style: bold; color: #3B6FB0;
+    -unity-text-align: middle-center; margin-bottom: 6px;
+}
+.titre-connexion {
+    font-size: 16px; color: #1E2A4A;
+    -unity-text-align: middle-center; margin-bottom: 24px;
+}
+.etiquette-champ { font-size: 13px; color: #6B7280; margin-bottom: 4px; }
+.bouton-pleine-largeur {
+    width: 100%; margin-top: 12px; height: 40px;
+    -unity-text-align: middle-center;
+}
+
+/* ===========================================================
+   SIMULATION D'ENTREVUE
+   =========================================================== */
+.entrevue-racine {
     flex-grow: 1;
     background-color: #F4F6F9;
+    flex-direction: column;
+}
+
+/* Barre du haut */
+.entrevue-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #FFFFFF;
+    padding: 16px 28px;
+    border-bottom-width: 1px;
+    border-bottom-color: #E5E9F0;
+}
+.entrevue-titre {
+    font-size: 20px;
+    -unity-font-style: bold;
+    color: #1E2A4A;
+}
+
+/* Corps : scène à gauche + panneaux à droite */
+.entrevue-corps {
+    flex-direction: row;
+    flex-grow: 1;
+    padding: 24px;
+}
+
+/* La grande zone de la scène (gauche) */
+.entrevue-scene {
+    flex-grow: 1;
+    background-color: #2E4D7B;
+    border-radius: 14px;
+    margin-right: 20px;
+    flex-direction: column;
+    overflow: hidden;
+}
+.scene-haut {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 14px;
+}
+.pastille {
+    background-color: #1E3A63;
+    color: #DCE6F5;
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 14px;
+}
+
+/* Le cadran central : c'est ICI que le rendu 3D sera affiché */
+.viewport {
+    flex-grow: 1;
     align-items: center;
     justify-content: center;
 }
+.rangee-interviewers {
+    flex-direction: row;
+    align-items: center;
+}
+.interviewer {
+    width: 90px;
+    height: 90px;
+    border-radius: 45px;
+    background-color: rgba(255, 255, 255, 0.10);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.25);
+    align-items: center;
+    justify-content: center;
+    margin: 0 18px;
+}
+.interviewer-actif {
+    width: 110px;
+    height: 110px;
+    border-radius: 55px;
+    border-color: rgba(255, 255, 255, 0.70);
+    border-width: 2px;
+}
+.interviewer-nom {
+    color: #C7D6EC;
+    font-size: 12px;
+    -unity-text-align: middle-center;
+    margin-top: 6px;
+}
+.badge-orange {
+    background-color: #D98A2B;
+    color: #FFFFFF;
+    font-size: 11px;
+    -unity-font-style: bold;
+    padding: 4px 10px;
+    border-radius: 6px;
+    -unity-text-align: middle-center;
+    margin-top: 6px;
+}
 
-.carte-connexion {
-    width: 360px;
+/* Bas de la scène : la question */
+.scene-bas {
+    background-color: #1E3A63;
+    padding: 16px;
+}
+.question-texte {
+    color: #FFFFFF;
+    font-size: 16px;
+    margin-top: 6px;
+}
+
+/* Panneaux de droite */
+.sidebar-droite {
+    width: 300px;
+    flex-direction: column;
+}
+.panneau {
     background-color: #FFFFFF;
     border-radius: 12px;
-    padding: 32px;
     border-width: 1px;
     border-color: #E5E9F0;
+    padding: 16px;
+    margin-bottom: 16px;
 }
-
-.logo-connexion {
-    font-size: 24px;
+.panneau-titre {
+    font-size: 14px;
     -unity-font-style: bold;
-    color: #3B6FB0;
-    -unity-text-align: middle-center;
-    margin-bottom: 6px;
-}
-
-.titre-connexion {
-    font-size: 16px;
     color: #1E2A4A;
-    -unity-text-align: middle-center;
-    margin-bottom: 24px;
+    margin-bottom: 10px;
+}
+.webcam {
+    background-color: #0E1A2E;
+    height: 150px;
+    border-radius: 8px;
+    align-items: center;
+    justify-content: center;
+}
+.webcam-texte { color: #6B87A8; font-size: 12px; }
+
+/* Barre de progression */
+.barre-track {
+    height: 8px;
+    background-color: #E5E9F0;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    overflow: hidden;
+}
+.barre-fill {
+    height: 8px;
+    width: 60%;
+    background-color: #3B6FB0;
+    border-radius: 4px;
 }
 
-.etiquette-champ {
-    font-size: 13px;
-    color: #6B7280;
-    margin-bottom: 4px;
-}
-
-.bouton-pleine-largeur {
-    width: 100%;
-    margin-top: 12px;
-    height: 40px;
+/* Texte provisoire du cadran 3D (le coéquipier le retire quand son rendu est là) */
+.viewport-attente {
+    color: rgba(255, 255, 255, 0.35);
+    font-size: 14px;
     -unity-text-align: middle-center;
 }

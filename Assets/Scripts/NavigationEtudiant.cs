@@ -2,52 +2,54 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEngine.SceneManagement;
 
-// Ce script gère toute la navigation du parcours étudiant :
-// - le retour à la scène d'accueil (Credits)
-// - la connexion, branchée sur la vraie base de données (AuthService)
-// - la bascule entre le tableau de bord, la salle d'attente et l'historique.
-//
-// On glisse les 4 UIDocument dans les cases de l'inspecteur Unity.
+// Gère toute la navigation du parcours étudiant.
+// On glisse les 5 UIDocument dans les cases de l'inspecteur Unity.
 public class NavigationEtudiant : MonoBehaviour
 {
     public UIDocument ecranConnexion;
     public UIDocument ecranTableauBord;
     public UIDocument ecranSalleAttente;
     public UIDocument ecranHistorique;
+    public UIDocument ecranEntrevue;
 
-    // Le service qui parle à la base de données
     private AuthService authService;
 
     private void OnEnable()
     {
-        // On prépare le service de connexion à la base
         authService = new AuthService();
 
-        // --- Au démarrage : on montre seulement la connexion ---
+        // Au démarrage : seulement la connexion
         Afficher(ecranConnexion);
         Cacher(ecranTableauBord);
         Cacher(ecranSalleAttente);
         Cacher(ecranHistorique);
+        Cacher(ecranEntrevue);
 
         var racineConnexion = ecranConnexion.rootVisualElement;
 
-        // --- Bouton de connexion ---
         Button boutonConnexion = racineConnexion.Q<Button>("BoutonConnexion");
         if (boutonConnexion != null)
             boutonConnexion.clicked += Connexion;
 
-        // --- Bouton retour vers la scène d'accueil (Credits) ---
         Button boutonRetour = racineConnexion.Q<Button>("BoutonRetour");
         if (boutonRetour != null)
             boutonRetour.clicked += RetourAccueil;
 
-        // --- Menus branchés sur chaque écran qui a une barre latérale ---
         BrancherMenus(ecranTableauBord);
         BrancherMenus(ecranSalleAttente);
         BrancherMenus(ecranHistorique);
+
+        // Bouton "Commencer l'entrevue" (dans la salle d'attente)
+        Button boutonCommencer = ecranSalleAttente.rootVisualElement.Q<Button>("BoutonCommencerEntrevue");
+        if (boutonCommencer != null)
+            boutonCommencer.clicked += AllerALEntrevue;
+
+        // Bouton "Quitter" (dans l'entrevue)
+        Button boutonQuitter = ecranEntrevue.rootVisualElement.Q<Button>("BoutonQuitter");
+        if (boutonQuitter != null)
+            boutonQuitter.clicked += AllerAuTableauBord;
     }
 
-    // Attache les clics des 3 items de menu sur un écran donné.
     private void BrancherMenus(UIDocument ecran)
     {
         var racine = ecran.rootVisualElement;
@@ -65,13 +67,11 @@ public class NavigationEtudiant : MonoBehaviour
             menuHistorique.RegisterCallback<ClickEvent>(evt => AllerALHistorique());
     }
 
-    // --- Retour à la scène d'accueil ---
     private void RetourAccueil()
     {
         SceneManager.LoadScene("Credits");
     }
 
-    // --- Connexion (branchée sur la vraie base de données) ---
     private void Connexion()
     {
         var racine = ecranConnexion.rootVisualElement;
@@ -85,9 +85,6 @@ public class NavigationEtudiant : MonoBehaviour
             return;
         }
 
-        // On demande à la base de données si ces identifiants existent.
-        // (Pour l'instant AuthService vérifie la table Enseignant ;
-        //  compte de test : parfait@test.com / 1234)
         bool connexionReussie = authService.Authenticate(courriel, motDePasse);
 
         if (connexionReussie)
@@ -101,13 +98,13 @@ public class NavigationEtudiant : MonoBehaviour
         }
     }
 
-    // --- Navigation entre écrans ---
     private void AllerAuTableauBord()
     {
         Cacher(ecranConnexion);
         Afficher(ecranTableauBord);
         Cacher(ecranSalleAttente);
         Cacher(ecranHistorique);
+        Cacher(ecranEntrevue);
     }
 
     private void AllerALaSalleAttente()
@@ -116,6 +113,7 @@ public class NavigationEtudiant : MonoBehaviour
         Cacher(ecranTableauBord);
         Afficher(ecranSalleAttente);
         Cacher(ecranHistorique);
+        Cacher(ecranEntrevue);
     }
 
     private void AllerALHistorique()
@@ -124,9 +122,23 @@ public class NavigationEtudiant : MonoBehaviour
         Cacher(ecranTableauBord);
         Cacher(ecranSalleAttente);
         Afficher(ecranHistorique);
+        Cacher(ecranEntrevue);
     }
 
-    // --- Utilitaires montrer / cacher ---
+    private void AllerALEntrevue()
+    {
+        Cacher(ecranConnexion);
+        Cacher(ecranTableauBord);
+        Cacher(ecranSalleAttente);
+        Cacher(ecranHistorique);
+        Afficher(ecranEntrevue);
+
+        // On démarre le déroulement des questions
+        EntrevueController controller = ecranEntrevue.GetComponent<EntrevueController>();
+        if (controller != null)
+            controller.Demarrer();
+    }
+
     private void Afficher(UIDocument ecran)
     {
         ecran.rootVisualElement.style.display = DisplayStyle.Flex;

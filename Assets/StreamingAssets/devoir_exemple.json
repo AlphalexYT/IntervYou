@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "niveau": {
+    "nom": "Level 1",
+    "ordre": 1
+  },
+  "questionnaire": {
+    "titre": "General Interview",
+    "description": "Questions d'entrevue de base"
+  },
+  "glossaire": [
+    { "mot": "interview",  "definition": "entrevue" },
+    { "mot": "strength",   "definition": "force" },
+    { "mot": "weakness",   "definition": "faiblesse" },
+    { "mot": "resume",     "definition": "CV" }
+  ],
+  "questions": [
+    { "ordre": 1, "texte": "Tell me about yourself." },
+    { "ordre": 2, "texte": "What are your strengths?" },
+    { "ordre": 3, "texte": "Why do you want this job?" }
+  ]
+}
