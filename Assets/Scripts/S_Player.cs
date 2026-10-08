@@ -1,34 +1,37 @@
 using JetBrains.Rider.Unity.Editor;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class S_Player : MonoBehaviour
 {
-    float vitesse = 3f;
-    Vector2 direction;
     PlayerPrefs playerPrefs;
+
+    Canvas ui;
+    Component leUI;
+    RawImage leFeed;
+    WebCamTexture feed;
+    WebCamDevice[] device;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
-    }
-    
-    public void OnJump()
-    {
-        Rigidbody rb = GetComponent<Rigidbody>();
-        rb.AddForce(new Vector3(0, 3, 0), ForceMode.Impulse);
-    }
+        playerPrefs = new PlayerPrefs();
 
-    public void OnMove(InputValue value)
-    {
-        direction = value.Get<Vector2>();
+        leUI = GameObject.Find("InterviewUI").GetComponent<Canvas>();
+        ui = (Canvas)leUI;
+
+        leFeed = ui.GetComponent<RawImage>();
+        
+        device = new WebCamDevice[device.Length];
+        feed = new WebCamTexture(device[0].name);
+
+        leFeed.texture = feed;
     }
 
     // Update is called once per frame
     void Update()
     {
-        transform.Translate(new Vector3(0, 0f,direction.y) * vitesse * Time.deltaTime);
-        transform.Rotate(new Vector3(0, direction.x,0) * (vitesse*50) * Time.deltaTime);
+        
     }
 }

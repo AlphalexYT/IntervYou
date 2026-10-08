@@ -1,4 +1,8 @@
+using System;
+using UnityEditor.Animations;
 using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.Rendering;
 
 public class S_Mark : MonoBehaviour
 {
@@ -6,6 +10,8 @@ public class S_Mark : MonoBehaviour
     GameObject player, head, controller;
 
     Vector3 destination, start, now;
+
+    Collider collider;
 
     Animator anim;
 
@@ -15,6 +21,9 @@ public class S_Mark : MonoBehaviour
         TurnToPlayer();
         controller = GameObject.Find("Controller");
         destination = controller.GetComponent<S_Controler>().checkpoints[0].transform.position;
+        anim = GetComponent<Animator>();
+        start = transform.position;
+        anim.SetBool("walking", true);
     }
 
     // TurnToPlayer déclenché quand on veut que le personnage regarde le joueur.
@@ -23,37 +32,31 @@ public class S_Mark : MonoBehaviour
         player = GameObject.FindWithTag("Player");
         head = GameObject.Find("mixamorig7:Head");
         transform.LookAt(player.transform.position);
+        new WaitForSeconds(3f);
     }
 
     // Called when player has acknowledged the interviewer
-    void Locomotion()
+    void OnBouge()
     {
         transform.LookAt(destination);
-        start = transform.position;
+        now = transform.position;
+    }
 
-        anim.SetBool("Walking", true);
-
-        // Brainstorm: lier la distance entre personnage et destination à une valeur de blend
-        // en le reliant par rapport à la distance au point de départ
-        // Calculer la distance de x et z de l'arrivée et de la destination.
-
-        float a, b, c;
-        float x1, z1, x2, z2;
-
-        x1 = start.x;
-        z1 = start.z;
-        x2 = destination.x;
-        z2 = destination.z;
-
-        if (x1 > x2) a = x1 - x2; else a = x2 - x1;
-        if (z1 > z2) b = z1 - z2; else b = z2 - z1;
-        c = Mathf.Sqrt(Mathf.Pow(a, 2) + Mathf.Pow(b, 2));
-
+    private void OnTriggerEnter(Collider other)
+    {
+        transform.position = controller.GetComponent<S_Controler>().checkpoints[1].transform.position;
+        transform.LookAt(destination);
+        anim.SetTrigger("sitting");
+        anim.SetBool("walking", false);
+        GetComponent<Collider>().enabled = false;
+        GetComponent<Rigidbody>().useGravity = false;
     }
 
     // Update is called once per frame
     void Update()
     {
-        now = transform.position;
+        OnBouge();
+        if (anim.GetBool("walking"))
+            transform.Translate(new Vector3(0, 0, 1) * Time.deltaTime);
     }
 }
