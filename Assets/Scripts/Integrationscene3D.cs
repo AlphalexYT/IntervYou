@@ -1,34 +1,114 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UIElements;
+using UnityEngine.SceneManagement;
 
-// ===== POUR LE CO…QUIPIER QUI INT»GRE LE JEU 3D =====
-//
-// Ce script montre comment afficher le rendu 3D dans le cadran
-// de l'Ècran d'entrevue de Salim (l'ÈlÈment nommÈ "Viewport3D").
-//
-// ¿ attacher ‡ l'objet EcranEntrevue.
-//
-// Principe :
-//   1. Une camÈra filme les personnages 3D.
-//   2. Cette camÈra dessine dans une Render Texture.
-//   3. On affiche cette Render Texture dans le cadran "Viewport3D".
 public class IntegrationScene3D : MonoBehaviour
 {
-    // ¿ remplir dans l'inspecteur :
-    public Camera cameraEntrevue;        // la camÈra qui filme les personnages 3D
-    public RenderTexture renderTexture;  // clic droit dans Project > Create > Render Texture
+    [SerializeField] private string nomScenePrototype = "Prototype";
+    [SerializeField] private string nomCameraDepart = "Cam_Start";
+    [SerializeField] private string nomCameraEntrevue = "Cam_Interview";
+    [SerializeField] private float dureeCamStart = 6f;
+    public RenderTexture renderTexture;
 
-    void Start()
+    private VisualElement viewport;
+    private bool sceneChargee = false;
+
+    private void OnEnable()
     {
-        // 1-2. La camÈra 3D dessine dans la Render Texture
-        if (cameraEntrevue != null && renderTexture != null)
-            cameraEntrevue.targetTexture = renderTexture;
+        viewport = GetComponent<UIDocument>().rootVisualElement.Q<VisualElement>("Viewport3D");
+    }
 
-        // 3. On affiche la Render Texture dans le cadran "Viewport3D"
-        var racine = GetComponent<UIDocument>().rootVisualElement;
-        var viewport = racine.Q<VisualElement>("Viewport3D");
+    public void Demarrer()
+    {
+        if (renderTexture == null)
+        {
+            Debug.LogWarning("[3D] ERREUR : renderTexture n'est pas assign√©e.");
+            return;
+        }
 
-        if (viewport != null && renderTexture != null)
-            viewport.style.backgroundImage = Background.FromRenderTexture(renderTexture);
+        if (sceneChargee)
+        {
+            StartCoroutine(SequenceCameras());
+            return;
+        }
+
+        SceneManager.LoadScene(nomScenePrototype, LoadSceneMode.Additive);
+        SceneManager.sceneLoaded += OnPrototypeCharge;
+    }
+
+    private void OnPrototypeCharge(Scene scene, LoadSceneMode mode)
+    {
+        if (scene.name != nomScenePrototype) return;
+
+        sceneChargee = true;
+        SceneManager.sceneLoaded -= OnPrototypeCharge;
+        StartCoroutine(SequenceCameras());
+    }
+
+    private IEnumerator SequenceCameras()
+    {
+        // √âtape 1 : Cam_Start
+        GameObject depart = TrouverMemeInactif(nomCameraDepart);
+        AfficherCamera(depart);
+
+        yield return new WaitForSeconds(dureeCamStart);
+
+        // √âtape 2 : Cam_Interview
+        GameObject interview = TrouverMemeInactif(nomCameraEntrevue);
+
+        if (depart != null)
+        {
+            Camera camDepart = depart.GetComponent<Camera>();
+            if (camDepart != null) camDepart.targetTexture = null;
+            depart.SetActive(false);
+        }
+
+        AfficherCamera(interview);
+    }
+
+    private void AfficherCamera(GameObject camObj)
+    {
+        if (camObj == null)
+        {
+            Debug.LogWarning("[3D] ERREUR : cam√©ra introuvable.");
+            return;
+        }
+
+        if (!camObj.activeSelf)
+            camObj.SetActive(true);
+
+        Camera cam = camObj.GetComponent<Camera>();
+        if (cam == null || viewport == null) return;
+
+        cam.targetTexture = renderTexture;
+
+        Label attente = viewport.Q<Label>();
+        if (attente != null) attente.style.display = DisplayStyle.None;
+
+        viewport.style.backgroundImage = Background.FromRenderTexture(renderTexture);
+    }
+
+    private GameObject TrouverMemeInactif(string nom)
+    {
+        Scene scene = SceneManager.GetSceneByName(nomScenePrototype);
+        foreach (GameObject racine in scene.GetRootGameObjects())
+        {
+            Transform trouve = ChercherDansEnfants(racine.transform, nom);
+            if (trouve != null) return trouve.gameObject;
+        }
+        return null;
+    }
+
+    private Transform ChercherDansEnfants(Transform parent, string nom)
+    {
+        if (parent.name == nom) return parent;
+
+        foreach (Transform enfant in parent)
+        {
+            Transform trouve = ChercherDansEnfants(enfant, nom);
+            if (trouve != null) return trouve;
+        }
+        return null;
     }
 }

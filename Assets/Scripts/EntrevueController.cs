@@ -1,10 +1,11 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 
-// GËre l'ENVIRONNEMENT de l'entrevue (la partie de Salim) :
-// - affiche la vraie webcam de l'Ètudiant
-// - fait rÈagir le niveau micro au vrai volume du son
-// ¿ attacher ‡ l'objet EcranEntrevue.
+// G√®re l'ENVIRONNEMENT de l'entrevue (la partie de Salim) :
+// - affiche la vraie webcam de l'√©tudiant
+// - fait r√©agir le niveau micro au vrai volume du son
+// - g√®re le minuteur global de l'entrevue
+// √Ä attacher √† l'objet EcranEntrevue.
 public class EntrevueController : MonoBehaviour
 {
     private VisualElement racine;
@@ -19,6 +20,11 @@ public class EntrevueController : MonoBehaviour
     private string micDevice;
     private VisualElement[] barresMicro;
 
+    // Minuteur
+    private Label labelTimer;
+    private float tempsEcoule;
+    private bool minuteurEnCours;
+
     private void OnEnable()
     {
         racine = GetComponent<UIDocument>().rootVisualElement;
@@ -26,13 +32,25 @@ public class EntrevueController : MonoBehaviour
         barresMicro = new VisualElement[5];
         for (int i = 0; i < 5; i++)
             barresMicro[i] = racine.Q<VisualElement>("Barre" + (i + 1));
+
+        labelTimer = racine.Q<Label>("Timer");
     }
 
-    // AppelÈe par NavigationEtudiant quand on entre dans l'entrevue.
+    // Appel√©e par NavigationEtudiant quand on entre dans l'entrevue.
     public void Demarrer()
     {
         DemarrerWebcam();
         DemarrerMicro();
+
+        tempsEcoule = 0f;
+        minuteurEnCours = true;
+        MettreAJourMinuteur();
+    }
+
+    // Appel√©e par NavigationEtudiant quand on quitte l'entrevue.
+    public void ArreterMinuteur()
+    {
+        minuteurEnCours = false;
     }
 
     private void DemarrerWebcam()
@@ -41,11 +59,11 @@ public class EntrevueController : MonoBehaviour
         Label texte = racine.Q<Label>("WebcamTexte");
 
         if (WebCamTexture.devices.Length == 0)
-            return; // aucune camÈra
+            return; // aucune cam√©ra
 
-        // On ne crÈe la webcam qu'UNE SEULE fois, puis on la rÈutilise.
-        // (RecrÈer une webcam alors que l'ancienne tourne encore fait planter
-        //  l'affichage, car une seule peut utiliser la camÈra ‡ la fois.)
+        // On ne cr√©e la webcam qu'UNE SEULE fois, puis on la r√©utilise.
+        // (Recr√©er une webcam alors que l'ancienne tourne encore fait planter
+        //  l'affichage, car une seule peut utiliser la cam√©ra √† la fois.)
         if (webcam == null)
         {
             webcam = new WebCamTexture();
@@ -67,7 +85,7 @@ public class EntrevueController : MonoBehaviour
         if (Microphone.devices.Length == 0)
             return; // aucun micro
 
-        // Si le micro enregistre dÈj‡, on ne le redÈmarre pas.
+        // Si le micro enregistre d√©j√†, on ne le red√©marre pas.
         if (micDevice != null && Microphone.IsRecording(micDevice))
             return;
 
@@ -77,7 +95,7 @@ public class EntrevueController : MonoBehaviour
 
     private void Update()
     {
-        // Webcam : on copie l'image de la camÈra dans la texture affichÈe
+        // Webcam : on copie l'image de la cam√©ra dans la texture affich√©e
         if (webcam != null && webcam.isPlaying && webcamRT != null)
             Graphics.Blit(webcam, webcamRT);
 
@@ -95,6 +113,22 @@ public class EntrevueController : MonoBehaviour
                 barresMicro[i].style.height = hauteur;
             }
         }
+
+        // Minuteur global
+        if (minuteurEnCours)
+        {
+            tempsEcoule += Time.deltaTime;
+            MettreAJourMinuteur();
+        }
+    }
+
+    private void MettreAJourMinuteur()
+    {
+        if (labelTimer == null) return;
+
+        int minutes = Mathf.FloorToInt(tempsEcoule / 60f);
+        int secondes = Mathf.FloorToInt(tempsEcoule % 60f);
+        labelTimer.text = $"{minutes:00}:{secondes:00}";
     }
 
     private float VolumeMicro()
