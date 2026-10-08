@@ -29,8 +29,8 @@ public class AuthService
         {
             connection.Open();
 
-            Debug.Log($"Courriel reçu : {courriel}");
-            Debug.Log($"Mot de passe reçu : {motDePasse}");
+            Debug.Log($"Courriel reÃ§u : {courriel}");
+            Debug.Log($"Mot de passe reÃ§u : {motDePasse}");
 
             string sql = @"
                 SELECT COUNT(*)
