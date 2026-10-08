@@ -927,7 +927,7 @@ Camera:
     m_Bits: 4294967295
   m_RenderingPath: -1
   m_TargetTexture: {fileID: 0}
-  m_TargetDisplay: 0
+  m_TargetDisplay: 1
   m_TargetEye: 3
   m_HDR: 1
   m_AllowMSAA: 1
@@ -1802,8 +1802,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 300236219}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.037149683, y: -0.9176259, z: 0.08869553, w: -0.38563687}
-  m_LocalPosition: {x: 83.32207, y: 13.090464, z: 47.222248}
+  m_LocalRotation: {x: -0.013240796, y: -0.9441686, z: 0.03859053, w: -0.32692692}
+  m_LocalPosition: {x: 86.83545, y: 12.171805, z: 45.112484}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -13848,6 +13848,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NavigationEtudiant
   ecranConnexion: {fileID: 0}
+  ecranInscription: {fileID: 0}
   ecranTableauBord: {fileID: 0}
   ecranSalleAttente: {fileID: 0}
   ecranHistorique: {fileID: 0}
@@ -14559,11 +14560,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5261496132979400369, guid: b64e7a25ece19a147b10b35a23680ac3, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 99.676384
+      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: 5261496132979400369, guid: b64e7a25ece19a147b10b35a23680ac3, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.0000014591342
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5261496132979400369, guid: b64e7a25ece19a147b10b35a23680ac3, type: 3}
       propertyPath: m_LocalPosition.z
