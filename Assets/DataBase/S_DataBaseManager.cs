@@ -10,7 +10,7 @@ public class DatabaseManager : MonoBehaviour
     {
         CreateDatabase();
 
-        Debug.Log("Base de donnï¿½es initialisï¿½e");
+        Debug.Log("Base de données initialisée");
     }
     private string connectionString;
 
@@ -65,6 +65,7 @@ public class DatabaseManager : MonoBehaviour
         SeedNiveaux(connection);
         SeedQuestionnaires(connection);
         SeedQuestions(connection);
+        SeedDeclencheurs(connection);
     }
     private void CreateTableEnseignant(SqliteConnection connection)
     {
@@ -85,7 +86,7 @@ public class DatabaseManager : MonoBehaviour
             command.ExecuteNonQuery();
         }
 
-        Debug.Log("Table Enseignant crï¿½ï¿½e");
+        Debug.Log("Table Enseignant créée");
     }
     private void CreateTableClasse(SqliteConnection connection)
     {
@@ -107,8 +108,60 @@ public class DatabaseManager : MonoBehaviour
             command.ExecuteNonQuery();
         }
 
-        Debug.Log("Table Classe crï¿½ï¿½e");
+        Debug.Log("Table Classe créée");
     }
+
+    private void CreateEvaluationEtudiant(SqliteConnection connection)
+    {
+        string sql = @"
+        
+         CREATE TABLE IF NOT EXISTS EvaluationEtudiant (
+        idEvaluation INTEGER PRIMARY KEY AUTOINCREMENT,
+        nomEtudiant TEXT NOT NULL,
+        prenomEtudiant TEXT NOT NULL,
+        courrielEtudiant TEXT,
+        idNiveau INTEGER NOT NULL,
+        idQuestionnaire INTEGER NOT NULL,
+        cheminVideo TEXT NOT NULL,
+        noteAjustee REAL DEFAULT 0,
+        commentaireEnseignant TEXT,
+        estCorrige INTEGER DEFAULT 0, 
+        dateSoumission TEXT
+          );
+        ";
+
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = sql;
+            command.ExecuteNonQuery();
+        }
+
+        Debug.Log("Table EvaluationEtudiant créée");
+    }
+
+    private void CreateTriggersDeclenchesEtudiant(SqliteConnection connection)
+    {
+        string sql = @"
+        
+          CREATE TABLE IF NOT EXISTS TriggersDeclenchesEtudiant (
+        idTrack INTEGER PRIMARY KEY AUTOINCREMENT,
+        idEvaluation INTEGER NOT NULL,
+        idQuestion INTEGER NOT NULL,
+        motCleDetecte TEXT NOT NULL,
+        pointsGagnes INTEGER NOT NULL,
+        FOREIGN KEY(idEvaluation) REFERENCES EvaluationEtudiant(idEvaluation)
+       );
+        ";
+
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = sql;
+            command.ExecuteNonQuery();
+        }
+
+        Debug.Log("Table EvaluationEtudiant créée");
+    }
+
     private void CreateTableEtudiant(SqliteConnection connection)
     {
         string sql = @"
@@ -123,7 +176,6 @@ public class DatabaseManager : MonoBehaviour
 
             FOREIGN KEY (idClasse)
                 REFERENCES Classe(idClasse)
-        );
     ";
 
         using (var command = connection.CreateCommand())
@@ -132,7 +184,7 @@ public class DatabaseManager : MonoBehaviour
             command.ExecuteNonQuery();
         }
 
-        Debug.Log("Table Etudiant crï¿½ï¿½e");
+        Debug.Log("Table Etudiant créée");
     }
 
     private void CreateTableActivite(SqliteConnection connection)
@@ -157,7 +209,7 @@ public class DatabaseManager : MonoBehaviour
             command.ExecuteNonQuery();
         }
 
-        Debug.Log("Table Activite crï¿½ï¿½e");
+        Debug.Log("Table Activite créée");
     }
 
     private void CreateTableNiveau(SqliteConnection connection)
@@ -181,7 +233,7 @@ public class DatabaseManager : MonoBehaviour
             command.ExecuteNonQuery();
         }
 
-        Debug.Log("Table Niveau crï¿½ï¿½e");
+        Debug.Log("Table Niveau créée");
     }
 
     private void CreateTableQuestionnaire(SqliteConnection connection)
@@ -205,7 +257,7 @@ public class DatabaseManager : MonoBehaviour
             command.ExecuteNonQuery();
         }
 
-        Debug.Log("Table Questionnaire crï¿½ï¿½e");
+        Debug.Log("Table Questionnaire créée");
     }
 
     private void CreateTableQuestion(SqliteConnection connection)
@@ -229,7 +281,7 @@ public class DatabaseManager : MonoBehaviour
             command.ExecuteNonQuery();
         }
 
-        Debug.Log("Table Question crï¿½ï¿½e");
+        Debug.Log("Table Question créée");
     }
 
     private void CreateTableQuestionnaireQuestion(SqliteConnection connection)
@@ -258,7 +310,7 @@ public class DatabaseManager : MonoBehaviour
             command.ExecuteNonQuery();
         }
 
-        Debug.Log("Table QuestionnaireQuestion crï¿½ï¿½e");
+        Debug.Log("Table QuestionnaireQuestion créée");
     }
     private void CreateTableGlossaire(SqliteConnection connection)
     {
@@ -276,7 +328,7 @@ public class DatabaseManager : MonoBehaviour
             command.ExecuteNonQuery();
         }
 
-        Debug.Log("Table Glossaire crï¿½ï¿½e");
+        Debug.Log("Table Glossaire créée");
     }
 
     private void CreateTableMotGlossaire(SqliteConnection connection)
@@ -300,7 +352,7 @@ public class DatabaseManager : MonoBehaviour
             command.ExecuteNonQuery();
         }
 
-        Debug.Log("Table MotGlossaire crï¿½ï¿½e");
+        Debug.Log("Table MotGlossaire créée");
     }
 
     private void CreateTableQuestionnaireGlossaire(SqliteConnection connection)
@@ -326,22 +378,28 @@ public class DatabaseManager : MonoBehaviour
             command.ExecuteNonQuery();
         }
 
-        Debug.Log("Table QuestionnaireGlossaire crï¿½ï¿½e");
+        Debug.Log("Table QuestionnaireGlossaire créée");
     }
     private void CreateTableDeclencheur(SqliteConnection connection)
     {
-        string sql = @"
-        CREATE TABLE IF NOT EXISTS Declencheur (
+        string sql = @" 
+CREATE TABLE IF NOT EXISTS Declencheur (
             idDeclencheur INTEGER PRIMARY KEY AUTOINCREMENT,
+             motCle TEXT NOT NULL,
+
+              points INTEGER DEFAULT 0,
 
             idQuestionSource INTEGER NOT NULL,
-            idQuestionDestination INTEGER NOT NULL,
+            idQuestionDestination INTEGER ,
 
             FOREIGN KEY (idQuestionSource)
                 REFERENCES Question(idQuestion),
 
             FOREIGN KEY (idQuestionDestination)
                 REFERENCES Question(idQuestion)
+
+
+
         );
        ";
 
@@ -351,7 +409,7 @@ public class DatabaseManager : MonoBehaviour
             command.ExecuteNonQuery();
         }
 
-        Debug.Log("Table Declencheur crï¿½ï¿½e");
+        Debug.Log("Table Declencheur créée");
     }
     private void CreateTableMotDeclencheur(SqliteConnection connection)
     {
@@ -374,7 +432,7 @@ public class DatabaseManager : MonoBehaviour
             command.ExecuteNonQuery();
         }
 
-        Debug.Log("Table MotDeclencheur crï¿½ï¿½e");
+        Debug.Log("Table MotDeclencheur créée");
     }
 
     private void CreateTableTentative(SqliteConnection connection)
@@ -410,7 +468,7 @@ public class DatabaseManager : MonoBehaviour
             command.ExecuteNonQuery();
         }
 
-        Debug.Log("Table Tentative crï¿½ï¿½e");
+        Debug.Log("Table Tentative créée");
     }
     private void CreateTableReponseTentative(SqliteConnection connection)
     {
@@ -442,7 +500,7 @@ public class DatabaseManager : MonoBehaviour
             command.ExecuteNonQuery();
         }
 
-        Debug.Log("Table ReponseTentative crï¿½ï¿½e");
+        Debug.Log("Table ReponseTentative créée");
     }
     private void CreateTableCritereEvaluation(SqliteConnection connection)
     {
@@ -468,7 +526,7 @@ public class DatabaseManager : MonoBehaviour
             command.ExecuteNonQuery();
         }
 
-        Debug.Log("Table CritereEvaluation crï¿½ï¿½e");
+        Debug.Log("Table CritereEvaluation créée");
     }
 
     private void CreateTableEvaluation(SqliteConnection connection)
@@ -497,12 +555,12 @@ public class DatabaseManager : MonoBehaviour
             command.ExecuteNonQuery();
         }
 
-        Debug.Log("Table Evaluation crï¿½ï¿½e");
+        Debug.Log("Table Evaluation créée");
     }
 
     private void SeedEnseignant(SqliteConnection connection)
     {
-        Debug.Log("SeedEnseignant exï¿½cutï¿½");
+        Debug.Log("SeedEnseignant exécuté");
 
         string sql = @"
         INSERT OR IGNORE INTO Enseignant
@@ -514,7 +572,7 @@ public class DatabaseManager : MonoBehaviour
         )
         VALUES
         (
-            'Irï¿½nï¿½e',
+            'Irénée',
             'AKAKPO',
             'parfait@test.com',
             '1234'
@@ -530,23 +588,23 @@ public class DatabaseManager : MonoBehaviour
     private void SeedNiveaux(SqliteConnection connection)
     {
         string sql = @"
-       INSERT OR IGNORE INTO Niveau
-       (
-        idNiveau,
-        nom,
-        description,
-        ordre
+           INSERT OR IGNORE INTO Niveau
+            (
+          idNiveau,
+          nom,
+          description,
+          ordre
        
-    )
-    VALUES
-    (1,'Level 1','Beginner',1),
+             )
+          VALUES
+          (1,'Level 1','Beginner',1),
 
-    (2,'Level 2','Intermediate',2),
+          (2,'Level 2','Intermediate',2),
 
-    (3,'Level 3','Advanced',3),
+          (3,'Level 3','Advanced',3),
 
-    (4,'Level 4','Expert',4);
-    ";
+          (4,'Level 4','Expert',4);
+           ";
 
         using (var command = connection.CreateCommand())
         {
@@ -554,7 +612,7 @@ public class DatabaseManager : MonoBehaviour
             command.ExecuteNonQuery();
         }
 
-        Debug.Log("Niveaux crï¿½ï¿½s");
+        Debug.Log("Niveaux créés");
 
      
     }
@@ -610,7 +668,7 @@ public class DatabaseManager : MonoBehaviour
             command.ExecuteNonQuery();
         }
 
-        Debug.Log("Questionnaires crï¿½ï¿½s");
+        Debug.Log("Questionnaires créés");
     }
 
     private void SeedQuestions(
@@ -646,7 +704,44 @@ VALUES
             command.ExecuteNonQuery();
         }
 
-        Debug.Log("Questions crï¿½ï¿½es");
+        Debug.Log("Questions créées");
+    }
+
+    private void SeedDeclencheurs(
+      SqliteConnection connection
+  )
+    {
+        string sql = @"
+    INSERT OR IGNORE INTO Declencheur
+    (
+        idDeclencheur,
+        motCle,
+        points,
+        idQuestionSource,
+        idQuestionDestination
+    )
+    VALUES
+
+    (1,'teamwork',3,1,5),
+
+    (2,'leadership',5,1,6),
+
+    (3,'experience',2,1,NULL),
+
+    (4,'customer service',4,2,NULL),
+
+    (5,'communication',3,3,NULL);
+    ";
+
+        using (var command =
+              connection.CreateCommand())
+        {
+            command.CommandText = sql;
+
+            command.ExecuteNonQuery();
+        }
+
+        Debug.Log("Déclencheurs créés");
     }
 
 }
