@@ -1,0 +1,93 @@
+﻿/* =========================================================================
+   STYLE DE LA PAGE D'EXPORTATION DES EXAMENS (ExportExam.uss)
+   ========================================================================= */
+
+/* Conteneur global de la page d'export pour donner de l'air */
+#export-exam-page {
+    flex-grow: 1;
+    width: 100%;
+    height: 100%;
+    padding: 30px;
+    background-color: #F8FAFC; /* Fond gris très clair moderne */
+}
+
+/* Grille réactive des cartes de niveaux */
+#export-levels-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: 100%;
+    align-items: flex-start;
+    justify-content: flex-start;
+    margin-top: 15px;
+}
+
+/* Style de la Carte de Niveau d'Exportation */
+.export-card {
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: 340px; /* Largeur fixe minimale de chaque carte */
+    width: 340px;
+    min-height: 170px;
+    margin-right: 24px;
+    margin-bottom: 24px;
+    padding: 24px;
+    background-color: white; /* Fond blanc pur pour détacher du fond de page */
+    border-radius: 12px;
+    
+    /* Ombre portée subtile pour donner du relief (effet matériel) */
+    border-width: 1px;
+    border-color: #E2E8F0;
+    
+    /* Agencement interne : Contenu en haut, bouton ancré en bas */
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+/* Section texte interne à la carte */
+.export-card-text-section {
+    flex-direction: column;
+    margin-bottom: 16px;
+}
+
+/* Titre du Niveau (Ex: Level 1) */
+.export-card-title {
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: #1E293B; /* Bleu-noir ardoise très pro */
+    margin-bottom: 6px;
+}
+
+/* Description ou sous-titre de la carte */
+.export-card-desc {
+    font-size: 13px;
+    color: #64748B; /* Gris texte secondaire adouci */
+    white-space: normal; /* Autorise le retour à la ligne automatique */
+    line-height: 18px;
+}
+
+/* 📦 LE BOUTON D'EXPORTATION STYLE PROFESSIONNEL */
+.export-card-btn {
+    background-color: #2E5C99; /* Bleu roi secondaire de ton thème */
+    color: white;
+    padding: 10px 20px;
+    border-radius: 8px;
+    border-width: 0;
+    -unity-font-style: bold;
+    font-size: 13px;
+    align-self: flex-end; /* Aligné proprement à droite au bas de la carte */
+    cursor: link;
+    
+    /* Transition de couleur fluide lors du survol */
+    transition-property: background-color;
+    transition-duration: 0.15s;
+}
+
+/* État survolé (Hover) du bouton d'export */
+.export-card-btn:hover {
+    background-color: #1F3864; /* Bleu nuit plus foncé au survol */
+}
+
+/* État enfoncé (Active) du bouton */
+.export-card-btn:active {
+    background-color: #13233F;
+}

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    
+    <!-- CONTENEUR PRINCIPAL DE LA BOÎTE BLANCHE -->
+    <ui:VisualElement name="login-box" style="flex-direction: column;">
+        
+        <!-- En-tête : Logo et Titres -->
+        <ui:VisualElement name="logo-container">
+            <ui:VisualElement name="logo"/>
+        </ui:VisualElement>
+        
+        <ui:Label text="Interview Simulator" name="app-title"/>
+        <ui:Label text="Teacher Portal" name="login-title"/>
+        
+        <!-- Champ Saisie : Email -->
+        <ui:Label text="Email" class="field-label"/>
+        <ui:TextField name="email-field"/>
+        
+        <!-- Champ Saisie : Password -->
+        <ui:Label text="Password" class="field-label"/>
+        <ui:TextField name="password-field" password="true"/>
+        
+        <!-- Bouton de Connexion unique avec sa classe de style -->
+        <ui:Button text="Sign In" name="login-button" class="login-btn-style" />
+        
+        <!-- Label d'affichage des erreurs de mot de passe -->
+        <ui:Label text="" name="error-label"/>
+
+        <!-- 🌟 LE LIEN D'INSCRIPTION PARFAITEMENT ALIGNÉ ET CENTRÉ -->
+        <ui:VisualElement style="flex-direction: row; justify-content: center; align-items: center; margin-top: 20px;">
+            <ui:Label text="Don't have an account? " style="color: #64748B; font-size: 13px;" />
+            <ui:Label text="Sign Up" name="go-to-register-link" style="color: #2E5C99; font-size: 13px; -unity-font-style: bold; cursor: link;" />
+        </ui:VisualElement>
+
+        <ui:Button text="← Back to Credits" name="back-to-credits-login-btn" style="margin-top: 16px; background-color: transparent; border-width: 0; color: #64748B; font-size: 12px; cursor: link; -unity-font-style: italic;" />
+
+    </ui:VisualElement>
+</ui:UXML>
