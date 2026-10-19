@@ -1,675 +1,132 @@
-/* ================================================= */
-/* CONFIGURATION DE LA RACINE GLOBAL                 */
-/* ================================================= */
-:root {
-    /* Vos variables globales */
-    --primary: #1F3864;
-    --secondary: #2E5C99;
-    --secondary-light: #4F81BD;
-    --accent: #C8892B;
-    --success: #2E7D4F;
-    --border: #E1E6EC;
-}
+/* IMPORTATION DES SOUS-FEUILLES (Assure-toi qu'elles sont dans le même dossier) */
+@import url("Shared.uss");
+@import url("Login.uss");
+@import url("Dashboard.uss");
+@import url("Evaluations.uss");
+@import url("Questionnaires.uss"); 
+@import url("Question.uss");
+@import url("Triggers.uss");
+@import url("ImportSubmissions.uss"); 
+@import url("ExportExam.uss");
 
-/* Cible l'élément <ui:VisualElement name="root"> de votre UXML */
+
+/* FORCE LE POSITIONNEMENT ABSOLU DU PORTAIL */
 #root {
     position: absolute;
     width: 100%;
     height: 100%;
     background-color: #F5F7FA;
-    align-items: stretch;
-    justify-content: flex-start;
 }
 
-/* ================================================= */
-/* LOGIN CONTAINER (CENTRAGE PARFAIT)                */
-/* ================================================= */
-#login-container
-{
+/* ÉCRAN DE LOGIN : Affiché par défaut au démarrage */
+#login-container {
     position: absolute;
     width: 100%;
     height: 100%;
-
-    /* Ces deux lignes forcent le centrage vertical et horizontal au milieu exact de #root */
+    display: flex; /* Toujours visible à l'ouverture */
     justify-content: center;
     align-items: center;
 }
 
-#login-view
-{
-    width: 420px;
-    padding: 40px;
-    background-color: white;
-    border-radius: 16px;
-    border-width: 1px;
-    border-color: #E5E7EB;
-    
-    /* Structure interne en colonne pour les champs */
-    flex-direction: column;
-}
-
-/* ================================================= */
-/* SECURITÉ : MASQUER LE DASHBOARD AU DÉMARRAGE     */
-/* ================================================= */
-
-
-
-
-
-
-
-
-#logo
-{
-    width: 90px;
-    height: 90px;
-
-    min-width: 90px;
-    min-height: 90px;
-
-    flex-shrink: 0;
-
-    background-image: resource("logo");
-
-    background-size: contain;
-    background-repeat: no-repeat;
-    background-position: center;
-}
-
-
-/* ================================================= */
-/* LOGIN                                              */
-/* ================================================= */
-
-/* ================================================= */
-/* LOGIN                                              */
-/* ================================================= */
-
-
-
-
-
-
-
-#logo-container
-{
-    height: 100px;
-
-    min-height: 100px;
-
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 10px;
-
-    flex-shrink: 0;
-}
-
-#app-title
-{
-    font-size: 30px;
-
-    -unity-font-style: bold;
-
-    color: #1F3864;
-
-    margin-bottom: 6px;
-
-    align-self: center;
-}
-
-#login-title
-{
-    font-size: 16px;
-
-    color: #6B7280;
-
-    align-self: center;
-
-    margin-bottom: 28px;
-}
-
-.field-label
-{
-    font-size: 13px;
-
-    color: #4B5563;
-
-    margin-bottom: 6px;
-
-    margin-top: 14px;
-}
-
-#login-view TextField
-{
-    margin-bottom: 12px;
-}
-
-#login-view TextField > .unity-text-field__input
-{
-    height: 44px;
-
-    border-radius: 8px;
-
-    border-width: 1px;
-
-    border-color: #D1D5DB;
-
-    background-color: #F9FAFB;
-
-    padding-left: 12px;
-}
-
-#login-button
-{
-    height: 48px;
-
-    margin-top: 16px;
-
-    background-color: #2E5C99;
-
-    color: white;
-
-    border-radius: 10px;
-
-    -unity-font-style: bold;
-}
-
-#login-button:hover
-{
-    background-color: #4F81BD;
-}
-
-#error-label
-{
-    color: #DC2626;
-
-    margin-top: 10px;
-}
-/* ================================================= */
-/* DASHBOARD LAYOUT                                   */
-/* ================================================= */
-
-#dashboard-view
-{
-    display: none;
-
+/* ÉCRAN DU DASHBOARD : MASQUÉ AU DÉMARRAGE */
+#dashboard-view {
+    display: none; /* Masqué tant que le LoginController n'a pas validé la connexion */
     flex-direction: row;
-
     width: 100%;
     height: 100%;
-
-    flex-grow: 1;
-
-    align-self: stretch;
 }
 
-#sidebar
-{
-    width: 240px;
-
-    min-width: 240px;
-
-    height: 100%;
-
-    flex-grow: 0;
-
-    align-self: stretch;
-
-    background-color: var(--primary);
-
-    flex-direction: column;
-
-    padding: 24px;
-}
-
-
-#sidebar-title {
-    color: white;
-    font-size: 19px;
-    -unity-font-style: bold;
-    margin-bottom: 4px;
-    margin-left: 8px;
-}
-
-#sidebar-nav {
-    margin-top: 26px;
-}
-
-.sidebar-item {
-    height: 44px;
-    margin-bottom: 6px;
-    background-color: rgba(255, 255, 255, 0);
-    color: rgba(255, 255, 255, 0.85);
-    border-radius: 8px;
-    border-width: 0;
-    border-left-width: 3px;
-    border-left-color: rgba(255, 255, 255, 0);
-    -unity-text-align: middle-left;
-    padding-left: 14px;
-    font-size: 14px;
-    transition-property: background-color, border-left-color;
-    transition-duration: 0.15s;
-}
-
-.sidebar-item:hover {
-    background-color: rgba(255, 255, 255, 0.08);
-}
-
-.sidebar-item-active {
-    background-color: var(--secondary);
-    color: white;
-    border-left-color: var(--accent);
-    -unity-font-style: bold;
-}
-
-.sidebar-item-active:hover {
-    background-color: var(--secondary);
-}
-
-#sidebar-spacer {
-    flex-grow: 1;
-}
-
-.sidebar-item-logout {
-    color: rgba(255, 255, 255, 0.6);
-    border-top-width: 1px;
-    border-top-color: rgba(255, 255, 255, 0.12);
-    border-radius: 0;
-    margin-top: 10px;
-    padding-top: 14px;
-}
-
-/* ================================================= */
-/* CONTENT                                            */
-/* ================================================= */
-#content
-{
-    flex-grow: 1;
-
-    width: 100%;
-
-    min-width: 0;
-
-    padding: 30px;
-
-    background-color: #F5F7FA;
-
-    flex-direction: column;
-
-    
-
-    align-self: stretch;
-}
-
-/* ================================================= */
-/* DASHBOARD                                          */
-/* ================================================= */
-#dashboard-page
-{
-    flex-direction: column;
-
-    flex-grow: 1;
-
-    width: 100%;
-
-    min-height: 100%;
-}
-
-.stats-row
-{
-    flex-direction: row;
-
-    flex-wrap: wrap;
-
-    width: 100%;
-
-    margin-bottom: 32px;
-}
-
-.stat-card
-{
-    flex-grow: 1;
-
-    flex-basis: 250px;
-
-    min-width: 220px;
-
-    min-height: 110px;
-
-    margin-right: 20px;
-    margin-bottom: 20px;
-
-    padding: 20px;
-
-    background-color: white;
-
-    border-radius: 14px;
-
-    border-width: 1px;
-    border-color: var(--border);
-}
-
-
-.stat-title
-{
-    font-size: 13px;
-
-    color: #6B7280;
-}
-
-.stat-value
-{
-    margin-top: 10px;
-
-    font-size: 34px;
-
-    color: var(--primary);
-
-    -unity-font-style: bold;
-}
-
-
-#page-header
-{
-    flex-direction: row;
-
-    justify-content: space-between;
-
-    align-items: center;
-
-    width: 100%;
-
-    min-height: 120px;
-
-    padding: 25px 35px;
-
-    margin-bottom: 30px;
-
-    background-color: #98A869;
-
-    border-radius: 16px;
-
-    border-width: 1px;
-    border-color: #D8E3F0;
-}
-
-
-#breadcrumb-label
-{
-    font-size: 12px;
-
-    color: #64748B;
-
-    margin-bottom: 6px;
-}
-
-#header-titles {
-    flex-direction: column;
-    flex-shrink: 1;
-    min-width: 220px;
-}
-
-#teacher-info
-{
-    align-items: flex-end;
-
-    padding: 12px 18px;
-
-    background-color: #F8FAFC;
-
-    border-radius: 12px;
-
-    border-width: 1px;
-    border-color: #E5E7EB;
-}
-
-#page-title
-{
-    font-size: 34px;
-
-    -unity-font-style: bold;
-
-    color: var(--primary);
-}
-
-#page-subtitle
-{
-    font-size: 14px;
-
-    color: #64748B;
-
-    margin-top: 4px;
-}
-
-#teacher-name {
-    font-size: 16px;
-    -unity-font-style: bold;
-    color: var(--primary);
-}
-
-#teacher-role {
-    font-size: 12px;
-    color: var(--accent);
-    -unity-font-style: bold;
-    margin-top: 2px;
-}
-
-#teacher-email {
-    font-size: 13px;
-    color: #6B7280;
-    margin-top: 2px;
-}
-
-#levels-section-title {
-    font-size: 13px;
-    color: #6B7280;
-    -unity-font-style: bold;
-    letter-spacing: 1px;
-    margin-bottom: 16px;
-}
-
-/* ================================================= */
-/* LEVELS GRID                                        */
-/* ================================================= */
-
-#levels-scroll
-{
-    flex-grow: 1;
-
-    border-width: 0;
-
-    background-color: transparent;
-}
-
-#levels-grid
-{
-    flex-direction: row;
-
-    flex-wrap: wrap;
-
-    width: 100%;
-
-    align-items: flex-start;
-
-    margin-top: 10px;
-}
-
-/* ================================================= */
-/* LEVEL                                    */
-/* ================================================= */
-
-
-.level-card
-{
-    flex-grow: 1;
-
-    flex-basis: 320px;
-
-    min-width: 300px;
-
-    max-width: 400px;
-
-    min-height: 220px;
-
-    margin-right: 20px;
-    margin-bottom: 20px;
-
-    padding: 20px;
-
-    background-color: white;
-
-    border-radius: 14px;
-
-    border-width: 1px;
-    border-color: var(--border);
-
-    flex-direction: column;
-}
-
-.card-title
-{
-    font-size: 24px;
-
-    -unity-font-style: bold;
-
-    color: var(--primary);
-
-    margin-bottom: 4px;
-}
-
-.card-description
-{
-    font-size: 13px;
-
-    color: #6B7280;
-
-    margin-bottom: 20px;
-}
-
-.card-stat
-{
-    font-size: 14px;
-
-    color: #374151;
-
-    margin-bottom: 8px;
-}
-
-.level-open-button
-{
-    margin-top: auto;
-
-    height: 42px;
-
-    background-color: var(--secondary);
-
-    color: white;
-
-    border-radius: 8px;
-
-    -unity-font-style: bold;
-}
-
-.level-open-button:hover
-{
-    background-color: var(--secondary-light);
-}
-
-.card-info
-{
-    font-size: 13px;
-
-    color: #6B7280;
-
-    margin-bottom: 15px;
-}
-
-
-#questionnaires-header
-{
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-}
-
-#questionnaires-grid
-{
-    flex-direction: row;
-
-    flex-wrap: wrap;
-
-    margin-top: 20px;
-}
-
-.questionnaire-card
-{
-    width: 320px;
-
-    min-height: 180px;
-
-    margin-right: 20px;
-    margin-bottom: 20px;
-
-    padding: 20px;
-
-    background-color: white;
-
-    border-radius: 14px;
-
-    border-width: 1px;
-    border-color: var(--border);
-}
-
-.questionnaire-title
-{
-    font-size: 20px;
-
-    color: var(--primary);
-
-    -unity-font-style: bold;
-}
-
-.questionnaire-description
-{
-    margin-top: 10px;
-
-    color: #6B7280;
-
-    font-size: 13px;
-}
-
-.questionnaire-stat
-{
-    margin-top: 15px;
-
-    color: var(--secondary);
-
-    -unity-font-style: bold;
-}
-
-.questionnaire-actions
-{
-    flex-direction: row;
-
-    margin-top: 20px;
-}
-
-.questionnaire-actions Button
-{
-    height: 34px;
-
-    min-width: 70px;
-
-    margin-right: 8px;
-}
-
-/* ================================================= */
-/* OTHER PAGES                                        */
-/* ================================================= */
-
+/* MASQUAGE DE TOUTES LES PAGES DYNAMIQUES DU DASHBOARD PAR DÉFAUT */
+#dashboard-page,
 #levels-page,
+#questionnaire-page,
+#questions-page,
+#triggers-page,
 #evaluations-page,
 #account-page {
     display: none;
+}
+
+
+
+
+/* =========================================================================
+   STYLE DE LA FENÊTRE MODALE DYNAMIQUE (POP-UP)
+   ========================================================================= */
+
+.modal-backdrop {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(15, 23, 42, 0.6); /* Fond sombre semi-transparent */
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.modal-box {
+    background-color: white;
+    border-radius: 12px;
+    padding: 24px;
+    width: 450px;
+    border-width: 1px;
+    border-color: var(--border);
     flex-direction: column;
+}
+
+.modal-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--border);
+}
+
+.modal-title {
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: var(--primary);
+}
+
+.modal-field {
+    margin-bottom: 12px;
+}
+
+.modal-field Label {
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: #475569;
+    margin-bottom: 4px;
+}
+
+.modal-footer {
+    flex-direction: row;
+    justify-content: flex-end;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top-width: 1px;
+    border-top-color: var(--border);
+}
+
+.modal-btn {
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    -unity-font-style: bold;
+    margin-left: 10px;
+    border-width: 0;
+}
+
+.btn-modal-cancel {
+    background-color: #F1F5F9;
+    color: #334155;
+    border-width: 1px;
+    border-color: #CBD5E1;
+}
+
+.btn-modal-submit {
+    background-color: var(--success);
+    color: white;
 }

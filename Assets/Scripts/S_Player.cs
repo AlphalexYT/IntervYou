@@ -1,6 +1,4 @@
-using JetBrains.Rider.Unity.Editor;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class S_Player : MonoBehaviour

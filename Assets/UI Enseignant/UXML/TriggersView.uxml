@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Button text="← Back to Questions" name="back-to-questions-button"/>
+    <ui:ScrollView name="triggers-scroll">
+        <ui:VisualElement name="triggers-grid"/>
+    </ui:ScrollView>
+</ui:UXML>

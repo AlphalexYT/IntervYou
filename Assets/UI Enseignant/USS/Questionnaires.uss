@@ -1,0 +1,151 @@
+﻿/* =========================================================================
+   MODULE QUESTIONNAIRES (QuestionnairesView.uxml & QuestionnaireCardFactory)
+   ========================================================================= */
+
+/* Activation de l'affichage de la page quand elle est sélectionnée */
+#questionnaire-page {
+    flex-direction: column;
+    flex-grow: 1;
+    width: 100%;
+}
+
+/* L'en-tête (Titre + Bouton Ajouter) */
+#questionnaires-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 16px;
+    margin-bottom: 24px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--border);
+}
+
+#questionnaires-title {
+    font-size: 24px;
+    -unity-font-style: bold;
+    color: var(--primary);
+}
+
+/* Bouton vert professionnel "+ Add Questionnaire" */
+#add-questionnaire-button {
+    background-color: var(--success);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    -unity-font-style: bold;
+    border-width: 0;
+}
+#add-questionnaire-button:hover {
+    background-color: #24643F; /* Teinte de vert légèrement plus sombre */
+}
+
+/* Bouton Retour subtil (← Back) */
+#back-to-dashboard-button {
+    background-color: transparent;
+    color: #64748B;
+    align-self: flex-start;
+    padding: 6px 0;
+    margin-bottom: 12px;
+    border-width: 0;
+    font-size: 13px;
+}
+#back-to-dashboard-button:hover {
+    color: var(--primary);
+}
+
+/* Grille verticale accueillant les cartes */
+#questionnaires-grid {
+    flex-direction: column;
+    width: 100%;
+}
+
+/* =========================================================================
+   DESIGN DESIGN DES CARTES HORIZONTALES (PROPRE)
+   ========================================================================= */
+
+.questionnaire-card {
+    background-color: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    border-width: 1px;
+    border-color: var(--border);
+    
+    /* Aligne les textes à gauche et les boutons d'action à droite */
+    flex-direction: row; 
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Bloc d'informations à gauche */
+.questionnaire-info {
+    flex-direction: column;
+    flex-grow: 1;
+    padding-right: 20px;
+}
+
+.questionnaire-title {
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: var(--primary);
+    margin-bottom: 4px;
+}
+
+.questionnaire-description {
+    font-size: 13px;
+    color: #64748B;
+    margin-bottom: 8px;
+}
+
+.questionnaire-stat {
+    font-size: 12px;
+    -unity-font-style: bold;
+    color: var(--secondary-light); /* Utilise votre bleu secondaire clair */
+}
+
+/* Conteneur des boutons d'actions à droite */
+.questionnaire-actions {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+/* Base de style pour les boutons de la carte */
+.questionnaire-btn {
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    -unity-font-style: bold;
+    margin-left: 8px;
+    border-width: 0;
+}
+
+/* Bouton Open (Bleu Thème) */
+.btn-open {
+    background-color: var(--secondary);
+    color: white;
+}
+.btn-open:hover {
+    background-color: var(--primary);
+}
+
+/* Bouton Edit (Gris Neutre) */
+.btn-edit {
+    background-color: #F1F5F9;
+    color: #334155;
+    border-width: 1px;
+    border-color: #CBD5E1;
+}
+.btn-edit:hover {
+    background-color: #E2E8F0;
+}
+
+/* Bouton Delete (Rouge Alerte discret) */
+.btn-delete {
+    background-color: #FEE2E2;
+    color: #DC2626;
+}
+.btn-delete:hover {
+    background-color: #FCA5A5;
+}

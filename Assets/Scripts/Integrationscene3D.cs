@@ -87,6 +87,7 @@ public class IntegrationScene3D : MonoBehaviour
         if (attente != null) attente.style.display = DisplayStyle.None;
 
         viewport.style.backgroundImage = Background.FromRenderTexture(renderTexture);
+        viewport.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop; // <-- AJOUT : évite l'image écrasée
     }
 
     private GameObject TrouverMemeInactif(string nom)
