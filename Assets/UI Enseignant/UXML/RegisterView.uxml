@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="register-box" style="background-color: white; border-radius: 16px; padding: 40px; width: 420px; border-width: 1px; border-color: #E2E8F0;">
+        
+        <!-- Titre principal -->s
+        <ui:Label text="Create Teacher Account" style="-unity-font-style: bold; font-size: 24px; color: #1F3864; margin-bottom: 4px; -unity-text-align: center;" />
+        <ui:Label text="Join the interview simulator platform" style="color: #64748B; font-size: 13px; margin-bottom: 24px; -unity-text-align: center;" />
+
+        <!-- Formulaire de saisie -->
+        <ui:TextField label="First Name" name="reg-firstname-field" style="margin-bottom: 12px;" />
+        <ui:TextField label="Last Name" name="reg-lastname-field" style="margin-bottom: 12px;" />
+        <ui:TextField label="Email Address" name="reg-email-field" style="margin-bottom: 12px;" />
+        <ui:TextField label="Password" name="reg-password-field" password="true" style="margin-bottom: 12px;" />
+        <ui:TextField label="Confirm Password" name="reg-confirm-field" password="true" style="margin-bottom: 16px;" />
+
+        <!-- Label de feedback d'erreur / succès -->
+        <ui:Label text="" name="reg-error-label" style="color: #EF4444; font-size: 13px; margin-bottom: 14px; -unity-font-style: bold; -unity-text-align: center; white-space: normal;" />
+
+        <!-- Bouton d'action principal (Vert Succès) -->
+        <ui:Button text="🚀  Register Account" name="register-action-button" style="background-color: #2E7D4F; color: white; padding: 12px; border-radius: 8px; border-width: 0; -unity-font-style: bold; font-size: 14px; cursor: link; margin-bottom: 16px;" />
+
+        <!-- Lien de retour vers le Login -->
+        <ui:VisualElement style="flex-direction: row; justify-content: center; align-items: center; margin-top: 8px;">
+            <ui:Label text="Already have an account? " style="color: #64748B; font-size: 13px;" />
+            <ui:Label text="Sign In" name="go-to-login-link" style="color: #2E5C99; font-size: 13px; -unity-font-style: bold; cursor: link;" />
+        </ui:VisualElement>
+
+        <ui:Button text="← Back to Credits" name="back-to-credits-register-btn" style="margin-top: 16px; background-color: transparent; border-width: 0; color: #64748B; font-size: 12px; cursor: link; -unity-font-style: italic;" />
+
+
+    </ui:VisualElement>
+</ui:UXML>

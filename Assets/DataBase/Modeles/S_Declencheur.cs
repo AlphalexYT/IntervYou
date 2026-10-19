@@ -3,11 +3,16 @@ using UnityEngine;
 
 
 [Serializable]
-public class S_Declencheur : MonoBehaviour
-    {
-    public int IdDeclencheur;
+public class S_Declencheur
+{
+    public int IdDeclencheur { get; set; }
 
-    public int IdQuestionSource;
-    public int IdQuestionDestination;
+    public string MotCle { get; set; }
+
+    public int Points { get; set; }
+
+    public int IdQuestionSource { get; set; }
+
+    public int? IdQuestionDestination { get; set; }
 }
 

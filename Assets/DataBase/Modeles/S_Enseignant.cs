@@ -3,7 +3,7 @@ using UnityEngine;
 
 
 [Serializable]
-public class S_Enseignant : MonoBehaviour
+public class S_Enseignant 
 {
     public int IdEnseignant;
     public string Prenom;
