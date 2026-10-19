@@ -306,7 +306,7 @@ public class DatabaseManager : MonoBehaviour
     private void CreateTableQuestionnaireGlossaire(SqliteConnection connection)
     {
         string sql = @"
-        CREATE TABLE IF NOT EXISTS QuestionnaireGlossaire (
+         CREATE TABLE IF NOT EXISTS QuestionnaireGlossaire (
             idQuestionnaire INTEGER NOT NULL,
             idGlossaire INTEGER NOT NULL,
 
@@ -330,8 +330,13 @@ public class DatabaseManager : MonoBehaviour
     }
     private void CreateTableDeclencheur(SqliteConnection connection)
     {
+<<<<<<< HEAD
+        string sql = @" 
+         CREATE TABLE IF NOT EXISTS Declencheur (
+=======
         string sql = @"
         CREATE TABLE IF NOT EXISTS Declencheur (
+>>>>>>> 59165b97860d4b8bbe7011cf0efcbb68b21c9f80
             idDeclencheur INTEGER PRIMARY KEY AUTOINCREMENT,
 
             idQuestionSource INTEGER NOT NULL,
@@ -356,7 +361,7 @@ public class DatabaseManager : MonoBehaviour
     private void CreateTableMotDeclencheur(SqliteConnection connection)
     {
         string sql = @"
-        CREATE TABLE IF NOT EXISTS MotDeclencheur (
+         CREATE TABLE IF NOT EXISTS MotDeclencheur (
             idMotDeclencheur INTEGER PRIMARY KEY AUTOINCREMENT,
 
             mot TEXT NOT NULL,
@@ -380,7 +385,7 @@ public class DatabaseManager : MonoBehaviour
     private void CreateTableTentative(SqliteConnection connection)
     {
         string sql = @"
-        CREATE TABLE IF NOT EXISTS Tentative (
+         CREATE TABLE IF NOT EXISTS Tentative (
             idTentative INTEGER PRIMARY KEY AUTOINCREMENT,
 
             idEtudiant INTEGER NOT NULL,
@@ -415,7 +420,7 @@ public class DatabaseManager : MonoBehaviour
     private void CreateTableReponseTentative(SqliteConnection connection)
     {
         string sql = @"
-        CREATE TABLE IF NOT EXISTS ReponseTentative (
+         CREATE TABLE IF NOT EXISTS ReponseTentative (
             idReponse INTEGER PRIMARY KEY AUTOINCREMENT,
 
             idTentative INTEGER NOT NULL,
@@ -447,7 +452,7 @@ public class DatabaseManager : MonoBehaviour
     private void CreateTableCritereEvaluation(SqliteConnection connection)
     {
         string sql = @"
-        CREATE TABLE IF NOT EXISTS CritereEvaluation (
+         CREATE TABLE IF NOT EXISTS CritereEvaluation (
             idCritere INTEGER PRIMARY KEY AUTOINCREMENT,
 
             nom TEXT NOT NULL,
@@ -474,7 +479,7 @@ public class DatabaseManager : MonoBehaviour
     private void CreateTableEvaluation(SqliteConnection connection)
     {
         string sql = @"
-        CREATE TABLE IF NOT EXISTS Evaluation (
+         CREATE TABLE IF NOT EXISTS Evaluation (
             idEvaluation INTEGER PRIMARY KEY AUTOINCREMENT,
 
             idTentative INTEGER NOT NULL,
@@ -563,24 +568,24 @@ public class DatabaseManager : MonoBehaviour
      SqliteConnection connection)
     {
         string sql = @"
-    INSERT OR IGNORE INTO Questionnaire
-    (
+      INSERT OR IGNORE INTO Questionnaire
+      (
         idQuestionnaire,
         titre,
         description,
         idNiveau
-    )
-    VALUES
+      )
+       VALUES
 
-    (1,
-    'General Interview',
-    'Basic interview questions',
-    1),
+      (1,
+           'General Interview',
+           'Basic interview questions',
+      1),
 
-    (2,
-    'Communication Skills',
-    'Communication questions',
-    1),
+        (2,
+            'Communication Skills',
+            'Communication questions',
+        1),
 
     (3,
     'Technical Interview',
