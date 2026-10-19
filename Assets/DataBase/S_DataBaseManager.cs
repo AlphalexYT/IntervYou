@@ -330,13 +330,12 @@ public class DatabaseManager : MonoBehaviour
     }
     private void CreateTableDeclencheur(SqliteConnection connection)
     {
-<<<<<<< HEAD
+
         string sql = @" 
          CREATE TABLE IF NOT EXISTS Declencheur (
-=======
-        string sql = @"
-        CREATE TABLE IF NOT EXISTS Declencheur (
->>>>>>> 59165b97860d4b8bbe7011cf0efcbb68b21c9f80
+
+       
+      
             idDeclencheur INTEGER PRIMARY KEY AUTOINCREMENT,
 
             idQuestionSource INTEGER NOT NULL,
