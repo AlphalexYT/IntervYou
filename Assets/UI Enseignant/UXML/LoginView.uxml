@@ -9,7 +9,7 @@
             <ui:VisualElement name="logo"/>
         </ui:VisualElement>
         
-        <ui:Label text="Interview Simulator" name="app-title"/>
+        <ui:Label text="Interv_You" name="app-title"/>
         <ui:Label text="Teacher Portal" name="login-title"/>
         
         <!-- Champ Saisie : Email -->

@@ -354,7 +354,7 @@ public class DatabaseManager : MonoBehaviour
             command.CommandText = sql;
             command.ExecuteNonQuery();
         }
-
+        ; 
         Debug.Log("Table Declencheur créée");
     }
     private void CreateTableMotDeclencheur(SqliteConnection connection)

@@ -41,7 +41,7 @@
 
             <!-- 🧭 MENU LATÉRAL (SIDEBAR) -->
             <ui:VisualElement name="sidebar">
-                <ui:Label text="Interview Simulator" name="sidebar-title"/>
+                <ui:Label text="Interv_You" name="sidebar-title"/>
                 <ui:VisualElement name="sidebar-nav">
                     <ui:Button text="🏠  Dashboard" name="dashboard-button" class="sidebar-item sidebar-item-active"/>
                     <ui:Button text="📚  Levels" name="levels-button" class="sidebar-item"/>
