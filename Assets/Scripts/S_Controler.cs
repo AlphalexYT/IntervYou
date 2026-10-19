@@ -5,6 +5,7 @@ public class S_Controler : MonoBehaviour
 {
     [SerializeField]
     GameObject Interviewer1, Interviewer2, Interviewer3;
+    Camera[] pointOfViews;
 
     float time;
     bool interaction = false;
@@ -21,6 +22,7 @@ public class S_Controler : MonoBehaviour
     void Start()
     {
         dictationRecog = new DictationRecognizer();
+        pointOfViews = new Camera[10];
     }
 
     void Interaction()

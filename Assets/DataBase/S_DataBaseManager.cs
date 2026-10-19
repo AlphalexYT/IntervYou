@@ -1,7 +1,5 @@
 using Microsoft.Data.Sqlite;
 using System.IO;
-using Unity.VisualScripting;
-using UnityEditor.MemoryProfiler;
 using UnityEngine;
 
 public class DatabaseManager : MonoBehaviour
