@@ -39,8 +39,8 @@ public class EntrevueController : MonoBehaviour
     // Appelée par NavigationEtudiant quand on entre dans l'entrevue.
     public void Demarrer()
     {
-        DemarrerWebcam();
-        DemarrerMicro();
+      // DemarrerWebcam();
+      // DemarrerMicro();
 
         tempsEcoule = 0f;
         minuteurEnCours = true;
