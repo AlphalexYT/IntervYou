@@ -31,6 +31,8 @@ public class NavigationEtudiant : MonoBehaviour
             return;
         }
 
+        RemplirListeEcrans();
+
         // On attend que les écrans soient prêts avant de brancher les boutons
         // (sur certains PC, rootVisualElement est encore null dans Start)
         StartCoroutine(InitialiserQuandPret());
@@ -41,6 +43,19 @@ public class NavigationEtudiant : MonoBehaviour
         TableauBordController.OnCommencerDevoir -= SurCommencerDevoir;
     }
 
+    private void RemplirListeEcrans()
+    {
+        tousLesEcrans.Clear();
+        tousLesEcrans.Add(ecranConnexion);
+        tousLesEcrans.Add(ecranInscription);
+        tousLesEcrans.Add(ecranTableauBord);
+        tousLesEcrans.Add(ecranSalleAttente);
+        tousLesEcrans.Add(ecranHistorique);
+        tousLesEcrans.Add(ecranEntrevue);
+        if (ecranMonCompte != null)
+            tousLesEcrans.Add(ecranMonCompte);
+    }
+
     private IEnumerator InitialiserQuandPret()
     {
         if (ecranMonCompte == null)
@@ -49,6 +64,9 @@ public class NavigationEtudiant : MonoBehaviour
         int images = 0;
         while (!TousLesEcransSontPrets())
         {
+            // Pendant l'attente, on cache déjà les écrans prêts (sinon ils s'affichent tous empilés)
+            MontrerSeulement(ecranConnexion);
+
             images++;
             if (images == 60)
                 Debug.LogWarning("[NAV] Toujours en attente apres 60 images : " + EcransPasPrets());
@@ -90,17 +108,18 @@ public class NavigationEtudiant : MonoBehaviour
 
     private void Initialiser()
     {
-        authEtudiant = new EtudiantAuthService();
+        // Base de données : si elle plante (ex. dans un build), la navigation doit quand même marcher
+        try
+        {
+            authEtudiant = new EtudiantAuthService();
+        }
+        catch (System.Exception ex)
+        {
+            authEtudiant = null;
+            Debug.LogError("[NAV] EtudiantAuthService a planté : " + ex);
+        }
 
-        tousLesEcrans.Clear();
-        tousLesEcrans.Add(ecranConnexion);
-        tousLesEcrans.Add(ecranInscription);
-        tousLesEcrans.Add(ecranTableauBord);
-        tousLesEcrans.Add(ecranSalleAttente);
-        tousLesEcrans.Add(ecranHistorique);
-        tousLesEcrans.Add(ecranEntrevue);
-        if (ecranMonCompte != null)
-            tousLesEcrans.Add(ecranMonCompte);
+        RemplirListeEcrans();
 
         // Au démarrage : seulement la connexion
         MontrerSeulement(ecranConnexion);
@@ -166,6 +185,7 @@ public class NavigationEtudiant : MonoBehaviour
         }
 
         // Bouton "Start" d'un devoir dans le tableau de bord
+        TableauBordController.OnCommencerDevoir -= SurCommencerDevoir;
         TableauBordController.OnCommencerDevoir += SurCommencerDevoir;
 
         Debug.Log("[NAV] Boutons branches.");
@@ -205,7 +225,11 @@ public class NavigationEtudiant : MonoBehaviour
     // --- Déconnexion : vide la session et revient à la connexion ---
     private void Deconnexion()
     {
+        ArreterPratiqueSalle();
         SessionEtudiant.Fermer();
+        TableauBordController.DevoirSelectionne = null;
+        Arreter3D(ecranSalleAttente);
+        Arreter3D(ecranEntrevue);
 
         // On vide les champs de l'écran de connexion
         var r = ecranConnexion.rootVisualElement;
@@ -231,6 +255,12 @@ public class NavigationEtudiant : MonoBehaviour
         string courriel = racine.Q<TextField>("ChampCourriel").value;
         string motDePasse = racine.Q<TextField>("ChampMotDePasse").value;
         Label messageErreur = racine.Q<Label>("MessageErreur");
+
+        if (authEtudiant == null)
+        {
+            messageErreur.text = "Database unavailable.";
+            return;
+        }
 
         if (string.IsNullOrEmpty(courriel) || string.IsNullOrEmpty(motDePasse))
         {
@@ -259,6 +289,12 @@ public class NavigationEtudiant : MonoBehaviour
         string motDePasse = racine.Q<TextField>("ChampMotDePasse").value;
         TextField champConfirmation = racine.Q<TextField>("ChampConfirmation");
         Label messageErreur = racine.Q<Label>("MessageErreur");
+
+        if (authEtudiant == null)
+        {
+            messageErreur.text = "Database unavailable.";
+            return;
+        }
 
         if (string.IsNullOrEmpty(prenom) || string.IsNullOrEmpty(nom)
             || string.IsNullOrEmpty(courriel) || string.IsNullOrEmpty(motDePasse))
@@ -297,9 +333,14 @@ public class NavigationEtudiant : MonoBehaviour
 
     private void AllerAuTableauBord()
     {
+        ArreterPratiqueSalle();
+
         EntrevueController controller = ecranEntrevue.GetComponent<EntrevueController>();
         if (controller != null)
             controller.ArreterMinuteur();
+
+        Arreter3D(ecranSalleAttente);
+        Arreter3D(ecranEntrevue);
 
         MontrerSeulement(ecranTableauBord);
 
@@ -311,11 +352,25 @@ public class NavigationEtudiant : MonoBehaviour
 
     private void AllerALaSalleAttente()
     {
+        Arreter3D(ecranEntrevue);
+
         MontrerSeulement(ecranSalleAttente);
+
+        // Glossaire du devoir choisi + micro de pratique
+        SalleAttenteControler salle = ecranSalleAttente.GetComponent<SalleAttenteControler>();
+        if (salle != null)
+            salle.Rafraichir();
+
+        // Vue 3D : caméra d'attente d'une salle tirée au hasard
+        Demarrer3D(ecranSalleAttente);
     }
 
     private void AllerALHistorique()
     {
+        ArreterPratiqueSalle();
+        Arreter3D(ecranSalleAttente);
+        Arreter3D(ecranEntrevue);
+
         MontrerSeulement(ecranHistorique);
 
         // Charge les vraies tentatives de l'étudiant
@@ -328,6 +383,10 @@ public class NavigationEtudiant : MonoBehaviour
     {
         if (ecranMonCompte == null) return;
 
+        ArreterPratiqueSalle();
+        Arreter3D(ecranSalleAttente);
+        Arreter3D(ecranEntrevue);
+
         MontrerSeulement(ecranMonCompte);
 
         MonCompteController compte = ecranMonCompte.GetComponent<MonCompteController>();
@@ -337,15 +396,44 @@ public class NavigationEtudiant : MonoBehaviour
 
     private void AllerALEntrevue()
     {
+        // On libère le micro de la salle d'attente AVANT que l'entrevue le prenne
+        ArreterPratiqueSalle();
+        Arreter3D(ecranSalleAttente);
+
         MontrerSeulement(ecranEntrevue);
 
         EntrevueController controller = ecranEntrevue.GetComponent<EntrevueController>();
         if (controller != null)
             controller.Demarrer();
 
-        IntegrationScene3D scene3D = ecranEntrevue.GetComponent<IntegrationScene3D>();
+        // Vue 3D : caméra d'entrevue de la même salle
+        Demarrer3D(ecranEntrevue);
+    }
+
+    // --- Micro de pratique de la salle d'attente ---
+    private void ArreterPratiqueSalle()
+    {
+        if (ecranSalleAttente == null) return;
+        SalleAttenteControler salle = ecranSalleAttente.GetComponent<SalleAttenteControler>();
+        if (salle != null)
+            salle.ArreterPratique();
+    }
+
+    // --- Vue 3D d'un écran (si le composant IntegrationScene3D est présent) ---
+    private void Demarrer3D(UIDocument ecran)
+    {
+        if (ecran == null) return;
+        IntegrationScene3D scene3D = ecran.GetComponent<IntegrationScene3D>();
         if (scene3D != null)
             scene3D.Demarrer();
+    }
+
+    private void Arreter3D(UIDocument ecran)
+    {
+        if (ecran == null) return;
+        IntegrationScene3D scene3D = ecran.GetComponent<IntegrationScene3D>();
+        if (scene3D != null)
+            scene3D.Arreter();
     }
 
     // Affiche un seul écran et cache tous les autres

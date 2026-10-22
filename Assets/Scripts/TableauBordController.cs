@@ -140,6 +140,7 @@ public class TableauBordController : MonoBehaviour
 
             // 3. Garder seulement les JSON valides
             int nbQuestionnaires = 0;
+            int nbMots = 0;
             foreach (string contenu in contenus)
             {
                 CatalogueJson catalogue = null;
@@ -151,6 +152,8 @@ public class TableauBordController : MonoBehaviour
 
                 devoir.Catalogues.Add(catalogue);
                 nbQuestionnaires += catalogue.Questionnaires.Count;
+                if (catalogue.GlossaireGlobal != null)
+                    nbMots += catalogue.GlossaireGlobal.Count;
             }
 
             if (devoir.Catalogues.Count == 0)
@@ -166,7 +169,7 @@ public class TableauBordController : MonoBehaviour
             Debug.Log("[IMPORT] Travail sauvegardé : " + destination);
 
             AfficherMessage("Assignment \"" + devoir.NomDevoir + "\" imported: "
-                + nbQuestionnaires + " questionnaire(s).", false);
+                + nbQuestionnaires + " questionnaire(s), " + nbMots + " glossary word(s).", false);
 
             Rafraichir();
         }
@@ -222,6 +225,25 @@ public class TableauBordController : MonoBehaviour
             }
         }
         return resultats;
+    }
+
+    // Tous les mots du glossaire d'un devoir (tous niveaux confondus, sans doublons)
+    public static List<MotGlossaireJson> GlossaireDe(DevoirImporte devoir)
+    {
+        var mots = new List<MotGlossaireJson>();
+        if (devoir == null || devoir.Catalogues == null) return mots;
+
+        foreach (CatalogueJson c in devoir.Catalogues)
+        {
+            if (c.GlossaireGlobal == null) continue;
+            foreach (MotGlossaireJson m in c.GlossaireGlobal)
+            {
+                if (m == null || string.IsNullOrEmpty(m.Mot)) continue;
+                if (!mots.Any(x => x.Mot == m.Mot))
+                    mots.Add(m);
+            }
+        }
+        return mots;
     }
 
     // Enlève les caractères interdits dans un nom de fichier Windows
@@ -322,6 +344,7 @@ public class CatalogueJson
     public int IdNiveau;
     public string NomNiveau;
     public List<QuestionnaireJson> Questionnaires;
+    public List<MotGlossaireJson> GlossaireGlobal;
 }
 
 [System.Serializable]
@@ -338,4 +361,11 @@ public class QuestionJson
 {
     public int IdQuestion;
     public string Texte;
+}
+
+[System.Serializable]
+public class MotGlossaireJson
+{
+    public string Mot;
+    public string Definition;
 }
