@@ -2,23 +2,37 @@
     <Style src="EntretienPro.uss" />
     <ui:VisualElement class="racine">
         <ui:VisualElement class="barre-laterale">
-            <ui:Label text="EntretienPro" class="logo" />
-            <ui:Label text="ESPACE ÉTUDIANT" style="color: rgb(138, 147, 168); font-size: 11px; margin-bottom: 10px;" />
-            <ui:Label text="Tableau de bord" name="MenuTableauBord" class="menu-item" />
-            <ui:Label text="Salle d'attente" name="MenuSalleAttente" class="menu-item menu-item-actif" />
-            <ui:Label text="Historique" name="MenuHistorique" class="menu-item" />
+            <ui:VisualElement class="logo-ligne">
+                <ui:Label text="Interv" class="logo" />
+                <ui:Label text="_U" class="logo-accent" />
+            </ui:VisualElement>
+            <ui:Label text="STUDENT SPACE" class="sidebar-sous-titre" />
+            <ui:Label text="Dashboard" name="MenuTableauBord" class="menu-item" />
+            <ui:Label text="Waiting Room" name="MenuSalleAttente" class="menu-item menu-item-actif" />
+            <ui:Label text="History" name="MenuHistorique" class="menu-item" />
+            <ui:Label text="My Account" name="MenuMonCompte" class="menu-item" />
+            <ui:VisualElement style="flex-grow: 1;" />
+            <ui:Label text="Logout" name="MenuDeconnexion" class="menu-item menu-item-danger" />
         </ui:VisualElement>
         <ui:ScrollView class="contenu">
-            <ui:Label text="Salle d'attente" class="titre-page" />
-            <ui:Label text="Voici les questions de ta prochaine entrevue. Prépare tes réponses avant de commencer." class="carte-label" style="margin-bottom: 20px;" />
 
-            <ui:Label text="Questions de préparation" class="titre-section" />
+            <ui:VisualElement class="banniere">
+                <ui:VisualElement>
+                    <ui:Label text="Waiting Room" class="banniere-fil" />
+                    <ui:Label text="Waiting Room" class="banniere-titre" />
+                    <ui:Label text="Here are the questions of your next interview. Prepare your answers before you start." class="banniere-texte" />
+                </ui:VisualElement>
+            </ui:VisualElement>
 
-            <!-- Ce conteneur est vide : le script le remplit avec les vraies questions de la base -->
-            <ui:VisualElement name="ListeQuestions" />
+            <ui:Label text="PREPARATION QUESTIONS" class="titre-section" />
 
-            <ui:VisualElement style="flex-direction: row; margin-top: 24px;">
-                <ui:Button text="Commencer l'entrevue" name="BoutonCommencerEntrevue" class="bouton" />
+            <!-- Ce conteneur est rempli par le script avec les vraies questions de la base -->
+            <ui:VisualElement class="panneau">
+                <ui:VisualElement name="ListeQuestions" />
+            </ui:VisualElement>
+
+            <ui:VisualElement style="flex-direction: row; margin-top: 8px;">
+                <ui:Button text="Start interview" name="BoutonCommencerEntrevue" class="bouton" />
             </ui:VisualElement>
         </ui:ScrollView>
     </ui:VisualElement>

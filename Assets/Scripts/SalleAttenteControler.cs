@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UIElements;
+using System.Collections;
 using System.Collections.Generic;
 
 // Ce script remplit la salle d'attente avec les vraies questions
@@ -15,10 +16,22 @@ public class SalleAttenteControler : MonoBehaviour
 
     private void OnEnable()
     {
-        questionService = new QuestionService();
+        StartCoroutine(RemplirQuandPret());
+    }
 
-        // On récupère la racine de CET écran (la salle d'attente)
-        var racine = GetComponent<UIDocument>().rootVisualElement;
+    private IEnumerator RemplirQuandPret()
+    {
+        // Sur certains PC, rootVisualElement est encore null au début : on attend
+        UIDocument document = GetComponent<UIDocument>();
+        while (document.rootVisualElement == null)
+            yield return null;
+
+        Remplir(document.rootVisualElement);
+    }
+
+    private void Remplir(VisualElement racine)
+    {
+        questionService = new QuestionService();
 
         // On trouve le conteneur vide défini dans le UXML
         VisualElement liste = racine.Q<VisualElement>("ListeQuestions");
@@ -48,7 +61,7 @@ public class SalleAttenteControler : MonoBehaviour
         if (questions.Count == 0)
         {
             Label vide = new Label(
-                "Aucune question trouvée. Vérifie que l'objet DatabaseManager est bien dans la scène.");
+                "No questions found. Check that the DatabaseManager object is in the scene.");
             vide.AddToClassList("cellule");
             liste.Add(vide);
         }

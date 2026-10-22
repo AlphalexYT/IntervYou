@@ -41,15 +41,51 @@ public class EtudiantAuthService
             var classe = connection.CreateCommand();
             classe.CommandText = @"
                 INSERT OR IGNORE INTO Classe (idClasse, nomClasse, session, idEnseignant)
-                VALUES (1, 'Classe par défaut', 'A26', 1);";
+                VALUES (1, 'Default class', 'A26', 1);";
             classe.ExecuteNonQuery();
         }
+    }
+
+    // Courriels acceptés : seulement ces domaines (on peut en ajouter ici)
+    private static readonly string[] domainesAutorises = { "gmail.com", "cegeplapocatiere.qc.ca" };
+
+    // Vérifie la forme (nom@domaine) ET que le domaine est autorisé
+    public static bool CourrielValide(string courriel)
+    {
+        if (string.IsNullOrWhiteSpace(courriel)) return false;
+
+        courriel = courriel.Trim().ToLower();
+
+        int arobase = courriel.IndexOf('@');
+        if (arobase <= 0 || arobase != courriel.LastIndexOf('@')) return false;
+
+        string avant = courriel.Substring(0, arobase);
+        string domaine = courriel.Substring(arobase + 1);
+
+        // Avant le @ : lettres, chiffres, point, tiret, souligné, plus
+        foreach (char c in avant)
+        {
+            bool ok = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')
+                || c == '.' || c == '_' || c == '-' || c == '+';
+            if (!ok) return false;
+        }
+        if (avant.StartsWith(".") || avant.EndsWith(".") || avant.Contains("..")) return false;
+
+        return Array.IndexOf(domainesAutorises, domaine) >= 0;
     }
 
     // Crée un compte. Retourne "" si ok, sinon un message d'erreur.
     // En cas de succès, connecte directement l'étudiant (remplit la session).
     public string Inscrire(string prenom, string nom, string courriel, string motDePasse)
     {
+        courriel = courriel.Trim().ToLower();
+
+        if (!CourrielValide(courriel))
+            return "Please use an email ending with @gmail.com or @cegeplapocatiere.qc.ca.";
+
+        if (motDePasse.Length < 4)
+            return "The password must have at least 4 characters.";
+
         using (var connection = new SqliteConnection(connectionString))
         {
             connection.Open();
@@ -69,7 +105,7 @@ public class EtudiantAuthService
             }
             catch (SqliteException)
             {
-                return "Ce courriel est déjà utilisé.";
+                return "This email address is already registered.";
             }
 
             // Récupère l'id du nouveau compte et ouvre la session
@@ -78,6 +114,8 @@ public class EtudiantAuthService
             int nouvelId = (int)(long)idCmd.ExecuteScalar();
 
             SessionEtudiant.Ouvrir(nouvelId, prenom, nom);
+            SessionEtudiant.Courriel = courriel;
+            SessionEtudiant.MotDePasse = motDePasse;
             return "";
         }
     }
@@ -86,6 +124,8 @@ public class EtudiantAuthService
     // Retourne true si c'est bon.
     public bool Connecter(string courriel, string motDePasse)
     {
+        courriel = courriel.Trim().ToLower();
+
         using (var connection = new SqliteConnection(connectionString))
         {
             connection.Open();
@@ -93,7 +133,7 @@ public class EtudiantAuthService
             var command = connection.CreateCommand();
             command.CommandText = @"
                 SELECT idEtudiant, prenom, nom FROM Etudiant
-                WHERE courriel = @courriel AND motDePasseHash = @hash;";
+                WHERE courriel = @courriel COLLATE NOCASE AND motDePasseHash = @hash;";
             command.Parameters.AddWithValue("@courriel", courriel);
             command.Parameters.AddWithValue("@hash", Hacher(motDePasse));
 
@@ -105,10 +145,49 @@ public class EtudiantAuthService
                     string prenom = reader.GetString(1);
                     string nom = reader.GetString(2);
                     SessionEtudiant.Ouvrir(id, prenom, nom);
+                    SessionEtudiant.Courriel = courriel;
+                    SessionEtudiant.MotDePasse = motDePasse;
                     return true;
                 }
             }
             return false;
+        }
+    }
+
+    // Change le mot de passe. Retourne "" si ok, sinon un message d'erreur.
+    public string ChangerMotDePasse(int idEtudiant, string ancien, string nouveau)
+    {
+        try
+        {
+            using (var connection = new SqliteConnection(connectionString))
+            {
+                connection.Open();
+
+                // 1. L'ancien mot de passe est-il le bon ?
+                var verif = connection.CreateCommand();
+                verif.CommandText = @"
+                    SELECT COUNT(*) FROM Etudiant
+                    WHERE idEtudiant = @id AND motDePasseHash = @ancien;";
+                verif.Parameters.AddWithValue("@id", idEtudiant);
+                verif.Parameters.AddWithValue("@ancien", Hacher(ancien));
+
+                if ((long)verif.ExecuteScalar() == 0)
+                    return "Current password is incorrect.";
+
+                // 2. On enregistre le nouveau (haché)
+                var maj = connection.CreateCommand();
+                maj.CommandText = "UPDATE Etudiant SET motDePasseHash = @nouveau WHERE idEtudiant = @id;";
+                maj.Parameters.AddWithValue("@nouveau", Hacher(nouveau));
+                maj.Parameters.AddWithValue("@id", idEtudiant);
+                maj.ExecuteNonQuery();
+
+                return "";
+            }
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[PASSWORD] " + e.Message);
+            return "Could not change the password. Please tell the team (see the Console).";
         }
     }
 

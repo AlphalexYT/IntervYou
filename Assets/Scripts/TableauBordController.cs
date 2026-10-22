@@ -57,7 +57,12 @@ public class TableauBordController : MonoBehaviour
         // 1. Le vrai prénom de l'étudiant connecté
         Label titre = racine.Q<Label>("TitreBonjour");
         if (titre != null)
-            titre.text = "Bonjour, " + SessionEtudiant.Prenom;
+            titre.text = "Welcome back, " + SessionEtudiant.Prenom;
+
+        // Courriel dans la carte de bienvenue
+        Label courriel = racine.Q<Label>("BienvenueCourriel");
+        if (courriel != null)
+            courriel.text = SessionEtudiant.Courriel;
 
         // 2. Nombre de tentatives de cet étudiant
         int nbTentatives = CompterTentatives(SessionEtudiant.Id);
@@ -69,7 +74,7 @@ public class TableauBordController : MonoBehaviour
         // Pas encore de calcul de score -> on laisse un tiret
         Label statScore = racine.Q<Label>("StatScore");
         if (statScore != null)
-            statScore.text = "—";
+            statScore.text = "-";
 
         // 3. Liste des travaux importés : une ligne par fichier zip
         VisualElement liste = racine.Q<VisualElement>("ListePratiques");
@@ -86,12 +91,12 @@ public class TableauBordController : MonoBehaviour
                 .Where(n => !string.IsNullOrEmpty(n))
                 .Distinct());
 
-            liste.Add(CreerLigne(devoir, niveau, "À faire"));
+            liste.Add(CreerLigne(devoir, niveau, "To do"));
         }
 
         if (devoirs.Count == 0)
         {
-            Label vide = new Label("Aucun travail pour l'instant. Clique sur « Importer » pour ajouter le fichier de ton enseignant.");
+            Label vide = new Label("No assignments yet. Click \"Import\" to add your teacher's file.");
             vide.AddToClassList("cellule");
             liste.Add(vide);
         }
@@ -112,8 +117,8 @@ public class TableauBordController : MonoBehaviour
     // --- Import du fichier de l'enseignant (.zip ou .json) ---
     private void ImporterFichier()
     {
-        var filtres = new[] { new ExtensionFilter("Fichier de l'enseignant", "zip", "json") };
-        string[] chemins = StandaloneFileBrowser.OpenFilePanel("Importer le fichier de l'enseignant", "", filtres, false);
+        var filtres = new[] { new ExtensionFilter("Teacher file", "zip", "json") };
+        string[] chemins = StandaloneFileBrowser.OpenFilePanel("Import teacher file", "", filtres, false);
 
         if (chemins == null || chemins.Length == 0 || string.IsNullOrEmpty(chemins[0]))
             return; // annulé
@@ -150,7 +155,7 @@ public class TableauBordController : MonoBehaviour
 
             if (devoir.Catalogues.Count == 0)
             {
-                AfficherMessage("Aucun fichier JSON valide trouvé.", true);
+                AfficherMessage("No valid JSON file found.", true);
                 return;
             }
 
@@ -160,7 +165,7 @@ public class TableauBordController : MonoBehaviour
             File.WriteAllText(destination, JsonUtility.ToJson(devoir, true));
             Debug.Log("[IMPORT] Travail sauvegardé : " + destination);
 
-            AfficherMessage("Travail « " + devoir.NomDevoir + " » importé : "
+            AfficherMessage("Assignment \"" + devoir.NomDevoir + "\" imported: "
                 + nbQuestionnaires + " questionnaire(s).", false);
 
             Rafraichir();
@@ -168,7 +173,7 @@ public class TableauBordController : MonoBehaviour
         catch (System.Exception e)
         {
             Debug.LogWarning("[IMPORT] Erreur : " + e.Message);
-            AfficherMessage("Erreur de lecture du fichier.", true);
+            AfficherMessage("Error reading the file.", true);
         }
     }
 
@@ -255,7 +260,7 @@ public class TableauBordController : MonoBehaviour
         zoneBouton.style.width = Length.Percent(15);
         zoneBouton.style.alignItems = Align.FlexStart;
 
-        var bouton = new Button(() => Commencer(devoir)) { text = "Commencer" };
+        var bouton = new Button(() => Commencer(devoir)) { text = "Start" };
         StyliserBouton(bouton);
 
         zoneBouton.Add(bouton);
@@ -266,24 +271,9 @@ public class TableauBordController : MonoBehaviour
 
     private void StyliserBouton(Button bouton)
     {
-        Color bleu = new Color(53f / 255f, 92f / 255f, 140f / 255f);
-
-        bouton.style.backgroundColor = bleu;
-        bouton.style.color = Color.white;
-        bouton.style.unityFontStyleAndWeight = FontStyle.Bold;
+        // Le style (couleur, coins arrondis...) vient du fichier USS
+        bouton.AddToClassList("bouton");
         bouton.style.height = 30;
-        bouton.style.paddingLeft = 14;
-        bouton.style.paddingRight = 14;
-
-        bouton.style.borderTopWidth = 0;
-        bouton.style.borderBottomWidth = 0;
-        bouton.style.borderLeftWidth = 0;
-        bouton.style.borderRightWidth = 0;
-
-        bouton.style.borderTopLeftRadius = 6;
-        bouton.style.borderTopRightRadius = 6;
-        bouton.style.borderBottomLeftRadius = 6;
-        bouton.style.borderBottomRightRadius = 6;
     }
 
     private Label Cellule(string texte, float largeurPourcent)
@@ -294,7 +284,8 @@ public class TableauBordController : MonoBehaviour
         return cellule;
     }
 
-    private int CompterTentatives(int idEtudiant)
+    // public static : MonCompteController s'en sert aussi
+    public static int CompterTentatives(int idEtudiant)
     {
         try
         {

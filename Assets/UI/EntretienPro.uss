@@ -1,41 +1,74 @@
 /* ===========================================================
-   EntretienPro — Feuille de style (USS)
+   Interv_U - Feuille de style de l'espace étudiant
+   (on garde le nom de fichier EntretienPro.uss pour ne pas
+    casser les liens dans les UXML)
+   Couleurs :
+     bleu marine  #1C376B   (barre latérale, titres)
+     bleu         #2F5FA7   (boutons, bannière)
+     orange       #F0A030   (accent)
    =========================================================== */
 
 /* --- Structure générale --- */
 .racine {
     flex-direction: row;
     flex-grow: 1;
-    background-color: #F4F6F9;
+    background-color: #F5F7FB;
 }
 
 /* --- Barre latérale --- */
 .barre-laterale {
     width: 240px;
-    background-color: #1E2A4A;
-    padding: 20px;
+    background-color: #1C376B;
+    padding: 28px 16px 20px 16px;
+}
+.logo-ligne {
+    flex-direction: row;
+    padding-left: 10px;
+    margin-bottom: 2px;
 }
 .logo {
-    font-size: 22px;
+    font-size: 26px;
     -unity-font-style: bold;
     color: #FFFFFF;
-    margin-bottom: 30px;
 }
-.logo-accent { color: #3B6FB0; }
+.logo-accent {
+    font-size: 26px;
+    -unity-font-style: bold;
+    color: #F0A030;
+}
+.sidebar-sous-titre {
+    color: #8FA3C7;
+    font-size: 11px;
+    margin-left: 10px;
+    margin-bottom: 26px;
+}
 .menu-item {
-    color: #C7D0E0;
+    color: #C9D5EB;
     font-size: 15px;
-    padding: 10px 12px;
-    margin-bottom: 4px;
-    border-radius: 6px;
+    padding: 11px 14px;
+    margin-bottom: 6px;
+    border-radius: 8px;
+    border-left-width: 3px;
+    border-left-color: rgba(0, 0, 0, 0);
 }
-.menu-item-actif {
-    background-color: #FFFFFF;
-    color: #1E2A4A;
+.menu-item:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+    color: #FFFFFF;
+}
+.menu-item-actif,
+.menu-item-actif:hover {
+    background-color: #2F5FA7;
+    border-left-color: #F0A030;
+    color: #FFFFFF;
     -unity-font-style: bold;
 }
+.menu-item-danger { color: #F28B82; }
+.menu-item-danger:hover {
+    background-color: rgba(242, 139, 130, 0.15);
+    color: #F9B4AE;
+}
 
-/* --- Zone de contenu principale --- */
+/* --- Zone de contenu --- */
 .contenu {
     flex-grow: 1;
     padding: 24px 32px;
@@ -43,8 +76,56 @@
 .titre-page {
     font-size: 24px;
     -unity-font-style: bold;
-    color: #1E2A4A;
-    margin-bottom: 20px;
+    color: #1C376B;
+    margin-bottom: 8px;
+}
+
+/* --- Bannière du haut --- */
+.banniere {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #2F5FA7;
+    border-radius: 14px;
+    padding: 26px 32px;
+    margin-bottom: 24px;
+}
+.banniere-fil {
+    color: #BFD0EE;
+    font-size: 12px;
+    margin-bottom: 4px;
+}
+.banniere-titre {
+    color: #FFFFFF;
+    font-size: 32px;
+    -unity-font-style: bold;
+    margin-bottom: 6px;
+}
+.banniere-texte {
+    color: #DCE7F8;
+    font-size: 14px;
+}
+.carte-bienvenue {
+    background-color: #FFFFFF;
+    border-radius: 12px;
+    padding: 14px 24px;
+    align-items: flex-end;
+}
+.bienvenue-nom {
+    color: #1C376B;
+    font-size: 16px;
+    -unity-font-style: bold;
+}
+.bienvenue-role {
+    color: #E08A1E;
+    font-size: 12px;
+    -unity-font-style: bold;
+    margin-top: 2px;
+}
+.bienvenue-courriel {
+    color: #6B7280;
+    font-size: 12px;
+    margin-top: 2px;
 }
 
 /* --- Cartes de statistiques --- */
@@ -52,28 +133,33 @@
 .carte-stat {
     flex-grow: 1;
     background-color: #FFFFFF;
-    border-radius: 10px;
-    padding: 18px;
+    border-radius: 12px;
+    padding: 18px 20px;
     margin-right: 16px;
     border-width: 1px;
-    border-color: #E5E9F0;
+    border-color: #E3E8F0;
+    border-top-width: 4px;
+    border-top-color: #2F5FA7;
 }
-.carte-chiffre { font-size: 30px; -unity-font-style: bold; color: #1E2A4A; }
+.carte-stat:last-child { margin-right: 0; }
+.carte-stat-orange { border-top-color: #F0A030; }
+.carte-stat-vert { border-top-color: #3FA663; }
+.carte-chiffre { font-size: 30px; -unity-font-style: bold; color: #1C376B; }
 .carte-label { font-size: 13px; color: #6B7280; margin-top: 4px; }
 
 /* --- Sections et tableaux --- */
 .titre-section {
-    font-size: 17px;
+    font-size: 13px;
     -unity-font-style: bold;
-    color: #1E2A4A;
-    margin-top: 10px;
+    color: #6B7280;
+    margin-top: 6px;
     margin-bottom: 12px;
 }
 .ligne-entete {
     flex-direction: row;
     padding-bottom: 8px;
     border-bottom-width: 1px;
-    border-bottom-color: #E5E9F0;
+    border-bottom-color: #E3E8F0;
 }
 .ligne {
     flex-direction: row;
@@ -84,31 +170,81 @@
     align-items: center;
 }
 .cellule-entete { font-size: 12px; color: #6B7280; -unity-font-style: bold; }
-.cellule { font-size: 14px; color: #1E2A4A; }
+.cellule { font-size: 14px; color: #1C376B; }
 
 /* --- Boutons --- */
 .bouton {
-    background-color: #3B6FB0;
+    background-color: #2F5FA7;
     color: #FFFFFF;
     font-size: 14px;
-    padding: 8px 16px;
-    border-radius: 6px;
+    -unity-font-style: bold;
+    padding: 9px 18px;
+    border-radius: 8px;
     border-width: 0;
 }
-.bouton:hover { background-color: #315C93; }
+.bouton:hover { background-color: #26508F; }
 .bouton-secondaire {
     background-color: #FFFFFF;
-    color: #1E2A4A;
+    color: #1C376B;
     border-width: 1px;
     border-color: #C7D0E0;
-    border-radius: 6px;
+    border-radius: 8px;
     padding: 6px 14px;
     font-size: 13px;
 }
+.bouton-secondaire:hover { background-color: #EEF2F9; }
+.bouton-petit {
+    padding: 4px 12px;
+    font-size: 12px;
+    margin-left: 0;
+    margin-right: 6px;
+}
+.bouton-danger {
+    background-color: #FFFFFF;
+    color: #C0392B;
+    border-width: 1px;
+    border-color: #E8B4AE;
+    border-radius: 8px;
+    padding: 9px 18px;
+    font-size: 14px;
+    -unity-font-style: bold;
+}
+.bouton-danger:hover { background-color: #FCEDEB; }
+
+/* Bouton qui a l'air d'un petit lien (ex. "Back to Credits") */
+.bouton-lien {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    color: #6B7280;
+    font-size: 12px;
+    -unity-font-style: italic;
+    align-self: center;
+    margin-top: 14px;
+}
+.bouton-lien:hover { color: #2F5FA7; background-color: rgba(0, 0, 0, 0); }
 
 /* --- Champs de saisie --- */
-.champ { margin-bottom: 14px; height: 36px; border-radius: 6px; }
-.message-erreur { color: #C0392B; font-size: 13px; margin-top: 6px; }
+.champ { margin-bottom: 14px; height: 40px; }
+.champ .unity-base-text-field__input {
+    background-color: #F9FAFC;
+    color: #1C376B;
+    border-width: 1px;
+    border-color: #C7D0E0;
+    border-radius: 8px;
+    padding-left: 12px;
+    font-size: 14px;
+}
+.champ .unity-base-text-field__input:focus {
+    border-color: #2F5FA7;
+    background-color: #FFFFFF;
+}
+.message-erreur {
+    color: #C0392B;
+    font-size: 13px;
+    margin-top: 10px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
 
 /* --- Badges de statut --- */
 .badge-a-evaluer {
@@ -120,35 +256,125 @@
     padding: 4px 10px; border-radius: 10px; font-size: 12px;
 }
 
-/* --- Écran de connexion --- */
+/* --- Écrans de connexion / inscription --- */
 .ecran-connexion {
-    flex-grow: 1; background-color: #F4F6F9;
-    align-items: center; justify-content: center;
+    flex-grow: 1;
+    background-color: #F5F7FB;
+    align-items: center;
+    justify-content: center;
 }
 .carte-connexion {
-    width: 360px; background-color: #FFFFFF; border-radius: 12px;
-    padding: 32px; border-width: 1px; border-color: #E5E9F0;
+    width: 400px;
+    background-color: #FFFFFF;
+    border-radius: 16px;
+    padding: 36px;
+    border-width: 1px;
+    border-color: #E3E8F0;
+}
+.logo-ligne-centre {
+    flex-direction: row;
+    justify-content: center;
+    margin-bottom: 2px;
 }
 .logo-connexion {
-    font-size: 24px; -unity-font-style: bold; color: #3B6FB0;
-    -unity-text-align: middle-center; margin-bottom: 6px;
+    font-size: 36px;
+    -unity-font-style: bold;
+    color: #1C376B;
+}
+.logo-connexion-accent {
+    font-size: 36px;
+    -unity-font-style: bold;
+    color: #F0A030;
 }
 .titre-connexion {
-    font-size: 16px; color: #1E2A4A;
-    -unity-text-align: middle-center; margin-bottom: 24px;
+    font-size: 15px;
+    color: #6B7280;
+    -unity-text-align: middle-center;
+    margin-bottom: 28px;
 }
 .etiquette-champ { font-size: 13px; color: #6B7280; margin-bottom: 4px; }
 .bouton-pleine-largeur {
-    width: 100%; margin-top: 12px; height: 40px;
+    width: 100%;
+    margin-top: 10px;
+    height: 42px;
     -unity-text-align: middle-center;
 }
+.ligne-lien {
+    flex-direction: row;
+    justify-content: center;
+    margin-top: 20px;
+}
+.texte-lien { color: #6B7280; font-size: 13px; }
+.lien-connexion {
+    color: #2F5FA7;
+    font-size: 13px;
+    -unity-font-style: bold;
+    margin-left: 6px;
+}
+.lien-connexion:hover { color: #1C376B; }
+
+/* Logo rond (moins carré) : on met l'image dans Background > Image */
+.logo-rond {
+    width: 96px;
+    height: 96px;
+    border-radius: 48px;
+    align-self: center;
+    margin-bottom: 14px;
+    border-width: 2px;
+    border-color: #E3E8F0;
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+/* --- Page "My Account" --- */
+.profil-carte {
+    flex-direction: row;
+    align-items: center;
+    background-color: #FFFFFF;
+    border-radius: 14px;
+    border-width: 1px;
+    border-color: #E3E8F0;
+    padding: 28px;
+    margin-bottom: 20px;
+}
+.avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 36px;
+    background-color: #2F5FA7;
+    align-items: center;
+    justify-content: center;
+    margin-right: 20px;
+}
+.avatar-texte {
+    color: #FFFFFF;
+    font-size: 26px;
+    -unity-font-style: bold;
+}
+.profil-nom { font-size: 22px; -unity-font-style: bold; color: #1C376B; }
+.profil-role { font-size: 13px; -unity-font-style: bold; color: #E08A1E; margin-top: 2px; }
+.info-ligne {
+    flex-direction: row;
+    padding-top: 14px;
+    padding-bottom: 14px;
+    border-bottom-width: 1px;
+    border-bottom-color: #EEF1F6;
+}
+.info-etiquette { width: 35%; font-size: 14px; color: #6B7280; }
+.champ-formulaire { max-width: 420px; }
+.message-formulaire {
+    font-size: 13px;
+    color: #C0392B;
+    margin-bottom: 6px;
+    white-space: normal;
+}
+.info-valeur { font-size: 14px; color: #1C376B; -unity-font-style: bold; }
 
 /* ===========================================================
    SIMULATION D'ENTREVUE
    =========================================================== */
 .entrevue-racine {
     flex-grow: 1;
-    background-color: #F4F6F9;
+    background-color: #F5F7FB;
     flex-direction: column;
 }
 
@@ -157,15 +383,17 @@
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    background-color: #FFFFFF;
+    background-color: #1C376B;
     padding: 16px 28px;
-    border-bottom-width: 1px;
-    border-bottom-color: #E5E9F0;
 }
 .entrevue-titre {
     font-size: 20px;
     -unity-font-style: bold;
-    color: #1E2A4A;
+    color: #FFFFFF;
+}
+.entrevue-header .carte-label {
+    color: #BFD0EE;
+    margin-top: 0;
 }
 
 /* Corps : scène à gauche + panneaux à droite */
@@ -197,7 +425,7 @@
     border-radius: 14px;
 }
 
-/* Le cadran central : c'est ICI que le rendu 3D sera affiché */
+/* Le cadran central : c'est ICI que le rendu 3D est affiché */
 .viewport {
     flex-grow: 1;
     align-items: center;
@@ -232,7 +460,7 @@
     margin-top: 6px;
 }
 .badge-orange {
-    background-color: #D98A2B;
+    background-color: #F0A030;
     color: #FFFFFF;
     font-size: 11px;
     -unity-font-style: bold;
@@ -251,6 +479,7 @@
     color: #FFFFFF;
     font-size: 16px;
     margin-top: 6px;
+    white-space: normal;
 }
 
 /* Panneaux de droite */
@@ -262,14 +491,14 @@
     background-color: #FFFFFF;
     border-radius: 12px;
     border-width: 1px;
-    border-color: #E5E9F0;
+    border-color: #E3E8F0;
     padding: 16px;
     margin-bottom: 16px;
 }
 .panneau-titre {
     font-size: 14px;
     -unity-font-style: bold;
-    color: #1E2A4A;
+    color: #1C376B;
     margin-bottom: 10px;
 }
 .webcam {
@@ -284,7 +513,7 @@
 /* Barre de progression */
 .barre-track {
     height: 8px;
-    background-color: #E5E9F0;
+    background-color: #E3E8F0;
     border-radius: 4px;
     margin-bottom: 8px;
     overflow: hidden;
@@ -292,11 +521,11 @@
 .barre-fill {
     height: 8px;
     width: 60%;
-    background-color: #3B6FB0;
+    background-color: #2F5FA7;
     border-radius: 4px;
 }
 
-/* Texte provisoire du cadran 3D (le coéquipier le retire quand son rendu est là) */
+/* Texte provisoire du cadran 3D */
 .viewport-attente {
     color: rgba(255, 255, 255, 0.35);
     font-size: 14px;
