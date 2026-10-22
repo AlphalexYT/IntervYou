@@ -91,6 +91,11 @@ public class LoginController : MonoBehaviour
         if (evaluationController != null) evaluationController.Initialize(root, navigationController);
         if (exportExamController != null) exportExamController.Initialize(root);
         if (dashboardController != null) dashboardController.Initialize(root);
+        if (glossaryController != null)
+        {
+            glossaryController.Initialize(root);
+        }
+
 
         // Initialisation croisée et étanche de la gestion de contenu (Niveaux / Questions / Triggers)
         if (questionController != null)

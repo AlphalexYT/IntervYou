@@ -24,6 +24,8 @@ public class NavigationController : MonoBehaviour
     private VisualElement evalStudentsPage;
     private VisualElement evalWorkspacePage;
 
+    private VisualElement glossaryPage;      
+
     private Label pageTitle;
     private Label pageSubtitle;
     private Label breadcrumbLabel;
@@ -61,12 +63,12 @@ public class NavigationController : MonoBehaviour
         evalLevelsPage = root.Q<VisualElement>("eval-levels-page");
         evalStudentsPage = root.Q<VisualElement>("eval-students-page");
         evalWorkspacePage = root.Q<VisualElement>("eval-workspace-page");
+        glossaryPage = root.Q<VisualElement>("glossary-page");
 
         pageTitle = root.Q<Label>("page-title");
         pageSubtitle = root.Q<Label>("page-subtitle");
         breadcrumbLabel = root.Q<Label>("breadcrumb-label");
         headerActionButton = root.Q<Button>("header-action-button");
-        glossaryBtn = root.Q<Button>("glossary-button");
 
         registerView = root.Q<VisualElement>("register-view");
 
@@ -94,6 +96,18 @@ public class NavigationController : MonoBehaviour
 
         levelsBtn = root.Q<Button>("levels-button");
         if (levelsBtn != null) levelsBtn.clicked += ShowLevelsPage;
+
+        // Liaison et écouteur d'action pour le nouveau bouton Glossary de Interv_You
+        glossaryBtn = root.Q<Button>("glossary-button");
+        if (glossaryBtn != null)
+        {
+            glossaryBtn.clicked += ShowGlossaryPage;
+            Debug.Log("[DEBUG NAV] Le bouton Glossary de la Sidebar est connecté au clic !");
+        }
+        else
+        {
+            Debug.LogError("[DEBUG NAV] ❌ Impossible de trouver 'glossary-button' dans MainLayout.uxml !");
+        }
 
         evaluationsBtn = root.Q<Button>("evaluations-button");
         if (evaluationsBtn != null) evaluationsBtn.clicked += ShowEvaluationsPage;
@@ -133,6 +147,39 @@ public class NavigationController : MonoBehaviour
 
         Debug.Log("[LOGOUT] L'enseignant s'est déconnecté. Retour à l'écran de connexion.");
     }
+
+    // 📖 ONGLET SIDEBAR : Page de Gestion du Glossaire Autonome (Interv_You)
+    public void ShowGlossaryPage()
+    {
+        SetAllPagesHidden(); // Cache hermétiquement le Dashboard, Account, etc.
+
+        if (glossaryPage != null)
+        {
+            glossaryPage.style.display = DisplayStyle.Flex; // 🌟 ALLUME LA PAGE ICI !
+            Debug.Log("[DEBUG NAV] Succès : La page Glossary est maintenant visible (Flex).");
+        }
+        else
+        {
+            Debug.LogError("[DEBUG NAV] ❌ Impossible d'afficher la page car 'glossaryPage' est NULL !");
+        }
+
+        UpdateActiveSidebarItem(glossaryBtn); // Met le bouton en surbrillance bleue
+
+        // Mise à jour de la bannière supérieure commune
+        breadcrumbLabel.text = "Dashboard > Glossary";
+        pageTitle.text = "Vocabulary Glossary";
+        pageSubtitle.text = "Manage your technical keywords, expressions, and default scoring values for Interv_You.";
+
+        ConfigureHeaderButton(string.Empty, null); // Masque le bouton +Add global
+
+        // 🌟 RECHARGE AUTOMATIQUE DU DICTIONNAIRE SQLITE DIRECTEMENT À L'ÉCRAN
+        var glossaryCtrl = GetComponent<GlossaryController>();
+        if (glossaryCtrl != null)
+        {
+            glossaryCtrl.RefreshGlossaryList();
+        }
+    }
+
 
     // Affiche l'écran Register et masque l'écran Login
     public void ShowRegisterScreenOnly()
@@ -343,6 +390,7 @@ public class NavigationController : MonoBehaviour
         if (triggersPage != null) triggersPage.style.display = DisplayStyle.None;
         if (importSubmissionsPage != null) importSubmissionsPage.style.display = DisplayStyle.None;
         if (accountPage != null) accountPage.style.display = DisplayStyle.None;
+        if (glossaryPage != null) glossaryPage.style.display = DisplayStyle.None;
         // Masquage strict des sous-écrans du module Evaluations
         if (evalLevelsPage != null) evalLevelsPage.style.display = DisplayStyle.None;
         if (evalStudentsPage != null) evalStudentsPage.style.display = DisplayStyle.None;
