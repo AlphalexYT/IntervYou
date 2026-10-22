@@ -59,8 +59,8 @@ public class GlossaryController : MonoBehaviour
             row.style.paddingBottom = 10;
             row.style.borderBottomWidth = 1;
             row.style.borderBottomColor = new StyleColor(new Color(0.9f, 0.92f, 0.95f));
-            row.style.justifyContent = JustifyContent.SpaceBetween;
-            row.style.alignItems = AlignItems.Center;
+           // row.style.justifyContent = JustifyContent.SpaceBetween;
+           // row.style.alignItems = AlignItems.Center;
 
             VisualElement leftTextGroup = new VisualElement();
             leftTextGroup.style.flexDirection = FlexDirection.Column;
@@ -88,11 +88,11 @@ public class GlossaryController : MonoBehaviour
             { text = "✕" };
             btnDelete.style.backgroundColor = new StyleColor(new Color(0.93f, 0.27f, 0.27f));
             btnDelete.style.color = Color.white;
-            btnDelete.style.borderRadius = 4;
-            btnDelete.style.borderWidth = 0;
+           // btnDelete.style.borderRadius = 4;
+           // btnDelete.style.borderWidth = 0;
             btnDelete.style.paddingLeft = 8;
             btnDelete.style.paddingRight = 8;
-            btnDelete.style.cursor = MouseCursor.Link;
+           // btnDelete.style.cursor = MouseCursor.Link;
 
             row.Add(btnDelete);
             glossaryListContainer.Add(row);
