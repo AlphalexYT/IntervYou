@@ -228,7 +228,7 @@ MonoBehaviour:
   m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
-  m_PanelSettings: {fileID: 11400000, guid: 48778990eb677b2429cf0e15e41fb5f5, type: 2}
+  m_PanelSettings: {fileID: 11400000, guid: 90a07ba248eba344398c6f8094b9f9cb, type: 2}
   m_ParentUI: {fileID: 0}
   sourceAsset: {fileID: 9197481963319205126, guid: ad26d6b1876b75746bb9d636b53563c6, type: 3}
   m_SortingOrder: 0
@@ -295,7 +295,7 @@ MonoBehaviour:
   m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
-  m_PanelSettings: {fileID: 11400000, guid: 48778990eb677b2429cf0e15e41fb5f5, type: 2}
+  m_PanelSettings: {fileID: 11400000, guid: 90a07ba248eba344398c6f8094b9f9cb, type: 2}
   m_ParentUI: {fileID: 0}
   sourceAsset: {fileID: 9197481963319205126, guid: 7d45f169416ad6e4f8ee17dad3568877, type: 3}
   m_SortingOrder: 0
@@ -351,7 +351,7 @@ MonoBehaviour:
   m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
-  m_PanelSettings: {fileID: 11400000, guid: 48778990eb677b2429cf0e15e41fb5f5, type: 2}
+  m_PanelSettings: {fileID: 11400000, guid: 90a07ba248eba344398c6f8094b9f9cb, type: 2}
   m_ParentUI: {fileID: 0}
   sourceAsset: {fileID: 9197481963319205126, guid: d6b60c311c8647d439c93ac2be185685, type: 3}
   m_SortingOrder: 0
@@ -516,7 +516,7 @@ MonoBehaviour:
   m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
-  m_PanelSettings: {fileID: 11400000, guid: 48778990eb677b2429cf0e15e41fb5f5, type: 2}
+  m_PanelSettings: {fileID: 11400000, guid: 90a07ba248eba344398c6f8094b9f9cb, type: 2}
   m_ParentUI: {fileID: 0}
   sourceAsset: {fileID: 9197481963319205126, guid: 3e902296173b0ca489e99d14bf4d19b7, type: 3}
   m_SortingOrder: 0
@@ -572,7 +572,7 @@ MonoBehaviour:
   m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
-  m_PanelSettings: {fileID: 11400000, guid: 48778990eb677b2429cf0e15e41fb5f5, type: 2}
+  m_PanelSettings: {fileID: 11400000, guid: 90a07ba248eba344398c6f8094b9f9cb, type: 2}
   m_ParentUI: {fileID: 0}
   sourceAsset: {fileID: 9197481963319205126, guid: fc794035a59ca6a4185296870bf50fbe, type: 3}
   m_SortingOrder: 0
@@ -769,7 +769,7 @@ MonoBehaviour:
   m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
-  m_PanelSettings: {fileID: 11400000, guid: 48778990eb677b2429cf0e15e41fb5f5, type: 2}
+  m_PanelSettings: {fileID: 11400000, guid: 90a07ba248eba344398c6f8094b9f9cb, type: 2}
   m_ParentUI: {fileID: 0}
   sourceAsset: {fileID: 9197481963319205126, guid: d86b64137ef310143a3c2ca2e24b8293, type: 3}
   m_SortingOrder: 0

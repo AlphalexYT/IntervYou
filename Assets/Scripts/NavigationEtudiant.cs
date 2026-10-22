@@ -15,9 +15,21 @@ public class NavigationEtudiant : MonoBehaviour
 
     private EtudiantAuthService authEtudiant;
 
-    private void OnEnable()
+    private void Start()
     {
         authEtudiant = new EtudiantAuthService();
+
+        // --- Diagnostic : état de chaque écran ---
+        foreach (var e in new[] { ecranConnexion, ecranInscription, ecranTableauBord, ecranSalleAttente, ecranHistorique, ecranEntrevue })
+        {
+            if (e == null) { Debug.LogWarning("[NAV] champ vide"); continue; }
+            Debug.Log("[NAV] " + e.name
+                + " | actif=" + e.gameObject.activeInHierarchy
+                + " | composant=" + e.enabled
+                + " | source=" + (e.visualTreeAsset != null)
+                + " | panel=" + (e.panelSettings != null)
+                + " | root=" + (e.rootVisualElement != null));
+        }
 
         // Au démarrage : seulement la connexion
         Afficher(ecranConnexion);
@@ -28,30 +40,34 @@ public class NavigationEtudiant : MonoBehaviour
         Cacher(ecranEntrevue);
 
         // --- Écran de connexion ---
-        var racineConnexion = ecranConnexion.rootVisualElement;
+        var racineConnexion = Racine(ecranConnexion);
+        if (racineConnexion != null)
+        {
+            Button boutonConnexion = racineConnexion.Q<Button>("BoutonConnexion");
+            if (boutonConnexion != null)
+                boutonConnexion.clicked += Connexion;
 
-        Button boutonConnexion = racineConnexion.Q<Button>("BoutonConnexion");
-        if (boutonConnexion != null)
-            boutonConnexion.clicked += Connexion;
+            Button boutonRetour = racineConnexion.Q<Button>("BoutonRetour");
+            if (boutonRetour != null)
+                boutonRetour.clicked += RetourAccueil;
 
-        Button boutonRetour = racineConnexion.Q<Button>("BoutonRetour");
-        if (boutonRetour != null)
-            boutonRetour.clicked += RetourAccueil;
-
-        Label lienInscription = racineConnexion.Q<Label>("LienInscription");
-        if (lienInscription != null)
-            lienInscription.RegisterCallback<ClickEvent>(evt => AfficherInscription());
+            Label lienInscription = racineConnexion.Q<Label>("LienInscription");
+            if (lienInscription != null)
+                lienInscription.RegisterCallback<ClickEvent>(evt => AfficherInscription());
+        }
 
         // --- Écran d'inscription ---
-        var racineInscription = ecranInscription.rootVisualElement;
+        var racineInscription = Racine(ecranInscription);
+        if (racineInscription != null)
+        {
+            Button boutonCreer = racineInscription.Q<Button>("BoutonCreer");
+            if (boutonCreer != null)
+                boutonCreer.clicked += Inscrire;
 
-        Button boutonCreer = racineInscription.Q<Button>("BoutonCreer");
-        if (boutonCreer != null)
-            boutonCreer.clicked += Inscrire;
-
-        Label lienConnexion = racineInscription.Q<Label>("LienConnexion");
-        if (lienConnexion != null)
-            lienConnexion.RegisterCallback<ClickEvent>(evt => AfficherConnexion());
+            Label lienConnexion = racineInscription.Q<Label>("LienConnexion");
+            if (lienConnexion != null)
+                lienConnexion.RegisterCallback<ClickEvent>(evt => AfficherConnexion());
+        }
 
         // --- Menus des écrans internes ---
         BrancherMenus(ecranTableauBord);
@@ -59,19 +75,44 @@ public class NavigationEtudiant : MonoBehaviour
         BrancherMenus(ecranHistorique);
 
         // Bouton "Commencer l'entrevue" (dans la salle d'attente)
-        Button boutonCommencer = ecranSalleAttente.rootVisualElement.Q<Button>("BoutonCommencerEntrevue");
-        if (boutonCommencer != null)
-            boutonCommencer.clicked += AllerALEntrevue;
+        var racineSalle = Racine(ecranSalleAttente);
+        if (racineSalle != null)
+        {
+            Button boutonCommencer = racineSalle.Q<Button>("BoutonCommencerEntrevue");
+            if (boutonCommencer != null)
+                boutonCommencer.clicked += AllerALEntrevue;
+        }
 
         // Bouton "Quitter" (dans l'entrevue)
-        Button boutonQuitter = ecranEntrevue.rootVisualElement.Q<Button>("BoutonQuitter");
-        if (boutonQuitter != null)
-            boutonQuitter.clicked += AllerAuTableauBord;
+        var racineEntrevue = Racine(ecranEntrevue);
+        if (racineEntrevue != null)
+        {
+            Button boutonQuitter = racineEntrevue.Q<Button>("BoutonQuitter");
+            if (boutonQuitter != null)
+                boutonQuitter.clicked += AllerAuTableauBord;
+            else
+                Debug.LogWarning("[NAV] BoutonQuitter introuvable dans EcranEntrevue");
+        }
+
+        // Bouton "Commencer" d'un devoir dans le tableau de bord
+        TableauBordController.OnCommencerDevoir += SurCommencerDevoir;
+    }
+
+    private void OnDestroy()
+    {
+        TableauBordController.OnCommencerDevoir -= SurCommencerDevoir;
+    }
+
+    // Appelé quand l'élève clique "Commencer" sur un devoir
+    private void SurCommencerDevoir(DevoirImporte devoir)
+    {
+        AllerALaSalleAttente();
     }
 
     private void BrancherMenus(UIDocument ecran)
     {
-        var racine = ecran.rootVisualElement;
+        var racine = Racine(ecran);
+        if (racine == null) return;
 
         Label menuTableauBord = racine.Q<Label>("MenuTableauBord");
         if (menuTableauBord != null)
@@ -96,13 +137,16 @@ public class NavigationEtudiant : MonoBehaviour
         SessionEtudiant.Fermer();
 
         // On vide les champs de l'écran de connexion
-        var r = ecranConnexion.rootVisualElement;
-        TextField courriel = r.Q<TextField>("ChampCourriel");
-        if (courriel != null) courriel.value = "";
-        TextField motDePasse = r.Q<TextField>("ChampMotDePasse");
-        if (motDePasse != null) motDePasse.value = "";
-        Label messageErreur = r.Q<Label>("MessageErreur");
-        if (messageErreur != null) messageErreur.text = "";
+        var r = Racine(ecranConnexion);
+        if (r != null)
+        {
+            TextField courriel = r.Q<TextField>("ChampCourriel");
+            if (courriel != null) courriel.value = "";
+            TextField motDePasse = r.Q<TextField>("ChampMotDePasse");
+            if (motDePasse != null) motDePasse.value = "";
+            Label messageErreur = r.Q<Label>("MessageErreur");
+            if (messageErreur != null) messageErreur.text = "";
+        }
 
         Cacher(ecranInscription);
         Cacher(ecranTableauBord);
@@ -185,6 +229,8 @@ public class NavigationEtudiant : MonoBehaviour
 
     private void AllerAuTableauBord()
     {
+        Debug.Log("[NAV] AllerAuTableauBord");
+
         EntrevueController controller = ecranEntrevue.GetComponent<EntrevueController>();
         if (controller != null)
             controller.ArreterMinuteur();
@@ -240,13 +286,26 @@ public class NavigationEtudiant : MonoBehaviour
             scene3D.Demarrer();
     }
 
+    // Retourne la racine d'un écran, ou null (avec avertissement) s'il n'est pas prêt
+    private VisualElement Racine(UIDocument ecran)
+    {
+        if (ecran == null || ecran.rootVisualElement == null)
+        {
+            Debug.LogWarning("[NAV] rootVisualElement null : " + (ecran != null ? ecran.name : "champ vide"));
+            return null;
+        }
+        return ecran.rootVisualElement;
+    }
+
     private void Afficher(UIDocument ecran)
     {
-        ecran.rootVisualElement.style.display = DisplayStyle.Flex;
+        var r = Racine(ecran);
+        if (r != null) r.style.display = DisplayStyle.Flex;
     }
 
     private void Cacher(UIDocument ecran)
     {
-        ecran.rootVisualElement.style.display = DisplayStyle.None;
+        var r = Racine(ecran);
+        if (r != null) r.style.display = DisplayStyle.None;
     }
 }
