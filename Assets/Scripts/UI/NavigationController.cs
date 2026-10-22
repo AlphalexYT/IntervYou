@@ -204,7 +204,7 @@ public class NavigationController : MonoBehaviour
 
         breadcrumbLabel.text = "Dashboard > Import Submissions";
         pageTitle.text = "Import Student Submissions";
-        pageSubtitle.text = "Bulk import student interview files (.zip) collected from Microsoft Teams.";
+        pageSubtitle.text = "Bulk import student interview files (.zip) collected from Microsoft Teams into Interv_You.";
 
         ConfigureHeaderButton(string.Empty, null);
     }

@@ -1,8 +1,4 @@
-using System;
-using UnityEditor.Animations;
 using UnityEngine;
-using UnityEngine.AI;
-using UnityEngine.Rendering;
 
 public class S_Mark : MonoBehaviour
 {

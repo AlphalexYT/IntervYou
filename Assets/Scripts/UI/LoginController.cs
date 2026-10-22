@@ -22,6 +22,7 @@ public class LoginController : MonoBehaviour
     private DashboardController dashboardController;
     private ExportExamController exportExamController;
     private AccountController accountController;
+    private GlossaryController glossaryController;
 
     // 1. Ajoutez la variable en haut du script avec les autres contrôleurs
     private EvaluationController evaluationController;
@@ -53,6 +54,7 @@ public class LoginController : MonoBehaviour
         importSubmissionsController = GetComponent<ImportSubmissionsController>();
         accountController = GetComponent<AccountController>();
         var registerController = GetComponent<RegisterController>();
+        glossaryController = GetComponent<GlossaryController>();
 
         // 2. Diagnostics de sécurité de présence des scripts dans l'Inspecteur
         if (navigationController == null) Debug.LogError("[DEBUG LOGIN] ERREUR : Le composant NavigationController est INTROUVABLE sur ce GameObject !");
@@ -105,6 +107,8 @@ public class LoginController : MonoBehaviour
 
         if (questionnaireController != null)
             questionnaireController.Initialize(root, navigationController, questionController);
+
+          glossaryController.Initialize(root);
 
         // 5. Liaison des éléments d'authentification du formulaire de Login
         emailField = root.Q<TextField>("email-field");
