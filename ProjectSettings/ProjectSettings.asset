@@ -835,7 +835,11 @@ PlayerSettings:
   webWasm2023: 1
   webEnableSubmoduleStrippingCompatibility: 0
   webProgressiveAssetLoading: 0
-  scriptingDefineSymbols: {}
+  scriptingDefineSymbols:
+    Android: SHERPA_ONNX
+    Server: SHERPA_ONNX
+    Standalone: SHERPA_ONNX
+    iPhone: SHERPA_ONNX
   additionalCompilerArguments: {}
   platformArchitecture: {}
   scriptingBackend:

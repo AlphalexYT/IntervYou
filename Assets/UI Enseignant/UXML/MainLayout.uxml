@@ -47,6 +47,7 @@
                 <ui:VisualElement name="sidebar-nav">
                     <ui:Button text="🏠  Dashboard" name="dashboard-button" class="sidebar-item sidebar-item-active"/>
                     <ui:Button text="📚  Levels" name="levels-button" class="sidebar-item"/>
+                    <ui:Button text="📖  Glossary" name="glossary-button" class="sidebar-item"/>
                     <ui:Button text="📥  Import ZIPs" name="import-submissions-button" class="sidebar-item"/>
                     <ui:Button text="📤  Export Exam" name="export-exam-button" class="sidebar-item"/>
                     <ui:Button text="📝  Evaluations" name="evaluations-button" class="sidebar-item"/>
