@@ -1,3 +1,5 @@
+using System;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Windows.Speech;
 
@@ -11,6 +13,11 @@ public class S_Controler : MonoBehaviour
 
     DictationRecognizer dictationRecog;
     PhraseRecognizer phraseRecog;
+
+    int numSalle;
+    int nbIntervs;
+
+    GameObject[] intervs;
 
     struct SalleInterview
     {
@@ -40,7 +47,7 @@ public class S_Controler : MonoBehaviour
     void ParamsSalles()
     {
         /* ---------- SALLES D'INTERVIEW ---------- */
-        salleInt = new SalleInterview[5];
+        salleInt = new SalleInterview[2];
 
         salleInt[0].max_intervs = 3;
         salleInt[0].pos_interv = new Vector3[salleInt[0].max_intervs];
@@ -63,15 +70,50 @@ public class S_Controler : MonoBehaviour
         salleAtt[1].cameraAtt = GameObject.Find("Cam_AttBure").GetComponent<Camera>();
     }
 
-    void Interaction()
+    public void InitEntrevue()
     {
+
+        numSalle = UnityEngine.Random.Range(0, salleInt.Length);
         
+        nbIntervs = 1 + UnityEngine.Random.Range(0, salleInt[numSalle].max_intervs);
+
+        intervs = new GameObject[nbIntervs];
+
+        for (int i = 0; i < nbIntervs; i++)
+        {
+            intervs[i] = interviewers[UnityEngine.Random.Range(0,interviewers.Length)];
+        }
+
+        try
+        {
+            while (intervs[0].name == intervs[2].name || intervs[1].name == intervs[2].name)
+            {
+                intervs[2] = interviewers[UnityEngine.Random.Range(0, interviewers.Length)];
+            }
+
+        }
+        catch (IndexOutOfRangeException)
+        {
+            
+        }
+        finally
+        {
+            while (intervs[0].name == intervs[1].name)
+            {
+                intervs[1] = interviewers[UnityEngine.Random.Range(0, interviewers.Length)];
+            }
+        }
+
+        for (int i = 0; i < intervs.Length; i++)
+        {
+            intervs[i].transform.position = salleInt[numSalle].pos_interv[i];
+            intervs[i].transform.LookAt(salleInt[numSalle].cameraITV.transform.position);
+        }
     }
 
     // Update is called once per frame
     void Update()
     {
-        time = +Time.deltaTime;
-        if (time < 10 && !interaction) Interaction(); 
+         
     }
 }
