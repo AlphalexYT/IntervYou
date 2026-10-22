@@ -41,6 +41,7 @@ public class NavigationController : MonoBehaviour
     private Button exportExamBtn;
     private Button evaluationsBtn;
     private Button accountBtn;
+    private Button glossaryBtn;
 
     public void Initialize(VisualElement root)
     {
@@ -65,6 +66,7 @@ public class NavigationController : MonoBehaviour
         pageSubtitle = root.Q<Label>("page-subtitle");
         breadcrumbLabel = root.Q<Label>("breadcrumb-label");
         headerActionButton = root.Q<Button>("header-action-button");
+        glossaryBtn = root.Q<Button>("glossary-button");
 
         registerView = root.Q<VisualElement>("register-view");
 
@@ -77,6 +79,7 @@ public class NavigationController : MonoBehaviour
         teacherNameLabel = root.Q<Label>("teacher-name");
         teacherRoleLabel = root.Q<Label>("teacher-role");
         teacherEmailLabel = root.Q<Label>("teacher-email");
+        
 
         var logoutBtn = root.Q<Button>("logout-button");
         if (logoutBtn != null) logoutBtn.clicked += ShowLoginView;
@@ -322,6 +325,8 @@ public class NavigationController : MonoBehaviour
         importSubmissionsBtn?.RemoveFromClassList("sidebar-item-active");
         accountBtn?.RemoveFromClassList("sidebar-item-active");
         exportExamBtn?.RemoveFromClassList("sidebar-item-active");
+        
+        glossaryBtn?.RemoveFromClassList("sidebar-item-active");
         activeTemplateButton?.AddToClassList("sidebar-item-active");
     }
     // Réinitialise proprement la visibilité de toutes les fenêtres de contenu (Étanche)

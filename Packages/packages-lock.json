@@ -1,11 +1,28 @@
 {
   "dependencies": {
+    "com.cysharp.unitask": {
+      "version": "https://github.com/Cysharp/UniTask.git?path=src/UniTask/Assets/Plugins/UniTask",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "a77a1b4a89824fb6df293099de3060daf2a432c1"
+    },
     "com.github-glitchenzo.nugetforunity": {
       "version": "https://github.com/GlitchEnzo/NuGetForUnity.git?path=/src/NuGetForUnity",
       "depth": 0,
       "source": "git",
       "dependencies": {},
       "hash": "acc1c7bc9ea34c33b830e40316fca52553878d29"
+    },
+    "com.ponyudev.sherpa-onnx": {
+      "version": "https://github.com/Ponyu-dev/Unity-Sherpa-ONNX.git",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.unity.sharp-zip-lib": "1.4.1",
+        "com.cysharp.unitask": "2.5.10"
+      },
+      "hash": "ebfccf15158d430f8ec15a17344f48ce632adc75"
     },
     "com.unity.ai.navigation": {
       "version": "2.0.14",
@@ -138,6 +155,13 @@
         "com.unity.searcher": "4.9.3",
         "com.unity.graph-authoring": "1.0.0"
       }
+    },
+    "com.unity.sharp-zip-lib": {
+      "version": "1.4.2",
+      "depth": 1,
+      "source": "registry",
+      "dependencies": {},
+      "url": "https://packages.unity.com"
     },
     "com.unity.test-framework": {
       "version": "1.8.0",
