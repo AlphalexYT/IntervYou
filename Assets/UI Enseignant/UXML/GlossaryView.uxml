@@ -19,6 +19,7 @@
             <ui:TextField label="Mot ou Expression" name="glos-input-word" style="margin-bottom: 12px;" />
             <ui:TextField label="Définition pédagogique" name="glos-input-def" multiline="true" style="height: 80px; margin-bottom: 16px;" />
             
+             <!-- Dans GlossaryView.uxml -->
             <ui:Button text="➕ Enregistrer le terme" name="glos-add-button" style="background-color: #2E5C99; color: white; padding: 10px 16px; border-radius: 6px; border-width: 0; -unity-font-style: bold; font-size: 13px; align-self: flex-end; cursor: link;" />
         </ui:VisualElement>
 
