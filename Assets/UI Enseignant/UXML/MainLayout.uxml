@@ -18,6 +18,8 @@
     <ui:Template name="TriggersTemplate" src="TriggersView.uxml"/>
     <ui:Template name="ImportSubmissionsTemplate" src="ImportSubmissionsView.uxml"/> 
     <ui:Template name="AccountTemplate" src="AccountView.uxml"/>
+    <ui:Template name="GlossaryTemplate" src="GlossaryView.uxml"/>
+
 
     <ui:VisualElement name="root" style="flex-grow: 1; width: 100%; height: 100%;">
         
@@ -41,7 +43,7 @@
 
             <!-- 🧭 MENU LATÉRAL (SIDEBAR) -->
             <ui:VisualElement name="sidebar">
-                <ui:Label text="Interview Simulator" name="sidebar-title"/>
+                <ui:Label text="Interv_You" name="sidebar-title"/>
                 <ui:VisualElement name="sidebar-nav">
                     <ui:Button text="🏠  Dashboard" name="dashboard-button" class="sidebar-item sidebar-item-active"/>
                     <ui:Button text="📚  Levels" name="levels-button" class="sidebar-item"/>
@@ -91,9 +93,15 @@
                      <ui:Instance template="QuestionsTemplate"/>
                 </ui:VisualElement>
 
+                <ui:VisualElement name="glossary-page" style="display: none; flex-grow: 1;">
+                     <ui:Instance template="GlossaryTemplate"/>
+                </ui:VisualElement>
+
+
                 <ui:VisualElement name="triggers-page" style="display: none; flex-grow: 1;">
                     <ui:Instance template="TriggersTemplate"/>
                 </ui:VisualElement>
+
 
                 <ui:VisualElement name="import-submissions-page" style="display: none; flex-grow: 1;">
                     <ui:Instance template="ImportSubmissionsTemplate"/>
