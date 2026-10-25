@@ -1,0 +1,972 @@
+﻿/* EVALUATION WORKSPACE */
+#evaluations-page,
+#evaluations-page-container {
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+}
+
+#evaluations-page-container {
+    padding: 8px;
+}
+
+#evaluations-actions-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    background-color: var(--surface);
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: var(--border);
+}
+
+#import-submission-button {
+    flex-shrink: 0;
+    background-color: var(--secondary);
+    color: white;
+    font-size: 13px;
+    -unity-font-style: bold;
+    padding: 8px 16px;
+    border-radius: 8px;
+    border-width: 0;
+    margin-right: 12px;
+    transition-property: background-color;
+    transition-duration: 0.16s;
+}
+
+#import-submission-button:hover {
+    background-color: var(--primary);
+}
+
+#import-submission-button:active {
+    opacity: 0.82;
+}
+
+#loaded-student-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+#evaluation-workspace,
+.eval-layout {
+    flex-direction: row;
+    flex-wrap: wrap;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    align-items: stretch;
+}
+
+#student-selection-sidebar {
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 240px;
+    min-width: 220px;
+    max-width: 380px;
+    min-height: 320px;
+    margin-right: 12px;
+    margin-bottom: 12px;
+    padding: 16px;
+    background-color: var(--surface);
+    border-radius: 8px;
+    border-width: 0;
+}
+
+.section-heading {
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: var(--text-secondary);
+    letter-spacing: 0;
+    margin-bottom: 8px;
+}
+
+#level-filter-dropdown {
+    margin-bottom: 12px;
+}
+
+#students-list-scroll {
+    flex-grow: 1;
+    min-height: 0;
+    padding: 4px;
+    background-color: var(--surface-subtle);
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: var(--border);
+}
+
+#students-list-container {
+    flex-direction: column;
+    width: 100%;
+}
+
+.students-list-container {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    width: 100%;
+    min-width: 0;
+}
+
+.eval-levels-scroll {
+    flex-shrink: 1;
+    max-height: 260px;
+    min-height: 0;
+    margin-bottom: 12px;
+}
+
+#student-selection-sidebar #eval-levels-grid {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    flex-grow: 0;
+    width: 100%;
+    min-width: 0;
+    align-items: stretch;
+}
+
+#student-selection-sidebar #eval-levels-grid .eval-level-card {
+    flex-basis: auto;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    margin-right: 0;
+}
+
+#student-selection-sidebar #eval-students-grid {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    width: 100%;
+    min-width: 0;
+}
+
+#video-player-container,
+.eval-video-panel {
+    flex-direction: column;
+    flex-grow: 2;
+    flex-shrink: 1;
+    flex-basis: 400px;
+    min-width: 280px;
+    min-height: 320px;
+    margin-right: 12px;
+    margin-bottom: 12px;
+    padding: 16px;
+    background-color: #0F172A;
+    border-radius: 8px;
+}
+
+#mock-video-screen,
+#eval-video-screen {
+    flex-grow: 1;
+    min-height: 220px;
+    justify-content: center;
+    align-items: center;
+    background-color: #1E293B;
+    border-width: 1px;
+    border-color: #334155;
+    border-radius: 8px;
+}
+
+#video-placeholder-text,
+#eval-video-placeholder {
+    color: #CBD5E1;
+    font-size: 15px;
+    -unity-font-style: bold;
+    -unity-text-align: center;
+    white-space: normal;
+}
+
+#video-controls,
+.eval-video-controls {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 12px;
+    flex-shrink: 0;
+}
+
+#video-controls Button,
+.eval-video-controls Button,
+#eval-video-play,
+#eval-video-pause {
+    margin: 4px;
+    padding: 8px 16px;
+    background-color: #334155;
+    color: white;
+    border-width: 0;
+    border-radius: 8px;
+    -unity-font-style: bold;
+    transition-property: background-color;
+    transition-duration: 0.16s;
+}
+
+#video-controls Button:hover,
+.eval-video-controls Button:hover {
+    background-color: #475569;
+}
+
+#video-controls Button:active,
+.eval-video-controls Button:active {
+    background-color: #1E293B;
+}
+
+#grading-panel,
+.eval-grading-panel {
+    flex-direction: column;
+    flex-grow: 2;
+    flex-shrink: 1;
+    flex-basis: 360px;
+    min-width: 280px;
+    min-height: 320px;
+    margin-bottom: 12px;
+    padding: 20px;
+    background-color: var(--surface);
+    border-radius: 8px;
+    border-width: 0;
+}
+
+#grading-panel {
+    flex-grow: 1;
+}
+
+.student-meta,
+#student-name-label,
+#student-quiz-label {
+    font-size: 13px;
+    color: #475569;
+    margin-bottom: 8px;
+}
+
+#detected-triggers-list,
+#eval-detected-triggers {
+    flex-direction: column;
+    min-height: 80px;
+    padding: 12px;
+    background-color: var(--surface-subtle);
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: var(--border);
+}
+
+#save-evaluation-button,
+#eval-save-button {
+    align-self: flex-start;
+    flex-shrink: 0;
+    margin-top: 12px;
+    padding: 12px 16px;
+    background-color: var(--secondary);
+    color: white;
+    border-radius: 8px;
+    border-width: 0;
+    -unity-font-style: bold;
+    font-size: 13px;
+    cursor: link;
+    transition-property: background-color;
+    transition-duration: 0.16s;
+}
+
+#save-evaluation-button:hover,
+#eval-save-button:hover {
+    background-color: #4338CA;
+}
+
+#save-evaluation-button:active,
+#eval-save-button:active {
+    background-color: #3730A3;
+}
+
+#final-grade-field,
+#teacher-comment-field,
+#eval-grade-field,
+#eval-comment-field {
+    margin-top: 8px;
+}
+
+#teacher-comment-field,
+#eval-comment-field {
+    min-height: 96px;
+}
+
+/* LEVEL AND STUDENT SELECTION */
+#eval-levels-page,
+#eval-students-page,
+#eval-workspace-page {
+    flex-direction: column;
+    flex-grow: 1;
+    min-width: 0;
+    min-height: 0;
+    padding: 16px;
+}
+
+#eval-levels-page > Label {
+    font-size: 22px;
+    -unity-font-style: bold;
+    color: var(--primary);
+    margin-bottom: 16px;
+}
+
+#eval-levels-page ScrollView,
+#eval-students-page ScrollView {
+    flex-grow: 1;
+    min-height: 0;
+}
+
+#eval-levels-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: 100%;
+    min-width: 0;
+    align-items: stretch;
+    margin-top: 8px;
+}
+
+.eval-level-card {
+    flex-direction: column;
+    justify-content: space-between;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 280px;
+    min-width: 240px;
+    max-width: 520px;
+    min-height: 160px;
+    margin-right: 12px;
+    margin-bottom: 12px;
+    padding: 16px;
+    background-color: var(--surface);
+    border-radius: 8px;
+    border-width: 0;
+}
+
+.eval-level-title {
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: var(--primary);
+    margin-bottom: 4px;
+}
+
+.eval-level-count {
+    font-size: 13px;
+    -unity-font-style: bold;
+}
+
+.eval-level-count-pending {
+    color: var(--accent);
+}
+
+.eval-level-count-complete {
+    color: var(--success);
+}
+
+.eval-level-count-empty {
+    color: var(--text-secondary);
+}
+
+.eval-level-btn {
+    align-self: flex-end;
+    padding: 8px 16px;
+    background-color: var(--secondary);
+    color: white;
+    border-radius: 8px;
+    border-width: 0;
+    -unity-font-style: bold;
+    font-size: 13px;
+    cursor: link;
+    transition-property: background-color;
+    transition-duration: 0.16s;
+}
+
+.eval-level-btn:hover {
+    background-color: #4338CA;
+}
+
+.eval-level-btn:active {
+    opacity: 0.82;
+}
+
+#eval-students-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+}
+
+.eval-student-row {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 320px;
+    min-width: 240px;
+    max-width: 720px;
+    margin: 4px 8px 8px 0;
+    padding: 12px 16px;
+    border-radius: 8px;
+    border-width: 1px;
+    -unity-text-align: middle-left;
+    transition-property: background-color, border-color;
+    transition-duration: 0.16s;
+}
+
+.eval-student-pending {
+    background-color: #FFF7ED;
+    border-color: #FED7AA;
+    color: #9A3412;
+}
+
+.eval-student-graded {
+    background-color: #ECFDF3;
+    border-color: #ABEFC6;
+    color: #067647;
+}
+
+.eval-student-row:hover {
+    border-color: var(--secondary-light);
+}
+
+.eval-student-row:active {
+    background-color: #E5EEF8;
+}
+
+.eval-trigger-badge {
+    flex-grow: 0;
+    flex-shrink: 1;
+    align-self: flex-start;
+    margin: 4px;
+    padding: 4px 8px;
+    background-color: #E8F3EC;
+    border-radius: 8px;
+    color: #245E3D;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+#back-to-eval-levels-button,
+#back-to-eval-students-button {
+    align-self: flex-start;
+    margin-bottom: 12px;
+    padding: 8px 0;
+    background-color: transparent;
+    border-width: 0;
+    color: var(--text-secondary);
+    cursor: link;
+}
+
+#back-to-eval-levels-button:hover,
+#back-to-eval-students-button:hover {
+    color: var(--secondary);
+}
+
+#back-to-eval-levels-button:active,
+#back-to-eval-students-button:active {
+    opacity: 0.72;
+}
+
+.eval-trigger-empty {
+    margin: 4px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    white-space: normal;
+}
+
+.eval-workspace-layout {
+    flex-direction: row;
+    flex-wrap: wrap;
+    flex-grow: 1;
+    min-width: 0;
+    min-height: 0;
+    align-items: stretch;
+}
+
+.eval-video-panel {
+    flex-basis: 480px;
+}
+
+.eval-grading-panel {
+    flex-basis: 380px;
+    max-width: 760px;
+}
+
+#eval-workspace-page .eval-video-panel {
+    margin-right: 12px;
+}
+
+#eval-workspace-page .eval-video-controls Button {
+    margin: 4px;
+}
+
+/* Legacy evaluation subsection style retained for generated content. */
+.section-subtitle {
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: var(--primary);
+    border-bottom-width: 1px;
+    border-bottom-color: var(--border);
+    padding-bottom: 4px;
+    margin-bottom: 12px;
+}
+
+/* EVALUATION FLOW: LEVELS, SUBMISSIONS, AND ROSTER */
+.eval-page-description {
+    flex-shrink: 0;
+    margin-top: -8px;
+    margin-bottom: 16px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    white-space: normal;
+}
+
+#eval-levels-page .panel-heading {
+    margin-bottom: 12px;
+}
+
+#eval-levels-page .levels-scroll {
+    flex-grow: 1;
+    min-height: 0;
+}
+
+.eval-tabs-bar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    align-items: center;
+    margin-bottom: 16px;
+    padding: 4px;
+    background-color: var(--surface-subtle);
+    border-radius: 10px;
+}
+
+.eval-tab {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 150px;
+    min-width: 120px;
+    min-height: 40px;
+    margin: 2px;
+    padding: 8px 16px;
+    background-color: transparent;
+    color: var(--text-secondary);
+    border-width: 0;
+    border-radius: 8px;
+    -unity-font-style: bold;
+    transition-property: background-color, color, opacity;
+    transition-duration: 0.2s;
+    transition-timing-function: ease-in-out;
+}
+
+.eval-tab:hover {
+    background-color: var(--surface);
+    color: var(--primary);
+}
+
+.eval-tab:active {
+    opacity: 0.78;
+}
+
+.eval-tab.is-active {
+    background-color: var(--surface);
+    color: var(--secondary);
+}
+
+.eval-students-table {
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    min-height: 0;
+    padding: 8px 16px 12px;
+    background-color: var(--surface);
+    border-radius: 10px;
+}
+
+.eval-student-table-header,
+.eval-student-data-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+}
+
+.eval-student-table-header {
+    flex-shrink: 0;
+    flex-basis: auto;
+    min-width: 0;
+    max-width: none;
+    width: 100%;
+    min-height: 44px;
+    margin: 0 0 4px 0;
+    padding: 8px 12px;
+    background-color: var(--surface-subtle);
+    border-width: 0;
+    border-radius: 8px;
+}
+
+.eval-student-table-header Label {
+    color: var(--text-secondary);
+    font-size: 11px;
+    -unity-font-style: bold;
+}
+
+.eval-students-scroll {
+    flex-grow: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+#eval-students-grid {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    width: 100%;
+    min-width: 0;
+    align-items: stretch;
+}
+
+.eval-student-data-row {
+    flex-grow: 0;
+    flex-shrink: 1;
+    flex-basis: auto;
+    min-width: 0;
+    max-width: none;
+    width: 100%;
+    min-height: 56px;
+    margin: 0;
+    padding: 10px 12px;
+    background-color: var(--surface);
+    color: var(--text-primary);
+    border-width: 0;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--border);
+    border-radius: 0;
+    -unity-text-align: middle-left;
+    transition-property: background-color, color, border-color, opacity;
+    transition-duration: 0.18s;
+    transition-timing-function: ease-in-out;
+}
+
+.eval-student-data-row:hover {
+    background-color: #F4F6FB;
+    border-bottom-color: #D7DDEA;
+    opacity: 1;
+}
+
+.eval-student-data-row:active {
+    background-color: var(--accent-soft);
+    opacity: 1;
+}
+
+.eval-roster-row:hover,
+.eval-roster-row:active {
+    background-color: var(--surface);
+}
+
+.eval-student-data-row Label {
+    min-width: 0;
+    margin-right: 8px;
+    color: var(--text-primary);
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.eval-column-candidate {
+    flex-grow: 2;
+    flex-shrink: 1;
+    flex-basis: 180px;
+    min-width: 140px;
+}
+
+.eval-column-email {
+    flex-grow: 2;
+    flex-shrink: 1;
+    flex-basis: 210px;
+    min-width: 150px;
+}
+
+.eval-column-status {
+    flex-grow: 0;
+    flex-shrink: 1;
+    flex-basis: 104px;
+    min-width: 88px;
+}
+
+.eval-column-date {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 140px;
+    min-width: 110px;
+}
+
+.eval-column-score {
+    flex-grow: 0;
+    flex-shrink: 1;
+    flex-basis: 82px;
+    min-width: 64px;
+    margin-right: 0;
+}
+
+.eval-status-pill {
+    align-self: center;
+    margin-right: 8px;
+    padding: 4px 8px;
+    background-color: #FFF4E5;
+    color: #9A5B00;
+    border-radius: 8px;
+    -unity-font-style: bold;
+}
+
+.eval-status-pill.is-graded {
+    background-color: #E8F6EF;
+    color: #137A4B;
+}
+
+.eval-status-pill.is-registered {
+    background-color: var(--accent-soft);
+    color: var(--secondary);
+}
+
+.eval-roster-note {
+    flex-shrink: 0;
+    margin-top: 8px;
+    color: var(--text-secondary);
+    font-size: 11px;
+    white-space: normal;
+}
+
+/* GRADING WORKSPACE */
+.eval-workspace-layout {
+    flex-direction: row;
+    flex-wrap: wrap;
+    flex-grow: 1;
+    min-width: 0;
+    min-height: 0;
+    align-items: stretch;
+}
+
+#eval-workspace-page .eval-video-panel {
+    flex-grow: 11;
+    flex-shrink: 1;
+    flex-basis: 480px;
+    min-width: 360px;
+    max-width: 1200px;
+    min-height: 460px;
+    margin-right: 16px;
+    padding: 20px;
+    background-color: #192233;
+}
+
+#eval-video-screen {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 280px;
+    justify-content: center;
+    align-items: center;
+    background-color: #111827;
+    -unity-background-scale-mode: scale-to-fit;
+    border-width: 1px;
+    border-color: #334155;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+#eval-video-placeholder {
+    max-width: 360px;
+    padding: 16px;
+    color: #D5DCE8;
+    font-size: 14px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.eval-video-controls {
+    flex-direction: row;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    align-items: center;
+    margin-top: 12px;
+}
+
+.eval-video-controls Button {
+    margin: 4px 8px 0 0;
+}
+
+#eval-workspace-page .eval-grading-panel {
+    flex-grow: 9;
+    flex-shrink: 1;
+    flex-basis: 400px;
+    min-width: 340px;
+    max-width: 820px;
+    min-height: 460px;
+    padding: 20px;
+    background-color: var(--surface);
+    border-radius: 10px;
+}
+
+.eval-grading-panel .panel-heading {
+    margin-bottom: 8px;
+}
+
+.student-meta {
+    flex-shrink: 0;
+    margin-bottom: 16px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    white-space: normal;
+}
+
+#eval-detected-triggers {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    min-height: 52px;
+    margin-bottom: 16px;
+    padding: 8px;
+    background-color: var(--surface-subtle);
+    border-width: 0;
+    border-radius: 8px;
+}
+
+.eval-rubric-header {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 4px;
+    margin-bottom: 8px;
+}
+
+.eval-rubric-header .section-heading {
+    margin-bottom: 0;
+}
+
+.eval-rubric-total-hint {
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+.eval-rubric-list {
+    flex-direction: column;
+    padding: 8px 12px;
+    background-color: var(--surface-subtle);
+    border-radius: 8px;
+}
+
+.eval-rubric-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    min-width: 0;
+    padding: 8px 0;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--border);
+}
+
+.eval-rubric-row:last-child {
+    border-bottom-width: 0;
+}
+
+.eval-rubric-label {
+    flex-grow: 0;
+    flex-shrink: 1;
+    flex-basis: 190px;
+    min-width: 150px;
+    margin-right: 8px;
+    color: var(--text-primary);
+    font-size: 11px;
+    white-space: normal;
+}
+
+.eval-rubric-slider {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 120px;
+    min-width: 100px;
+    margin-right: 8px;
+}
+
+.eval-rubric-input {
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 64px;
+    min-width: 56px;
+}
+
+.eval-total-score-card {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    padding: 12px 16px;
+    background-color: #EEF2FF;
+    border-radius: 8px;
+}
+
+.eval-total-score-label {
+    color: var(--primary);
+    font-size: 14px;
+    -unity-font-style: bold;
+}
+
+.eval-total-score-field {
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 150px;
+    margin-top: 0;
+}
+
+.eval-section-spaced {
+    margin-top: 16px;
+}
+
+.eval-observations-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: 4px;
+    padding: 8px 12px;
+    background-color: var(--surface-subtle);
+    border-radius: 8px;
+}
+
+.eval-observation {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 220px;
+    min-width: 190px;
+    margin: 2px 8px 2px 0;
+    color: var(--text-primary);
+    font-size: 11px;
+}
+
+.eval-feedback-field {
+    min-height: 80px;
+    margin-top: 16px;
+}
+
+.eval-grade-hint,
+.eval-save-status {
+    min-height: 16px;
+    margin-top: 4px;
+    color: var(--text-secondary);
+    font-size: 11px;
+    white-space: normal;
+}
+
+.eval-save-status.is-success {
+    color: var(--success);
+}
+
+.eval-save-status.is-error {
+    color: var(--danger);
+}
+
+#eval-save-button {
+    align-self: stretch;
+    min-height: 44px;
+    margin-top: 8px;
+}

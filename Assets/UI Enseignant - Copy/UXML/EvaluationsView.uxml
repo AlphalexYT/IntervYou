@@ -1,0 +1,40 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="evaluations-page-container" class="page-view">
+        <ui:VisualElement name="evaluation-workspace" class="eval-layout">
+            <ui:VisualElement name="student-selection-sidebar">
+            <ui:Label text="Levels" class="section-heading" />
+                <ui:ScrollView class="eval-levels-scroll">
+                    <ui:VisualElement name="eval-levels-grid" />
+                </ui:ScrollView>
+
+            <ui:Label text="Candidates" class="section-heading" />
+                <ui:ScrollView name="students-list-scroll">
+                    <ui:VisualElement name="eval-students-grid" class="students-list-container" />
+                </ui:ScrollView>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="video-player-container">
+                <ui:VisualElement name="mock-video-screen">
+                <ui:Label text="Select a candidate to view their interview" name="video-placeholder-text" />
+                </ui:VisualElement>
+                <ui:VisualElement name="video-controls">
+                <ui:Button text="▶ Play" name="video-play-btn" />
+                <ui:Button text="Ⅱ Pause" name="video-pause-btn" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:ScrollView name="grading-panel">
+            <ui:Label text="Candidate evaluation" class="panel-heading" />
+            <ui:Label text="Candidate: select a person" name="student-name-label" class="student-meta" />
+            <ui:Label text="Questionnaire: —" name="student-quiz-label" class="student-meta" />
+            <ui:Label text="Detected criteria" class="section-heading" />
+                <ui:VisualElement name="detected-triggers-list" />
+            <ui:Label text="Grade and feedback" class="section-heading" />
+            <ui:TextField label="Final grade" name="final-grade-field" />
+            <ui:TextField label="Comments" name="teacher-comment-field" multiline="true" />
+            <ui:Button text="Save evaluation" name="save-evaluation-button" class="primary-button" />
+            </ui:ScrollView>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,134 +1,269 @@
 ﻿using System;
 using System.IO;
+using System.Text.RegularExpressions;
+using Microsoft.Data.Sqlite;
 using UnityEngine;
 using UnityEngine.UIElements;
-using Microsoft.Data.Sqlite;
 
 public class RegisterController : MonoBehaviour
 {
+    private static readonly Regex BusinessEmailPattern = new Regex(
+        @"^[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?(?:\.[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?)+$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
     private TextField firstNameField;
     private TextField lastNameField;
     private TextField emailField;
     private TextField passwordField;
-    private TextField confirmField;
+    private TextField confirmPasswordField;
     private Label errorLabel;
-    private Button registerBtn;
-
+    private Button registerButton;
+    private VisualElement registerView;
+    private VisualElement rootVisualElement;
     private NavigationController navigationController;
+    private LoginController loginController;
     private string connectionString;
+    private bool isRegistering;
 
     public void Initialize(VisualElement root, NavigationController nav)
     {
-        navigationController = nav;
-        string dbPath = Path.Combine(Application.persistentDataPath, "InterviewSimulator.db");
-        connectionString = $"Data Source={dbPath}";
+        if (root == null || rootVisualElement == root)
+            return;
 
-        // Liaisons UXML
+        rootVisualElement = root;
+        navigationController = nav;
+        loginController = GetComponent<LoginController>();
+        connectionString = "Data Source=" + Path.Combine(Application.persistentDataPath, "InterviewSimulator.db");
+
         firstNameField = root.Q<TextField>("reg-firstname-field");
         lastNameField = root.Q<TextField>("reg-lastname-field");
         emailField = root.Q<TextField>("reg-email-field");
         passwordField = root.Q<TextField>("reg-password-field");
-        confirmField = root.Q<TextField>("reg-confirm-field");
+        confirmPasswordField = root.Q<TextField>("reg-confirm-field");
         errorLabel = root.Q<Label>("reg-error-label");
-        registerBtn = root.Q<Button>("register-action-button");
+        registerButton = root.Q<Button>("register-action-button");
+        registerView = root.Q<VisualElement>("register-view");
 
-        if (registerBtn != null) registerBtn.clicked += HandleRegister;
+        if (registerButton != null)
+        {
+            registerButton.clicked -= HandleRegister;
+            registerButton.clicked += HandleRegister;
+        }
+        else
+        {
+            Debug.LogError("[REGISTER] UXML element 'register-action-button' was not found.");
+        }
+
+        BindSubmitKey(firstNameField);
+        BindSubmitKey(lastNameField);
+        BindSubmitKey(emailField);
+        BindSubmitKey(passwordField);
+        BindSubmitKey(confirmPasswordField);
+        SetError(string.Empty);
+    }
+
+    private void BindSubmitKey(TextField field)
+    {
+        if (field == null)
+            return;
+
+        field.UnregisterCallback<KeyDownEvent>(HandleSubmitKey, TrickleDown.TrickleDown);
+        field.RegisterCallback<KeyDownEvent>(HandleSubmitKey, TrickleDown.TrickleDown);
+    }
+
+    private void HandleSubmitKey(KeyDownEvent evt)
+    {
+        if (evt.keyCode != KeyCode.Return && evt.keyCode != KeyCode.KeypadEnter)
+            return;
+
+        evt.StopPropagation();
+        HandleRegister();
     }
 
     private void HandleRegister()
     {
-        if (errorLabel == null) return;
+        if (isRegistering)
+            return;
 
-        string firstName = firstNameField.value;
-        string lastName = lastNameField.value;
-        string email = emailField.value?.Trim();
-        string password = passwordField.value;
-        string confirm = confirmField.value;
+        if (firstNameField == null || lastNameField == null || emailField == null ||
+            passwordField == null || confirmPasswordField == null || registerButton == null)
+        {
+            SetError("The registration form could not be initialized. Please reopen this screen.");
+            return;
+        }
 
-        // 1. Validations de base
+        string firstName = firstNameField.value == null ? string.Empty : firstNameField.value.Trim();
+        string lastName = lastNameField.value == null ? string.Empty : lastNameField.value.Trim();
+        string email = emailField.value == null ? string.Empty : emailField.value.Trim();
+        string password = passwordField.value ?? string.Empty;
+        string confirmPassword = confirmPasswordField.value ?? string.Empty;
+
         if (string.IsNullOrWhiteSpace(firstName) || string.IsNullOrWhiteSpace(lastName) ||
-            string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+            string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password) ||
+            string.IsNullOrWhiteSpace(confirmPassword))
         {
-            ShowError("❌ Please fill in all fields.");
+            SetError("Please fill in all fields.");
+            FocusFirstEmptyField(firstName, lastName, email, password, confirmPassword);
             return;
         }
 
-        if (password != confirm)
+        if (email.Length > 254 || !BusinessEmailPattern.IsMatch(email))
         {
-            ShowError("❌ Passwords do not match.");
+            SetError("Please enter a valid business email address.");
+            emailField.Focus();
             return;
         }
 
-        if (!email.Contains("@") || !email.Contains("."))
+        if (password.Length < 8)
         {
-            ShowError("❌ Please enter a valid email address.");
+            SetError("Password must be at least 8 characters long.");
+            passwordField.Focus();
             return;
         }
 
-        // 2. Écriture SQLite réelle dans la table Enseignant
+        if (!string.Equals(password, confirmPassword, StringComparison.Ordinal))
+        {
+            SetError("Passwords do not match.");
+            confirmPasswordField.Focus();
+            return;
+        }
+
+        if (loginController == null || navigationController == null || string.IsNullOrEmpty(connectionString))
+        {
+            SetError("Registration is temporarily unavailable. Please try again.");
+            return;
+        }
+
+        isRegistering = true;
+        registerButton.SetEnabled(false);
+        string originalButtonText = registerButton.text;
+        registerButton.text = "Creating account...";
+        SetError(string.Empty);
+
+        bool accountCreated = false;
+        string normalizedEmail = email.ToLowerInvariant();
+        string passwordHash = null;
+        int teacherId = 0;
+
         try
         {
-            using (var connection = new SqliteConnection(connectionString))
+            passwordHash = PasswordSecurity.Hash(password);
+            using (SqliteConnection connection = new SqliteConnection(connectionString))
             {
-                connection.Open();
-
-                // Sécurité : Vérifier si le courriel existe déjà
-                string checkSql = "SELECT COUNT(*) FROM Enseignant WHERE courriel = @email;";
-                using (var checkCmd = connection.CreateCommand())
+                connection.OpenWithForeignKeys();
+                using (SqliteTransaction transaction = connection.BeginTransaction())
                 {
-                    checkCmd.CommandText = checkSql;
-                    checkCmd.Parameters.AddWithValue("@email", email);
-                    int exists = Convert.ToInt32(checkCmd.ExecuteScalar());
-                    if (exists > 0)
+                    using (SqliteCommand checkEmail = connection.CreateCommand())
                     {
-                        ShowError("❌ This email address is already registered.");
-                        return;
+                        checkEmail.Transaction = transaction;
+                        checkEmail.CommandText = @"
+                            SELECT COUNT(*)
+                            FROM Enseignant
+                            WHERE lower(courriel) = lower(@email);";
+                        checkEmail.Parameters.AddWithValue("@email", normalizedEmail);
+
+                        if (Convert.ToInt32(checkEmail.ExecuteScalar()) > 0)
+                        {
+                            SetError("This email address is already registered.");
+                            emailField.Focus();
+                            return;
+                        }
                     }
-                }
 
-                // Insertion du nouveau prof
-                string insertSql = @"
-                    INSERT INTO Enseignant (nom, prenom, courriel, motDePasseHash) 
-                    VALUES (@nom, @prenom, @email, @pass);";
+                    // Persist only the PBKDF2-derived hash, never the plaintext password.
+                    using (SqliteCommand insertTeacher = connection.CreateCommand())
+                    {
+                        insertTeacher.Transaction = transaction;
+                        insertTeacher.CommandText = @"
+                            INSERT INTO Enseignant(prenom, nom, courriel, motDePasseHash)
+                            VALUES(@firstName, @lastName, @email, @passwordHash);";
+                        insertTeacher.Parameters.AddWithValue("@firstName", firstName);
+                        insertTeacher.Parameters.AddWithValue("@lastName", lastName);
+                        insertTeacher.Parameters.AddWithValue("@email", normalizedEmail);
+                        insertTeacher.Parameters.AddWithValue("@passwordHash", passwordHash);
+                        insertTeacher.ExecuteNonQuery();
+                    }
 
-                using (var insertCmd = connection.CreateCommand())
-                {
-                    insertCmd.CommandText = insertSql;
-                    insertCmd.Parameters.AddWithValue("@nom", lastName);
-                    insertCmd.Parameters.AddWithValue("@prenom", firstName);
-                    insertCmd.Parameters.AddWithValue("@email", email);
-                    insertCmd.Parameters.AddWithValue("@pass", password); // Stockage direct ou hash selon votre auth existante
+                    using (SqliteCommand getTeacherId = connection.CreateCommand())
+                    {
+                        getTeacherId.Transaction = transaction;
+                        getTeacherId.CommandText = "SELECT last_insert_rowid();";
+                        teacherId = Convert.ToInt32(getTeacherId.ExecuteScalar());
+                    }
 
-                    insertCmd.ExecuteNonQuery();
+                    transaction.Commit();
+                    accountCreated = true;
                 }
             }
 
-            // 3. Succès ! Nettoyage et redirection
-            Debug.Log($"[REGISTER] 🟢 Enseignant inséré avec succès en BD : {firstName} {lastName}");
-            ClearFields();
+            S_Enseignant teacher = new S_Enseignant
+            {
+                IdEnseignant = teacherId,
+                Prenom = firstName,
+                Nom = lastName,
+                Courriel = normalizedEmail,
+                MotDePasseHash = passwordHash
+            };
 
-            // Renvoie l'utilisateur au Login
-            navigationController.ShowLoginScreenOnly();
+            loginController.CompleteTeacherSession(teacher);
+            if (registerView != null)
+                registerView.style.display = DisplayStyle.None;
+            ClearForm();
         }
-        catch (Exception ex)
+        catch (SqliteException exception)
         {
-            Debug.LogError($"[REGISTER SQL] Échec de l'insertion : {ex.Message}");
-            ShowError("❌ Database error during account creation.");
+            Debug.LogError("[REGISTER] SQLite registration/setup failed with error code " + exception.SqliteErrorCode + ":\n" + exception);
+            SetError(accountCreated
+                ? "Your account was created, but workspace setup could not be completed. Please sign in or contact support."
+                : exception.SqliteErrorCode == 19
+                    ? "This email address is already registered."
+                    : "An account could not be created. Please try again.");
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError("[REGISTER] Teacher registration/setup failed:\n" + exception);
+            SetError(accountCreated
+                ? "Your account was created, but workspace setup could not be completed. Please sign in or contact support."
+                : "An account could not be created. Please try again.");
+        }
+        finally
+        {
+            isRegistering = false;
+            if (registerButton != null)
+            {
+                registerButton.text = originalButtonText;
+                registerButton.SetEnabled(true);
+            }
         }
     }
 
-    private void ShowError(string msg)
+    private void FocusFirstEmptyField(string firstName, string lastName, string email, string password, string confirmPassword)
     {
-        errorLabel.text = msg;
+        if (string.IsNullOrWhiteSpace(firstName)) firstNameField?.Focus();
+        else if (string.IsNullOrWhiteSpace(lastName)) lastNameField?.Focus();
+        else if (string.IsNullOrWhiteSpace(email)) emailField?.Focus();
+        else if (string.IsNullOrWhiteSpace(password)) passwordField?.Focus();
+        else confirmPasswordField?.Focus();
     }
 
-    private void ClearFields()
+    private void SetError(string message)
+    {
+        if (errorLabel == null)
+            return;
+
+        errorLabel.text = message ?? string.Empty;
+        bool hasError = !string.IsNullOrEmpty(errorLabel.text);
+        errorLabel.style.display = hasError ? DisplayStyle.Flex : DisplayStyle.None;
+        errorLabel.EnableInClassList("status-error", hasError);
+    }
+
+    private void ClearForm()
     {
         if (firstNameField != null) firstNameField.value = string.Empty;
         if (lastNameField != null) lastNameField.value = string.Empty;
         if (emailField != null) emailField.value = string.Empty;
         if (passwordField != null) passwordField.value = string.Empty;
-        if (confirmField != null) confirmField.value = string.Empty;
-        if (errorLabel != null) errorLabel.text = string.Empty;
+        if (confirmPasswordField != null) confirmPasswordField.value = string.Empty;
+        SetError(string.Empty);
     }
 }

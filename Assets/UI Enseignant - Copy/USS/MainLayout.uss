@@ -1,0 +1,290 @@
+﻿/* STYLE SHEET BUNDLE */
+@import url("Shared.uss");
+@import url("Glossary.uss");
+@import url("Login.uss");
+@import url("Dashboard.uss");
+@import url("Evaluations.uss");
+@import url("Questionnaires.uss");
+@import url("Question.uss");
+@import url("Triggers.uss");
+@import url("ImportSubmissions.uss");
+@import url("ExportExam.uss");
+
+/* APPLICATION AND PAGE FLOW */
+#root {
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    background-color: var(--background);
+}
+
+#login-container {
+    display: flex;
+}
+
+#dashboard-view,
+#register-view {
+    display: none;
+}
+
+#dashboard-page,
+#levels-page,
+#questionnaire-page,
+#questions-page,
+#glossary-page,
+#triggers-page,
+#import-submissions-page,
+#export-exam-page,
+#evaluations-page,
+#account-page,
+#eval-levels-page,
+#eval-students-page,
+#eval-workspace-page {
+    display: none;
+}
+
+#content,
+.main-content {
+    flex-direction: column;
+    flex-grow: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+/* FLEX-BASED MODAL HOST */
+#overlay-container {
+    display: none;
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+}
+
+.modal-backdrop {
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    background-color: rgba(32, 38, 51, 0.56);
+}
+
+.modal-box {
+    flex-direction: column;
+    flex-grow: 0;
+    flex-shrink: 1;
+    width: 100%;
+    max-width: 480px;
+    max-height: 90%;
+    min-width: 0;
+    padding: 24px;
+    background-color: var(--surface);
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: var(--border);
+}
+
+.modal-header {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--border);
+}
+
+.modal-title {
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: var(--primary);
+}
+
+.modal-field {
+    margin-bottom: 12px;
+}
+
+.modal-field Label {
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+}
+
+.modal-footer {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top-width: 1px;
+    border-top-color: var(--border);
+}
+
+.modal-btn {
+    margin: 4px 0 0 8px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    -unity-font-style: bold;
+    border-width: 0;
+    transition-property: background-color, color;
+    transition-duration: 0.16s;
+}
+
+.btn-modal-cancel {
+    background-color: transparent;
+    color: var(--secondary);
+    border-width: 1px;
+    border-color: var(--border);
+}
+
+.btn-modal-submit {
+    background-color: var(--secondary);
+    color: white;
+}
+
+.btn-modal-cancel:hover {
+    background-color: var(--accent-soft);
+}
+
+.btn-modal-submit:hover {
+    background-color: #4338CA;
+}
+
+.btn-modal-cancel:active,
+.btn-modal-submit:active {
+    opacity: 0.82;
+}
+
+/* HIGH-CONTRAST CONTENT */
+#content Label,
+#content TextField,
+#content IntegerField,
+#content DropdownField,
+#content PopupField,
+#content EnumField,
+#content SliderInt,
+#content Toggle {
+    color: #000000;
+}
+
+#content Label {
+    opacity: 1;
+}
+
+#content Button:hover,
+#content Button:active,
+#content Button:disabled,
+#content Button:disabled:hover,
+#content Button:disabled:active {
+    opacity: 1;
+}
+
+#page-header,
+.high-contrast-header {
+    background-color: #1E222B;
+}
+
+#page-header Label {
+    color: #FFFFFF;
+    opacity: 1;
+}
+
+#content .stat-card,
+#content .level-card,
+#content .dashboard-level-card,
+#content .eval-level-card,
+#content .questionnaire-card,
+#content .question-card,
+#content .trigger-card,
+#content .export-card,
+#content .auth-card,
+#content .account-panel,
+#content .glossary-list-panel,
+#content .glossary-form-panel,
+#content .eval-total-score-card,
+#content #profile-card,
+#content #security-card,
+#content .eval-students-table,
+#content .eval-grading-panel {
+    border-width: 1px;
+    border-color: #8A94A3;
+}
+
+#content .is-loading {
+    opacity: 1;
+}
+
+#content .eval-video-panel {
+    background-color: var(--surface);
+    border-width: 1px;
+    border-color: #8A94A3;
+}
+
+#content #eval-video-screen {
+    background-color: #E8EBF0;
+    border-color: #8A94A3;
+}
+
+#content #eval-video-placeholder {
+    color: #000000;
+    opacity: 1;
+}
+/* BRANDING OVERRIDES: consistent on authentication and the teacher shell */
+.brand-wordmark {
+    flex-direction: row;
+    align-items: center;
+}
+
+.brand-name-regular,
+.brand-name-accent {
+    font-size: 26px;
+    -unity-font-style: bold;
+    opacity: 1;
+}
+
+.brand-name-regular {
+    color: #000000;
+}
+
+.brand-name-accent {
+    color: #4F46E5;
+}
+
+.app-logo {
+    flex-shrink: 0;
+    margin-right: 8px;
+}
+
+.auth-brand-lockup {
+    flex-direction: row;
+    align-items: center;
+}
+
+#app-title {
+    flex-direction: row;
+    align-items: center;
+}
+
+#sidebar-title {
+    align-items: center;
+    width: auto;
+    margin: 0 0 24px 0;
+    padding: 8px;
+    background-color: #FFFFFF;
+    border-radius: 10px;
+}
+
+#login-title {
+    color: #1F2937;
+}

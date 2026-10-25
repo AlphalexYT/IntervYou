@@ -1,111 +1,62 @@
-using Microsoft.Data.Sqlite;
+ï»¿using Microsoft.Data.Sqlite;
 using UnityEngine;
 using System;
 using System.IO;
 
-// Structure de données simple pour transporter le profil
-
-
 public class AuthService
 {
-    private string connectionString;
+    private readonly string connectionString;
+    public AuthService() { connectionString = "Data Source=" + Path.Combine(Application.persistentDataPath, "InterviewSimulator.db"); }
 
-    public AuthService()
-    {
-        string dbPath = Path.Combine(Application.persistentDataPath, "InterviewSimulator.db");
-        connectionString = $"Data Source={dbPath}";
-    }
-
-    // 1. AUTHENTIFICATION (Votre code existant conservé)
     public bool Authenticate(string courriel, string motDePasse)
     {
-        using (var connection = new SqliteConnection(connectionString))
+        if (string.IsNullOrWhiteSpace(courriel) || string.IsNullOrEmpty(motDePasse)) return false;
+        using (SqliteConnection connection = new SqliteConnection(connectionString))
         {
-            connection.Open();
-
-            Debug.Log($"Courriel reÃ§u : {courriel}");
-            Debug.Log($"Mot de passe reÃ§u : {motDePasse}");
-
-            string sql = @"
-                SELECT COUNT(*)
-                FROM Enseignant
-                WHERE courriel = @courriel
-                AND motDePasseHash = @motDePasse;
-            ";
-
-            using (var command = connection.CreateCommand())
+            connection.OpenWithForeignKeys();
+            int id; string stored;
+            using (SqliteCommand command = connection.CreateCommand())
             {
-                command.CommandText = sql;
-                command.Parameters.AddWithValue("@courriel", courriel);
-                command.Parameters.AddWithValue("@motDePasse", motDePasse);
-
-                long count = (long)command.ExecuteScalar();
-                return count > 0;
-            }
-        }
-    }
-    public S_Enseignant GetTeacherProfile(string courriel)
-    {
-        S_Enseignant prof = null;
-
-        // Requête calée sur vos vraies colonnes SQLite : Prenom, Nom, Courriel
-        string sql = "SELECT Prenom, Nom, Courriel FROM Enseignant WHERE Courriel = @courriel;";
-
-        try
-        {
-            using (var connection = new SqliteConnection(connectionString))
-            {
-                connection.Open();
-                using (var command = connection.CreateCommand())
+                command.CommandText = "SELECT idEnseignant, motDePasseHash FROM Enseignant WHERE lower(courriel)=lower(@email) AND idEnseignant > 0;";
+                command.Parameters.AddWithValue("@email", courriel.Trim());
+                using (SqliteDataReader reader = command.ExecuteReader())
                 {
-                    command.CommandText = sql;
-                    command.Parameters.AddWithValue("@courriel", courriel);
-
-                    using (var reader = command.ExecuteReader())
-                    {
-                        if (reader.Read())
-                        {
-                            prof = new S_Enseignant
-                            {
-                                Prenom = reader.IsDBNull(0) ? "Teacher" : reader.GetString(0),
-                                Nom = reader.IsDBNull(1) ? "" : reader.GetString(1),
-                                Courriel = reader.IsDBNull(2) ? courriel : reader.GetString(2)
-                            };
-                        }
-                    }
+                    if (!reader.Read() || reader.IsDBNull(1)) return false;
+                    id = reader.GetInt32(0); stored = reader.GetString(1);
                 }
             }
+            bool needsUpgrade;
+            if (!PasswordSecurity.TryVerify(motDePasse, stored, out needsUpgrade)) return false;
+            if (needsUpgrade)
+            {
+                using (SqliteCommand update = connection.CreateCommand())
+                {
+                    update.CommandText = "UPDATE Enseignant SET motDePasseHash=@hash WHERE idEnseignant=@id AND motDePasseHash=@old;";
+                    update.Parameters.AddWithValue("@hash", PasswordSecurity.Hash(motDePasse)); update.Parameters.AddWithValue("@id", id); update.Parameters.AddWithValue("@old", stored); update.ExecuteNonQuery();
+                }
+            }
+            return true;
         }
-        catch (Exception ex)
-        {
-            Debug.LogError($"[AuthService] Erreur lors de la récupération du profil : {ex.Message}");
-        }
-
-        return prof;
     }
 
-    // 3. AFFICHAGE DES ENSEIGNANTS (Votre code existant de test)
-    public void AfficherEnseignants()
+    public S_Enseignant GetTeacherProfile(string courriel)
     {
-        using (var connection = new SqliteConnection(connectionString))
+        using (SqliteConnection connection = new SqliteConnection(connectionString))
         {
-            connection.Open();
-
-            string sql = @"
-                SELECT courriel, motDePasseHash
-                FROM Enseignant;
-            ";
-
-            using (var command = connection.CreateCommand())
+            connection.OpenWithForeignKeys();
+            using (SqliteCommand command = connection.CreateCommand())
             {
-                command.CommandText = sql;
-
-                using (var reader = command.ExecuteReader())
+                command.CommandText = "SELECT idEnseignant, prenom, nom, courriel, motDePasseHash, dateCreation FROM Enseignant WHERE lower(courriel)=lower(@email) AND idEnseignant > 0;";
+                command.Parameters.AddWithValue("@email", courriel.Trim());
+                using (SqliteDataReader reader = command.ExecuteReader())
                 {
-                    while (reader.Read())
+                    if (!reader.Read()) return null;
+                    return new S_Enseignant
                     {
-                        Debug.Log($"Courriel BD : {reader.GetString(0)} | Mot de passe BD : {reader.GetString(1)}");
-                    }
+                        IdEnseignant = reader.GetInt32(0), Prenom = reader.IsDBNull(1) ? "Teacher" : reader.GetString(1),
+                        Nom = reader.IsDBNull(2) ? string.Empty : reader.GetString(2), Courriel = reader.IsDBNull(3) ? courriel : reader.GetString(3),
+                        MotDePasseHash = reader.IsDBNull(4) ? string.Empty : reader.GetString(4), DateCreation = reader.IsDBNull(5) ? string.Empty : reader.GetString(5)
+                    };
                 }
             }
         }

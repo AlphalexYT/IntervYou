@@ -62,6 +62,13 @@
                     <ui:Label text="En cours..." name="Progression" class="carte-label" />
                 </ui:VisualElement>
 
+                <ui:VisualElement class="panneau">
+                    <ui:Label text="Réponse vocale" class="panneau-titre" />
+                    <ui:Label text="La réponse reconnue apparaîtra ici." name="TexteReponse" class="carte-label" />
+                    <ui:Label text="En attente de la question." name="StatutReponse" class="carte-label" />
+                    <ui:Button text="Terminer ma réponse" name="BoutonTerminerReponse" class="bouton" />
+                </ui:VisualElement>
+
                 <ui:Button text="Quitter l'entrevue" name="BoutonQuitter" class="bouton-secondaire" style="height: 36px;" />
 
             </ui:VisualElement>

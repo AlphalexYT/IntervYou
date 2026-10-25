@@ -1,0 +1,95 @@
+﻿/* EXPORT EXAM PAGE */
+#export-exam-page {
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: 16px;
+    background-color: var(--background);
+}
+
+#export-exam-page ScrollView {
+    flex-grow: 1;
+    min-height: 0;
+}
+
+#export-levels-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: 100%;
+    min-width: 0;
+    align-items: stretch;
+    margin-top: 8px;
+}
+
+.export-card {
+    flex-direction: column;
+    justify-content: space-between;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 300px;
+    min-width: 260px;
+    max-width: 460px;
+    min-height: 168px;
+    margin-right: 12px;
+    margin-bottom: 12px;
+    padding: 20px;
+    background-color: var(--surface);
+    border-radius: 8px;
+    border-width: 0;
+    border-color: var(--border);
+    transition-property: background-color, border-color;
+    transition-duration: 0.16s;
+}
+
+.export-card:hover {
+    background-color: #F1F3FF;
+    border-color: var(--accent-soft);
+}
+
+.export-card:active {
+    background-color: #E7E9FF;
+    border-color: var(--secondary-light);
+}
+
+.export-card-text-section {
+    flex-direction: column;
+    margin-bottom: 12px;
+}
+
+.export-card-title {
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.export-card-desc {
+    font-size: 14px;
+    color: var(--text-secondary);
+    white-space: normal;
+}
+
+.export-card-btn {
+    align-self: flex-end;
+    padding: 8px 16px;
+    background-color: var(--secondary);
+    color: white;
+    border-radius: 8px;
+    border-width: 0;
+    -unity-font-style: bold;
+    font-size: 13px;
+    cursor: link;
+    transition-property: background-color;
+    transition-duration: 0.16s;
+}
+
+.export-card-btn:hover {
+    background-color: #4338CA;
+}
+
+.export-card-btn:active {
+    background-color: #3730A3;
+}

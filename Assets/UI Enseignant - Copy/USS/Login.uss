@@ -1,0 +1,282 @@
+﻿/* AUTHENTICATION */
+#login-container {
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    background-color: var(--background);
+}
+
+#login-view,
+#register-view {
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+}
+
+#register-view {
+    display: none;
+}
+
+#login-box,
+#register-box,
+.auth-card {
+    flex-direction: column;
+    flex-grow: 0;
+    flex-shrink: 1;
+    width: 100%;
+    max-width: 440px;
+    min-width: 0;
+    padding: 32px;
+    background-color: var(--surface);
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: var(--border);
+}
+
+#logo-container {
+    height: auto;
+    min-height: 0;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+    flex-shrink: 0;
+}
+
+#app-title {
+    flex-direction: row;
+    align-items: center;
+    align-self: center;
+    margin-bottom: 0;
+}
+
+#login-title {
+    align-self: center;
+    font-size: 16px;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+}
+
+.field-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 12px;
+    margin-bottom: 4px;
+}
+
+#login-view TextField,
+#register-box TextField {
+    margin-bottom: 8px;
+}
+
+#login-view TextField > .unity-text-field__input,
+#register-box TextField > .unity-text-field__input {
+    min-height: 42px;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: var(--border);
+    background-color: var(--surface-subtle);
+    padding-left: 12px;
+    transition-property: border-color, background-color;
+    transition-duration: 0.2s;
+}
+
+#login-view TextField:focus > .unity-text-field__input,
+#register-box TextField:focus > .unity-text-field__input {
+    border-color: var(--secondary);
+    background-color: var(--surface);
+}
+
+#login-button,
+.login-btn-style {
+    min-height: 46px;
+    margin-top: 12px;
+    background-color: var(--secondary);
+    color: white;
+    border-radius: 8px;
+    border-width: 0;
+    -unity-font-style: bold;
+    transition-property: background-color;
+    transition-duration: 0.16s;
+}
+
+#login-button:hover,
+.login-btn-style:hover {
+    background-color: #4338CA;
+}
+
+#login-button:active,
+.login-btn-style:active {
+    opacity: 0.82;
+}
+
+#error-label,
+#reg-error-label {
+    color: var(--danger);
+    margin-top: 8px;
+    white-space: normal;
+}
+
+#go-to-register-link,
+#go-to-login-link {
+    color: var(--secondary);
+    -unity-font-style: bold;
+}
+
+#back-to-credits-login-btn,
+#back-to-credits-register-btn {
+    align-self: center;
+    margin-top: 12px;
+    background-color: transparent;
+    border-width: 1px;
+    border-color: var(--border);
+    border-radius: 8px;
+    color: var(--secondary);
+    font-size: 13px;
+    cursor: link;
+    transition-property: color, opacity;
+    transition-duration: 0.2s;
+}
+
+#back-to-credits-login-btn:hover,
+#back-to-credits-register-btn:hover {
+    color: var(--primary);
+}
+
+#back-to-credits-login-btn:active,
+#back-to-credits-register-btn:active {
+    opacity: 0.72;
+}
+/* LOGIN BRANDING AND INPUT CONTRAST */
+#login-title {
+    color: #1F2937;
+}
+
+#login-view TextField,
+#register-box TextField {
+    color: #000000;
+}
+
+#login-view TextField > .unity-text-field__input,
+#register-box TextField > .unity-text-field__input,
+#login-view TextField > .unity-base-text-field__input,
+#register-box TextField > .unity-base-text-field__input {
+    color: #000000;
+}
+
+/* Login card sizing, branding spacing, and vertically separated footer actions */
+#login-box {
+    height: auto;
+    min-height: 0;
+    flex-shrink: 0;
+}
+
+#login-box #app-title {
+    flex-direction: row;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+}
+
+#login-box #app-title .brand-name-regular,
+#login-box #app-title .brand-name-accent {
+    flex-grow: 0;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+}
+
+#login-box #app-title .brand-name-regular {
+    margin-right: 2px;
+}
+
+#login-box .login-footer-links {
+    flex-direction: column;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: auto;
+    min-height: 80px;
+    margin-top: 24px;
+    padding-bottom: 16px;
+    background-color: transparent;
+    border-width: 0;
+    border-radius: 0;
+}
+
+#login-box .login-footer-prompt {
+    align-self: center;
+    margin: 0 0 4px 0;
+    color: #000000;
+    font-size: 13px;
+    -unity-text-align: middle-center;
+}
+
+#login-box .login-footer-item {
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    background-color: transparent;
+    border-width: 0;
+}
+
+#login-box .login-footer-action {
+    display: flex;
+    position: relative;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 100%;
+    height: 32px;
+    min-height: 32px;
+    margin-top: 4px;
+    margin-bottom: 4px;
+    -unity-text-align: middle-center;
+}
+
+#login-box #go-to-register-link.login-footer-action {
+    align-self: center;
+    padding: 0 4px;
+    color: #000000;
+    background-color: transparent;
+    border-width: 0;
+    border-radius: 6px;
+    -unity-font-style: bold;
+    transition-property: background-color;
+    transition-duration: 0.2s;
+    transition-timing-function: ease-in-out;
+}
+
+#login-box #go-to-register-link.login-footer-action:hover {
+    color: #000000;
+    background-color: #F1F3F7;
+}
+
+#login-box #go-to-register-link.login-footer-action:active {
+    color: #000000;
+    background-color: #E8EAF0;
+}
+
+#login-box #back-to-credits-login-btn {
+    color: #000000;
+}
+
+#login-box #back-to-credits-login-btn:hover,
+#login-box #back-to-credits-login-btn:active {
+    color: #000000;
+}

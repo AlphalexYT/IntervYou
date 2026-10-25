@@ -1,16 +1,22 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
-using UnityEngine.SceneManagement; 
 
 public class LoginController : MonoBehaviour
 {
     private UIDocument uiDocument;
+    private VisualElement rootVisualElement;
     private TextField emailField;
     private TextField passwordField;
     private Button loginButton;
     private Label errorLabel;
-    private VisualElement levelsGrid;
+    private Button signUpButton;
+    private Button backCreditsLogin;
+    private Button backCreditsRegister;
+    private VisualElement dashboardLevelsGrid;
+    private VisualElement sidebarLevelsGrid;
 
     private AuthService authService;
     private LevelService levelService;
@@ -21,29 +27,29 @@ public class LoginController : MonoBehaviour
     private TriggerController triggerController;
     private DashboardController dashboardController;
     private ExportExamController exportExamController;
+    private ImportSubmissionsController importSubmissionsController;
     private AccountController accountController;
     private GlossaryController glossaryController;
-
-    // 1. Ajoutez la variable en haut du script avec les autres contrôleurs
+    private RegisterController registerController;
     private EvaluationController evaluationController;
-
-    private ImportSubmissionsController importSubmissionsController;
-
+    private EvaluationWorkspaceController evaluationWorkspaceController;
+    private bool isSigningIn;
 
     private void OnEnable()
     {
-        Debug.Log("LoginController initialisé (Architecture Unifiée Propre)");
-
         uiDocument = GetComponent<UIDocument>();
         if (uiDocument == null)
         {
-            Debug.LogError("[DEBUG LOGIN] Composant UIDocument manquant sur ce GameObject !");
+            Debug.LogError("[LOGIN] UIDocument is missing from this GameObject.");
             return;
         }
 
         VisualElement root = uiDocument.rootVisualElement;
+        if (root == null || rootVisualElement == root)
+            return;
 
-        // 1. Récupération automatique de TOUS les sous-modules attachés au même GameObject
+        rootVisualElement = root;
+
         navigationController = GetComponent<NavigationController>();
         triggerController = GetComponent<TriggerController>();
         questionController = GetComponent<QuestionController>();
@@ -53,190 +59,260 @@ public class LoginController : MonoBehaviour
         exportExamController = GetComponent<ExportExamController>();
         importSubmissionsController = GetComponent<ImportSubmissionsController>();
         accountController = GetComponent<AccountController>();
-        var registerController = GetComponent<RegisterController>();
+        registerController = GetComponent<RegisterController>();
         glossaryController = GetComponent<GlossaryController>();
+        evaluationWorkspaceController = GetComponent<EvaluationWorkspaceController>();
 
-        // 2. Diagnostics de sécurité de présence des scripts dans l'Inspecteur
-        if (navigationController == null) Debug.LogError("[DEBUG LOGIN] ERREUR : Le composant NavigationController est INTROUVABLE sur ce GameObject !");
-        else Debug.Log("[DEBUG LOGIN] SUCCÈS : NavigationController trouvé et prêt.");
+        if (navigationController == null)
+            Debug.LogError("[LOGIN] NavigationController is missing from this GameObject.");
 
-        if (evaluationController == null) Debug.LogError("[DEBUG LOGIN] ERREUR : Le composant EvaluationController est INTROUVABLE sur ce GameObject ! Vous avez oublié de l'ajouter dans l'Inspecteur !");
-        else Debug.Log("[DEBUG LOGIN] SUCCÈS : EvaluationController trouvé et prêt.");
-
-        // 3. Liaison et programmation du lien "Sign Up" pour basculer vers l'inscription
-        var signUpLink = root.Q<Label>("go-to-register-link");
-        if (signUpLink != null)
-        {
-            signUpLink.RegisterCallback<ClickEvent>(evt =>
-            {
-                Debug.Log("[LOGIN] Clic sur 'Sign Up'. Bascule vers l'écran d'inscription...");
-                if (navigationController != null)
-                {
-                    navigationController.ShowRegisterScreenOnly();
-                }
-            });
-            Debug.Log("[DEBUG LOGIN] SUCCÈS : Le lien 'go-to-register-link' est branché.");
-        }
-        else
-        {
-            Debug.LogError("[DEBUG LOGIN] ERREUR UXML : Impossible de localiser 'go-to-register-link' dans LoginView.uxml !");
-        }
-
-        // 4. CHAÎNAGE STRICT ET INITIALISATION UNIQUE DE TOUS LES CONTROLEURS
-        if (navigationController != null) navigationController.Initialize(root);
-
-        if (registerController != null) registerController.Initialize(root, navigationController);
-        if (accountController != null) accountController.Initialize(root);
-        if (importSubmissionsController != null) importSubmissionsController.Initialize(root);
-        if (evaluationController != null) evaluationController.Initialize(root, navigationController);
-        if (exportExamController != null) exportExamController.Initialize(root);
-        if (dashboardController != null) dashboardController.Initialize(root);
+        if (navigationController != null)
+            navigationController.Initialize(root);
+        if (registerController != null)
+            registerController.Initialize(root, navigationController);
+        if (accountController != null)
+            accountController.Initialize(root);
+        if (importSubmissionsController != null)
+            importSubmissionsController.Initialize(root);
+        if (evaluationController != null)
+            evaluationController.Initialize(root, navigationController);
+        if (evaluationWorkspaceController != null)
+            evaluationWorkspaceController.Initialize(root);
+        if (exportExamController != null)
+            exportExamController.Initialize(root);
+        if (dashboardController != null)
+            dashboardController.Initialize(root);
         if (glossaryController != null)
-        {
             glossaryController.Initialize(root);
-        }
 
-
-        // Initialisation croisée et étanche de la gestion de contenu (Niveaux / Questions / Triggers)
         if (questionController != null)
-            questionController.Initialize(root, navigationController, triggerController);
-
+            questionController.Initialize(root, navigationController, triggerController, questionnaireController);
         if (triggerController != null)
-        {
             triggerController.Initialize(root, navigationController, questionController);
-        }
-        else
-        {
-            Debug.LogError("[DEBUG LOGIN] ERREUR : Le composant TriggerController est manquant sur ce GameObject !");
-        }
-
         if (questionnaireController != null)
             questionnaireController.Initialize(root, navigationController, questionController);
 
-          glossaryController.Initialize(root);
+        signUpButton = root.Q<Button>("go-to-register-link");
+        if (signUpButton != null)
+        {
+            signUpButton.clicked -= HandleGoToRegister;
+            signUpButton.clicked += HandleGoToRegister;
+        }
+        else
+        {
+            Debug.LogError("[LOGIN] UXML: 'go-to-register-link' was not found.");
+        }
 
-        // 5. Liaison des éléments d'authentification du formulaire de Login
         emailField = root.Q<TextField>("email-field");
         passwordField = root.Q<TextField>("password-field");
         loginButton = root.Q<Button>("login-button");
         errorLabel = root.Q<Label>("error-label");
-        levelsGrid = root.Q<VisualElement>("levels-grid");
+        dashboardLevelsGrid = root.Q<VisualElement>("dashboard-levels-grid");
+        sidebarLevelsGrid = root.Q<VisualElement>("sidebar-levels-grid");
+        backCreditsLogin = root.Q<Button>("back-to-credits-login-btn");
+        backCreditsRegister = root.Q<Button>("back-to-credits-register-btn");
 
-        // Initialisation des services de données réels
         authService = new AuthService();
         levelService = new LevelService();
 
-        // Raccordement de l'événement de connexion sur le bouton bleu Sign In
+        BindSubmitKey(emailField);
+        BindSubmitKey(passwordField);
+
         if (loginButton != null)
         {
+            loginButton.clicked -= Login;
             loginButton.clicked += Login;
-            Debug.Log("[DEBUG LOGIN] Bouton login trouvé et raccordé au clic.");
         }
         else
         {
-            Debug.LogError("[DEBUG LOGIN] ERREUR UXML : Le bouton 'login-button' est introuvable ! Vérifie ton LoginView.uxml.");
+            Debug.LogError("[LOGIN] UXML: 'login-button' was not found.");
         }
 
-        // 🌟 RACORDEMENT DES BOUTONS DE RETOUR DE SCÈNE :
-        var backCreditsLogin = root.Q<Button>("back-to-credits-login-btn");
         if (backCreditsLogin != null)
         {
+            backCreditsLogin.clicked -= LoadCreditsScene;
             backCreditsLogin.clicked += LoadCreditsScene;
         }
-
-        var backCreditsRegister = root.Q<Button>("back-to-credits-register-btn");
         if (backCreditsRegister != null)
         {
+            backCreditsRegister.clicked -= LoadCreditsScene;
             backCreditsRegister.clicked += LoadCreditsScene;
         }
+    }
 
+    private void HandleGoToRegister()
+    {
+        navigationController?.ShowRegisterScreenOnly();
+    }
+
+    private void BindSubmitKey(TextField field)
+    {
+        if (field == null)
+            return;
+
+        field.UnregisterCallback<KeyDownEvent>(HandleLoginKeyDown, TrickleDown.TrickleDown);
+        field.RegisterCallback<KeyDownEvent>(HandleLoginKeyDown, TrickleDown.TrickleDown);
+    }
+
+    private void HandleLoginKeyDown(KeyDownEvent evt)
+    {
+        if (evt.keyCode != KeyCode.Return && evt.keyCode != KeyCode.KeypadEnter)
+            return;
+
+        evt.StopPropagation();
+        Login();
     }
 
     private void Login()
     {
-        Debug.Log("LOGIN CLIQUÉ");
-        string email = emailField.value.Trim();
-        string password = passwordField.value;
+        if (isSigningIn || emailField == null || passwordField == null || authService == null)
+            return;
 
+        string email = emailField.value?.Trim();
+        string password = passwordField.value;
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
         {
-            errorLabel.text = "Veuillez remplir tous les champs.";
+            SetLoginError("Please fill in both fields.");
             return;
         }
 
-        if (authService.Authenticate(email, password))
+        isSigningIn = true;
+        loginButton?.SetEnabled(false);
+        try
         {
-            errorLabel.text = "";
-            S_Enseignant currentTeacher = authService.GetTeacherProfile(email);
-            if (currentTeacher != null)
+            if (!authService.Authenticate(email, password))
             {
-                navigationController.UpdateTeacherHeader(currentTeacher);
-
-                // 🌟 AJOUT : On transmet le profil au module Mon Compte
-                if (accountController != null)
-                {
-                    accountController.SetupProfileData(currentTeacher);
-                }
+                SetLoginError("The email address or password is incorrect.");
+                return;
             }
-            navigationController.ShowDashboard();
 
-            LoadLevels();
+            SetLoginError(string.Empty);
+            S_Enseignant currentTeacher = authService.GetTeacherProfile(email);
+            if (currentTeacher == null || currentTeacher.IdEnseignant <= 0)
+            {
+                SetLoginError("Unable to load the teacher account.");
+                return;
+            }
+            CompleteTeacherSession(currentTeacher);
         }
-
-        else
+        catch (Exception exception)
         {
-            errorLabel.text = "Courriel ou mot de passe invalide.";
+            Debug.LogException(exception);
+            SetLoginError("Unable to sign in. Please try again.");
+        }
+        finally
+        {
+            isSigningIn = false;
+            if (loginButton != null)
+                loginButton.SetEnabled(true);
+        }
+    }
+
+    public void CompleteTeacherSession(S_Enseignant teacher)
+    {
+        if (teacher == null || teacher.IdEnseignant <= 0)
+            throw new ArgumentException("A valid teacher profile is required.", nameof(teacher));
+        if (navigationController == null)
+            throw new InvalidOperationException("NavigationController is not initialized.");
+
+        TeacherSession.Close();
+        SessionEtudiant.Fermer();
+        TenantSchema.EnsureTeacherWorkspace(teacher.IdEnseignant);
+        TeacherSession.Open(teacher.IdEnseignant);
+        try
+        {
+            navigationController.UpdateTeacherHeader(teacher);
+            accountController?.SetupProfileData(teacher);
+            dashboardController?.RefreshDashboardStats();
+            LoadLevels();
+            navigationController.ShowDashboard();
+        }
+        catch
+        {
+            TeacherSession.Close();
+            SessionEtudiant.Fermer();
+            throw;
+        }
+    }
+    private void SetLoginError(string message)
+    {
+        if (errorLabel != null)
+        {
+            errorLabel.text = message;
+            errorLabel.EnableInClassList("status-error", !string.IsNullOrEmpty(message));
         }
     }
 
     private void LoadCreditsScene()
     {
-        Debug.Log("[SCENE] Clic sur retour. Chargement de la scène de crédits...");
-
-        // 🌟 REMPLACE "CreditsScene" par le NOM EXACT de ton autre scène dans Unity !
         SceneManager.LoadScene("Credits");
     }
 
+    public void RefreshLevelCards()
+    {
+        LoadLevels();
+    }
 
     private void LoadLevels()
     {
-        // 1. Aller chercher les deux grilles distinctes dans le root global
-        var root = uiDocument.rootVisualElement;
-        VisualElement dashboardGrid = root.Q<VisualElement>("dashboard-levels-grid");
-        VisualElement sidebarGrid = root.Q<VisualElement>("sidebar-levels-grid");
+        if ((dashboardLevelsGrid == null && sidebarLevelsGrid == null) || levelService == null)
+            return;
 
-        if (dashboardGrid != null) dashboardGrid.Clear();
-        if (sidebarGrid != null) sidebarGrid.Clear();
-
-        List<S_Niveau> levels = levelService.GetLevels();
-
-        foreach (var level in levels)
+        List<LevelContentSummary> summaries;
+        try
         {
-            var questService = new QuestionnaireService();
-            var questionnairesDuNiveau = questService.GetQuestionnairesByLevel(level.IdNiveau);
-            int realQuestionCount = levelService.GetQuestionCountByLevel(level.IdNiveau);
+            summaries = levelService.GetLevelContentSummaries();
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError("[LEVELS] Could not refresh level cards:\n" + exception);
+            return;
+        }
 
-            // 2. Création de la carte pour le Dashboard
-            VisualElement cardForDashboard = LevelCardFactory.Create(
+        dashboardLevelsGrid?.Clear();
+        sidebarLevelsGrid?.Clear();
+
+        if (summaries.Count == 0)
+        {
+            dashboardLevelsGrid?.Add(UIEmptyStateFactory.Create(
+                "No levels available yet",
+                "Configured learning levels will appear here."));
+            if (sidebarLevelsGrid != null)
+            {
+                Label emptySidebar = new Label("No levels available");
+                emptySidebar.AddToClassList("sidebar-empty");
+                sidebarLevelsGrid.Add(emptySidebar);
+            }
+            return;
+        }
+
+        foreach (LevelContentSummary summary in summaries)
+        {
+            S_Niveau level = summary.Level;
+            VisualElement dashboardCard = LevelCardFactory.Create(
                 level,
-                questionnairesDuNiveau.Count,
-                realQuestionCount,
-                () => questionnaireController.LoadQuestionnaires(level)
-            );
-
-            // 3. Création d'une copie conforme de la carte pour la page Levels
-            VisualElement cardForSidebar = LevelCardFactory.Create(
+                summary.QuestionnaireCount,
+                summary.QuestionCount,
+                () => OpenLevel(level));
+            VisualElement sidebarCard = LevelCardFactory.Create(
                 level,
-                questionnairesDuNiveau.Count,
-                realQuestionCount,
-                () => questionnaireController.LoadQuestionnaires(level)
-            );
+                summary.QuestionnaireCount,
+                summary.QuestionCount,
+                () => OpenLevel(level));
 
-            // 4. Distribution dans les deux conteneurs d'onglets
-            if (dashboardGrid != null) dashboardGrid.Add(cardForDashboard);
-            if (sidebarGrid != null) sidebarGrid.Add(cardForSidebar);
+            dashboardLevelsGrid?.Add(dashboardCard);
+            sidebarLevelsGrid?.Add(sidebarCard);
         }
     }
 
-}
+    private void OpenLevel(S_Niveau level)
+    {
+        if (questionnaireController != null)
+        {
+            questionnaireController.LoadQuestionnaires(level);
+            return;
+        }
 
+        navigationController?.ShowQuestionnaires(level.Nom);
+    }
+}

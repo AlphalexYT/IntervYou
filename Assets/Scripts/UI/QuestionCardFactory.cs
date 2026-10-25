@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using UnityEngine.UIElements;
 
 public static class QuestionCardFactory
@@ -8,37 +8,33 @@ public static class QuestionCardFactory
         VisualElement card = new VisualElement();
         card.AddToClassList("question-card");
 
-        // 1. Section Informations (Texte de la question à gauche)
         VisualElement infoSection = new VisualElement();
         infoSection.AddToClassList("question-info");
 
         Label textLabel = new Label(question.Texte);
         textLabel.AddToClassList("question-text");
         infoSection.Add(textLabel);
-
         card.Add(infoSection);
 
-        // 2. Section Actions (Boutons alignés horizontalement à droite)
         VisualElement actionsSection = new VisualElement();
         actionsSection.AddToClassList("question-actions");
 
-        Button openBtn = new Button(onOpen) { text = "Triggers" };
-        openBtn.AddToClassList("question-btn");
-        openBtn.AddToClassList("btn-open-question");
-        actionsSection.Add(openBtn);
+        Button openButton = new Button(onOpen) { text = "Criteria" };
+        openButton.AddToClassList("question-btn");
+        openButton.AddToClassList("btn-open-question");
+        actionsSection.Add(openButton);
 
-        Button editBtn = new Button(onEdit) { text = "Edit" };
-        editBtn.AddToClassList("question-btn");
-        editBtn.AddToClassList("btn-edit-question");
-        actionsSection.Add(editBtn);
+        Button editButton = new Button(onEdit) { text = "Edit" };
+        editButton.AddToClassList("question-btn");
+        editButton.AddToClassList("btn-edit-question");
+        actionsSection.Add(editButton);
 
-        Button deleteBtn = new Button(onDelete) { text = "Delete" };
-        deleteBtn.AddToClassList("question-btn");
-        deleteBtn.AddToClassList("btn-delete-question");
-        actionsSection.Add(deleteBtn);
+        Button deleteButton = new Button(onDelete) { text = "Delete" };
+        deleteButton.AddToClassList("question-btn");
+        deleteButton.AddToClassList("btn-delete-question");
+        actionsSection.Add(deleteButton);
 
         card.Add(actionsSection);
-
         return card;
     }
 }

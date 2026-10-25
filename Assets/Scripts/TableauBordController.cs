@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -301,7 +301,7 @@ public class TableauBordController : MonoBehaviour
             string chemin = Path.Combine(Application.persistentDataPath, "InterviewSimulator.db");
             using (var connection = new SqliteConnection("Data Source=" + chemin))
             {
-                connection.Open();
+                connection.OpenWithForeignKeys();
                 var command = connection.CreateCommand();
                 command.CommandText = "SELECT COUNT(*) FROM Tentative WHERE idEtudiant = @id;";
                 command.Parameters.AddWithValue("@id", idEtudiant);
@@ -347,4 +347,14 @@ public class QuestionJson
 {
     public int IdQuestion;
     public string Texte;
+    public List<DeclencheurJson> Declencheurs = new List<DeclencheurJson>();
+}
+
+[System.Serializable]
+public class DeclencheurJson
+{
+    public string MotCle;
+    public int Points;
+    // 0 means no destination (including older JSON exports without this field).
+    public int IdQuestionDestination;
 }

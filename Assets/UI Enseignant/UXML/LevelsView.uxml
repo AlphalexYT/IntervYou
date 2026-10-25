@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<ui:UXML xmlns:ui="UnityEngine.UIElements">
-    <!-- Uniquement la liste des niveaux, sans les statistiques du haut -->
-    <ui:Label text="ALL LEVELS" name="levels-section-title"/>
-    <ui:ScrollView class="levels-scroll">
-        <ui:VisualElement name="sidebar-levels-grid" />
-    </ui:ScrollView>
-</ui:UXML>

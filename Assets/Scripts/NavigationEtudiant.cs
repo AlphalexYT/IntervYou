@@ -233,7 +233,7 @@ public class NavigationEtudiant : MonoBehaviour
 
         EntrevueController controller = ecranEntrevue.GetComponent<EntrevueController>();
         if (controller != null)
-            controller.ArreterMinuteur();
+            controller.ArreterEntretien();
 
         Cacher(ecranConnexion);
         Cacher(ecranInscription);
@@ -279,7 +279,7 @@ public class NavigationEtudiant : MonoBehaviour
 
         EntrevueController controller = ecranEntrevue.GetComponent<EntrevueController>();
         if (controller != null)
-            controller.Demarrer();
+            controller.Demarrer(TableauBordController.DevoirSelectionne);
 
         IntegrationScene3D scene3D = ecranEntrevue.GetComponent<IntegrationScene3D>();
         if (scene3D != null)

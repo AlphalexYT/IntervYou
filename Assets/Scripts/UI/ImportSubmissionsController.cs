@@ -1,9 +1,9 @@
 ﻿using System;
-using System.IO;
 using System.Collections.Generic;
+using System.IO;
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UIElements;
-// Utilisation de la bibliothèque StandaloneFileBrowser que tu viens d'installer !
 using SFB;
 
 public class ImportSubmissionsController : MonoBehaviour
@@ -13,127 +13,215 @@ public class ImportSubmissionsController : MonoBehaviour
     private Label selectedFolderLabel;
     private Label detectedCountLabel;
     private Label importStatusLabel;
+    private VisualElement rootVisualElement;
 
     private EvaluationService evaluationService;
-
-    // Structure de stockage de ton flux séquentiel
+    private Task<int> pendingImportTask;
     private string selectedFolder;
-    private List<string> selectedZipFiles = new List<string>();
+    private readonly List<string> selectedZipFiles = new List<string>();
+    private string defaultImportButtonText;
+    private bool isImporting;
 
     public void Initialize(VisualElement root)
     {
+        if (root == null || rootVisualElement == root)
+            return;
+
+        rootVisualElement = root;
         evaluationService = new EvaluationService();
 
-        // Liaison rigoureuse avec ton UXML
         browseFolderBtn = root.Q<Button>("browse-folder-button");
         bulkImportBtn = root.Q<Button>("bulk-import-button");
         selectedFolderLabel = root.Q<Label>("selected-folder-label");
         detectedCountLabel = root.Q<Label>("detected-count-label");
         importStatusLabel = root.Q<Label>("import-status-label");
+        defaultImportButtonText = bulkImportBtn != null ? bulkImportBtn.text : "Import submissions";
 
         if (browseFolderBtn != null)
         {
+            browseFolderBtn.clicked -= HandleBrowseFolder;
             browseFolderBtn.clicked += HandleBrowseFolder;
-            Debug.Log("[IMPORT SFB] Bouton 'Browse Folder' raccordé au clic.");
         }
-
         if (bulkImportBtn != null)
         {
+            bulkImportBtn.clicked -= HandleBulkImport;
             bulkImportBtn.clicked += HandleBulkImport;
         }
 
         ResetInterface();
     }
 
-    // 📁 ÉTAPE 1 : Choisir un dossier & ÉTAPE 2 : Détecter automatiquement les *.zip
     private void HandleBrowseFolder()
     {
-        Debug.Log("[IMPORT SFB] Clic détecté sur Browse Folder. Ouverture de l'explorateur multiplateforme...");
-        if (importStatusLabel != null) importStatusLabel.text = "⏳ Opening File Explorer...";
-
-        // Définir le dossier de départ (Téléchargements par défaut)
-        string defaultPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
-        if (!Directory.Exists(defaultPath)) defaultPath = "";
-
-        // Ouvre la boîte de dialogue native du système (Windows/Mac) pour choisir un DOSSIER
-        // Paramètres : Titre, Répertoire de départ, Multi-sélection de dossiers (false)
-        string[] paths = StandaloneFileBrowser.OpenFolderPanel("Select Teams Assignment Folder", defaultPath, false);
-
-        // Si la prof a fermé la fenêtre ou cliqué sur Annuler
-        if (paths == null || paths.Length == 0 || string.IsNullOrEmpty(paths[0]))
-        {
-            Debug.Log("[IMPORT SFB] Sélection annulée ou aucun dossier choisi.");
-            if (importStatusLabel != null) importStatusLabel.text = "❌ Folder selection cancelled.";
+        if (isImporting)
             return;
-        }
 
-        // Stockage du dossier choisi
-        selectedFolder = paths[0];
-        Debug.Log($"[IMPORT SFB] Dossier sélectionné physiquement : {selectedFolder}");
-
-        if (selectedFolderLabel != null)
-        {
-            selectedFolderLabel.text = $"Selected folder:\n{selectedFolder}";
-        }
-
-        // ÉTAPE 2 : Détecter automatiquement les ZIP à l'intérieur
-        selectedZipFiles.Clear();
         try
         {
-            if (Directory.Exists(selectedFolder))
+            string defaultPath = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                "Downloads");
+            if (!Directory.Exists(defaultPath))
+                defaultPath = string.Empty;
+
+            string[] paths = StandaloneFileBrowser.OpenFolderPanel(
+                "Select the Teams assignment folder",
+                defaultPath,
+                false);
+
+            if (paths == null || paths.Length == 0 || string.IsNullOrWhiteSpace(paths[0]))
             {
-                string[] foundZips = Directory.GetFiles(selectedFolder, "*.zip", SearchOption.TopDirectoryOnly);
-                selectedZipFiles.AddRange(foundZips);
-                Debug.Log($"[IMPORT SFB] Scan réussi. Nombre de fichiers ZIP détectés : {selectedZipFiles.Count}");
+                if (importStatusLabel != null)
+                    SetImportStatus("Folder selection cancelled.");
+                return;
+            }
+
+            selectedFolder = paths[0];
+            if (selectedFolderLabel != null)
+                selectedFolderLabel.text = $"Selected folder: {selectedFolder}";
+
+            selectedZipFiles.Clear();
+            selectedZipFiles.AddRange(
+                Directory.GetFiles(selectedFolder, "*.zip", SearchOption.TopDirectoryOnly));
+
+            if (detectedCountLabel != null)
+                detectedCountLabel.text = $"{selectedZipFiles.Count} ZIP files detected.";
+            SetImportStatus(selectedZipFiles.Count > 0
+                ? "Scan complete. Submissions are ready to import."
+                : "No ZIP files were found in this folder.",
+                selectedZipFiles.Count > 0 ? "status-success" : null);
+
+            if (bulkImportBtn != null)
+            {
+                bulkImportBtn.style.display = selectedZipFiles.Count > 0
+                    ? DisplayStyle.Flex
+                    : DisplayStyle.None;
+                bulkImportBtn.SetEnabled(selectedZipFiles.Count > 0);
+                bulkImportBtn.text = defaultImportButtonText;
             }
         }
-        catch (Exception ex)
+        catch (Exception exception)
         {
-            Debug.LogError($"[IMPORT SFB] Erreur lors du scan automatique : {ex.Message}");
-            if (importStatusLabel != null) importStatusLabel.text = "❌ Error reading folder contents.";
-            return;
-        }
-
-        // ÉTAPE 3 : Afficher l'aperçu résumé à l'écran
-        if (detectedCountLabel != null)
-        {
-            detectedCountLabel.text = $"{selectedZipFiles.Count} ZIP file(s) detected.";
-        }
-
-        if (importStatusLabel != null)
-        {
-            importStatusLabel.text = "Folder successfully scanned. Ready to import student data.";
-        }
-
-        // Fait apparaître magiquement le bouton d'importation verte uniquement s'il y a des ZIP !
-        if (bulkImportBtn != null)
-        {
-            bulkImportBtn.style.display = (selectedZipFiles.Count > 0) ? DisplayStyle.Flex : DisplayStyle.None;
+            Debug.LogError($"[IMPORT] Could not scan the selected folder: {exception.Message}");
+            SetImportStatus("Could not read the selected folder.", "status-error");
+            selectedZipFiles.Clear();
+            if (bulkImportBtn != null)
+                bulkImportBtn.style.display = DisplayStyle.None;
         }
     }
 
-    // 📥 ÉTAPE 4 : Importer les données dans SQLite au clic sur le bouton vert
     private void HandleBulkImport()
     {
-        if (selectedZipFiles.Count == 0 || string.IsNullOrEmpty(selectedFolder)) return;
+        if (isImporting || evaluationService == null ||
+            selectedZipFiles.Count == 0 || string.IsNullOrWhiteSpace(selectedFolder))
+            return;
 
-        if (importStatusLabel != null)
-            importStatusLabel.text = $"⏳ Extracting and feeding database with {selectedZipFiles.Count} files...";
+        isImporting = true;
+        SetImportBusy(true);
+        SetImportStatus(
+            $"Import in progress. Processing {selectedZipFiles.Count} ZIP file(s). Please wait...",
+            "status-loading");
 
-        // Envoi du tableau au service pour l'écriture SQLite réelle
-        int importedCount = evaluationService.ImportStudentZips(selectedZipFiles.ToArray());
+        int teacherId = TeacherSession.CurrentTeacherId;
+        if (teacherId <= 0) { isImporting = false; SetImportBusy(false); SetImportStatus("Sign in again before importing submissions.", "status-error"); return; }
+        string[] filesToImport = selectedZipFiles.ToArray();
+        try
+        {
+            pendingImportTask = Task.Run(() => evaluationService.ImportStudentZips(filesToImport, teacherId));
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError($"[IMPORT] Could not start the import: {exception.Message}");
+            isImporting = false;
+            SetImportBusy(false);
+            SetImportStatus("The import could not be started.", "status-error");
+        }
+    }
 
-        if (importStatusLabel != null)
-            importStatusLabel.text = $"🟢 Success! {importedCount} student submission(s) added to the database.";
+    private void Update()
+    {
+        if (pendingImportTask == null || !pendingImportTask.IsCompleted)
+            return;
 
-        // On masque le bouton d'importation pour valider l'action, mais on laisse le message vert visible !
-        if (bulkImportBtn != null) bulkImportBtn.style.display = DisplayStyle.None;
+        Task<int> completedTask = pendingImportTask;
+        pendingImportTask = null;
+        CompleteImport(completedTask);
+    }
+
+    private void CompleteImport(Task<int> importTask)
+    {
+        if (this == null || rootVisualElement == null || rootVisualElement.panel == null)
+            return;
+
+        isImporting = false;
+        SetImportBusy(false);
+
+        if (importTask.IsFaulted)
+        {
+            Exception exception = importTask.Exception != null
+                ? importTask.Exception.GetBaseException()
+                : new Exception("Unknown import error.");
+            Debug.LogError($"[IMPORT] Import failed: {exception.Message}");
+            SetImportStatus("Import failed. Check the application log and try again.", "status-error");
+            return;
+        }
+
+        if (importTask.IsCanceled)
+        {
+            SetImportStatus("Import cancelled.");
+            return;
+        }
+
+        CompleteImportResult(importTask.Result);
+    }
+
+    private void CompleteImportResult(int importedCount)
+    {
+        isImporting = false;
+        SetImportBusy(false);
+        SetImportStatus(
+            $"Import complete. {importedCount} submission(s) added.",
+            "status-success");
+        if (bulkImportBtn != null)
+            bulkImportBtn.style.display = DisplayStyle.None;
+    }
+
+    private void SetImportBusy(bool busy)
+    {
+        if (browseFolderBtn != null)
+            browseFolderBtn.SetEnabled(!busy);
+        if (bulkImportBtn != null)
+        {
+            bulkImportBtn.SetEnabled(!busy);
+            bulkImportBtn.text = busy ? "Importing..." : defaultImportButtonText;
+            bulkImportBtn.EnableInClassList("is-loading", busy);
+        }
+    }
+
+    private void SetImportStatus(string message, string stateClass = null)
+    {
+        if (importStatusLabel == null)
+            return;
+
+        importStatusLabel.text = message ?? string.Empty;
+        importStatusLabel.EnableInClassList("status-loading", stateClass == "status-loading");
+        importStatusLabel.EnableInClassList("status-success", stateClass == "status-success");
+        importStatusLabel.EnableInClassList("status-error", stateClass == "status-error");
     }
 
     private void ResetInterface()
     {
         selectedFolder = string.Empty;
         selectedZipFiles.Clear();
-        if (bulkImportBtn != null) bulkImportBtn.style.display = DisplayStyle.None;
+        if (selectedFolderLabel != null)
+            selectedFolderLabel.text = "No folder selected";
+        if (detectedCountLabel != null)
+            detectedCountLabel.text = "0 ZIP files detected.";
+        SetImportStatus("Choose a folder to scan for ZIP files.");
+        if (bulkImportBtn != null)
+        {
+            bulkImportBtn.style.display = DisplayStyle.None;
+            bulkImportBtn.SetEnabled(false);
+        }
     }
 }

@@ -1,0 +1,36 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="login-box" class="auth-card">
+        <ui:VisualElement name="logo-container" class="auth-brand-lockup">
+            <ui:VisualElement name="login-app-logo" class="app-logo">
+                <ui:VisualElement class="app-logo-mark-primary" />
+                <ui:VisualElement class="app-logo-mark-secondary" />
+            </ui:VisualElement>
+            <ui:VisualElement name="app-title" class="brand-wordmark">
+                <ui:Label text="Interv" class="brand-name-regular" />
+                <ui:Label text="_You" class="brand-name-accent" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:Label text="Teacher workspace" name="login-title" />
+
+        <ui:Label text="Email address" class="field-label" />
+        <ui:TextField name="email-field" />
+
+        <ui:Label text="Password" class="field-label" />
+        <ui:TextField name="password-field" password="true" />
+
+        <ui:Button text="Sign in" name="login-button" class="login-btn-style primary-button" />
+        <ui:Label text="" name="error-label" />
+
+        <ui:VisualElement class="login-footer-links">
+            <ui:Label text="New to Interv_You?" class="login-footer-prompt" />
+            <ui:VisualElement class="login-footer-item">
+                <ui:Button text="Create an account" name="go-to-register-link" class="login-register-link-button login-footer-action" focusable="true" picking-mode="Position" />
+            </ui:VisualElement>
+            <ui:VisualElement class="login-footer-item">
+                <ui:Button text="← Back to credits" name="back-to-credits-login-btn" class="secondary-button login-footer-action" focusable="true" picking-mode="Position" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

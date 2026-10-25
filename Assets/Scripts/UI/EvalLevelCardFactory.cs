@@ -3,34 +3,52 @@ using UnityEngine.UIElements;
 
 public static class EvalLevelCardFactory
 {
-    public static VisualElement Create(S_Niveau level, int pendingSubmissionsCount, Action onOpen)
+    public static VisualElement Create(
+        S_Niveau level,
+        int pendingSubmissionsCount,
+        int totalSubmissionsCount,
+        Action onOpen)
     {
-        // 1. Conteneur principal (La Carte)
         VisualElement card = new VisualElement();
         card.AddToClassList("eval-level-card");
 
-        // 2. Section Informations
         VisualElement infoSection = new VisualElement();
-
-        Label titleLabel = new Label(level.Nom);
+        Label titleLabel = new Label(level == null ? string.Empty : level.Nom);
         titleLabel.AddToClassList("eval-level-title");
         infoSection.Add(titleLabel);
 
-        // Affiche dynamiquement le nombre de devoirs d'étudiants importés pour ce niveau
-        string countText = pendingSubmissionsCount > 0
-            ? $"📂 {pendingSubmissionsCount} Submissions to grade"
-            : "✅ All graded / No files";
+        int totalCount = Math.Max(0, totalSubmissionsCount);
+        int pendingCount = Math.Min(totalCount, Math.Max(0, pendingSubmissionsCount));
+        string countText;
+        string countClass;
+
+        if (totalCount == 0)
+        {
+            countText = "No submissions yet";
+            countClass = "eval-level-count-empty";
+        }
+        else if (pendingCount > 0)
+        {
+            string noun = pendingCount == 1 ? "submission" : "submissions";
+            countText = $"{pendingCount} {noun} to grade";
+            countClass = "eval-level-count-pending";
+        }
+        else
+        {
+            string noun = totalCount == 1 ? "submission" : "submissions";
+            countText = $"{totalCount} {noun} graded";
+            countClass = "eval-level-count-complete";
+        }
+
         Label countLabel = new Label(countText);
         countLabel.AddToClassList("eval-level-count");
+        countLabel.AddToClassList(countClass);
         infoSection.Add(countLabel);
-
         card.Add(infoSection);
 
-        // 3. Bouton d'action pour ouvrir l'Écran 2
-        Button openBtn = new Button(onOpen) { text = "Open Level" };
-        openBtn.AddToClassList("eval-level-btn");
-        card.Add(openBtn);
-
+        Button openButton = new Button(onOpen) { text = "Grade Level →" };
+        openButton.AddToClassList("eval-level-btn");
+        card.Add(openButton);
         return card;
     }
 }

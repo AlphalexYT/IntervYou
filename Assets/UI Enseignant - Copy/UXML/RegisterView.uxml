@@ -1,0 +1,36 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="../USS/Register.uss" />
+
+    <ui:VisualElement name="register-box" class="auth-card">
+        <ui:VisualElement class="auth-brand-lockup">
+            <ui:VisualElement class="app-logo">
+                <ui:VisualElement class="app-logo-mark-primary" />
+                <ui:VisualElement class="app-logo-mark-secondary" />
+            </ui:VisualElement>
+            <ui:VisualElement class="brand-wordmark">
+                <ui:Label text="Interv" class="brand-name-regular" />
+                <ui:Label text="_You" class="brand-name-accent" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:Label text="Create a teacher account" class="auth-heading" />
+        <ui:Label text="Set up your teaching workspace." class="auth-subtitle" />
+
+        <ui:TextField label="First name" name="reg-firstname-field" class="register-input" focusable="true" tabindex="1" />
+        <ui:TextField label="Last name" name="reg-lastname-field" class="register-input" focusable="true" tabindex="2" />
+        <ui:TextField label="Email address" name="reg-email-field" class="register-input" focusable="true" tabindex="3" />
+        <ui:TextField label="Password" name="reg-password-field" class="register-input" password="true" focusable="true" tabindex="4" />
+        <ui:TextField label="Confirm password" name="reg-confirm-field" class="register-input" password="true" focusable="true" tabindex="5" />
+
+        <ui:Label text="" name="reg-error-label" class="auth-error register-error" />
+        <ui:Button text="Create my account" name="register-action-button" class="primary-button" focusable="true" tabindex="6" />
+
+        <ui:VisualElement class="auth-link-row">
+            <ui:Label text="Already have an account? " />
+            <ui:Label text="Sign in" name="go-to-login-link" class="register-login-link" focusable="true" tabindex="7" />
+        </ui:VisualElement>
+
+        <ui:Button text="Back to credits" name="back-to-credits-register-btn" class="secondary-button" focusable="true" tabindex="8" />
+    </ui:VisualElement>
+</ui:UXML>

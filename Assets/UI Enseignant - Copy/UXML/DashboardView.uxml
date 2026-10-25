@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement class="view-page">
+        <ui:VisualElement name="stats-row" class="stats-row">
+            <ui:VisualElement class="stat-card">
+                <ui:Label text="Levels" class="stat-title" />
+                <ui:Label text="0" name="total-levels" class="stat-value" />
+            </ui:VisualElement>
+            <ui:VisualElement class="stat-card">
+                <ui:Label text="Questions" class="stat-title" />
+                <ui:Label text="0" name="total-questions" class="stat-value" />
+            </ui:VisualElement>
+            <ui:VisualElement class="stat-card">
+                <ui:Label text="Evaluations to grade" class="stat-title" />
+                <ui:Label text="0" name="total-evaluations" class="stat-value" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+            <ui:Label text="Your levels" name="levels-section-title" />
+        <ui:ScrollView class="levels-scroll">
+            <ui:VisualElement name="dashboard-levels-grid" />
+        </ui:ScrollView>
+    </ui:VisualElement>
+</ui:UXML>

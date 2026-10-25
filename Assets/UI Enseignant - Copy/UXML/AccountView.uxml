@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="account-page-container" class="page-view">
+        <ui:VisualElement name="profile-card" class="account-panel">
+        <ui:Label text="Teacher profile" class="panel-heading" />
+
+            <ui:VisualElement class="profile-field">
+                <ui:Label text="First name" class="profile-field-label" />
+                <ui:Label text="--" name="account-firstname-label" class="profile-field-value" />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="profile-field">
+                <ui:Label text="Last name" class="profile-field-label" />
+                <ui:Label text="--" name="account-lastname-label" class="profile-field-value" />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="profile-field">
+                <ui:Label text="Email address" class="profile-field-label" />
+                <ui:Label text="--" name="account-email-label" class="profile-field-value" />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="profile-field">
+                <ui:Label text="Role" class="profile-field-label" />
+                <ui:Label text="Teacher" name="account-role-label" class="profile-field-value" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="security-card" class="account-panel">
+            <ui:Label text="Account security" class="panel-heading" />
+            <ui:TextField label="Current password" name="current-password-field" password="true" />
+            <ui:TextField label="New password" name="new-password-field" password="true" />
+            <ui:TextField label="Confirm new password" name="confirm-password-field" password="true" />
+            <ui:Label text="" name="password-status-label" />
+            <ui:Button text="Update password" name="update-password-button" class="primary-button" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

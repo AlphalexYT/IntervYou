@@ -1,15 +1,13 @@
-using System;
+ï»¿using System;
 using UnityEngine.UIElements;
 
 public static class TriggerCardFactory
 {
     public static VisualElement Create(S_Declencheur declencheur, Action onEdit, Action onDelete)
     {
-        // 1. Le conteneur principal (La Carte)
         VisualElement card = new VisualElement();
         card.AddToClassList("trigger-card");
 
-        // 2. Section Gauche : Informations (Groupement des textes)
         VisualElement infoSection = new VisualElement();
         infoSection.AddToClassList("trigger-info");
 
@@ -21,31 +19,28 @@ public static class TriggerCardFactory
         pointsLabel.AddToClassList("trigger-points");
         infoSection.Add(pointsLabel);
 
-        string destText = declencheur.IdQuestionDestination.HasValue
-            ? $"Rebound Question ID: {declencheur.IdQuestionDestination}"
-            : "No rebound";
-        Label destinationLabel = new Label(destText);
+        string destinationText = declencheur.IdQuestionDestination.HasValue
+            ? $"Follow-up question: {declencheur.IdQuestionDestination}"
+            : "No follow-up question";
+        Label destinationLabel = new Label(destinationText);
         destinationLabel.AddToClassList("trigger-destination");
         infoSection.Add(destinationLabel);
+        card.Add(infoSection);
 
-        card.Add(infoSection); // Ajout des textes à la carte
-
-        // 3. Section Droite : Actions (Groupement des boutons en ligne)
         VisualElement actionsSection = new VisualElement();
         actionsSection.AddToClassList("trigger-actions");
 
-        Button editBtn = new Button(onEdit) { text = "Edit" };
-        editBtn.AddToClassList("trigger-btn");
-        editBtn.AddToClassList("btn-edit-trigger");
-        actionsSection.Add(editBtn);
+        Button editButton = new Button(onEdit) { text = "Edit" };
+        editButton.AddToClassList("trigger-btn");
+        editButton.AddToClassList("btn-edit-trigger");
+        actionsSection.Add(editButton);
 
-        Button deleteBtn = new Button(onDelete) { text = "Delete" };
-        deleteBtn.AddToClassList("trigger-btn");
-        deleteBtn.AddToClassList("btn-delete-trigger");
-        actionsSection.Add(deleteBtn);
+        Button deleteButton = new Button(onDelete) { text = "Delete" };
+        deleteButton.AddToClassList("trigger-btn");
+        deleteButton.AddToClassList("btn-delete-trigger");
+        actionsSection.Add(deleteButton);
 
-        card.Add(actionsSection); // Ajout des boutons à la carte
-
+        card.Add(actionsSection);
         return card;
     }
 }

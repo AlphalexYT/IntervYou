@@ -1,0 +1,17 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="import-page-container" class="page-view">
+        <ui:VisualElement name="upload-box">
+            <ui:Label text="↓" class="upload-icon" />
+            <ui:Label text="Import submissions" class="upload-title" />
+            <ui:Label text="Choose the Teams assignment folder. Interv_You will find the candidate ZIP files automatically." class="upload-subtitle" />
+
+            <ui:Button text="Choose a folder" name="browse-folder-button" class="secondary-button" />
+            <ui:Label text="No folder selected" name="selected-folder-label" />
+            <ui:Label text="0 ZIP files detected" name="detected-count-label" />
+            <ui:Button text="Import files" name="bulk-import-button" class="primary-button" />
+        </ui:VisualElement>
+
+            <ui:Label text="Ready to scan a folder." name="import-status-label" />
+    </ui:VisualElement>
+</ui:UXML>

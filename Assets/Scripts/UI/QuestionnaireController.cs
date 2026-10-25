@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -14,118 +13,124 @@ public class QuestionnaireController : MonoBehaviour
 
     public void Initialize(VisualElement root, NavigationController nav, QuestionController questionCtrl)
     {
-        rootVisualElement = root; // Mémorisation pour injecter le Pop-up par-dessus l'UI actuelle
+        if (root == null || rootVisualElement == root)
+            return;
+
+        rootVisualElement = root;
         navigationController = nav;
         questionController = questionCtrl;
         questionnaireService = new QuestionnaireService();
         questionnairesGrid = root.Q<VisualElement>("questionnaires-grid");
 
-        var backBtn = root.Q<Button>("back-to-dashboard-button");
-        if (backBtn != null) backBtn.clicked += BackToDashboard;
+        Button backButton = root.Q<Button>("back-to-dashboard-button");
+        if (backButton != null)
+        {
+            backButton.clicked -= BackToLevels;
+            backButton.clicked += BackToLevels;
+        }
+
+        questionController?.SetQuestionnaireController(this);
     }
 
     public void LoadQuestionnaires(S_Niveau level)
     {
+        if (level == null)
+            return;
+
         currentLevel = level;
+        navigationController?.ShowQuestionnaires(level.Nom);
+        navigationController?.ConfigureHeaderButton("+ Add Questionnaire", OpenCreateQuestionnaireModal);
 
-        // Configuration dynamique du bouton supérieur "+ Add Questionnaire" dans la bannière fixe
-        navigationController.ConfigureHeaderButton("+ Add Questionnaire", () => OpenCreateQuestionnaireModal());
-
-        // On appelle la méthode exacte du NavigationController pour l'écran 3 (Questionnaires)
-        navigationController.ShowQuestionnaires(level.Nom);
+        if (questionnairesGrid == null || questionnaireService == null)
+            return;
 
         questionnairesGrid.Clear();
-
         List<S_Questionnaire> questionnaires = questionnaireService.GetQuestionnairesByLevel(level.IdNiveau);
 
-        foreach (var questionnaire in questionnaires)
+        foreach (S_Questionnaire questionnaire in questionnaires)
         {
-            // 1. Récupération du vrai nombre de questions via le service
-            int realQuestionCount = questionnaireService.GetQuestionCountByQuestionnaire(questionnaire.IdQuestionnaire);
-
-            // 2. Envoi à la Factory avec les fonctions d'actions réelles branchées
+            int questionCount = questionnaireService.GetQuestionCountByQuestionnaire(questionnaire.IdQuestionnaire);
             VisualElement card = QuestionnaireCardFactory.Create(
                 questionnaire,
-                realQuestionCount,
+                questionCount,
                 onOpen: () => OpenQuestionnaire(questionnaire),
                 onEdit: () => OpenEditQuestionnaireModal(questionnaire),
-                onDelete: () => ConfirmDeleteQuestionnaire(questionnaire)
-            );
-
+                onDelete: () => ConfirmDeleteQuestionnaire(questionnaire));
             questionnairesGrid.Add(card);
+        }
+
+        if (questionnaires.Count == 0)
+        {
+            questionnairesGrid.Add(UIEmptyStateFactory.Create(
+                "No questionnaires yet",
+                "Create the first questionnaire for this level to organize its interview content.",
+                "Create questionnaire",
+                OpenCreateQuestionnaireModal));
         }
     }
 
-    // ➕ FORMULAIRE D'AJOUT (Pop-up)
     private void OpenCreateQuestionnaireModal()
     {
-        List<string> fields = new() { "Title", "Description" };
+        if (currentLevel == null)
+            return;
 
-        ModalWindowFactory.OpenForm(rootVisualElement, "New Questionnaire", fields, null, (results) =>
+        List<string> fields = new List<string> { "Title", "Description" };
+        ModalWindowFactory.OpenForm(rootVisualElement, "New questionnaire", fields, null, results =>
         {
             string title = results["Title"];
-            string desc = results["Description"];
+            if (string.IsNullOrWhiteSpace(title))
+                return;
 
-            if (!string.IsNullOrEmpty(title))
-            {
-                // Insertion SQLite
-                questionnaireService.AddQuestionnaire(title, desc, currentLevel.IdNiveau);
-                // Rafraîchissement immédiat de la grille
-                LoadQuestionnaires(currentLevel);
-            }
+            questionnaireService.AddQuestionnaire(title, results["Description"], currentLevel.IdNiveau);
+            LoadQuestionnaires(currentLevel);
         });
     }
 
-    // ✏️ FORMULAIRE DE MODIFICATION (Pop-up)
     private void OpenEditQuestionnaireModal(S_Questionnaire questionnaire)
     {
-        List<string> fields = new() { "Title", "Description" };
-
-        // Pré-remplissage avec les valeurs existantes
-        Dictionary<string, string> existingData = new()
+        List<string> fields = new List<string> { "Title", "Description" };
+        Dictionary<string, string> existingData = new Dictionary<string, string>
         {
             { "Title", questionnaire.Titre },
             { "Description", questionnaire.Description }
         };
 
-        ModalWindowFactory.OpenForm(rootVisualElement, "Edit Questionnaire", fields, existingData, (results) =>
+        ModalWindowFactory.OpenForm(rootVisualElement, "Edit questionnaire", fields, existingData, results =>
         {
-            questionnaire.Titre = results["Title"];
+            string title = results["Title"];
+            if (string.IsNullOrWhiteSpace(title))
+                return;
+
+            questionnaire.Titre = title;
             questionnaire.Description = results["Description"];
-
-            if (!string.IsNullOrEmpty(questionnaire.Titre))
-            {
-                // Mise à jour SQLite
-                questionnaireService.UpdateQuestionnaire(questionnaire);
-                LoadQuestionnaires(currentLevel);
-            }
-        });
-    }
-
-    // 🗑️ CONFIRMATION DE SUPPRESSION
-    private void ConfirmDeleteQuestionnaire(S_Questionnaire questionnaire)
-    {
-        // Utilisation de la structure de formulaire sans champ pour faire une boîte de dialogue de confirmation
-        ModalWindowFactory.OpenForm(rootVisualElement, $"Delete '{questionnaire.Titre}'?", new List<string>(), null, (results) =>
-        {
-            // Suppression SQLite
-            questionnaireService.DeleteQuestionnaire(questionnaire.IdQuestionnaire);
+            questionnaireService.UpdateQuestionnaire(questionnaire);
             LoadQuestionnaires(currentLevel);
         });
     }
 
-    private void OpenQuestionnaire(S_Questionnaire questionnaire)
+    private void ConfirmDeleteQuestionnaire(S_Questionnaire questionnaire)
     {
-        // On appelle la méthode exacte du NavigationController pour l'écran 4 (Questions)
-        navigationController.ShowQuestions(currentLevel.Nom, questionnaire.Titre);
-
-        // On passe l'identifiant du questionnaire au QuestionController pour qu'il affiche sa liste
-        questionController.LoadQuestions(questionnaire.IdQuestionnaire, currentLevel);
+        ModalWindowFactory.OpenForm(
+            rootVisualElement,
+            $"Delete '{questionnaire.Titre}'?",
+            new List<string>(),
+            null,
+            results =>
+            {
+                questionnaireService.DeleteQuestionnaire(questionnaire.IdQuestionnaire);
+                LoadQuestionnaires(currentLevel);
+            },
+            "Delete");
     }
 
-    private void BackToDashboard()
+    private void OpenQuestionnaire(S_Questionnaire questionnaire)
     {
-        // Si l'utilisateur clique sur Retour depuis la liste des questionnaires, il retourne à l'écran principal
-        navigationController.ShowDashboard();
+        navigationController?.ShowQuestions(currentLevel.Nom, questionnaire.Titre);
+        questionController?.LoadQuestions(questionnaire.IdQuestionnaire, currentLevel, questionnaire.Titre);
+    }
+
+    private void BackToLevels()
+    {
+        navigationController?.ShowLevelsPage();
     }
 }

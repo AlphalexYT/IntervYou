@@ -1,0 +1,183 @@
+﻿/* Registration layout */
+#register-view {
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    background-color: #F8F9FA;
+}
+
+#register-box {
+    flex-direction: column;
+    flex-grow: 0;
+    flex-shrink: 1;
+    width: 100%;
+    min-width: 0;
+    max-width: 520px;
+    padding: 32px;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #8A94A3;
+    border-radius: 12px;
+}
+
+#register-box .auth-brand-lockup {
+    align-self: center;
+    margin-bottom: 20px;
+}
+
+#register-box .auth-heading {
+    margin-bottom: 4px;
+    color: #000000;
+    font-size: 24px;
+    -unity-font-style: bold;
+    -unity-text-align: center;
+    white-space: normal;
+}
+
+#register-box .auth-subtitle {
+    margin-bottom: 20px;
+    color: #000000;
+    font-size: 14px;
+    -unity-text-align: center;
+    white-space: normal;
+}
+
+/* Stacked labels and fields */
+#register-box .register-input {
+    flex-direction: column;
+    flex-grow: 0;
+    flex-shrink: 1;
+    width: 100%;
+    min-width: 0;
+    margin-bottom: 12px;
+    color: #000000;
+}
+
+#register-box .register-input > .unity-base-text-field__label {
+    margin-bottom: 4px;
+    color: #000000;
+    font-size: 13px;
+    -unity-font-style: bold;
+}
+
+#register-box .register-input > .unity-text-field__input,
+#register-box .register-input > .unity-base-text-field__input {
+    flex-grow: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding-left: 12px;
+    padding-right: 12px;
+    color: #000000;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #8A94A3;
+    border-radius: 6px;
+    transition-property: border-color, background-color;
+    transition-duration: 0.2s;
+    transition-timing-function: ease-in-out;
+}
+
+#register-box .register-input:focus > .unity-text-field__input,
+#register-box .register-input:focus > .unity-base-text-field__input {
+    color: #000000;
+    background-color: #FFFFFF;
+    border-color: #4F46E5;
+}
+
+/* Validation feedback */
+#register-box #reg-error-label {
+    display: none;
+    margin-top: 4px;
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    color: #000000;
+    background-color: #FEF2F2;
+    border-width: 1px;
+    border-color: #B42318;
+    border-radius: 6px;
+    font-size: 13px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+/* Actions and focus feedback */
+#register-box #register-action-button {
+    min-height: 46px;
+    margin-top: 4px;
+    margin-bottom: 12px;
+    padding: 10px 16px;
+    color: #FFFFFF;
+    background-color: #4F46E5;
+    border-width: 0;
+    border-radius: 8px;
+    -unity-font-style: bold;
+    transition-property: background-color, opacity;
+    transition-duration: 0.2s;
+    transition-timing-function: ease-in-out;
+}
+
+#register-box #register-action-button:hover {
+    background-color: #3730A3;
+}
+
+#register-box #register-action-button:active {
+    background-color: #312E81;
+}
+
+#register-box #register-action-button:disabled {
+    opacity: 0.64;
+}
+
+#register-box .auth-link-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    margin-top: 4px;
+}
+
+#register-box .auth-link-row Label {
+    color: #000000;
+    font-size: 13px;
+}
+
+#register-box .register-login-link {
+    margin-left: 4px;
+    color: #000000;
+    -unity-font-style: bold;
+    transition-property: color;
+    transition-duration: 0.2s;
+    transition-timing-function: ease-in-out;
+}
+
+#register-box .register-login-link:hover {
+    color: #1E222B;
+}
+
+#register-box #back-to-credits-register-btn {
+    align-self: center;
+    min-height: 40px;
+    margin-top: 16px;
+    padding: 8px 12px;
+    color: #000000;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #8A94A3;
+    border-radius: 8px;
+    transition-property: background-color, border-color;
+    transition-duration: 0.2s;
+}
+
+#register-box #back-to-credits-register-btn:hover {
+    background-color: #F1F3F7;
+    border-color: #4F46E5;
+}
+
+#register-box #back-to-credits-register-btn:active {
+    background-color: #E8EAF0;
+}

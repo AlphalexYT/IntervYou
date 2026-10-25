@@ -17610,6 +17610,12 @@ MonoBehaviour:
   - {fileID: 1206564574}
   - {fileID: 1320735036}
   - {fileID: 1199469449}
+  interviewerGenders:
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
 --- !u!114 &2113777845
 MonoBehaviour:
   m_ObjectHideFlags: 0

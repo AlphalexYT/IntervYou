@@ -5,221 +5,163 @@ using System.IO;
 using System.IO.Compression;
 using UnityEngine;
 
-public class EvaluationRecord
-{
-    public int IdEvaluation;
-    public string NomComplet;
-    public bool EstCorrige;
-}
-
-// Structure correspondant au JSON exporté par l'application de l'étudiant
-[Serializable]
-public class S_StudentMetadata
-{
-    public string Nom;
-    public string Prenom;
-    public string Courriel;
-    public int IdNiveau;
-    public int IdQuestionnaire;
-    public string NameQuestionnaire;
-    public string DateSession;
-    public List<S_TriggerLog> TriggersDetectes;
-}
-
-[Serializable]
-public class S_TriggerLog
-{
-    public int IdQuestion;
-    public string MotCle;
-    public int Points;
-}
+public class EvaluationRecord { public int IdEvaluation; public string NomComplet; public bool EstCorrige; }
+[Serializable] public class S_StudentMetadata { public string Nom; public string Prenom; public string Courriel; public int IdNiveau; public int IdQuestionnaire; public string NameQuestionnaire; public string DateSession; public List<S_TriggerLog> TriggersDetectes; }
+[Serializable] public class S_TriggerLog { public int IdQuestion; public string MotCle; public int Points; }
 
 public class EvaluationService
 {
-    private string connectionString;
-    private string videoStorageDir;
-
+    private readonly string connectionString;
+    private readonly string videoStorageDir;
     public EvaluationService()
     {
-        string dbPath = Path.Combine(Application.persistentDataPath, "InterviewSimulator.db");
-        connectionString = $"Data Source={dbPath}";
-
-        // Dossier permanent pour stocker les fichiers vidéos des étudiants
+        connectionString = "Data Source=" + Path.Combine(Application.persistentDataPath, "InterviewSimulator.db");
         videoStorageDir = Path.Combine(Application.persistentDataPath, "ImportedStudentVideos");
         if (!Directory.Exists(videoStorageDir)) Directory.CreateDirectory(videoStorageDir);
     }
 
-    // 1. IMPORTATION DE MASSE DES ZIP DE TEAMS
-    public int ImportStudentZips(string[] zipPaths)
+    public int ImportStudentZips(string[] zipPaths, int teacherId)
     {
-        int importCount = 0;
-        string videoStorageDir = Path.Combine(Application.persistentDataPath, "ImportedStudentVideos");
-        if (!Directory.Exists(videoStorageDir)) Directory.CreateDirectory(videoStorageDir);
-
+        if (teacherId <= 0 || zipPaths == null) return 0;
+        int imported = 0;
         foreach (string zipPath in zipPaths)
         {
-            if (!File.Exists(zipPath)) continue;
-
+            string temp = Path.Combine(Application.temporaryCachePath, "Submission_" + Guid.NewGuid().ToString("N"));
+            string savedVideo = null;
             try
             {
-                // Génération d'un sous-dossier temporaire pour isoler l'extraction de ce ZIP précis
-                string uniqueId = Guid.NewGuid().ToString().Substring(0, 8);
-                string tempExtractDir = Path.Combine(Application.temporaryCachePath, "Extract_" + uniqueId);
+                if (string.IsNullOrWhiteSpace(zipPath) || !File.Exists(zipPath)) continue;
+                Directory.CreateDirectory(temp);
+                ZipFile.ExtractToDirectory(zipPath, temp);
+                string jsonPath = Path.Combine(temp, "student_info.json");
+                string sourceVideo = Path.Combine(temp, "student_recording.mp4");
+                if (!File.Exists(jsonPath) || !File.Exists(sourceVideo)) throw new InvalidDataException("The ZIP is missing required submission files.");
+                S_StudentMetadata metadata = JsonUtility.FromJson<S_StudentMetadata>(File.ReadAllText(jsonPath));
+                if (metadata == null || string.IsNullOrWhiteSpace(metadata.Courriel) || metadata.IdNiveau <= 0 || metadata.IdQuestionnaire <= 0)
+                    throw new InvalidDataException("The submission metadata is incomplete.");
 
-                if (Directory.Exists(tempExtractDir)) Directory.Delete(tempExtractDir, true);
-
-                // 🔥 VRAIE EXTRACTION PHYSIQUE DE L'ARCHIVE DEPUIS LE DISQUE DE LA PROF
-                System.IO.Compression.ZipFile.ExtractToDirectory(zipPath, tempExtractDir);
-
-                string jsonPath = Path.Combine(tempExtractDir, "student_info.json");
-                string rawVideoPath = Path.Combine(tempExtractDir, "student_recording.mp4");
-
-                if (File.Exists(jsonPath) && File.Exists(rawVideoPath))
+                savedVideo = Path.Combine(videoStorageDir, Guid.NewGuid().ToString("N") + ".mp4");
+                File.Copy(sourceVideo, savedVideo, false);
+                using (SqliteConnection connection = new SqliteConnection(connectionString))
                 {
-                    // Lecture du fichier d'identité JSON généré par l'étudiant
-                    string jsonText = File.ReadAllText(jsonPath);
-                    S_StudentMetadata metadata = JsonUtility.FromJson<S_StudentMetadata>(jsonText);
-
-                    // 🔥 VRAIE COPIE/DÉPLACEMENT DE LA VIDÉO DANS TON DOSSIER PERSISTANT
-                    string finalVideoName = $"{metadata.Nom}_{metadata.Prenom}_{uniqueId}.mp4".Replace(" ", "_");
-                    string finalVideoPath = Path.Combine(videoStorageDir, finalVideoName);
-                    File.Move(rawVideoPath, finalVideoPath);
-
-                    // Insertion des métadonnées et des scores dans ton SQLite (requêtes SQL habituelles)
-                    int idEvaluation = InsertEvaluation(metadata, finalVideoPath);
-                    foreach (var trigger in metadata.TriggersDetectes)
+                    connection.OpenWithForeignKeys();
+                    using (SqliteTransaction tx = connection.BeginTransaction())
                     {
-                        InsertDetectedTrigger(idEvaluation, trigger);
+                        using (SqliteCommand validate = connection.CreateCommand())
+                        {
+                            validate.Transaction = tx;
+                            validate.CommandText = @"SELECT COUNT(*) FROM Questionnaire q JOIN Niveau n ON n.idNiveau=q.idNiveau
+                                WHERE q.idQuestionnaire=@quiz AND q.idNiveau=@level AND n.idEnseignant=@teacher;";
+                            validate.Parameters.AddWithValue("@quiz", metadata.IdQuestionnaire); validate.Parameters.AddWithValue("@level", metadata.IdNiveau);
+                            validate.Parameters.AddWithValue("@teacher", teacherId);
+                            if (Convert.ToInt32(validate.ExecuteScalar()) != 1) throw new InvalidDataException("The submitted level or questionnaire does not belong to the active teacher.");
+                        }
+                        using (SqliteCommand link = connection.CreateCommand())
+                        {
+                            link.Transaction = tx;
+                            link.CommandText = @"UPDATE Etudiant SET idNiveau_Actuel=@level, idEnseignant=@teacher
+                                WHERE lower(courriel)=lower(@email) AND (idEnseignant IS NULL OR idEnseignant=0 OR idEnseignant=@teacher);";
+                            link.Parameters.AddWithValue("@level", metadata.IdNiveau); link.Parameters.AddWithValue("@teacher", teacherId); link.Parameters.AddWithValue("@email", metadata.Courriel.Trim());
+                            if (link.ExecuteNonQuery() != 1) throw new InvalidDataException("No unassigned student account matches this email, or the account belongs to another teacher.");
+                        }
+                        int studentId;
+                        using (SqliteCommand findStudent = connection.CreateCommand())
+                        {
+                            findStudent.Transaction = tx; findStudent.CommandText = "SELECT idEtudiant FROM Etudiant WHERE lower(courriel)=lower(@email) AND idEnseignant=@teacher;";
+                            findStudent.Parameters.AddWithValue("@email", metadata.Courriel.Trim()); findStudent.Parameters.AddWithValue("@teacher", teacherId);
+                            studentId = Convert.ToInt32(findStudent.ExecuteScalar());
+                        }
+                        int evaluationId;
+                        using (SqliteCommand insert = connection.CreateCommand())
+                        {
+                            insert.Transaction = tx;
+                            insert.CommandText = @"INSERT INTO EvaluationEtudiant(nomEtudiant, prenomEtudiant, courrielEtudiant, idNiveau, idQuestionnaire,
+                                cheminVideo, dateSoumission, idEnseignant, idEtudiant)
+                                VALUES(@last, @first, @email, @level, @quiz, @video, @date, @teacher, @student);
+                                SELECT last_insert_rowid();";
+                            insert.Parameters.AddWithValue("@last", metadata.Nom ?? string.Empty); insert.Parameters.AddWithValue("@first", metadata.Prenom ?? string.Empty);
+                            insert.Parameters.AddWithValue("@email", metadata.Courriel.Trim()); insert.Parameters.AddWithValue("@level", metadata.IdNiveau);
+                            insert.Parameters.AddWithValue("@quiz", metadata.IdQuestionnaire); insert.Parameters.AddWithValue("@video", savedVideo);
+                            insert.Parameters.AddWithValue("@date", (object)metadata.DateSession ?? DBNull.Value); insert.Parameters.AddWithValue("@teacher", teacherId);
+                            insert.Parameters.AddWithValue("@student", studentId); evaluationId = Convert.ToInt32(insert.ExecuteScalar());
+                        }
+                        if (metadata.TriggersDetectes != null)
+                        {
+                            foreach (S_TriggerLog trigger in metadata.TriggersDetectes)
+                            {
+                                if (trigger == null || trigger.IdQuestion <= 0) continue;
+                                using (SqliteCommand validateQuestion = connection.CreateCommand())
+                                {
+                                    validateQuestion.Transaction = tx;
+                                    validateQuestion.CommandText = @"SELECT COUNT(*) FROM Question q JOIN Questionnaire quiz ON quiz.idQuestionnaire=q.idQuestionnaire
+                                        JOIN Niveau n ON n.idNiveau=quiz.idNiveau WHERE q.idQuestion=@question AND quiz.idQuestionnaire=@quiz AND n.idEnseignant=@teacher;";
+                                    validateQuestion.Parameters.AddWithValue("@question", trigger.IdQuestion); validateQuestion.Parameters.AddWithValue("@quiz", metadata.IdQuestionnaire);
+                                    validateQuestion.Parameters.AddWithValue("@teacher", teacherId);
+                                    if (Convert.ToInt32(validateQuestion.ExecuteScalar()) == 0) continue;
+                                }
+                                using (SqliteCommand triggerInsert = connection.CreateCommand())
+                                {
+                                    triggerInsert.Transaction = tx;
+                                    triggerInsert.CommandText = "INSERT INTO TriggersDeclenchesEtudiant(idEvaluation, idQuestion, motCleDetecte, pointsGagnes) VALUES(@eval, @question, @keyword, @points);";
+                                    triggerInsert.Parameters.AddWithValue("@eval", evaluationId); triggerInsert.Parameters.AddWithValue("@question", trigger.IdQuestion);
+                                    triggerInsert.Parameters.AddWithValue("@keyword", trigger.MotCle ?? string.Empty); triggerInsert.Parameters.AddWithValue("@points", trigger.Points);
+                                    triggerInsert.ExecuteNonQuery();
+                                }
+                            }
+                        }
+                        tx.Commit();
                     }
-
-                    importCount++;
                 }
-
-                // Nettoyage immédiat du cache temporaire
-                if (Directory.Exists(tempExtractDir)) Directory.Delete(tempExtractDir, true);
+                imported++; savedVideo = null;
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[EvaluationService] Échec du traitement pour {Path.GetFileName(zipPath)}: {ex.Message}");
+                Debug.LogError("[EvaluationService] Could not import " + Path.GetFileName(zipPath) + ": " + ex.Message);
+                if (savedVideo != null && File.Exists(savedVideo)) File.Delete(savedVideo);
             }
+            finally { if (Directory.Exists(temp)) Directory.Delete(temp, true); }
         }
-        return importCount;
+        return imported;
     }
 
-
-    private int InsertEvaluation(S_StudentMetadata meta, string videoPath)
-    {
-        string sql = @"
-            INSERT INTO EvaluationEtudiant (nomEtudiant, prenomEtudiant, courrielEtudiant, idNiveau, idQuestionnaire, cheminVideo, dateSoumission)
-            VALUES (@nom, @prenom, @courriel, @idNiveau, @idQuestionnaire, @video, @date);
-            SELECT last_insert_rowid();";
-
-        using (var connection = new SqliteConnection(connectionString))
-        {
-            connection.Open();
-            using (var command = connection.CreateCommand())
-            {
-                command.CommandText = sql;
-                command.Parameters.AddWithValue("@nom", meta.Nom);
-                command.Parameters.AddWithValue("@prenom", meta.Prenom);
-                command.Parameters.AddWithValue("@courriel", meta.Courriel);
-                command.Parameters.AddWithValue("@idNiveau", meta.IdNiveau);
-                command.Parameters.AddWithValue("@idQuestionnaire", meta.IdQuestionnaire);
-                command.Parameters.AddWithValue("@video", videoPath);
-                command.Parameters.AddWithValue("@date", meta.DateSession);
-
-                return Convert.ToInt32(command.ExecuteScalar());
-            }
-        }
-    }
-
-    private void InsertDetectedTrigger(int idEvaluation, S_TriggerLog trigger)
-    {
-        string sql = @"
-            INSERT INTO TriggersDeclenchesEtudiant (idEvaluation, idQuestion, motCleDetecte, pointsGagnes)
-            VALUES (@idEval, @idQuest, @motCle, @pts);";
-
-        using (var connection = new SqliteConnection(connectionString))
-        {
-            connection.Open();
-            using (var command = connection.CreateCommand())
-            {
-                command.CommandText = sql;
-                command.Parameters.AddWithValue("@idEval", idEvaluation);
-                command.Parameters.AddWithValue("@idQuest", trigger.IdQuestion);
-                command.Parameters.AddWithValue("@motCle", trigger.MotCle);
-                command.Parameters.AddWithValue("@pts", trigger.Points);
-                command.ExecuteNonQuery();
-            }
-        }
-    }
-
-    // 2. RÉCUPÉRATION DES ÉTUDIANTS PAR NIVEAU
     public List<EvaluationRecord> GetEvaluationsByLevel(int idNiveau)
     {
-        List<EvaluationRecord> records = new();
-        string sql = "SELECT idEvaluation, nomEtudiant, prenomEtudiant, estCorrige FROM EvaluationEtudiant WHERE idNiveau = @idNiveau;";
-
+        List<EvaluationRecord> records = new List<EvaluationRecord>(); int teacherId = TeacherSession.CurrentTeacherId;
+        if (teacherId <= 0) return records;
+        const string sql = @"SELECT e.idEvaluation, e.nomEtudiant, e.prenomEtudiant, e.estCorrige FROM EvaluationEtudiant e
+            JOIN Niveau n ON n.idNiveau=e.idNiveau WHERE e.idNiveau=@level AND e.idEnseignant=@teacher AND n.idEnseignant=@teacher;";
         try
         {
-            using (var connection = new SqliteConnection(connectionString))
+            using (SqliteConnection connection = new SqliteConnection(connectionString))
             {
-                connection.Open();
-                using (var command = connection.CreateCommand())
+                connection.OpenWithForeignKeys(); using (SqliteCommand command = connection.CreateCommand())
                 {
-                    command.CommandText = sql;
-                    command.Parameters.AddWithValue("@idNiveau", idNiveau);
-                    using (var reader = command.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            records.Add(new EvaluationRecord
-                            {
-                                IdEvaluation = reader.GetInt32(0),
-                                NomComplet = reader.GetString(1) + " " + reader.GetString(2),
-                                EstCorrige = reader.GetInt32(3) == 1
-                            });
-                        }
-                    }
+                    command.CommandText = sql; command.Parameters.AddWithValue("@level", idNiveau); command.Parameters.AddWithValue("@teacher", teacherId);
+                    using (SqliteDataReader reader = command.ExecuteReader()) while (reader.Read()) records.Add(new EvaluationRecord
+                    { IdEvaluation = reader.GetInt32(0), NomComplet = reader.GetString(1) + " " + reader.GetString(2), EstCorrige = reader.GetInt32(3) == 1 });
                 }
             }
         }
-        catch (Exception ex)
-        {
-            Debug.LogError($"[EvaluationService] Erreur SQL GetEvaluationsByLevel: {ex.Message}");
-        }
+        catch (Exception ex) { Debug.LogError("[EvaluationService] Could not read submissions: " + ex.Message); }
         return records;
     }
 
-    // 3. SAUVEGARDE DE LA NOTE ET DES COMMENTAIRES DE L'ENSEIGNANT
     public bool SaveTeacherGrade(int idEvaluation, double grade, string comment)
     {
-        string sql = @"
-            UPDATE EvaluationEtudiant 
-            SET noteAjustee = @grade, commentaireEnseignant = @comment, estCorrige = 1 
-            WHERE idEvaluation = @id;";
-
+        int teacherId = TeacherSession.CurrentTeacherId; if (teacherId <= 0) return false;
         try
         {
-            using (var connection = new SqliteConnection(connectionString))
+            using (SqliteConnection connection = new SqliteConnection(connectionString))
             {
-                connection.Open();
-                using (var command = connection.CreateCommand())
+                connection.OpenWithForeignKeys(); using (SqliteCommand command = connection.CreateCommand())
                 {
-                    command.CommandText = sql;
-                    command.Parameters.AddWithValue("@grade", grade);
-                    command.Parameters.AddWithValue("@comment", comment);
-                    command.Parameters.AddWithValue("@id", idEvaluation);
-
-                    int rows = command.ExecuteNonQuery();
-                    return rows > 0;
+                    command.CommandText = @"UPDATE EvaluationEtudiant SET noteAjustee=@grade, commentaireEnseignant=@comment, estCorrige=1
+                        WHERE idEvaluation=@id AND idEnseignant=@teacher;";
+                    command.Parameters.AddWithValue("@grade", grade); command.Parameters.AddWithValue("@comment", comment ?? string.Empty);
+                    command.Parameters.AddWithValue("@id", idEvaluation); command.Parameters.AddWithValue("@teacher", teacherId); return command.ExecuteNonQuery() == 1;
                 }
             }
         }
-        catch (Exception ex)
-        {
-            Debug.LogError($"[EvaluationService] Erreur lors de la sauvegarde de la note: {ex.Message}");
-            return false;
-        }
+        catch (Exception ex) { Debug.LogError("[EvaluationService] Could not save grade: " + ex.Message); return false; }
     }
 }

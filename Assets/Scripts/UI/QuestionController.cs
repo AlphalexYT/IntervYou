@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -10,143 +9,173 @@ public class QuestionController : MonoBehaviour
     private QuestionService questionService;
     private NavigationController navigationController;
     private TriggerController triggerController;
+    private QuestionnaireController questionnaireController;
 
-    // Sauvegardes contextuelles pour le retour arrière et le rafraîchissement SQLite
-    private int currentLevelId;
-    private string currentLevelNom;
+    private S_Niveau currentLevel;
+    private string currentLevelName;
+    private string currentQuestionnaireTitle;
     private int currentQuestionnaireId;
 
     public void Initialize(VisualElement root, NavigationController nav, TriggerController triggerCtrl)
     {
-        rootVisualElement = root; // Mémorisation essentielle pour afficher les pop-ups par-dessus l'UI
+        Initialize(root, nav, triggerCtrl, null);
+    }
+
+    public void Initialize(
+        VisualElement root,
+        NavigationController nav,
+        TriggerController triggerCtrl,
+        QuestionnaireController questionnaireCtrl)
+    {
+        if (root == null || rootVisualElement == root)
+            return;
+
+        rootVisualElement = root;
         navigationController = nav;
         triggerController = triggerCtrl;
+        questionnaireController = questionnaireCtrl;
         questionService = new QuestionService();
         questionsGrid = root.Q<VisualElement>("questions-grid");
 
-        // Liaison du bouton retour
-        var backBtn = root.Q<Button>("back-to-questionnaires-button");
-        if (backBtn != null)
+        Button backButton = root.Q<Button>("back-to-questionnaires-button");
+        if (backButton != null)
         {
-            backBtn.clicked += BackToQuestionnaires;
+            backButton.clicked -= BackToQuestionnaires;
+            backButton.clicked += BackToQuestionnaires;
         }
     }
 
-    // Version surchargée pour recevoir le contexte du niveau actuel (appelée par QuestionnaireController)
+    public void SetQuestionnaireController(QuestionnaireController controller)
+    {
+        questionnaireController = controller;
+    }
+
     public void LoadQuestions(int idQuestionnaire, S_Niveau level)
     {
-        currentLevelId = level.IdNiveau;
-        currentLevelNom = level.Nom;
+        LoadQuestions(idQuestionnaire, level, navigationController != null
+            ? navigationController.CurrentQuestionnaireTitle
+            : null);
+    }
 
+    public void LoadQuestions(int idQuestionnaire, S_Niveau level, string questionnaireTitle)
+    {
+        currentLevel = level;
+        currentLevelName = level != null ? level.Nom : currentLevelName;
+        currentQuestionnaireTitle = questionnaireTitle;
         LoadQuestions(idQuestionnaire);
     }
 
     public void LoadQuestions(int idQuestionnaire)
     {
         currentQuestionnaireId = idQuestionnaire;
+        if (string.IsNullOrWhiteSpace(currentQuestionnaireTitle) && navigationController != null)
+            currentQuestionnaireTitle = navigationController.CurrentQuestionnaireTitle;
 
-        // Configuration dynamique du bouton supérieur "+ Add Question" dans la bannière d'en-tête fixe
-        navigationController.ConfigureHeaderButton("+ Add Question", () => OpenCreateQuestionModal());
+        navigationController?.ConfigureHeaderButton("+ Add Question", OpenCreateQuestionModal);
 
-        if (questionsGrid == null) return;
+        if (questionsGrid == null || questionService == null)
+            return;
+
         questionsGrid.Clear();
-
-        // Récupération de la liste des questions depuis votre service SQLite
         List<S_Questions> questions = questionService.GetQuestionsByQuestionnaire(idQuestionnaire);
 
-        foreach (var question in questions)
+        foreach (S_Questions question in questions)
         {
-            // Appel à la Factory pour générer la carte propre avec ses boutons alignés et branchés
             VisualElement card = QuestionCardFactory.Create(
                 question,
                 onOpen: () => OpenQuestion(question),
                 onEdit: () => OpenEditQuestionModal(question),
-                onDelete: () => ConfirmDeleteQuestion(question)
-            );
-
+                onDelete: () => ConfirmDeleteQuestion(question));
             questionsGrid.Add(card);
+        }
+
+        if (questions.Count == 0)
+        {
+            questionsGrid.Add(UIEmptyStateFactory.Create(
+                "No questions yet",
+                "Add the first question to build this questionnaire.",
+                "Add question",
+                OpenCreateQuestionModal));
         }
     }
 
-    // ➕ FORMULAIRE D'AJOUT (Pop-up)
     private void OpenCreateQuestionModal()
     {
-        List<string> fields = new() { "Question Text", "Display Order" };
-
-        ModalWindowFactory.OpenForm(rootVisualElement, "New Question", fields, null, (results) =>
+        List<string> fields = new List<string> { "Question text", "Display order" };
+        ModalWindowFactory.OpenForm(rootVisualElement, "New question", fields, null, results =>
         {
-            string texte = results["Question Text"];
+            string text = results["Question text"];
+            int.TryParse(results["Display order"], out int order);
+            if (string.IsNullOrWhiteSpace(text))
+                return;
 
-            // Sécurité de parsing pour le champ de tri numérique "Ordre"
-            int.TryParse(results["Display Order"], out int ordre);
-
-            if (!string.IsNullOrEmpty(texte))
-            {
-                // Insertion SQLite
-                questionService.AddQuestion(texte, ordre, currentQuestionnaireId);
-                // Rafraîchissement immédiat de la grille
-                LoadQuestions(currentQuestionnaireId);
-            }
-        });
-    }
-
-    // ✏️ FORMULAIRE DE MODIFICATION (Pop-up)
-    private void OpenEditQuestionModal(S_Questions question)
-    {
-        List<string> fields = new() { "Question Text", "Display Order" };
-
-        // Pré-remplissage avec les valeurs existantes
-        Dictionary<string, string> existingData = new()
-        {
-            { "Question Text", question.Texte },
-            { "Display Order", question.Ordre.ToString() }
-        };
-
-        ModalWindowFactory.OpenForm(rootVisualElement, "Edit Question", fields, existingData, (results) =>
-        {
-            question.Texte = results["Question Text"];
-
-            int.TryParse(results["Display Order"], out int ordre);
-            question.Ordre = ordre;
-
-            if (!string.IsNullOrEmpty(question.Texte))
-            {
-                // Mise à jour SQLite
-                questionService.UpdateQuestion(question);
-                LoadQuestions(currentQuestionnaireId);
-            }
-        });
-    }
-
-    // 🗑️ CONFIRMATION DE SUPPRESSION
-    private void ConfirmDeleteQuestion(S_Questions question)
-    {
-        // Utilisation de la structure de formulaire vide pour agir comme boîte de dialogue de confirmation
-        ModalWindowFactory.OpenForm(rootVisualElement, $"Delete this question?", new List<string>(), null, (results) =>
-        {
-            // Suppression SQLite
-            questionService.DeleteQuestion(question.IdQuestion);
+            questionService.AddQuestion(text, order, currentQuestionnaireId);
             LoadQuestions(currentQuestionnaireId);
         });
     }
 
+    private void OpenEditQuestionModal(S_Questions question)
+    {
+        List<string> fields = new List<string> { "Question text", "Display order" };
+        Dictionary<string, string> existingData = new Dictionary<string, string>
+        {
+            { "Question text", question.Texte },
+            { "Display order", question.Ordre.ToString() }
+        };
+
+        ModalWindowFactory.OpenForm(rootVisualElement, "Edit question", fields, existingData, results =>
+        {
+            string text = results["Question text"];
+            if (string.IsNullOrWhiteSpace(text))
+                return;
+
+            question.Texte = text;
+            int.TryParse(results["Display order"], out int order);
+            question.Ordre = order;
+            questionService.UpdateQuestion(question);
+            LoadQuestions(currentQuestionnaireId);
+        });
+    }
+
+    private void ConfirmDeleteQuestion(S_Questions question)
+    {
+        ModalWindowFactory.OpenForm(
+            rootVisualElement,
+            "Delete this question?",
+            new List<string>(),
+            null,
+            results =>
+            {
+                questionService.DeleteQuestion(question.IdQuestion);
+                LoadQuestions(currentQuestionnaireId);
+            },
+            "Delete");
+    }
+
     private void OpenQuestion(S_Questions question)
     {
-        navigationController.ShowTriggers(question.Texte);
-        triggerController.LoadDeclencheurs(question.IdQuestion, question.IdQuestionnaire);
+        navigationController?.ShowTriggers(question.Texte);
+        triggerController?.LoadDeclencheurs(
+            question.IdQuestion,
+            question.IdQuestionnaire,
+            currentLevelName,
+            currentQuestionnaireTitle);
     }
 
     private void BackToQuestionnaires()
     {
-        if (!string.IsNullOrEmpty(currentLevelNom))
+        if (currentLevel != null && questionnaireController != null)
         {
-            // Retour intelligent : recharge et réaffiche les questionnaires de ce niveau
-            navigationController.ShowQuestionnaires(currentLevelNom);
+            questionnaireController.LoadQuestionnaires(currentLevel);
+            return;
         }
-        else
+
+        if (!string.IsNullOrWhiteSpace(currentLevelName))
         {
-            // Sécurité si le contexte a été perdu
-            navigationController.ShowDashboard();
+            navigationController?.ShowQuestionnaires(currentLevelName);
+            return;
         }
+
+        navigationController?.ShowLevelsPage();
     }
 }

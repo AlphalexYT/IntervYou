@@ -19,7 +19,7 @@ MonoBehaviour:
     buildOnlyActiveProfile: 0
     cache:
       offlineTtsEnabled: 1
-      offlineTtsPoolSize: 4
+      offlineTtsPoolSize: 1
       resultCacheEnabled: 1
       resultCacheSize: 8
       audioClipEnabled: 1

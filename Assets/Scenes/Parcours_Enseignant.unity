@@ -1,4 +1,4 @@
-%YAML 1.1
+﻿%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!29 &1
 OcclusionCullingSettings:
@@ -148,7 +148,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 92307231a7e15d7488bbfae7322f1cbb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DatabaseManager
+  m_EditorClassIdentifier: Assembly-CSharp::S_DataBaseManager
 --- !u!4 &308020303
 Transform:
   m_ObjectHideFlags: 0
@@ -313,6 +313,68 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1289740380
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1289740383}
+  - component: {fileID: 1289740382}
+  - component: {fileID: 1289740381}
+  m_Layer: 0
+  m_Name: TtsManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1289740381
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1289740380}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed77b0ce0366c4f7e983fc51e41ba2b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PonyuDev.SherpaOnnx::PonyuDev.SherpaOnnx.Tts.TtsOrchestrator
+  _initializeOnAwake: 0
+  _defaultPlaybackMode: 0
+--- !u!114 &1289740382
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1289740380}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c112701d6a739349ba01fdcf1272ec2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TextToSpeechService
+  initializeOnStart: 1
+  amyProfile: vits-piper-en_US-amy-medium
+  ryanProfile: vits-piper-en_US-ryan-medium
+--- !u!4 &1289740383
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1289740380}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.08717229, y: 0.8995905, z: -0.21045253, w: -0.37262273}
+  m_LocalPosition: {x: 12.674486, y: 8.872139, z: 12.674487}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1956578220
 GameObject:
   m_ObjectHideFlags: 0
@@ -334,6 +396,7 @@ GameObject:
   - component: {fileID: 1956578231}
   - component: {fileID: 1956578232}
   - component: {fileID: 1956578233}
+  - component: {fileID: 1956578234}
   m_Layer: 5
   m_Name: UI_ROOT
   m_TagString: Untagged
@@ -355,7 +418,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
   m_PanelSettings: {fileID: 11400000, guid: 90a07ba248eba344398c6f8094b9f9cb, type: 2}
   m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 9197481963319205126, guid: 9f2c662207ea87340a95ade1a8ce3b4f, type: 3}
+  sourceAsset: {fileID: 9197481963319205126, guid: 970abc12c06236b49b6d7fc00905af95, type: 3}
   m_SortingOrder: 0
   m_Position: 0
   m_WorldSpaceSizeMode: 1
@@ -511,6 +574,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 129898eaa972019419f1eef840c8cf2d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GlossaryController
+--- !u!114 &1956578234
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1956578220}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c112701d6a739349ba01fdcf1272ec2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TextToSpeechService
+  amyProfile: vits-piper-en_US-amy-medium
+  ryanProfile: vits-piper-en_US-ryan-medium
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -518,3 +595,4 @@ SceneRoots:
   - {fileID: 1956578222}
   - {fileID: 1219954319}
   - {fileID: 308020303}
+  - {fileID: 1289740383}

@@ -1,8 +1,8 @@
+ï»¿using Microsoft.Data.Sqlite;
 using System;
-using System.IO;
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
-using Microsoft.Data.Sqlite;
 
 [Serializable]
 public class S_Glossaire
@@ -23,135 +23,204 @@ public class S_MotGlossaire
 
 public class GlossaryService
 {
-    private string connectionString;
+    private readonly string connectionString = "Data Source=" +
+        Path.Combine(Application.persistentDataPath, "InterviewSimulator.db");
 
-    public GlossaryService()
-    {
-        string dbPath = Path.Combine(Application.persistentDataPath, "InterviewSimulator.db");
-        connectionString = $"Data Source={dbPath}";
-    }
-
-    // Récupère tous les glossaires (les catégories de dictionnaires)
     public List<S_Glossaire> GetGlossaires()
     {
-        List<S_Glossaire> list = new List<S_Glossaire>();
-        string sql = "SELECT idGlossaire, nom, description FROM Glossaire;";
+        List<S_Glossaire> glossaries = new List<S_Glossaire>();
+        int teacherId = TeacherSession.CurrentTeacherId;
+        if (teacherId <= 0)
+            return glossaries;
 
-        try
+        const string sql = @"
+            SELECT idGlossaire, nom, description
+            FROM Glossaire
+            WHERE idEnseignant = @teacher
+            ORDER BY idGlossaire;";
+
+        using (SqliteConnection connection = new SqliteConnection(connectionString))
         {
-            using (var connection = new SqliteConnection(connectionString))
+            connection.OpenWithForeignKeys();
+            using (SqliteCommand command = connection.CreateCommand())
             {
-                connection.Open();
-                using (var cmd = connection.CreateCommand())
+                command.CommandText = sql;
+                command.Parameters.AddWithValue("@teacher", teacherId);
+                using (SqliteDataReader reader = command.ExecuteReader())
                 {
-                    cmd.CommandText = sql;
-                    using (var reader = cmd.ExecuteReader())
+                    while (reader.Read())
                     {
-                        while (reader.Read())
+                        glossaries.Add(new S_Glossaire
                         {
-                            list.Add(new S_Glossaire
-                            {
-                                idGlossaire = reader.GetInt32(0),
-                                nom = reader.GetString(1),
-                                description = reader.IsDBNull(2) ? "" : reader.GetString(2)
-                            });
-                        }
+                            idGlossaire = reader.GetInt32(0),
+                            nom = reader.IsDBNull(1) ? string.Empty : reader.GetString(1),
+                            description = reader.IsDBNull(2) ? string.Empty : reader.GetString(2)
+                        });
                     }
                 }
             }
         }
-        catch (Exception ex)
-        {
-            Debug.LogError($"[GLOSSARY SQL] Erreur GetGlossaires : {ex.Message}");
-        }
-        return list;
+
+        return glossaries;
     }
 
-    // Récupère tous les mots d'un glossaire précis
-    public List<S_MotGlossaire> GetMotsDuGlossaire(int idGlossaire)
+    public List<S_MotGlossaire> GetMotsDuGlossaire(int glossaryId)
     {
-        List<S_MotGlossaire> list = new List<S_MotGlossaire>();
-        string sql = "SELECT idMotGlossaire, mot, definition, idGlossaire FROM MotGlossaire WHERE idGlossaire = @idGlossaire;";
+        List<S_MotGlossaire> terms = new List<S_MotGlossaire>();
+        int teacherId = TeacherSession.CurrentTeacherId;
+        if (teacherId <= 0 || glossaryId <= 0)
+            return terms;
 
-        try
+        const string sql = @"
+            SELECT m.idMotGlossaire, m.mot, m.definition, m.idGlossaire
+            FROM MotGlossaire m
+            JOIN Glossaire g ON g.idGlossaire = m.idGlossaire
+            WHERE m.idGlossaire = @glossary AND g.idEnseignant = @teacher
+            ORDER BY m.mot COLLATE NOCASE;";
+
+        using (SqliteConnection connection = new SqliteConnection(connectionString))
         {
-            using (var connection = new SqliteConnection(connectionString))
+            connection.OpenWithForeignKeys();
+            using (SqliteCommand command = connection.CreateCommand())
             {
-                connection.Open();
-                using (var cmd = connection.CreateCommand())
+                command.CommandText = sql;
+                command.Parameters.AddWithValue("@glossary", glossaryId);
+                command.Parameters.AddWithValue("@teacher", teacherId);
+                using (SqliteDataReader reader = command.ExecuteReader())
                 {
-                    cmd.CommandText = sql;
-                    cmd.Parameters.AddWithValue("@idGlossaire", idGlossaire);
-                    using (var reader = cmd.ExecuteReader())
+                    while (reader.Read())
                     {
-                        while (reader.Read())
+                        terms.Add(new S_MotGlossaire
                         {
-                            list.Add(new S_MotGlossaire
-                            {
-                                idMotGlossaire = reader.GetInt32(0),
-                                mot = reader.GetString(1),
-                                definition = reader.GetString(2),
-                                idGlossaire = reader.GetInt32(3)
-                            });
-                        }
+                            idMotGlossaire = reader.GetInt32(0),
+                            mot = reader.IsDBNull(1) ? string.Empty : reader.GetString(1),
+                            definition = reader.IsDBNull(2) ? string.Empty : reader.GetString(2),
+                            idGlossaire = reader.GetInt32(3)
+                        });
                     }
                 }
             }
         }
-        catch (Exception ex)
-        {
-            Debug.LogError($"[GLOSSARY SQL] Erreur GetMots : {ex.Message}");
-        }
-        return list;
+
+        return terms;
     }
 
-    // Ajoute un nouveau mot technique au dictionnaire
-    public bool AddMotGlossaire(string mot, string definition, int idGlossaire)
+    public bool AddMotGlossaireForCurrentTeacher(string word, string definition)
     {
-        string sql = "INSERT INTO MotGlossaire (mot, definition, idGlossaire) VALUES (@mot, @definition, @idGlossaire);";
-        try
-        {
-            using (var connection = new SqliteConnection(connectionString))
-            {
-                connection.Open();
-                using (var cmd = connection.CreateCommand())
-                {
-                    cmd.CommandText = sql;
-                    cmd.Parameters.AddWithValue("@mot", mot);
-                    cmd.Parameters.AddWithValue("@definition", definition);
-                    cmd.Parameters.AddWithValue("@idGlossaire", idGlossaire);
-                    return cmd.ExecuteNonQuery() > 0;
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            Debug.LogError($"[GLOSSARY SQL] Erreur AddMot : {ex.Message}");
+        int teacherId = TeacherSession.CurrentTeacherId;
+        if (teacherId <= 0 || string.IsNullOrWhiteSpace(word) || string.IsNullOrWhiteSpace(definition))
             return false;
+
+        using (SqliteConnection connection = new SqliteConnection(connectionString))
+        {
+            connection.OpenWithForeignKeys();
+            using (SqliteTransaction transaction = connection.BeginTransaction())
+            {
+                int glossaryId;
+                using (SqliteCommand findGlossary = connection.CreateCommand())
+                {
+                    findGlossary.Transaction = transaction;
+                    findGlossary.CommandText = @"
+                        SELECT idGlossaire
+                        FROM Glossaire
+                        WHERE idEnseignant = @teacher
+                        ORDER BY idGlossaire
+                        LIMIT 1;";
+                    findGlossary.Parameters.AddWithValue("@teacher", teacherId);
+                    object value = findGlossary.ExecuteScalar();
+                    glossaryId = value == null || value == DBNull.Value ? 0 : Convert.ToInt32(value);
+                }
+
+                if (glossaryId == 0)
+                {
+                    using (SqliteCommand createGlossary = connection.CreateCommand())
+                    {
+                        createGlossary.Transaction = transaction;
+                        createGlossary.CommandText = @"
+                            INSERT INTO Glossaire(nom, description, idEnseignant)
+                            VALUES('My glossary', 'Teacher vocabulary', @teacher);
+                            SELECT last_insert_rowid();";
+                        createGlossary.Parameters.AddWithValue("@teacher", teacherId);
+                        glossaryId = Convert.ToInt32(createGlossary.ExecuteScalar());
+                    }
+                }
+
+                using (SqliteCommand insertTerm = connection.CreateCommand())
+                {
+                    insertTerm.Transaction = transaction;
+                    insertTerm.CommandText = @"
+                        INSERT INTO MotGlossaire(mot, definition, idGlossaire)
+                        SELECT @word, @definition, idGlossaire
+                        FROM Glossaire
+                        WHERE idGlossaire = @glossary AND idEnseignant = @teacher;";
+                    insertTerm.Parameters.AddWithValue("@word", word.Trim());
+                    insertTerm.Parameters.AddWithValue("@definition", definition.Trim());
+                    insertTerm.Parameters.AddWithValue("@glossary", glossaryId);
+                    insertTerm.Parameters.AddWithValue("@teacher", teacherId);
+
+                    if (insertTerm.ExecuteNonQuery() != 1)
+                        return false;
+                }
+
+                transaction.Commit();
+                return true;
+            }
         }
     }
 
-    // Supprime un mot du dictionnaire
-    public bool DeleteMotGlossaire(int idMotGlossaire)
+    public bool AddMotGlossaire(string word, string definition, int glossaryId)
     {
-        string sql = "DELETE FROM MotGlossaire WHERE idMotGlossaire = @id;";
-        try
+        int teacherId = TeacherSession.CurrentTeacherId;
+        if (teacherId <= 0 || glossaryId <= 0 ||
+            string.IsNullOrWhiteSpace(word) || string.IsNullOrWhiteSpace(definition))
+            return false;
+
+        const string sql = @"
+            INSERT INTO MotGlossaire(mot, definition, idGlossaire)
+            SELECT @word, @definition, idGlossaire
+            FROM Glossaire
+            WHERE idGlossaire = @glossary AND idEnseignant = @teacher;";
+
+        using (SqliteConnection connection = new SqliteConnection(connectionString))
         {
-            using (var connection = new SqliteConnection(connectionString))
+            connection.OpenWithForeignKeys();
+            using (SqliteCommand command = connection.CreateCommand())
             {
-                connection.Open();
-                using (var cmd = connection.CreateCommand())
-                {
-                    cmd.CommandText = sql;
-                    cmd.Parameters.AddWithValue("@id", idMotGlossaire);
-                    return cmd.ExecuteNonQuery() > 0;
-                }
+                command.CommandText = sql;
+                command.Parameters.AddWithValue("@word", word.Trim());
+                command.Parameters.AddWithValue("@definition", definition.Trim());
+                command.Parameters.AddWithValue("@glossary", glossaryId);
+                command.Parameters.AddWithValue("@teacher", teacherId);
+                return command.ExecuteNonQuery() == 1;
             }
         }
-        catch (Exception ex)
-        {
-            Debug.LogError($"[GLOSSARY SQL] Erreur DeleteMot : {ex.Message}");
+    }
+
+    public bool DeleteMotGlossaire(int termId)
+    {
+        int teacherId = TeacherSession.CurrentTeacherId;
+        if (teacherId <= 0 || termId <= 0)
             return false;
+
+        const string sql = @"
+            DELETE FROM MotGlossaire
+            WHERE idMotGlossaire = @term
+              AND EXISTS (
+                  SELECT 1
+                  FROM Glossaire g
+                  WHERE g.idGlossaire = MotGlossaire.idGlossaire
+                    AND g.idEnseignant = @teacher);";
+
+        using (SqliteConnection connection = new SqliteConnection(connectionString))
+        {
+            connection.OpenWithForeignKeys();
+            using (SqliteCommand command = connection.CreateCommand())
+            {
+                command.CommandText = sql;
+                command.Parameters.AddWithValue("@term", termId);
+                command.Parameters.AddWithValue("@teacher", teacherId);
+                return command.ExecuteNonQuery() == 1;
+            }
         }
     }
 }

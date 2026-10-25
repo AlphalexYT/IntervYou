@@ -1,56 +1,52 @@
-using Microsoft.Data.Sqlite;
+ï»¿using Microsoft.Data.Sqlite;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.IO.Compression;
 using UnityEngine;
+
+public sealed class LevelContentSummary
+{
+    public S_Niveau Level;
+    public int QuestionnaireCount;
+    public int QuestionCount;
+}
 
 public class LevelService
 {
-    private string connectionString;
-
-    public LevelService()
-    {
-        string dbPath = Path.Combine(
-            Application.persistentDataPath,
-            "InterviewSimulator.db"
-        );
-
-        connectionString = $"Data Source={dbPath}";
-    }
+    private readonly string connectionString = "Data Source=" + Path.Combine(Application.persistentDataPath, "InterviewSimulator.db");
 
     public List<S_Niveau> GetLevels()
     {
-        List<S_Niveau> levels = new();
+        List<S_Niveau> levels = new List<S_Niveau>();
+        int teacherId = TeacherSession.CurrentTeacherId;
+        if (teacherId <= 0)
+            return levels;
 
-        using (var connection =
-            new SqliteConnection(connectionString))
+        const string sql = @"
+            SELECT idNiveau, nom, description, ordre
+            FROM Niveau
+            WHERE idEnseignant = @teacher
+            ORDER BY ordre, nom;";
+
+        using (SqliteConnection connection = new SqliteConnection(connectionString))
         {
-            connection.Open();
-
-            string sql =
-                "SELECT * FROM Niveau ORDER BY ordre";
-
-            using (var command =
-                connection.CreateCommand())
+            connection.OpenWithForeignKeys();
+            using (SqliteCommand command = connection.CreateCommand())
             {
                 command.CommandText = sql;
-
-                using (var reader =
-                    command.ExecuteReader())
+                command.Parameters.AddWithValue("@teacher", teacherId);
+                using (SqliteDataReader reader = command.ExecuteReader())
                 {
                     while (reader.Read())
                     {
                         levels.Add(new S_Niveau
                         {
                             IdNiveau = reader.GetInt32(0),
-                            Nom = reader.GetString(1),
-                            Description = reader.GetString(2),
+                            Nom = reader.IsDBNull(1) ? string.Empty : reader.GetString(1),
+                            Description = reader.IsDBNull(2) ? string.Empty : reader.GetString(2),
                             Ordre = reader.GetInt32(3)
                         });
                     }
-
-                    Debug.Log(connectionString);
                 }
             }
         }
@@ -58,71 +54,78 @@ public class LevelService
         return levels;
     }
 
-    public int GetQuestionCountByLevel(int idNiveau)
+    public List<LevelContentSummary> GetLevelContentSummaries()
     {
-        int count = 0;
+        List<LevelContentSummary> summaries = new List<LevelContentSummary>();
+        int teacherId = TeacherSession.CurrentTeacherId;
+        if (teacherId <= 0)
+            return summaries;
 
-        using (var connection = new SqliteConnection(connectionString))
+        const string sql = @"
+            SELECT n.idNiveau, n.nom, n.description, n.ordre,
+                   COUNT(DISTINCT quiz.idQuestionnaire) AS questionnaireCount,
+                   COUNT(DISTINCT question.idQuestion) AS questionCount
+            FROM Niveau n
+            LEFT JOIN Questionnaire quiz ON quiz.idNiveau = n.idNiveau
+            LEFT JOIN Question question ON question.idQuestionnaire = quiz.idQuestionnaire
+            WHERE n.idEnseignant = @teacher
+            GROUP BY n.idNiveau, n.nom, n.description, n.ordre
+            ORDER BY n.ordre, n.nom;";
+
+        using (SqliteConnection connection = new SqliteConnection(connectionString))
         {
-            connection.Open();
-
-            // Requête qui relie les Questions aux Questionnaires, puis aux Niveaux
-            string sql = @"
-            SELECT COUNT(q.idQuestion) 
-            FROM Question q
-            JOIN Questionnaire qn ON q.idQuestionnaire = qn.idQuestionnaire
-            WHERE qn.idNiveau = @idNiveau";
-
-            using (var command = connection.CreateCommand())
+            connection.OpenWithForeignKeys();
+            using (SqliteCommand command = connection.CreateCommand())
             {
                 command.CommandText = sql;
-                command.Parameters.AddWithValue("@idNiveau", idNiveau);
-
-                object result = command.ExecuteScalar();
-                if (result != null)
+                command.Parameters.AddWithValue("@teacher", teacherId);
+                using (SqliteDataReader reader = command.ExecuteReader())
                 {
-                    count = Convert.ToInt32(result);
+                    while (reader.Read())
+                    {
+                        summaries.Add(new LevelContentSummary
+                        {
+                            Level = new S_Niveau
+                            {
+                                IdNiveau = reader.GetInt32(0),
+                                Nom = reader.IsDBNull(1) ? string.Empty : reader.GetString(1),
+                                Description = reader.IsDBNull(2) ? string.Empty : reader.GetString(2),
+                                Ordre = reader.GetInt32(3)
+                            },
+                            QuestionnaireCount = Convert.ToInt32(reader.GetValue(4)),
+                            QuestionCount = Convert.ToInt32(reader.GetValue(5))
+                        });
+                    }
                 }
             }
         }
 
-        return count;
+        return summaries;
     }
 
-
-    public class ExportExamManager
+    public int GetQuestionCountByLevel(int idNiveau)
     {
-        public static void ExportLevelToZip(S_Niveau level, List<S_Questionnaire> questionnaires, string destinationFolder)
+        int teacherId = TeacherSession.CurrentTeacherId;
+        if (teacherId <= 0)
+            return 0;
+
+        const string sql = @"
+            SELECT COUNT(question.idQuestion)
+            FROM Question question
+            JOIN Questionnaire quiz ON quiz.idQuestionnaire = question.idQuestionnaire
+            JOIN Niveau level ON level.idNiveau = quiz.idNiveau
+            WHERE level.idNiveau = @level AND level.idEnseignant = @teacher;";
+
+        using (SqliteConnection connection = new SqliteConnection(connectionString))
         {
-            try
+            connection.OpenWithForeignKeys();
+            using (SqliteCommand command = connection.CreateCommand())
             {
-                // 1. Création d'un dossier temporaire de travail
-                string tempDir = Path.Combine(Application.temporaryCachePath, "ExamExport_" + level.IdNiveau);
-                if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true);
-                Directory.CreateDirectory(tempDir);
-
-                // 2. Traduction de la structure du niveau en format texte JSON léger
-                // Vous pouvez créer une structure simple ou sérialiser vos objets directement
-                string jsonContent = JsonUtility.ToJson(level);
-                File.WriteAllText(Path.Combine(tempDir, "exam_structure.json"), jsonContent);
-
-                // 3. Définir le chemin de sortie final (ex: sur le Bureau ou Documents de l'enseignant)
-                string zipPath = Path.Combine(destinationFolder, $"Exam_Subject_{level.Nom.Replace(" ", "_")}.zip");
-                if (File.Exists(zipPath)) File.Delete(zipPath);
-
-                // 4. Compression automatique du dossier en fichier ZIP pour Teams
-                ZipFile.CreateFromDirectory(tempDir, zipPath);
-
-                // Nettoyage
-                Directory.Delete(tempDir, true);
-                Debug.Log($"[EXPORT] Succès ! Fichier d'examen généré pour Teams à l'emplacement : {zipPath}");
-            }
-            catch (Exception ex)
-            {
-                Debug.LogError($"[EXPORT] Échec de la génération du fichier compressé : {ex.Message}");
+                command.CommandText = sql;
+                command.Parameters.AddWithValue("@level", idNiveau);
+                command.Parameters.AddWithValue("@teacher", teacherId);
+                return Convert.ToInt32(command.ExecuteScalar());
             }
         }
-
-
     }
 }

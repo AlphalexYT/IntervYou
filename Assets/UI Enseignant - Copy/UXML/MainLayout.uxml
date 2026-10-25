@@ -1,0 +1,242 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ui="UnityEngine.UIElements"
+    xsi:noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd">
+
+    <ui:Style src="../USS/MainLayout.uss" />
+
+    <ui:Template name="RegisterTemplate" src="RegisterView.uxml" />
+    <ui:Template name="LoginTemplate" src="LoginView.uxml" />
+    <ui:Template name="DashboardTemplate" src="DashboardView.uxml" />
+    <ui:Template name="LevelsTemplate" src="LevelsView.uxml" />
+    <ui:Template name="QuestionnairesTemplate" src="QuestionnairesView.uxml" />
+    <ui:Template name="QuestionsTemplate" src="QuestionsView.uxml" />
+    <ui:Template name="TriggersTemplate" src="TriggersView.uxml" />
+    <ui:Template name="ImportSubmissionsTemplate" src="ImportSubmissionsView.uxml" />
+    <ui:Template name="AccountTemplate" src="AccountView.uxml" />
+    <ui:Template name="GlossaryTemplate" src="GlossaryView.uxml" />
+
+    <ui:VisualElement name="root">
+        <ui:VisualElement name="login-container" >
+            <ui:VisualElement name="login-view">
+                <ui:Instance template="LoginTemplate" />
+            </ui:VisualElement>
+            <ui:VisualElement name="register-view">
+                <ui:Instance template="RegisterTemplate" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="dashboard-view">
+            <ui:VisualElement name="sidebar">
+                <ui:VisualElement name="sidebar-title" class="brand-lockup">
+                    <ui:VisualElement name="app-logo" class="app-logo">
+                        <ui:VisualElement class="app-logo-mark-primary" />
+                        <ui:VisualElement class="app-logo-mark-secondary" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="brand-wordmark">
+                        <ui:Label text="Interv" class="brand-name-regular" />
+                        <ui:Label text="_You" class="brand-name-accent" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="sidebar-nav">
+                    <ui:Button name="dashboard-button" class="sidebar-item sidebar-item-active">
+                        <ui:Label text="▦" class="sidebar-item-icon" />
+                        <ui:Label text="Dashboard" class="sidebar-item-label" />
+                    </ui:Button>
+                    <ui:Button name="levels-button" class="sidebar-item">
+                        <ui:Label text="◈" class="sidebar-item-icon" />
+                        <ui:Label text="Levels" class="sidebar-item-label" />
+                    </ui:Button>
+                    <ui:Button name="glossary-button" class="sidebar-item">
+                        <ui:Label text="Aa" class="sidebar-item-icon" />
+                        <ui:Label text="Glossary" class="sidebar-item-label" />
+                    </ui:Button>
+                    <ui:Button name="import-submissions-button" class="sidebar-item">
+                        <ui:Label text="↓" class="sidebar-item-icon" />
+                        <ui:Label text="Import" class="sidebar-item-label" />
+                    </ui:Button>
+                    <ui:Button name="export-exam-button" class="sidebar-item">
+                        <ui:Label text="↑" class="sidebar-item-icon" />
+                        <ui:Label text="Export an exam" class="sidebar-item-label" />
+                    </ui:Button>
+                    <ui:Button name="evaluations-button" class="sidebar-item">
+                        <ui:Label text="✓" class="sidebar-item-icon" />
+                        <ui:Label text="Evaluations" class="sidebar-item-label" />
+                    </ui:Button>
+                    <ui:Button name="account-button" class="sidebar-item">
+                        <ui:Label text="○" class="sidebar-item-icon" />
+                        <ui:Label text="My account" class="sidebar-item-label" />
+                    </ui:Button>
+                </ui:VisualElement>
+                <ui:VisualElement name="sidebar-spacer" />
+                <ui:Button name="logout-button" class="sidebar-item sidebar-item-logout">
+                    <ui:Label text="↗" class="sidebar-item-icon" />
+                    <ui:Label text="Sign out" class="sidebar-item-label" />
+                </ui:Button>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="content">
+                <ui:VisualElement name="page-header" class="high-contrast-header">
+                    <ui:VisualElement name="header-titles">
+                        <ui:Label text="Dashboard" name="page-title" />
+                        <ui:Label text="Home" name="breadcrumb-label" />
+                        <ui:Label text="Your teaching workspace." name="page-subtitle" />
+                    </ui:VisualElement>
+
+                    <ui:Button text="+ Add" name="header-action-button" class="action-btn-hidden" />
+
+                    <ui:VisualElement name="teacher-info">
+                        <ui:Label text="Welcome" name="teacher-name" />
+                        <ui:Label text="Teacher" name="teacher-role" />
+                        <ui:Label text="teacher@cegep.ca" name="teacher-email" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement class="main-content">
+                    <ui:VisualElement name="dashboard-page" class="page-view">
+                        <ui:Instance template="DashboardTemplate" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="levels-page" class="page-view">
+                        <ui:Instance template="LevelsTemplate" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="questionnaire-page" class="page-view">
+                        <ui:Instance template="QuestionnairesTemplate" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="questions-page" class="page-view">
+                        <ui:Instance template="QuestionsTemplate" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="glossary-page" class="page-view">
+                        <ui:Instance template="GlossaryTemplate" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="triggers-page" class="page-view">
+                        <ui:Instance template="TriggersTemplate" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="import-submissions-page" class="page-view">
+                        <ui:Instance template="ImportSubmissionsTemplate" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="account-page" class="page-view">
+                        <ui:Instance template="AccountTemplate" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="export-exam-page" class="page-view">
+                        <ui:ScrollView>
+                            <ui:VisualElement name="export-levels-grid" />
+                        </ui:ScrollView>
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="eval-levels-page" class="page-view">
+                        <ui:Label text="Choose a level to evaluate" class="panel-heading" />
+                        <ui:Label text="Review submissions and track grading progress by level." class="eval-page-description" />
+                        <ui:ScrollView class="levels-scroll">
+                            <ui:VisualElement name="eval-levels-grid" />
+                        </ui:ScrollView>
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="eval-students-page" class="page-view">
+                        <ui:Button text="← Back to levels" name="back-to-eval-levels-button" class="back-button" />
+                        <ui:Label text="Choose a view to review submissions or browse registered students." class="eval-page-description" />
+                        <ui:VisualElement name="eval-tabs-bar" class="eval-tabs-bar">
+                            <ui:Button name="eval-tab-pending" text="To grade" class="eval-tab is-active" />
+                            <ui:Button name="eval-tab-graded" text="Graded" class="eval-tab" />
+                            <ui:Button name="eval-tab-roster" text="Registered students" class="eval-tab" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="eval-students-table" class="eval-students-table">
+                            <ui:VisualElement name="eval-students-table-header" class="eval-student-row eval-student-table-header">
+                                <ui:Label name="eval-header-candidate" text="Candidate" class="eval-column-candidate" />
+                                <ui:Label name="eval-header-email" text="Email" class="eval-column-email" />
+                                <ui:Label name="eval-header-status" text="Status" class="eval-column-status" />
+                                <ui:Label name="eval-header-date" text="Submitted" class="eval-column-date" />
+                                <ui:Label name="eval-header-score" text="Score" class="eval-column-score" />
+                            </ui:VisualElement>
+                            <ui:ScrollView name="eval-students-scroll" class="eval-students-scroll">
+                                <ui:VisualElement name="eval-students-grid" />
+                            </ui:ScrollView>
+                        </ui:VisualElement>
+                        <ui:Label name="eval-roster-note" text="Registered students are shown from the student account directory." class="eval-roster-note" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="eval-workspace-page" class="page-view">
+                        <ui:Button text="← Back to candidates" name="back-to-eval-students-button" class="back-button" />
+
+                        <ui:VisualElement class="eval-workspace-layout">
+                            <ui:VisualElement class="eval-video-panel">
+                                <ui:VisualElement name="eval-video-screen">
+                                    <ui:Label text="Interview recording will appear here" name="eval-video-placeholder" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="eval-video-controls">
+                                    <ui:Button text="▶ Play recording" name="eval-video-play" class="secondary-button" />
+                                    <ui:Button text="Ⅱ Pause" name="eval-video-pause" class="secondary-button" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+
+                            <ui:ScrollView class="eval-grading-panel">
+                                <ui:Label text="Candidate evaluation" class="panel-heading" />
+                                <ui:Label text="Candidate: —" name="eval-student-name" class="student-meta" />
+                                <ui:Label text="Detected criteria" class="section-heading" />
+                                <ui:VisualElement name="eval-detected-triggers" />
+                                <ui:VisualElement class="eval-rubric-header">
+                                    <ui:Label text="Scoring rubric" class="section-heading" />
+                                    <ui:Label text="100 points total" class="eval-rubric-total-hint" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="eval-rubric-list">
+                                    <ui:VisualElement class="eval-rubric-row">
+                                        <ui:Label text="Professional presence · 25" class="eval-rubric-label" />
+                                        <ui:SliderInt name="eval-rubric-presence-slider" low-value="0" high-value="25" value="0" class="eval-rubric-slider" />
+                                        <ui:IntegerField name="eval-rubric-presence-input" value="0" class="eval-rubric-input" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="eval-rubric-row">
+                                        <ui:Label text="Communication clarity · 25" class="eval-rubric-label" />
+                                        <ui:SliderInt name="eval-rubric-communication-slider" low-value="0" high-value="25" value="0" class="eval-rubric-slider" />
+                                        <ui:IntegerField name="eval-rubric-communication-input" value="0" class="eval-rubric-input" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="eval-rubric-row">
+                                        <ui:Label text="Answer relevance · 20" class="eval-rubric-label" />
+                                        <ui:SliderInt name="eval-rubric-relevance-slider" low-value="0" high-value="20" value="0" class="eval-rubric-slider" />
+                                        <ui:IntegerField name="eval-rubric-relevance-input" value="0" class="eval-rubric-input" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="eval-rubric-row">
+                                        <ui:Label text="Technical knowledge · 20" class="eval-rubric-label" />
+                                        <ui:SliderInt name="eval-rubric-knowledge-slider" low-value="0" high-value="20" value="0" class="eval-rubric-slider" />
+                                        <ui:IntegerField name="eval-rubric-knowledge-input" value="0" class="eval-rubric-input" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="eval-rubric-row">
+                                        <ui:Label text="Structure and confidence · 10" class="eval-rubric-label" />
+                                        <ui:SliderInt name="eval-rubric-structure-slider" low-value="0" high-value="10" value="0" class="eval-rubric-slider" />
+                                        <ui:IntegerField name="eval-rubric-structure-input" value="0" class="eval-rubric-input" />
+                                    </ui:VisualElement>
+                                </ui:VisualElement>
+                                <ui:VisualElement class="eval-total-score-card">
+                                    <ui:Label text="Total score" class="eval-total-score-label" />
+                                    <ui:TextField label="Score out of 100" name="eval-grade-field" class="eval-total-score-field" />
+                                </ui:VisualElement>
+                                <ui:Label text="Bonus observations" class="section-heading eval-section-spaced" />
+                                <ui:VisualElement class="eval-observations-grid">
+                                    <ui:Toggle name="eval-observation-eye-contact" label="Maintained eye contact" class="eval-observation" />
+                                    <ui:Toggle name="eval-observation-active-listening" label="Showed active listening" class="eval-observation" />
+                                    <ui:Toggle name="eval-observation-examples" label="Used relevant examples" class="eval-observation" />
+                                    <ui:Toggle name="eval-observation-structure" label="Structured answers clearly" class="eval-observation" />
+                                    <ui:Toggle name="eval-observation-professionalism" label="Demonstrated professionalism" class="eval-observation" />
+                                    <ui:Toggle name="eval-observation-reflection" label="Reflected on learning" class="eval-observation" />
+                                </ui:VisualElement>
+                                <ui:TextField label="Feedback for the candidate" name="eval-comment-field" multiline="true" class="eval-feedback-field" />
+                                <ui:Label name="eval-grade-hint" class="eval-grade-hint" />
+                                <ui:Label name="eval-save-status" class="eval-save-status" />
+                                <ui:Button text="Save evaluation" name="eval-save-button" class="primary-button success-button" />
+                            </ui:ScrollView>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="overlay-container" />
+    </ui:VisualElement>
+</ui:UXML>

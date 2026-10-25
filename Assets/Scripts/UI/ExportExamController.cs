@@ -3,43 +3,50 @@ using System.IO;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
-using SFB; // StandaloneFileBrowser installé à la brique précédente !
+using SFB;
 
 public class ExportExamController : MonoBehaviour
 {
     private VisualElement exportLevelsGrid;
+    private VisualElement rootVisualElement;
     private LevelService levelService;
     private ExportExamService exportExamService;
 
     public void Initialize(VisualElement root)
     {
+        if (root == null || rootVisualElement == root)
+            return;
+
+        rootVisualElement = root;
         levelService = new LevelService();
         exportExamService = new ExportExamService();
-
         exportLevelsGrid = root.Q<VisualElement>("export-levels-grid");
 
         if (exportLevelsGrid == null)
-        {
-            Debug.LogError("[EXPORT UI] Grille 'export-levels-grid' introuvable dans MainLayout.uxml.");
-        }
+            Debug.LogError("[EXPORT UI] UXML element 'export-levels-grid' was not found.");
     }
 
-    // Génère dynamiquement les cartes de niveaux éligibles à l'exportation Teams
     public void LoadExportLevels()
     {
-        if (exportLevelsGrid == null) return;
+        if (exportLevelsGrid == null || levelService == null)
+            return;
+
         exportLevelsGrid.Clear();
+        List<S_Niveau> levels = levelService.GetLevels();
 
-        // Récupération de la liste réelle des niveaux depuis SQLite
-        List<S_Niveau> listLevels = levelService.GetLevels();
-
-        foreach (var level in listLevels)
+        if (levels.Count == 0)
         {
-            // 1. Création de la boîte de la carte
+            exportLevelsGrid.Add(UIEmptyStateFactory.Create(
+                "No levels to export",
+                "Create or import a level before preparing an exam package."));
+            return;
+        }
+
+        foreach (S_Niveau level in levels)
+        {
             VisualElement card = new VisualElement();
             card.AddToClassList("export-card");
 
-            // 2. Section de regroupement des textes (Titre + Description)
             VisualElement textSection = new VisualElement();
             textSection.AddToClassList("export-card-text-section");
 
@@ -47,58 +54,69 @@ public class ExportExamController : MonoBehaviour
             title.AddToClassList("export-card-title");
             textSection.Add(title);
 
-            Label subtitle = new Label("Subject catalog configuration folder ready for Microsoft Teams deployment.");
+            Label subtitle = new Label(
+                "Subject configuration package ready for Microsoft Teams.");
             subtitle.AddToClassList("export-card-desc");
             textSection.Add(subtitle);
-
             card.Add(textSection);
 
-            // 3. Création du bouton stylisé ancré au bas
-            Button btnExport = new Button(() => LaunchFileBrowserExport(level)) { text = "📦 Export (.zip)" };
-            btnExport.AddToClassList("export-card-btn");
-            card.Add(btnExport);
+            Button exportButton = new Button { text = "📦 Export (.zip)" };
+            exportButton.AddToClassList("export-card-btn");
+            exportButton.clicked += () => LaunchFileBrowserExport(level, exportButton);
+            card.Add(exportButton);
 
-            // Ajout de la carte complète dans la grille
             exportLevelsGrid.Add(card);
         }
     }
 
-    private void LaunchFileBrowserExport(S_Niveau level)
+    private void LaunchFileBrowserExport(S_Niveau level, Button exportButton)
     {
-        Debug.Log($"[EXPORT] Ouverture de la boîte de dialogue de sauvegarde pour : {level.Nom}");
+        if (level == null || exportExamService == null || exportButton == null)
+            return;
 
-        string safeName = level.Nom.Replace(" ", "_");
-        string downloadsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+        exportButton.SetEnabled(false);
+        exportButton.EnableInClassList("is-loading", true);
+        string originalText = exportButton.text;
+        exportButton.text = "Preparing...";
 
-        // 1. Ouvre la véritable fenêtre Windows/Mac native pour choisir l'emplacement exact et le nom du fichier
-        string destinationFile = StandaloneFileBrowser.SaveFilePanel(
-            "Save Exam Subject Package",
-            downloadsPath,
-            $"Exam_Subject_{safeName}",
-            "zip"
-        );
-
-        // 2. Si l'enseignant a cliqué sur "Enregistrer" et a choisi un chemin valide
-        if (!string.IsNullOrEmpty(destinationFile))
+        try
         {
-            Debug.Log($"[EXPORT] Emplacement choisi par le prof : {destinationFile}");
+            string safeName = level.Nom.Replace(" ", "_");
+            string downloadsPath = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                "Downloads");
 
-            // Lancement de la génération du fichier ZIP physique directement à cet endroit !
+            string destinationFile = StandaloneFileBrowser.SaveFilePanel(
+                "Save exam package",
+                downloadsPath,
+                $"Exam_Subject_{safeName}",
+                "zip");
+
+            if (string.IsNullOrWhiteSpace(destinationFile))
+            {
+                Debug.Log("[EXPORT] Export cancelled by the teacher.");
+                return;
+            }
+
+            exportButton.text = "Exporting...";
             bool success = exportExamService.ExportLevelToZip(level, destinationFile);
-
             if (success)
-            {
-                Debug.Log($"[EXPORT] 🟢 SUCCÈS TOTAL ! Le fichier d'examen a été physiquement écrit sur le disque : {destinationFile}");
-            }
+                Debug.Log($"[EXPORT] Exam package saved to {destinationFile}");
             else
-            {
-                Debug.LogError("[EXPORT] ❌ Échec de l'écriture physique du fichier ZIP sur le disque dur.");
-            }
+                Debug.LogError("[EXPORT] Failed to create the exam package.");
         }
-        else
+        catch (Exception exception)
         {
-            Debug.Log("[EXPORT] Opération d'exportation annulée par l'enseignant.");
+            Debug.LogError($"[EXPORT] Export failed: {exception.Message}");
+        }
+        finally
+        {
+            if (exportButton != null)
+            {
+                exportButton.text = originalText;
+                exportButton.SetEnabled(true);
+                exportButton.EnableInClassList("is-loading", false);
+            }
         }
     }
-
 }
