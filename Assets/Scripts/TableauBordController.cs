@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -57,7 +57,12 @@ public class TableauBordController : MonoBehaviour
         // 1. Le vrai prénom de l'étudiant connecté
         Label titre = racine.Q<Label>("TitreBonjour");
         if (titre != null)
-            titre.text = "Bonjour, " + SessionEtudiant.Prenom;
+            titre.text = "Welcome back, " + SessionEtudiant.Prenom;
+
+        // Courriel dans la carte de bienvenue
+        Label courriel = racine.Q<Label>("BienvenueCourriel");
+        if (courriel != null)
+            courriel.text = SessionEtudiant.Courriel;
 
         // 2. Nombre de tentatives de cet étudiant
         int nbTentatives = CompterTentatives(SessionEtudiant.Id);
@@ -69,7 +74,7 @@ public class TableauBordController : MonoBehaviour
         // Pas encore de calcul de score -> on laisse un tiret
         Label statScore = racine.Q<Label>("StatScore");
         if (statScore != null)
-            statScore.text = "—";
+            statScore.text = "-";
 
         // 3. Liste des travaux importés : une ligne par fichier zip
         VisualElement liste = racine.Q<VisualElement>("ListePratiques");
@@ -86,12 +91,12 @@ public class TableauBordController : MonoBehaviour
                 .Where(n => !string.IsNullOrEmpty(n))
                 .Distinct());
 
-            liste.Add(CreerLigne(devoir, niveau, "À faire"));
+            liste.Add(CreerLigne(devoir, niveau, "To do"));
         }
 
         if (devoirs.Count == 0)
         {
-            Label vide = new Label("Aucun travail pour l'instant. Clique sur « Importer » pour ajouter le fichier de ton enseignant.");
+            Label vide = new Label("No assignments yet. Click \"Import\" to add your teacher's file.");
             vide.AddToClassList("cellule");
             liste.Add(vide);
         }
@@ -112,8 +117,8 @@ public class TableauBordController : MonoBehaviour
     // --- Import du fichier de l'enseignant (.zip ou .json) ---
     private void ImporterFichier()
     {
-        var filtres = new[] { new ExtensionFilter("Fichier de l'enseignant", "zip", "json") };
-        string[] chemins = StandaloneFileBrowser.OpenFilePanel("Importer le fichier de l'enseignant", "", filtres, false);
+        var filtres = new[] { new ExtensionFilter("Teacher file", "zip", "json") };
+        string[] chemins = StandaloneFileBrowser.OpenFilePanel("Import teacher file", "", filtres, false);
 
         if (chemins == null || chemins.Length == 0 || string.IsNullOrEmpty(chemins[0]))
             return; // annulé
@@ -135,6 +140,7 @@ public class TableauBordController : MonoBehaviour
 
             // 3. Garder seulement les JSON valides
             int nbQuestionnaires = 0;
+            int nbMots = 0;
             foreach (string contenu in contenus)
             {
                 CatalogueJson catalogue = null;
@@ -146,11 +152,13 @@ public class TableauBordController : MonoBehaviour
 
                 devoir.Catalogues.Add(catalogue);
                 nbQuestionnaires += catalogue.Questionnaires.Count;
+                if (catalogue.GlossaireGlobal != null)
+                    nbMots += catalogue.GlossaireGlobal.Count;
             }
 
             if (devoir.Catalogues.Count == 0)
             {
-                AfficherMessage("Aucun fichier JSON valide trouvé.", true);
+                AfficherMessage("No valid JSON file found.", true);
                 return;
             }
 
@@ -160,15 +168,15 @@ public class TableauBordController : MonoBehaviour
             File.WriteAllText(destination, JsonUtility.ToJson(devoir, true));
             Debug.Log("[IMPORT] Travail sauvegardé : " + destination);
 
-            AfficherMessage("Travail « " + devoir.NomDevoir + " » importé : "
-                + nbQuestionnaires + " questionnaire(s).", false);
+            AfficherMessage("Assignment \"" + devoir.NomDevoir + "\" imported: "
+                + nbQuestionnaires + " questionnaire(s), " + nbMots + " glossary word(s).", false);
 
             Rafraichir();
         }
         catch (System.Exception e)
         {
             Debug.LogWarning("[IMPORT] Erreur : " + e.Message);
-            AfficherMessage("Erreur de lecture du fichier.", true);
+            AfficherMessage("Error reading the file.", true);
         }
     }
 
@@ -219,6 +227,25 @@ public class TableauBordController : MonoBehaviour
         return resultats;
     }
 
+    // Tous les mots du glossaire d'un devoir (tous niveaux confondus, sans doublons)
+    public static List<MotGlossaireJson> GlossaireDe(DevoirImporte devoir)
+    {
+        var mots = new List<MotGlossaireJson>();
+        if (devoir == null || devoir.Catalogues == null) return mots;
+
+        foreach (CatalogueJson c in devoir.Catalogues)
+        {
+            if (c.GlossaireGlobal == null) continue;
+            foreach (MotGlossaireJson m in c.GlossaireGlobal)
+            {
+                if (m == null || string.IsNullOrEmpty(m.Mot)) continue;
+                if (!mots.Any(x => x.Mot == m.Mot))
+                    mots.Add(m);
+            }
+        }
+        return mots;
+    }
+
     // Enlève les caractères interdits dans un nom de fichier Windows
     private static string NomFichierValide(string nom)
     {
@@ -255,7 +282,7 @@ public class TableauBordController : MonoBehaviour
         zoneBouton.style.width = Length.Percent(15);
         zoneBouton.style.alignItems = Align.FlexStart;
 
-        var bouton = new Button(() => Commencer(devoir)) { text = "Commencer" };
+        var bouton = new Button(() => Commencer(devoir)) { text = "Start" };
         StyliserBouton(bouton);
 
         zoneBouton.Add(bouton);
@@ -266,24 +293,9 @@ public class TableauBordController : MonoBehaviour
 
     private void StyliserBouton(Button bouton)
     {
-        Color bleu = new Color(53f / 255f, 92f / 255f, 140f / 255f);
-
-        bouton.style.backgroundColor = bleu;
-        bouton.style.color = Color.white;
-        bouton.style.unityFontStyleAndWeight = FontStyle.Bold;
+        // Le style (couleur, coins arrondis...) vient du fichier USS
+        bouton.AddToClassList("bouton");
         bouton.style.height = 30;
-        bouton.style.paddingLeft = 14;
-        bouton.style.paddingRight = 14;
-
-        bouton.style.borderTopWidth = 0;
-        bouton.style.borderBottomWidth = 0;
-        bouton.style.borderLeftWidth = 0;
-        bouton.style.borderRightWidth = 0;
-
-        bouton.style.borderTopLeftRadius = 6;
-        bouton.style.borderTopRightRadius = 6;
-        bouton.style.borderBottomLeftRadius = 6;
-        bouton.style.borderBottomRightRadius = 6;
     }
 
     private Label Cellule(string texte, float largeurPourcent)
@@ -294,14 +306,15 @@ public class TableauBordController : MonoBehaviour
         return cellule;
     }
 
-    private int CompterTentatives(int idEtudiant)
+    // public static : MonCompteController s'en sert aussi
+    public static int CompterTentatives(int idEtudiant)
     {
         try
         {
             string chemin = Path.Combine(Application.persistentDataPath, "InterviewSimulator.db");
             using (var connection = new SqliteConnection("Data Source=" + chemin))
             {
-                connection.OpenWithForeignKeys();
+                connection.Open();
                 var command = connection.CreateCommand();
                 command.CommandText = "SELECT COUNT(*) FROM Tentative WHERE idEtudiant = @id;";
                 command.Parameters.AddWithValue("@id", idEtudiant);
@@ -331,6 +344,7 @@ public class CatalogueJson
     public int IdNiveau;
     public string NomNiveau;
     public List<QuestionnaireJson> Questionnaires;
+    public List<MotGlossaireJson> GlossaireGlobal;
 }
 
 [System.Serializable]
@@ -347,14 +361,11 @@ public class QuestionJson
 {
     public int IdQuestion;
     public string Texte;
-    public List<DeclencheurJson> Declencheurs = new List<DeclencheurJson>();
 }
 
 [System.Serializable]
-public class DeclencheurJson
+public class MotGlossaireJson
 {
-    public string MotCle;
-    public int Points;
-    // 0 means no destination (including older JSON exports without this field).
-    public int IdQuestionDestination;
+    public string Mot;
+    public string Definition;
 }

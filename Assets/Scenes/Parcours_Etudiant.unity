@@ -1,4 +1,4 @@
-﻿%YAML 1.1
+%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!29 &1
 OcclusionCullingSettings:
@@ -395,6 +395,7 @@ MonoBehaviour:
   ecranSalleAttente: {fileID: 830643420}
   ecranHistorique: {fileID: 786125886}
   ecranEntrevue: {fileID: 1621623981}
+  ecranMonCompte: {fileID: 0}
 --- !u!1 &727573495
 GameObject:
   m_ObjectHideFlags: 0
@@ -598,6 +599,7 @@ GameObject:
   - component: {fileID: 830643421}
   - component: {fileID: 830643420}
   - component: {fileID: 830643422}
+  - component: {fileID: 830643423}
   m_Layer: 5
   m_Name: EcranSalleAttente
   m_TagString: Untagged
@@ -655,7 +657,31 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2cc1a3c549a9848488fed34087fcbe5d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SalleAttenteControler
-  idQuestionnaire: 0
+  idQuestionnaire: 1
+  dureeMaxEnregistrement: 30
+--- !u!114 &830643423
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 830643419}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5078d72d2ef3c384caa7dea3bc02d52a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IntegrationScene3D
+  mode: 0
+  nomScenePrototype: Prototype
+  nomViewport: Viewport3D
+  renderTexture: {fileID: 8400000, guid: 5bc98b29c1dc09949bd2dfe9c56b8c8d, type: 2}
+  salles:
+  - Nom: Conference
+    CameraAttente: Cam_AttConf
+    CameraEntrevue: Cam_Conference
+  - Nom: Bureau
+    CameraAttente: Cam_AttBure
+    CameraEntrevue: Cam_Bureau
 --- !u!1 &969157709
 GameObject:
   m_ObjectHideFlags: 0
@@ -852,6 +878,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a3ac012d260cc744eb91ea2a8d2c315c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EntrevueController
+  largeurVideo: 1280
+  hauteurVideo: 720
+  imagesParSeconde: 24
+  inverserImageEcran: 0
 --- !u!114 &1621623984
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -864,11 +894,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5078d72d2ef3c384caa7dea3bc02d52a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntegrationScene3D
+  mode: 1
   nomScenePrototype: Prototype
-  nomCameraDepart: Cam_Start
-  nomCameraEntrevue: Cam_Interview
-  dureeCamStart: 6
+  nomViewport: Viewport3D
   renderTexture: {fileID: 8400000, guid: 5bc98b29c1dc09949bd2dfe9c56b8c8d, type: 2}
+  salles:
+  - Nom: Conference
+    CameraAttente: Cam_AttConf
+    CameraEntrevue: Cam_Conference
+  - Nom: Bureau
+    CameraAttente: Cam_AttBure
+    CameraEntrevue: Cam_Bureau
 --- !u!1 &1826727657
 GameObject:
   m_ObjectHideFlags: 0
@@ -897,7 +933,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 92307231a7e15d7488bbfae7322f1cbb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::S_DataBaseManager
+  m_EditorClassIdentifier: Assembly-CSharp::DatabaseManager
 --- !u!4 &1826727659
 Transform:
   m_ObjectHideFlags: 0

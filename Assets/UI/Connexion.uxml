@@ -2,16 +2,24 @@
     <Style src="EntretienPro.uss" />
     <ui:VisualElement class="ecran-connexion">
         <ui:VisualElement class="carte-connexion">
-            <ui:Button text="Retour" name="BoutonRetour" class="bouton-secondaire" style="align-self: flex-start; margin-bottom: 12px;" />
-            <ui:Label text="EntretienPro" class="logo-connexion" />
-            <ui:Label text="Connexion étudiant" class="titre-connexion" />
-            <ui:Label text="Courriel" class="etiquette-champ" />
+            <!-- Logo rond : UI Builder > clique "LogoImage" > Background > Image -->
+            <ui:VisualElement name="LogoImage" class="logo-rond" />
+            <ui:VisualElement class="logo-ligne-centre">
+                <ui:Label text="Interv" class="logo-connexion" />
+                <ui:Label text="_U" class="logo-connexion-accent" />
+            </ui:VisualElement>
+            <ui:Label text="Student Portal" class="titre-connexion" />
+            <ui:Label text="Email" class="etiquette-champ" />
             <ui:TextField name="ChampCourriel" class="champ" />
-            <ui:Label text="Mot de passe" class="etiquette-champ" />
+            <ui:Label text="Password" class="etiquette-champ" />
             <ui:TextField name="ChampMotDePasse" password="true" class="champ" />
-            <ui:Button text="Se connecter" name="BoutonConnexion" class="bouton bouton-pleine-largeur" />
-            <ui:Label text="Créer un compte" name="LienInscription" class="lien-connexion" style="margin-top: 12px;" />
+            <ui:Button text="Sign In" name="BoutonConnexion" class="bouton bouton-pleine-largeur" />
             <ui:Label text="" name="MessageErreur" class="message-erreur" />
+            <ui:VisualElement class="ligne-lien">
+                <ui:Label text="Don't have an account?" class="texte-lien" />
+                <ui:Label text="Sign Up" name="LienInscription" class="lien-connexion" />
+            </ui:VisualElement>
+            <ui:Button text="Back to Credits" name="BoutonRetour" class="bouton-lien" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

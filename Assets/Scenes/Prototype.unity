@@ -654,6 +654,11 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &50060361 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 192248, guid: 4073f41b7d930f94d9470df64ec12b53, type: 3}
+  m_PrefabInstance: {fileID: 504462913}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &56447796
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6251,9 +6256,9 @@ MonoBehaviour:
   hour: 0
   seconds: 0
   realTime: 1
-  pointerSeconds: {fileID: 0}
-  pointerMinutes: {fileID: 0}
-  pointerHours: {fileID: 0}
+  pointerSeconds: {fileID: 50060361}
+  pointerMinutes: {fileID: 1978662760}
+  pointerHours: {fileID: 815101478}
   clockSpeed: 1
 --- !u!1 &537478406
 GameObject:
@@ -7797,6 +7802,11 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &815101478 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 111596, guid: 4073f41b7d930f94d9470df64ec12b53, type: 3}
+  m_PrefabInstance: {fileID: 504462913}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &838167277
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16371,6 +16381,11 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!1 &1978662760 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 101354, guid: 4073f41b7d930f94d9470df64ec12b53, type: 3}
+  m_PrefabInstance: {fileID: 504462913}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1982945503
 PrefabInstance:
   m_ObjectHideFlags: 0

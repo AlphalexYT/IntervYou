@@ -3,8 +3,8 @@
     <ui:VisualElement class="entrevue-racine">
 
         <ui:VisualElement class="entrevue-header">
-            <ui:Label text="Simulation d'entrevue" class="entrevue-titre" />
-            <ui:Label text="Étudiant" class="carte-label" />
+            <ui:Label text="Interview Simulation" class="entrevue-titre" />
+            <ui:Label text="Student" class="carte-label" />
         </ui:VisualElement>
 
         <ui:VisualElement class="entrevue-corps">
@@ -13,14 +13,13 @@
             <ui:VisualElement class="entrevue-scene">
 
                 <ui:VisualElement class="scene-haut">
-                    <ui:Label text="Salle : Bureau corporatif" class="pastille" />
+                    <ui:Label text="Room: Corporate office" class="pastille" />
                     <ui:Label text="00:42" name="Timer" class="pastille" />
                 </ui:VisualElement>
 
-                <!-- LE CADRAN 3D : vide, en attente du rendu de la scène prototype.
-                     Le coéquipier affiche son rendu 3D dans cet élément "Viewport3D". -->
+                <!-- LE CADRAN 3D : le rendu de la scène prototype s'affiche dans "Viewport3D". -->
                 <ui:VisualElement class="viewport" name="Viewport3D">
-                    <ui:Label text="En attente du rendu 3D" class="viewport-attente" />
+                    <ui:Label text="Waiting for the 3D view" class="viewport-attente" />
                 </ui:VisualElement>
 
                 <ui:VisualElement class="scene-bas">
@@ -37,39 +36,32 @@
                 <ui:VisualElement class="panneau">
                     <ui:Label text="Webcam" class="panneau-titre" />
                     <ui:VisualElement class="webcam" name="ZoneWebcam">
-                        <ui:Label text="caméra non détectée" name="WebcamTexte" class="webcam-texte" />
+                        <ui:Label text="Camera not detected" name="WebcamTexte" class="webcam-texte" />
                     </ui:VisualElement>
                 </ui:VisualElement>
 
                 <!-- Niveau micro (réagit au vrai volume) -->
                 <ui:VisualElement class="panneau">
-                    <ui:Label text="Niveau micro" class="panneau-titre" />
+                    <ui:Label text="Mic level" class="panneau-titre" />
                     <ui:VisualElement style="flex-direction: row; align-items: flex-end; height: 24px;">
-                        <ui:VisualElement name="Barre1" style="width: 6px; height: 6px; background-color: #3B6FB0; margin-right: 3px; border-radius: 2px;" />
-                        <ui:VisualElement name="Barre2" style="width: 6px; height: 6px; background-color: #3B6FB0; margin-right: 3px; border-radius: 2px;" />
-                        <ui:VisualElement name="Barre3" style="width: 6px; height: 6px; background-color: #3B6FB0; margin-right: 3px; border-radius: 2px;" />
-                        <ui:VisualElement name="Barre4" style="width: 6px; height: 6px; background-color: #3B6FB0; margin-right: 3px; border-radius: 2px;" />
-                        <ui:VisualElement name="Barre5" style="width: 6px; height: 6px; background-color: #3B6FB0; margin-right: 3px; border-radius: 2px;" />
+                        <ui:VisualElement name="Barre1" style="width: 6px; height: 6px; background-color: #2F5FA7; margin-right: 3px; border-radius: 2px;" />
+                        <ui:VisualElement name="Barre2" style="width: 6px; height: 6px; background-color: #2F5FA7; margin-right: 3px; border-radius: 2px;" />
+                        <ui:VisualElement name="Barre3" style="width: 6px; height: 6px; background-color: #2F5FA7; margin-right: 3px; border-radius: 2px;" />
+                        <ui:VisualElement name="Barre4" style="width: 6px; height: 6px; background-color: #2F5FA7; margin-right: 3px; border-radius: 2px;" />
+                        <ui:VisualElement name="Barre5" style="width: 6px; height: 6px; background-color: #2F5FA7; margin-right: 3px; border-radius: 2px;" />
                     </ui:VisualElement>
                 </ui:VisualElement>
 
                 <!-- Progression (mise à jour par le système vidéo du coéquipier) -->
                 <ui:VisualElement class="panneau">
-                    <ui:Label text="Progression" class="panneau-titre" />
+                    <ui:Label text="Progress" class="panneau-titre" />
                     <ui:VisualElement class="barre-track">
                         <ui:VisualElement class="barre-fill" name="BarreFill" style="width: 0%;" />
                     </ui:VisualElement>
-                    <ui:Label text="En cours..." name="Progression" class="carte-label" />
+                    <ui:Label text="In progress..." name="Progression" class="carte-label" />
                 </ui:VisualElement>
 
-                <ui:VisualElement class="panneau">
-                    <ui:Label text="Réponse vocale" class="panneau-titre" />
-                    <ui:Label text="La réponse reconnue apparaîtra ici." name="TexteReponse" class="carte-label" />
-                    <ui:Label text="En attente de la question." name="StatutReponse" class="carte-label" />
-                    <ui:Button text="Terminer ma réponse" name="BoutonTerminerReponse" class="bouton" />
-                </ui:VisualElement>
-
-                <ui:Button text="Quitter l'entrevue" name="BoutonQuitter" class="bouton-secondaire" style="height: 36px;" />
+                <ui:Button text="Quit interview" name="BoutonQuitter" class="bouton-secondaire" style="height: 36px;" />
 
             </ui:VisualElement>
         </ui:VisualElement>
