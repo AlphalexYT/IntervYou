@@ -23,18 +23,18 @@ public class AccountController : MonoBehaviour
 
     private void OnEnable()
     {
-        if (rootVisualElement != null)
+        if (rootVisualElement == null)
         {
-            if (TeacherSession.IsAuthenticated)
-                RefreshProfileData();
-            return;
+            UIDocument document = GetComponent<UIDocument>();
+            if (document != null && document.rootVisualElement != null)
+            {
+                Initialize(document.rootVisualElement);
+                return;
+            }
         }
 
-        UIDocument document = GetComponent<UIDocument>();
-        if (document != null && document.rootVisualElement != null)
-            Initialize(document.rootVisualElement);
+        RefreshProfileData();
     }
-
     public void Initialize(VisualElement root)
     {
         if (root == null || rootVisualElement == root)
@@ -73,14 +73,7 @@ public class AccountController : MonoBehaviour
         }
 
         SetStatus(string.Empty, false);
-        if (TeacherSession.IsAuthenticated)
-            RefreshProfileData();
-        else
-        {
-            SetProfileValues("Loading...", "Loading...", "Loading...", "Teacher");
-            SetProfileStatus(string.Empty);
-            updatePasswordButton?.SetEnabled(false);
-        }
+        RefreshProfileData();
     }
 
     private void BindPasswordField(TextField field, int tabIndex)
@@ -118,7 +111,12 @@ public class AccountController : MonoBehaviour
         if (teacherId <= 0)
         {
             activeTeacherProfile = null;
-            Debug.LogWarning("Account view refreshed but CurrentTeacherId is missing");
+            Debug.LogError("[ACCOUNT UI] Cannot load profile because CurrentTeacherId is invalid: " + teacherId);
+            if (firstNameLabel != null)
+                firstNameLabel.text = "Session Error";
+            SetProfileValue(lastNameLabel, "Sign in required", "Sign in required");
+            SetProfileValue(emailLabel, "Sign in required", "Sign in required");
+            SetProfileValue(roleLabel, "Teacher", "Teacher");
             SetProfileStatus("Sign in to view your account details.");
             updatePasswordButton?.SetEnabled(false);
             return;
@@ -183,9 +181,9 @@ public class AccountController : MonoBehaviour
         }
         catch (Exception exception)
         {
-            Debug.LogException(exception);
+            Debug.LogError("[ACCOUNT UI] SQLite Query Failed: " + exception.ToString());
             activeTeacherProfile = null;
-            SetProfileValues("Unknown First Name", "Unknown Last Name", "Email unavailable", "Teacher");
+            SetProfileValues("Profile unavailable", "Profile unavailable", "Profile unavailable", "Teacher");
             SetProfileStatus("Account details could not be loaded. Please try again.");
             updatePasswordButton?.SetEnabled(false);
         }

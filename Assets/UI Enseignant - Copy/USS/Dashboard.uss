@@ -229,7 +229,7 @@
 .stat-value {
     margin-top: 8px;
     font-size: 32px;
-    color: var(--primary);
+    color: #000000;
     -unity-font-style: bold;
 }
 

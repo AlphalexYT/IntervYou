@@ -576,6 +576,8 @@
     flex-direction: column;
     flex-grow: 1;
     flex-shrink: 1;
+    align-self: stretch;
+    width: 100%;
     min-width: 0;
     min-height: 0;
     padding: 8px 16px 12px;
@@ -592,24 +594,35 @@
     min-width: 0;
 }
 
-.eval-student-table-header {
+.eval-student-table-header,
+.table-header-row {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    flex-grow: 0;
     flex-shrink: 0;
     flex-basis: auto;
-    min-width: 0;
-    max-width: none;
+    align-self: stretch;
     width: 100%;
-    min-height: 44px;
-    margin: 0 0 4px 0;
-    padding: 8px 12px;
-    background-color: var(--surface-subtle);
+    max-width: none;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    margin: 0 0 8px 0;
+    padding: 6px 12px;
+    background-color: #F1F5F9;
     border-width: 0;
-    border-radius: 8px;
+    border-bottom-width: 1px;
+    border-bottom-color: #E2E8F0;
+    border-radius: 6px;
 }
 
-.eval-student-table-header Label {
-    color: var(--text-secondary);
+.table-header-row Label {
+    min-width: 0;
+    margin-right: 0;
+    color: #475569;
     font-size: 11px;
     -unity-font-style: bold;
+    white-space: nowrap;
 }
 
 .eval-students-scroll {
@@ -666,7 +679,8 @@
 
 .eval-student-data-row Label {
     min-width: 0;
-    margin-right: 8px;
+    margin-left: 0;
+    margin-right: 0;
     color: var(--text-primary);
     font-size: 12px;
     white-space: nowrap;
@@ -674,42 +688,41 @@
     text-overflow: ellipsis;
 }
 
-.eval-column-candidate {
-    flex-grow: 2;
-    flex-shrink: 1;
-    flex-basis: 180px;
-    min-width: 140px;
-}
-
-.eval-column-email {
-    flex-grow: 2;
-    flex-shrink: 1;
-    flex-basis: 210px;
-    min-width: 150px;
-}
-
-.eval-column-status {
+/* Shared column sizing utilities are used by both static headers and dynamic row cells. */
+.col-30,
+.col-35,
+.col-40,
+.col-15,
+.col-20,
+.col-25,
+.col-27,
+.col-32,
+.col-14,
+.col-19,
+.col-8 {
     flex-grow: 0;
-    flex-shrink: 1;
-    flex-basis: 104px;
-    min-width: 88px;
-}
-
-.eval-column-date {
-    flex-grow: 1;
-    flex-shrink: 1;
-    flex-basis: 140px;
-    min-width: 110px;
-}
-
-.eval-column-score {
-    flex-grow: 0;
-    flex-shrink: 1;
-    flex-basis: 82px;
-    min-width: 64px;
+    flex-shrink: 0;
+    min-width: 0;
+    margin-left: 0;
     margin-right: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
+.col-30 { width: 30%; flex-basis: 30%; }
+.col-35 { width: 35%; flex-basis: 35%; }
+.col-40 { width: 40%; flex-basis: 40%; }
+.col-15 { width: 15%; flex-basis: 15%; }
+.col-20 { width: 20%; flex-basis: 20%; }
+.col-25 { width: 25%; flex-basis: 25%; }
+
+/* Five-column graded table proportions include its Score column. */
+.col-27 { width: 27%; flex-basis: 27%; }
+.col-32 { width: 32%; flex-basis: 32%; }
+.col-14 { width: 14%; flex-basis: 14%; }
+.col-19 { width: 19%; flex-basis: 19%; }
+.col-8 { width: 8%; flex-basis: 8%; }
 .eval-status-pill {
     align-self: center;
     margin-right: 8px;
@@ -875,7 +888,8 @@
     flex-shrink: 1;
     flex-basis: 190px;
     min-width: 150px;
-    margin-right: 8px;
+    margin-left: 0;
+    margin-right: 0;
     color: var(--text-primary);
     font-size: 11px;
     white-space: normal;
@@ -1155,4 +1169,96 @@
     color: #000000;
     white-space: normal;
     opacity: 1;
+}
+/* Empty submissions fill the table workspace and remain vertically centered. */
+#eval-students-table .eval-students-scroll .unity-scroll-view__content-container {
+    flex-grow: 1;
+    min-height: 100%;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    align-items: stretch;
+}
+
+#eval-students-grid {
+    flex-grow: 1;
+    min-height: 100%;
+    align-items: stretch;
+}
+
+.eval-table-empty-state,
+#eval-students-grid .empty-state {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 100%;
+    width: 100%;
+    min-width: 0;
+    min-height: 100%;
+    margin-top: 0;
+    justify-content: center;
+    align-items: center;
+}
+
+#all-caught-up .empty-state-title {
+    color: #000000;
+}
+
+#all-caught-up .empty-state-description {
+    color: #1F2937;
+}
+/* Stable four-column rows; header uses the same shared row geometry. */
+.table-row {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: auto;
+    align-items: center;
+    justify-content: flex-start;
+    align-self: stretch;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    height: auto;
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 16px;
+    padding-right: 16px;
+    border-left-width: 0;
+    border-right-width: 0;
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+.table-header-row.table-row {
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+
+.table-row > .eval-column-candidate {
+    margin-left: 0;
+    padding-left: 0;
+}
+
+.eval-student-data-row Label,
+.table-header-row Label,
+.eval-student-data-row .eval-status-pill {
+    flex-shrink: 0;
+    white-space: nowrap;
+    margin-right: 0;
+}
+
+
+/* Registered roster email column. */
+.col-60 {
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: 60%;
+    width: 60%;
+    min-width: 0;
+    margin-left: 0;
+    margin-right: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }

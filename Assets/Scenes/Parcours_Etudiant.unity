@@ -819,8 +819,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1621623982}
   - component: {fileID: 1621623981}
-  - component: {fileID: 1621623983}
   - component: {fileID: 1621623984}
+  - component: {fileID: 1621623985}
   m_Layer: 5
   m_Name: EcranEntrevue
   m_TagString: Untagged
@@ -866,22 +866,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1621623983
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1621623980}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a3ac012d260cc744eb91ea2a8d2c315c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EntrevueController
-  largeurVideo: 1280
-  hauteurVideo: 720
-  imagesParSeconde: 24
-  inverserImageEcran: 0
 --- !u!114 &1621623984
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -905,6 +889,22 @@ MonoBehaviour:
   - Nom: Bureau
     CameraAttente: Cam_AttBure
     CameraEntrevue: Cam_Bureau
+--- !u!114 &1621623985
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1621623980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a935fba60335e19469bfb67f7f1e2240, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EntrevueController
+  largeurVideo: 1280
+  hauteurVideo: 720
+  imagesParSeconde: 24
+  inverserImageEcran: 0
 --- !u!1 &1826727657
 GameObject:
   m_ObjectHideFlags: 0

@@ -68,6 +68,13 @@ public class LoginController : MonoBehaviour
 
         if (navigationController != null)
             navigationController.Initialize(root);
+
+        // Navigation may attach the account controller when an older scene is missing it.
+        if (accountController == null)
+            accountController = GetComponent<AccountController>();
+        if (accountController == null)
+            accountController = GetComponentInChildren<AccountController>(true);
+
         if (registerController != null)
             registerController.Initialize(root, navigationController);
         if (accountController != null)

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -30,21 +31,51 @@ public class DashboardController : MonoBehaviour
         totalPendingLabel = root.Q<Label>("total-evaluations");
         dashboardLevelsGrid = root.Q<VisualElement>("dashboard-levels-grid");
 
-        RefreshDashboardStats();
+        if (totalLevelsLabel == null || totalQuestionsLabel == null || totalPendingLabel == null)
+            Debug.LogError("[DASHBOARD UI] One or more statistics labels are missing from DashboardView.uxml.");
+
+        RefreshDashboardMetrics();
     }
 
-    public void RefreshDashboardStats()
+    public void RefreshDashboardMetrics()
     {
-        if (dashboardService == null)
+        SetMetric(totalLevelsLabel, 0);
+        SetMetric(totalQuestionsLabel, 0);
+        SetMetric(totalPendingLabel, 0);
+
+        int teacherId = TeacherSession.CurrentTeacherId;
+        if (teacherId <= 0)
             return;
 
-        var stats = dashboardService.GetDashboardStats();
-        if (totalLevelsLabel != null)
-            totalLevelsLabel.text = stats.levels.ToString();
-        if (totalQuestionsLabel != null)
-            totalQuestionsLabel.text = stats.questions.ToString();
-        if (totalPendingLabel != null)
-            totalPendingLabel.text = stats.evaluations.ToString();
+        if (dashboardService == null)
+            dashboardService = new DashboardService();
+
+        try
+        {
+            (int levels, int questions, int evaluations) stats = dashboardService.GetDashboardStats();
+            SetMetric(totalLevelsLabel, stats.levels);
+            SetMetric(totalQuestionsLabel, stats.questions);
+            SetMetric(totalPendingLabel, stats.evaluations);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError("[DASHBOARD UI] Statistics refresh failed: " + exception);
+            SetMetric(totalLevelsLabel, 0);
+            SetMetric(totalQuestionsLabel, 0);
+            SetMetric(totalPendingLabel, 0);
+        }
+    }
+
+    // Compatibility for existing login flow callers.
+    public void RefreshDashboardStats()
+    {
+        RefreshDashboardMetrics();
+    }
+
+    private static void SetMetric(Label label, int value)
+    {
+        if (label != null)
+            label.text = Math.Max(0, value).ToString();
     }
 
     public void LoadDashboardLevelsGrid()
@@ -57,6 +88,9 @@ public class DashboardController : MonoBehaviour
 
         foreach (LevelContentSummary summary in summaries)
         {
+            if (summary == null || summary.Level == null)
+                continue;
+
             S_Niveau level = summary.Level;
             VisualElement card = LevelCardFactory.Create(
                 level,
@@ -69,6 +103,9 @@ public class DashboardController : MonoBehaviour
 
     private void OpenLevel(S_Niveau level)
     {
+        if (level == null)
+            return;
+
         if (questionnaireController != null)
             questionnaireController.LoadQuestionnaires(level);
         else
