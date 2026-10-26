@@ -338,10 +338,13 @@ public class EvaluationWorkspaceController : MonoBehaviour
     private void SetCandidateName(string candidateName)
     {
         if (studentNameLabel == null)
+        {
+            Debug.LogError("[EVALUATION UI] UXML element 'eval-student-name' was not found.");
             return;
+        }
 
         string displayName = string.IsNullOrWhiteSpace(candidateName)
-            ? "—"
+            ? "Unknown candidate"
             : candidateName.Trim();
         studentNameLabel.text = $"Candidate: {displayName}";
     }
@@ -869,13 +872,10 @@ public class EvaluationWorkspaceController : MonoBehaviour
             return;
         }
 
+        StopCurrentVideo("Select a candidate to continue.");
         string levelName = navigationController.CurrentEvaluationLevelName;
-        if (string.IsNullOrWhiteSpace(levelName))
-        {
-            navigationController.ShowEvaluationsPage();
-            return;
-        }
 
+        // Always return to Screen 2, even if the level context is missing.
         navigationController.ShowEvaluationStudentsList(levelName);
         evaluationController?.RefreshCurrentLevel();
     }

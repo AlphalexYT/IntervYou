@@ -247,6 +247,92 @@ public sealed class EtudiantAuthService
         }
     }
 
+    /// <summary>Returns the current proficiency level for a student, or a readable fallback.</summary>
+    public static string NomNiveauActuel(int idEtudiant)
+    {
+        const string fallback = "Unassigned Level";
+        if (idEtudiant <= 0)
+            return fallback;
+
+        try
+        {
+            string databasePath = Path.Combine(Application.persistentDataPath, "InterviewSimulator.db");
+            using (SqliteConnection connection = new SqliteConnection("Data Source=" + databasePath))
+            {
+                connection.OpenWithForeignKeys();
+                using (SqliteCommand command = connection.CreateCommand())
+                {
+                    command.CommandText = @"
+                        SELECT n.nom
+                        FROM Etudiant e
+                        LEFT JOIN Niveau n ON n.idNiveau = e.idNiveau_Actuel
+                        WHERE e.idEtudiant = @studentId
+                        LIMIT 1;";
+                    command.Parameters.AddWithValue("@studentId", idEtudiant);
+
+                    object value = command.ExecuteScalar();
+                    if (value == null || value == DBNull.Value)
+                        return fallback;
+
+                    string levelName = Convert.ToString(value);
+                    return string.IsNullOrWhiteSpace(levelName) ? fallback : levelName;
+                }
+            }
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError("[STUDENT AUTH] Could not load the current level: " + exception);
+            return fallback;
+        }
+    }
+
+    /// <summary>Assigns an existing level to a student in a parameterized transaction.</summary>
+    public static bool DefinirNiveauDepuisDevoir(int idEtudiant, int idNiveau)
+    {
+        if (idEtudiant <= 0 || idNiveau <= 0)
+            return false;
+
+        try
+        {
+            string databasePath = Path.Combine(Application.persistentDataPath, "InterviewSimulator.db");
+            using (SqliteConnection connection = new SqliteConnection("Data Source=" + databasePath))
+            {
+                connection.OpenWithForeignKeys();
+                using (SqliteTransaction transaction = connection.BeginTransaction())
+                using (SqliteCommand command = connection.CreateCommand())
+                {
+                    command.Transaction = transaction;
+                    command.CommandText = @"
+                        UPDATE Etudiant
+                        SET idNiveau_Actuel = @levelId
+                        WHERE idEtudiant = @studentId
+                          AND EXISTS (SELECT 1 FROM Niveau WHERE idNiveau = @levelId);";
+                    command.Parameters.AddWithValue("@levelId", idNiveau);
+                    command.Parameters.AddWithValue("@studentId", idEtudiant);
+
+                    if (command.ExecuteNonQuery() != 1)
+                    {
+                        transaction.Rollback();
+                        return false;
+                    }
+
+                    transaction.Commit();
+                    return true;
+                }
+            }
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError("[STUDENT AUTH] Could not assign the level: " + exception);
+            return false;
+        }
+    }
+
+    /// <summary>Compatibility overload for assignment metadata that includes the level name.</summary>
+    public static bool DefinirNiveauDepuisDevoir(int idEtudiant, string nomNiveau, int idNiveau)
+    {
+        return DefinirNiveauDepuisDevoir(idEtudiant, idNiveau);
+    }
     // SHA-256 password digest retained for compatibility with existing student credentials.
     private string Hacher(string texte)
     {

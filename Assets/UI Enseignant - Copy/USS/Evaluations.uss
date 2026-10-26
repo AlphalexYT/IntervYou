@@ -1104,7 +1104,7 @@
     color: #000000;
 }
 
-#eval-workspace-page .eval-grading-panel > .unity-scroll-view__content-container {
+#eval-workspace-page .eval-grading-panel .unity-scroll-view__content-container {
     min-width: 0;
     max-width: 100%;
     flex-shrink: 1;
@@ -1261,4 +1261,102 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+/* GRADING WORKSPACE: protect the rubric from narrow-panel clipping. */
+#eval-workspace-page #eval-student-name {
+    min-width: 0;
+    flex-shrink: 1;
+    color: #000000;
+    white-space: normal;
+}
+
+#eval-workspace-page .eval-grading-panel .unity-scroll-view__content-container {
+    min-width: 0;
+    max-width: 100%;
+    flex-shrink: 1;
+    align-items: stretch;
+    padding-right: 12px;
+}
+
+#eval-workspace-page .eval-rubric-list {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding-right: 16px;
+}
+
+#eval-workspace-page .eval-rubric-row {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    flex-shrink: 1;
+    padding-right: 8px;
+}
+
+#eval-workspace-page .eval-rubric-control-row {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    flex-shrink: 1;
+    padding-right: 8px;
+}
+
+#eval-workspace-page .eval-rubric-slider {
+    display: flex;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: auto;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-right: 0;
+    padding-right: 12px;
+    color: #000000;
+    white-space: normal;
+}
+
+#eval-workspace-page .eval-rubric-slider .unity-base-slider__input,
+#eval-workspace-page .eval-rubric-slider .unity-slider__input {
+    display: none;
+}
+
+#eval-workspace-page .eval-rubric-slider .unity-base-slider__label,
+#eval-workspace-page .eval-rubric-slider .unity-slider__label {
+    min-width: 0;
+    flex-shrink: 1;
+    color: #000000;
+    white-space: normal;
+}
+
+#eval-workspace-page .eval-rubric-input {
+    align-self: flex-end;
+    flex-grow: 0;
+    flex-shrink: 1;
+    width: 72px;
+    max-width: 100%;
+    min-width: 56px;
+    margin-right: 8px;
+    color: #000000;
+}
+
+#eval-workspace-page .eval-rubric-input .unity-base-field__input,
+#eval-workspace-page .eval-rubric-input .unity-text-field__input {
+    min-width: 0;
+    color: #000000;
+}
+
+.eval-workspace-back-button {
+    align-self: flex-start;
+    flex-shrink: 0;
+    min-height: 36px;
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    color: #000000;
+}
+
+.eval-workspace-back-button:hover {
+    background-color: #EEF2FF;
 }
