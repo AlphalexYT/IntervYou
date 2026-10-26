@@ -1,21 +1,21 @@
-ï»¿/* ===========================================================
-   Interv_U - Feuille de style de l'espace ï¿½tudiant
+/* ===========================================================
+   Interv_U - Feuille de style de l'espace étudiant
    (on garde le nom de fichier EntretienPro.uss pour ne pas
     casser les liens dans les UXML)
    Couleurs :
-     bleu marine  #1C376B   (barre latï¿½rale, titres)
-     bleu         #2F5FA7   (boutons, banniï¿½re)
+     bleu marine  #1C376B   (barre latérale, titres)
+     bleu         #2F5FA7   (boutons, bannière)
      orange       #F0A030   (accent)
    =========================================================== */
- 
-/* --- Structure gï¿½nï¿½rale --- */
+
+/* --- Structure générale --- */
 .racine {
     flex-direction: row;
     flex-grow: 1;
     background-color: #F5F7FB;
 }
- 
-/* --- Barre latï¿½rale --- */
+
+/* --- Barre latérale --- */
 .barre-laterale {
     width: 240px;
     background-color: #1C376B;
@@ -67,7 +67,7 @@
     background-color: rgba(242, 139, 130, 0.15);
     color: #F9B4AE;
 }
- 
+
 /* --- Zone de contenu --- */
 .contenu {
     flex-grow: 1;
@@ -79,8 +79,8 @@
     color: #1C376B;
     margin-bottom: 8px;
 }
- 
-/* --- Banniï¿½re du haut --- */
+
+/* --- Bannière du haut --- */
 .banniere {
     flex-direction: row;
     justify-content: space-between;
@@ -127,7 +127,7 @@
     font-size: 12px;
     margin-top: 2px;
 }
- 
+
 /* --- Cartes de statistiques --- */
 .rangee-stats { flex-direction: row; margin-bottom: 24px; }
 .carte-stat {
@@ -146,7 +146,7 @@
 .carte-stat-vert { border-top-color: #3FA663; }
 .carte-chiffre { font-size: 30px; -unity-font-style: bold; color: #1C376B; }
 .carte-label { font-size: 13px; color: #6B7280; margin-top: 4px; }
- 
+
 /* --- Sections et tableaux --- */
 .titre-section {
     font-size: 13px;
@@ -171,7 +171,7 @@
 }
 .cellule-entete { font-size: 12px; color: #6B7280; -unity-font-style: bold; }
 .cellule { font-size: 14px; color: #1C376B; }
- 
+
 /* --- Boutons --- */
 .bouton {
     background-color: #2F5FA7;
@@ -210,7 +210,7 @@
     -unity-font-style: bold;
 }
 .bouton-danger:hover { background-color: #FCEDEB; }
- 
+
 /* Bouton qui a l'air d'un petit lien (ex. "Back to Credits") */
 .bouton-lien {
     background-color: rgba(0, 0, 0, 0);
@@ -222,7 +222,7 @@
     margin-top: 14px;
 }
 .bouton-lien:hover { color: #2F5FA7; background-color: rgba(0, 0, 0, 0); }
- 
+
 /* --- Champs de saisie --- */
 .champ { margin-bottom: 14px; height: 40px; }
 .champ .unity-base-text-field__input {
@@ -245,7 +245,7 @@
     -unity-text-align: middle-center;
     white-space: normal;
 }
- 
+
 /* --- Badges de statut --- */
 .badge-a-evaluer {
     background-color: #FDF2DD; color: #B26A00;
@@ -255,8 +255,8 @@
     background-color: #E3F2E1; color: #2E7D32;
     padding: 4px 10px; border-radius: 10px; font-size: 12px;
 }
- 
-/* --- ï¿½crans de connexion / inscription --- */
+
+/* --- Écrans de connexion / inscription --- */
 .ecran-connexion {
     flex-grow: 1;
     background-color: #F5F7FB;
@@ -312,8 +312,8 @@
     margin-left: 6px;
 }
 .lien-connexion:hover { color: #1C376B; }
- 
-/* Logo rond (moins carrï¿½) : on met l'image dans Background > Image */
+
+/* Logo rond (moins carré) : on met l'image dans Background > Image */
 .logo-rond {
     width: 96px;
     height: 96px;
@@ -324,7 +324,7 @@
     border-color: #E3E8F0;
     -unity-background-scale-mode: scale-and-crop;
 }
- 
+
 /* --- Page "My Account" --- */
 .profil-carte {
     flex-direction: row;
@@ -368,7 +368,7 @@
     white-space: normal;
 }
 .info-valeur { font-size: 14px; color: #1C376B; -unity-font-style: bold; }
- 
+
 /* ===========================================================
    SIMULATION D'ENTREVUE
    =========================================================== */
@@ -377,7 +377,7 @@
     background-color: #F5F7FB;
     flex-direction: column;
 }
- 
+
 /* Barre du haut */
 .entrevue-header {
     flex-direction: row;
@@ -395,15 +395,15 @@
     color: #BFD0EE;
     margin-top: 0;
 }
- 
-/* Corps : scï¿½ne ï¿½ gauche + panneaux ï¿½ droite */
+
+/* Corps : scène à gauche + panneaux à droite */
 .entrevue-corps {
     flex-direction: row;
     flex-grow: 1;
     padding: 24px;
 }
- 
-/* La grande zone de la scï¿½ne (gauche) */
+
+/* La grande zone de la scène (gauche) */
 .entrevue-scene {
     flex-grow: 1;
     background-color: #2E4D7B;
@@ -424,8 +424,8 @@
     padding: 6px 12px;
     border-radius: 14px;
 }
- 
-/* Le cadran central : c'est ICI que le rendu 3D est affichï¿½ */
+
+/* Le cadran central : c'est ICI que le rendu 3D est affiché */
 .viewport {
     flex-grow: 1;
     align-items: center;
@@ -469,8 +469,8 @@
     -unity-text-align: middle-center;
     margin-top: 6px;
 }
- 
-/* Bas de la scï¿½ne : la question */
+
+/* Bas de la scène : la question */
 .scene-bas {
     background-color: #1E3A63;
     padding: 16px;
@@ -481,7 +481,7 @@
     margin-top: 6px;
     white-space: normal;
 }
- 
+
 /* Panneaux de droite */
 .sidebar-droite {
     width: 300px;
@@ -509,7 +509,7 @@
     justify-content: center;
 }
 .webcam-texte { color: #6B87A8; font-size: 12px; }
- 
+
 /* Barre de progression */
 .barre-track {
     height: 8px;
@@ -524,11 +524,10 @@
     background-color: #2F5FA7;
     border-radius: 4px;
 }
- 
+
 /* Texte provisoire du cadran 3D */
 .viewport-attente {
     color: rgba(255, 255, 255, 0.35);
     font-size: 14px;
     -unity-text-align: middle-center;
 }
- 

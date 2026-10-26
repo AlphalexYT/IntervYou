@@ -1,37 +1,37 @@
-﻿<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
     <Style src="EntretienPro.uss" />
     <ui:VisualElement class="entrevue-racine">
- 
+
         <ui:VisualElement class="entrevue-header">
             <ui:Label text="Interview Simulation" class="entrevue-titre" />
             <ui:Label text="Student" class="carte-label" />
         </ui:VisualElement>
- 
+
         <ui:VisualElement class="entrevue-corps">
- 
+
             <!-- ===== Zone de la scène ===== -->
             <ui:VisualElement class="entrevue-scene">
- 
+
                 <ui:VisualElement class="scene-haut">
                     <ui:Label text="Room: Corporate office" class="pastille" />
                     <ui:Label text="00:42" name="Timer" class="pastille" />
                 </ui:VisualElement>
- 
+
                 <!-- LE CADRAN 3D : le rendu de la scène prototype s'affiche dans "Viewport3D". -->
                 <ui:VisualElement class="viewport" name="Viewport3D">
                     <ui:Label text="Waiting for the 3D view" class="viewport-attente" />
                 </ui:VisualElement>
- 
+
                 <ui:VisualElement class="scene-bas">
                     <ui:Label text="QUESTION" class="badge-orange" style="width: 110px;" />
                     <ui:Label text="..." name="TexteQuestion" class="question-texte" />
                 </ui:VisualElement>
- 
+
             </ui:VisualElement>
- 
+
             <!-- ===== Panneaux de droite ===== -->
             <ui:VisualElement class="sidebar-droite">
- 
+
                 <!-- Webcam (affiche la vraie caméra de l'étudiant) -->
                 <ui:VisualElement class="panneau">
                     <ui:Label text="Webcam" class="panneau-titre" />
@@ -39,7 +39,7 @@
                         <ui:Label text="Camera not detected" name="WebcamTexte" class="webcam-texte" />
                     </ui:VisualElement>
                 </ui:VisualElement>
- 
+
                 <!-- Niveau micro (réagit au vrai volume) -->
                 <ui:VisualElement class="panneau">
                     <ui:Label text="Mic level" class="panneau-titre" />
@@ -51,7 +51,7 @@
                         <ui:VisualElement name="Barre5" style="width: 6px; height: 6px; background-color: #2F5FA7; margin-right: 3px; border-radius: 2px;" />
                     </ui:VisualElement>
                 </ui:VisualElement>
- 
+
                 <!-- Progression (mise à jour par le système vidéo du coéquipier) -->
                 <ui:VisualElement class="panneau">
                     <ui:Label text="Progress" class="panneau-titre" />
@@ -60,12 +60,10 @@
                     </ui:VisualElement>
                     <ui:Label text="In progress..." name="Progression" class="carte-label" />
                 </ui:VisualElement>
- 
+
                 <ui:Button text="Quit interview" name="BoutonQuitter" class="bouton-secondaire" style="height: 36px;" />
- 
+
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>
- 
- 

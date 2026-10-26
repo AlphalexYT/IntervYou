@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <ui:VisualElement name="eval-workspace-page" class="page-view">
-        <ui:Button text="← Back to candidates" name="back-to-eval-students-button" class="back-button eval-workspace-back-button" />
+        <ui:Button text="← Back to candidates" name="back-to-eval-students-button" class="back-button" />
 
         <ui:VisualElement class="eval-workspace-layout">
             <ui:VisualElement class="eval-video-panel">
@@ -29,7 +29,7 @@
                     <ui:VisualElement class="eval-rubric-row">
                         <ui:Label text="Language Use · 25 points" class="eval-rubric-label" />
                         <ui:VisualElement class="eval-rubric-control-row">
-                            <ui:SliderInt name="eval-rubric-language-use-slider" low-value="0" high-value="25" value="0" class="eval-rubric-slider" show-input-field="false" />
+                            <ui:SliderInt name="eval-rubric-language-use-slider" low-value="0" high-value="25" value="0" class="eval-rubric-slider" />
                             <ui:IntegerField name="eval-rubric-language-use-input" value="0" class="eval-rubric-input" />
                         </ui:VisualElement>
                         <ui:Label text="Evaluated: Grammar, Vocabulary, Pronunciation, Fluency, Accuracy of Responses" class="rubric-criteria-caption" />
@@ -37,7 +37,7 @@
                     <ui:VisualElement class="eval-rubric-row">
                         <ui:Label text="Professionalism and Interview Skills · 25 points" class="eval-rubric-label" />
                         <ui:VisualElement class="eval-rubric-control-row">
-                            <ui:SliderInt name="eval-rubric-professionalism-slider" low-value="0" high-value="25" value="0" class="eval-rubric-slider" show-input-field="false" />
+                            <ui:SliderInt name="eval-rubric-professionalism-slider" low-value="0" high-value="25" value="0" class="eval-rubric-slider" />
                             <ui:IntegerField name="eval-rubric-professionalism-input" value="0" class="eval-rubric-input" />
                         </ui:VisualElement>
                         <ui:Label text="Evaluated: Professional Appearance, Eye Contact, Body Language, Active Listening, Courtesy and Professional Tone" class="rubric-criteria-caption" />
@@ -45,7 +45,7 @@
                     <ui:VisualElement class="eval-rubric-row">
                         <ui:Label text="Content of Answers · 20 points" class="eval-rubric-label" />
                         <ui:VisualElement class="eval-rubric-control-row">
-                            <ui:SliderInt name="eval-rubric-content-slider" low-value="0" high-value="20" value="0" class="eval-rubric-slider" show-input-field="false" />
+                            <ui:SliderInt name="eval-rubric-content-slider" low-value="0" high-value="20" value="0" class="eval-rubric-slider" />
                             <ui:IntegerField name="eval-rubric-content-input" value="0" class="eval-rubric-input" />
                         </ui:VisualElement>
                         <ui:Label text="Evaluated: Relevance, Detail, Self-Presentation, Confidence" class="rubric-criteria-caption" />
@@ -53,7 +53,7 @@
                     <ui:VisualElement class="eval-rubric-row">
                         <ui:Label text="STAR Technique · 20 points" class="eval-rubric-label" />
                         <ui:VisualElement class="eval-rubric-control-row">
-                            <ui:SliderInt name="eval-rubric-star-slider" low-value="0" high-value="20" value="0" class="eval-rubric-slider" show-input-field="false" />
+                            <ui:SliderInt name="eval-rubric-star-slider" low-value="0" high-value="20" value="0" class="eval-rubric-slider" />
                             <ui:IntegerField name="eval-rubric-star-input" value="0" class="eval-rubric-input" />
                         </ui:VisualElement>
                         <ui:Label text="Evaluated: Situation (Context), Task (Challenge), Action (Specifics), Result (Outcome/Reflection)" class="rubric-criteria-caption" />
@@ -61,7 +61,7 @@
                     <ui:VisualElement class="eval-rubric-row">
                         <ui:Label text="Overall Communication · 10 points" class="eval-rubric-label" />
                         <ui:VisualElement class="eval-rubric-control-row">
-                            <ui:SliderInt name="eval-rubric-overall-communication-slider" low-value="0" high-value="10" value="0" class="eval-rubric-slider" show-input-field="false" />
+                            <ui:SliderInt name="eval-rubric-overall-communication-slider" low-value="0" high-value="10" value="0" class="eval-rubric-slider" />
                             <ui:IntegerField name="eval-rubric-overall-communication-input" value="0" class="eval-rubric-input" />
                         </ui:VisualElement>
                         <ui:Label text="Evaluated: Engagement and Natural Conversation, Ability to Elaborate" class="rubric-criteria-caption" />
