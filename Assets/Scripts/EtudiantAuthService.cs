@@ -1,48 +1,34 @@
 using System;
+using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Data.Sqlite;
 using UnityEngine;
 
 // Gère la création de compte et la connexion des étudiants.
-// On ne touche PAS au DatabaseManager du coéquipier : on prépare juste
-// ce qu'il manque (colonne mot de passe + une classe par défaut).
+// L'étudiant est lié à un NIVEAU (Etudiant.idNiveau_Actuel), plus à une classe.
+// Son niveau vient du devoir importé (NomNiveau / IdNiveau du JSON de l'enseignant).
 public class EtudiantAuthService
 {
-    private string connectionString;
+    private static string ConnectionString =>
+        "Data Source=" + Path.Combine(Application.persistentDataPath, "InterviewSimulator.db");
+
+    private readonly string connectionString;
 
     public EtudiantAuthService()
     {
-        string chemin = System.IO.Path.Combine(Application.persistentDataPath, "InterviewSimulator.db");
-        connectionString = "Data Source=" + chemin;
+        connectionString = ConnectionString;
         PreparerSchema();
     }
 
+    // S'assure que les tables existent (schéma du coéquipier : TenantSchema).
+    // Utile si la navigation démarre avant l'objet DataBaseManager.
     private void PreparerSchema()
     {
         using (var connection = new SqliteConnection(connectionString))
         {
-            connection.Open();
-
-            // Au cas où la colonne mot de passe n'existe pas encore.
-            // Si elle existe déjà, ça échoue et on ignore.
-            try
-            {
-                var alter = connection.CreateCommand();
-                alter.CommandText = "ALTER TABLE Etudiant ADD COLUMN motDePasseHash TEXT;";
-                alter.ExecuteNonQuery();
-            }
-            catch
-            {
-                // colonne déjà présente -> rien à faire
-            }
-
-            // Une classe par défaut pour pouvoir rattacher les étudiants (idClasse NOT NULL).
-            var classe = connection.CreateCommand();
-            classe.CommandText = @"
-                INSERT OR IGNORE INTO Classe (idClasse, nomClasse, session, idEnseignant)
-                VALUES (1, 'Default class', 'A26', 1);";
-            classe.ExecuteNonQuery();
+            connection.OpenWithForeignKeys();
+            TenantSchema.Initialize(connection);
         }
     }
 
@@ -76,6 +62,7 @@ public class EtudiantAuthService
 
     // Crée un compte. Retourne "" si ok, sinon un message d'erreur.
     // En cas de succès, connecte directement l'étudiant (remplit la session).
+    // Pas de niveau au départ : il sera défini au premier devoir importé.
     public string Inscrire(string prenom, string nom, string courriel, string motDePasse)
     {
         courriel = courriel.Trim().ToLower();
@@ -88,12 +75,12 @@ public class EtudiantAuthService
 
         using (var connection = new SqliteConnection(connectionString))
         {
-            connection.Open();
+            connection.OpenWithForeignKeys();
 
             var command = connection.CreateCommand();
             command.CommandText = @"
-                INSERT INTO Etudiant (prenom, nom, courriel, idClasse, motDePasseHash)
-                VALUES (@prenom, @nom, @courriel, 1, @hash);";
+                INSERT INTO Etudiant (prenom, nom, courriel, motDePasseHash)
+                VALUES (@prenom, @nom, @courriel, @hash);";
             command.Parameters.AddWithValue("@prenom", prenom);
             command.Parameters.AddWithValue("@nom", nom);
             command.Parameters.AddWithValue("@courriel", courriel);
@@ -103,8 +90,9 @@ public class EtudiantAuthService
             {
                 command.ExecuteNonQuery();
             }
-            catch (SqliteException)
+            catch (SqliteException e)
             {
+                Debug.LogWarning("[SIGN UP] " + e.Message);
                 return "This email address is already registered.";
             }
 
@@ -189,6 +177,100 @@ public class EtudiantAuthService
             Debug.LogWarning("[PASSWORD] " + e.Message);
             return "Could not change the password. Please tell the team (see the Console).";
         }
+    }
+
+    // ---------------- Niveau de l'étudiant ----------------
+
+    // Lie l'étudiant au niveau du devoir importé.
+    // On cherche un niveau du même nom dans la base locale ; s'il n'existe pas, on le crée.
+    // Retourne true si c'est bon.
+    public static bool DefinirNiveauDepuisDevoir(int idEtudiant, string nomNiveau, int idNiveauFichier)
+    {
+        if (idEtudiant <= 0) return false;
+
+        string nom = string.IsNullOrWhiteSpace(nomNiveau) ? "Level " + idNiveauFichier : nomNiveau.Trim();
+
+        try
+        {
+            using (var connection = new SqliteConnection(ConnectionString))
+            {
+                connection.OpenWithForeignKeys();
+
+                int idNiveau = TrouverOuCreerNiveau(connection, nom, Math.Max(1, idNiveauFichier));
+
+                var maj = connection.CreateCommand();
+                maj.CommandText = "UPDATE Etudiant SET idNiveau_Actuel = @niveau WHERE idEtudiant = @id;";
+                maj.Parameters.AddWithValue("@niveau", idNiveau);
+                maj.Parameters.AddWithValue("@id", idEtudiant);
+                maj.ExecuteNonQuery();
+
+                Debug.Log("[LEVEL] Student " + idEtudiant + " -> level '" + nom + "' (idNiveau " + idNiveau + ")");
+                return true;
+            }
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[LEVEL] Could not set the student level : " + e.Message);
+            return false;
+        }
+    }
+
+    // Nom du niveau actuel de l'étudiant, ou null s'il n'en a pas encore
+    public static string NomNiveauActuel(int idEtudiant)
+    {
+        if (idEtudiant <= 0) return null;
+
+        try
+        {
+            using (var connection = new SqliteConnection(ConnectionString))
+            {
+                connection.Open();
+
+                var command = connection.CreateCommand();
+                command.CommandText = @"
+                    SELECT n.nom FROM Etudiant e
+                    JOIN Niveau n ON n.idNiveau = e.idNiveau_Actuel
+                    WHERE e.idEtudiant = @id;";
+                command.Parameters.AddWithValue("@id", idEtudiant);
+
+                object resultat = command.ExecuteScalar();
+                return (resultat == null || resultat == DBNull.Value) ? null : Convert.ToString(resultat);
+            }
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[LEVEL] " + e.Message);
+            return null;
+        }
+    }
+
+    // Cherche un niveau par son nom (priorité aux niveaux "système" de l'application),
+    // sinon le crée pour le propriétaire système (idEnseignant = 0).
+    private static int TrouverOuCreerNiveau(SqliteConnection connection, string nom, int ordre)
+    {
+        var chercher = connection.CreateCommand();
+        chercher.CommandText = @"
+            SELECT idNiveau FROM Niveau
+            WHERE nom = @nom COLLATE NOCASE
+            ORDER BY CASE WHEN idEnseignant = 0 THEN 0 ELSE 1 END, idNiveau
+            LIMIT 1;";
+        chercher.Parameters.AddWithValue("@nom", nom);
+
+        object trouve = chercher.ExecuteScalar();
+        if (trouve != null && trouve != DBNull.Value)
+            return Convert.ToInt32(trouve);
+
+        var creer = connection.CreateCommand();
+        creer.CommandText = @"
+            INSERT INTO Niveau (nom, description, ordre, idEnseignant)
+            VALUES (@nom, 'Imported from a teacher file', @ordre, 0);";
+        creer.Parameters.AddWithValue("@nom", nom);
+        creer.Parameters.AddWithValue("@ordre", ordre);
+        creer.ExecuteNonQuery();
+
+        var idCmd = connection.CreateCommand();
+        idCmd.CommandText = "SELECT last_insert_rowid();";
+        return (int)(long)idCmd.ExecuteScalar();
     }
 
     // SHA-256 du mot de passe en hexadécimal.

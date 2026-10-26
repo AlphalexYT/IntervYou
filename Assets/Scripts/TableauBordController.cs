@@ -76,6 +76,14 @@ public class TableauBordController : MonoBehaviour
         if (statScore != null)
             statScore.text = "-";
 
+        // Niveau actuel de l'étudiant (vient du dernier devoir importé)
+        Label statNiveau = racine.Q<Label>("StatNiveau");
+        if (statNiveau != null)
+        {
+            string niveauActuel = EtudiantAuthService.NomNiveauActuel(SessionEtudiant.Id);
+            statNiveau.text = string.IsNullOrEmpty(niveauActuel) ? "-" : niveauActuel;
+        }
+
         // 3. Liste des travaux importés : une ligne par fichier zip
         VisualElement liste = racine.Q<VisualElement>("ListePratiques");
         if (liste == null) return;
@@ -167,6 +175,11 @@ public class TableauBordController : MonoBehaviour
                 PrefixeFichier + NomFichierValide(devoir.NomDevoir) + ".json");
             File.WriteAllText(destination, JsonUtility.ToJson(devoir, true));
             Debug.Log("[IMPORT] Travail sauvegardé : " + destination);
+
+            // 5. Le niveau de l'étudiant devient celui du devoir importé
+            CatalogueJson premier = devoir.Catalogues[0];
+            if (SessionEtudiant.EstConnecte)
+                EtudiantAuthService.DefinirNiveauDepuisDevoir(SessionEtudiant.Id, premier.NomNiveau, premier.IdNiveau);
 
             AfficherMessage("Assignment \"" + devoir.NomDevoir + "\" imported: "
                 + nbQuestionnaires + " questionnaire(s), " + nbMots + " glossary word(s).", false);
