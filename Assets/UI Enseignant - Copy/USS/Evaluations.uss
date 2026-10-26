@@ -970,3 +970,189 @@
     min-height: 44px;
     margin-top: 8px;
 }
+
+/* OFFICIAL CLIENT RUBRIC */
+.eval-rubric-row {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px 0;
+}
+
+.eval-rubric-label {
+    flex-grow: 0;
+    flex-basis: auto;
+    min-width: 0;
+    margin: 0 0 4px 0;
+    color: #000000;
+    font-size: 14px;
+    -unity-font-style: bold;
+}
+
+.eval-rubric-control-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+}
+
+.eval-rubric-slider {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 160px;
+    min-width: 120px;
+    margin-right: 8px;
+}
+
+.eval-rubric-input {
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 64px;
+    min-width: 56px;
+}
+
+.rubric-criteria-caption {
+    flex-grow: 0;
+    flex-shrink: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 20px;
+    margin-top: 4px;
+    color: #000000;
+    font-size: 12px;
+    white-space: normal;
+}
+
+.eval-total-score-card {
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: 12px;
+    padding: 16px;
+}
+
+.eval-total-score-summary {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+}
+
+.eval-total-score-label {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    color: #000000;
+    font-size: 18px;
+    -unity-font-style: bold;
+}
+
+.eval-internal-grade-field {
+    display: none;
+}
+
+.eval-scoring-guide-feedback {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 24px;
+    margin-top: 8px;
+    color: #000000;
+    font-size: 14px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+.rubric-rating-scale-note {
+    margin-bottom: 8px;
+    color: #000000;
+    font-size: 12px;
+    white-space: normal;
+}
+
+/* Workspace overflow protection: keep the rubric vertically scrollable only. */
+#eval-workspace-page,
+#eval-workspace-page .eval-workspace-layout,
+#eval-workspace-page .eval-grading-panel {
+    min-width: 0;
+}
+
+#eval-workspace-page .eval-workspace-layout,
+#eval-workspace-page .eval-grading-panel {
+    flex-shrink: 1;
+}
+
+#eval-workspace-page .eval-grading-panel {
+    max-width: 100%;
+}
+
+#eval-workspace-page .student-meta {
+    color: #000000;
+}
+
+#eval-workspace-page .eval-grading-panel > .unity-scroll-view__content-container {
+    min-width: 0;
+    max-width: 100%;
+    flex-shrink: 1;
+}
+
+#eval-workspace-page .eval-rubric-list,
+#eval-workspace-page .eval-rubric-row,
+#eval-workspace-page .eval-rubric-control-row,
+#eval-workspace-page .eval-total-score-card,
+#eval-workspace-page .eval-total-score-summary,
+#eval-workspace-page .eval-observations-grid,
+#eval-workspace-page .eval-feedback-field {
+    min-width: 0;
+    max-width: 100%;
+    flex-shrink: 1;
+}
+
+#eval-workspace-page .eval-rubric-label,
+#eval-workspace-page .rubric-criteria-caption,
+#eval-workspace-page .eval-scoring-guide-feedback,
+#eval-workspace-page .eval-grade-hint,
+#eval-workspace-page .eval-save-status,
+#eval-workspace-page .eval-observation,
+#eval-workspace-page .eval-feedback-field,
+#eval-workspace-page .eval-feedback-field .unity-text-field__input {
+    min-width: 0;
+    flex-shrink: 1;
+    white-space: normal;
+}
+
+#eval-workspace-page .eval-rubric-slider {
+    min-width: 0;
+    flex-shrink: 1;
+}
+
+#eval-workspace-page .eval-rubric-input {
+    flex-shrink: 1;
+}
+
+/* Keep SQL-backed proficiency cards aligned in one responsive row. */
+#eval-levels-page #eval-levels-grid {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+}
+
+#eval-levels-page #eval-levels-grid .eval-level-card {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 0;
+    max-width: 100%;
+}
+
+#eval-levels-page #eval-levels-grid .eval-level-title,
+#eval-levels-page #eval-levels-grid .eval-level-count,
+#eval-levels-page #eval-levels-grid .eval-level-count-empty,
+#eval-levels-page #eval-levels-grid .eval-level-count-pending,
+#eval-levels-page #eval-levels-grid .eval-level-count-complete {
+    color: #000000;
+    white-space: normal;
+    opacity: 1;
+}

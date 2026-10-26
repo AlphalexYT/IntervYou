@@ -8,6 +8,7 @@
 @import url("Question.uss");
 @import url("Triggers.uss");
 @import url("ImportSubmissions.uss");
+@import url("Account.uss");
 @import url("ExportExam.uss");
 
 /* APPLICATION AND PAGE FLOW */
@@ -215,6 +216,7 @@
 #content .eval-total-score-card,
 #content #profile-card,
 #content #security-card,
+#content #account-security-card,
 #content .eval-students-table,
 #content .eval-grading-panel {
     border-width: 1px;

@@ -49,6 +49,7 @@ public class NavigationController : MonoBehaviour
     private ExportExamController exportExamController;
     private EvaluationController evaluationController;
     private LoginController loginController;
+    private AccountController accountController;
 
     private string currentEvaluationLevelName;
     private string currentLevelName;
@@ -65,6 +66,7 @@ public class NavigationController : MonoBehaviour
 
         rootVisualElement = root;
         loginController = GetComponent<LoginController>();
+        accountController = GetComponent<AccountController>();
 
         loginView = root.Q<VisualElement>("login-view");
         dashboardView = root.Q<VisualElement>("dashboard-view");
@@ -302,6 +304,20 @@ public class NavigationController : MonoBehaviour
         ShowPage(accountPage, accountBtn,
             "Dashboard > My Account", "My Account",
             "Manage your teacher profile and account settings.");
+
+        if (accountPage == null)
+            return;
+
+        if (accountController == null)
+            accountController = GetComponent<AccountController>();
+
+        if (accountController == null)
+        {
+            Debug.LogError("[NAV] AccountController is missing; profile data cannot be refreshed.");
+            return;
+        }
+
+        accountController.RefreshProfileData();
     }
 
     public void ShowGlossaryPage()

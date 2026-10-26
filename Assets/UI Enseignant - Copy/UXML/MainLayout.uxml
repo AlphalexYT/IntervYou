@@ -15,6 +15,7 @@
     <ui:Template name="TriggersTemplate" src="TriggersView.uxml" />
     <ui:Template name="ImportSubmissionsTemplate" src="ImportSubmissionsView.uxml" />
     <ui:Template name="AccountTemplate" src="AccountView.uxml" />
+    <ui:Template name="EvaluationWorkspaceTemplate" src="EvaluationsView.uxml" />
     <ui:Template name="GlossaryTemplate" src="GlossaryView.uxml" />
 
     <ui:VisualElement name="root">
@@ -154,7 +155,7 @@
                                 <ui:Label name="eval-header-email" text="Email" class="eval-column-email" />
                                 <ui:Label name="eval-header-status" text="Status" class="eval-column-status" />
                                 <ui:Label name="eval-header-date" text="Submitted" class="eval-column-date" />
-                                <ui:Label name="eval-header-score" text="Score" class="eval-column-score" />
+                                <ui:Label name="eval-header-score" text="Score" class="eval-column-score" style="display: none;" />
                             </ui:VisualElement>
                             <ui:ScrollView name="eval-students-scroll" class="eval-students-scroll">
                                 <ui:VisualElement name="eval-students-grid" />
@@ -163,76 +164,7 @@
                         <ui:Label name="eval-roster-note" text="Registered students are shown from the student account directory." class="eval-roster-note" />
                     </ui:VisualElement>
 
-                    <ui:VisualElement name="eval-workspace-page" class="page-view">
-                        <ui:Button text="← Back to candidates" name="back-to-eval-students-button" class="back-button" />
-
-                        <ui:VisualElement class="eval-workspace-layout">
-                            <ui:VisualElement class="eval-video-panel">
-                                <ui:VisualElement name="eval-video-screen">
-                                    <ui:Label text="Interview recording will appear here" name="eval-video-placeholder" />
-                                </ui:VisualElement>
-                                <ui:VisualElement class="eval-video-controls">
-                                    <ui:Button text="▶ Play recording" name="eval-video-play" class="secondary-button" />
-                                    <ui:Button text="Ⅱ Pause" name="eval-video-pause" class="secondary-button" />
-                                </ui:VisualElement>
-                            </ui:VisualElement>
-
-                            <ui:ScrollView class="eval-grading-panel">
-                                <ui:Label text="Candidate evaluation" class="panel-heading" />
-                                <ui:Label text="Candidate: —" name="eval-student-name" class="student-meta" />
-                                <ui:Label text="Detected criteria" class="section-heading" />
-                                <ui:VisualElement name="eval-detected-triggers" />
-                                <ui:VisualElement class="eval-rubric-header">
-                                    <ui:Label text="Scoring rubric" class="section-heading" />
-                                    <ui:Label text="100 points total" class="eval-rubric-total-hint" />
-                                </ui:VisualElement>
-                                <ui:VisualElement class="eval-rubric-list">
-                                    <ui:VisualElement class="eval-rubric-row">
-                                        <ui:Label text="Professional presence · 25" class="eval-rubric-label" />
-                                        <ui:SliderInt name="eval-rubric-presence-slider" low-value="0" high-value="25" value="0" class="eval-rubric-slider" />
-                                        <ui:IntegerField name="eval-rubric-presence-input" value="0" class="eval-rubric-input" />
-                                    </ui:VisualElement>
-                                    <ui:VisualElement class="eval-rubric-row">
-                                        <ui:Label text="Communication clarity · 25" class="eval-rubric-label" />
-                                        <ui:SliderInt name="eval-rubric-communication-slider" low-value="0" high-value="25" value="0" class="eval-rubric-slider" />
-                                        <ui:IntegerField name="eval-rubric-communication-input" value="0" class="eval-rubric-input" />
-                                    </ui:VisualElement>
-                                    <ui:VisualElement class="eval-rubric-row">
-                                        <ui:Label text="Answer relevance · 20" class="eval-rubric-label" />
-                                        <ui:SliderInt name="eval-rubric-relevance-slider" low-value="0" high-value="20" value="0" class="eval-rubric-slider" />
-                                        <ui:IntegerField name="eval-rubric-relevance-input" value="0" class="eval-rubric-input" />
-                                    </ui:VisualElement>
-                                    <ui:VisualElement class="eval-rubric-row">
-                                        <ui:Label text="Technical knowledge · 20" class="eval-rubric-label" />
-                                        <ui:SliderInt name="eval-rubric-knowledge-slider" low-value="0" high-value="20" value="0" class="eval-rubric-slider" />
-                                        <ui:IntegerField name="eval-rubric-knowledge-input" value="0" class="eval-rubric-input" />
-                                    </ui:VisualElement>
-                                    <ui:VisualElement class="eval-rubric-row">
-                                        <ui:Label text="Structure and confidence · 10" class="eval-rubric-label" />
-                                        <ui:SliderInt name="eval-rubric-structure-slider" low-value="0" high-value="10" value="0" class="eval-rubric-slider" />
-                                        <ui:IntegerField name="eval-rubric-structure-input" value="0" class="eval-rubric-input" />
-                                    </ui:VisualElement>
-                                </ui:VisualElement>
-                                <ui:VisualElement class="eval-total-score-card">
-                                    <ui:Label text="Total score" class="eval-total-score-label" />
-                                    <ui:TextField label="Score out of 100" name="eval-grade-field" class="eval-total-score-field" />
-                                </ui:VisualElement>
-                                <ui:Label text="Bonus observations" class="section-heading eval-section-spaced" />
-                                <ui:VisualElement class="eval-observations-grid">
-                                    <ui:Toggle name="eval-observation-eye-contact" label="Maintained eye contact" class="eval-observation" />
-                                    <ui:Toggle name="eval-observation-active-listening" label="Showed active listening" class="eval-observation" />
-                                    <ui:Toggle name="eval-observation-examples" label="Used relevant examples" class="eval-observation" />
-                                    <ui:Toggle name="eval-observation-structure" label="Structured answers clearly" class="eval-observation" />
-                                    <ui:Toggle name="eval-observation-professionalism" label="Demonstrated professionalism" class="eval-observation" />
-                                    <ui:Toggle name="eval-observation-reflection" label="Reflected on learning" class="eval-observation" />
-                                </ui:VisualElement>
-                                <ui:TextField label="Feedback for the candidate" name="eval-comment-field" multiline="true" class="eval-feedback-field" />
-                                <ui:Label name="eval-grade-hint" class="eval-grade-hint" />
-                                <ui:Label name="eval-save-status" class="eval-save-status" />
-                                <ui:Button text="Save evaluation" name="eval-save-button" class="primary-button success-button" />
-                            </ui:ScrollView>
-                        </ui:VisualElement>
-                    </ui:VisualElement>
+                    <ui:Instance template="EvaluationWorkspaceTemplate" />
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

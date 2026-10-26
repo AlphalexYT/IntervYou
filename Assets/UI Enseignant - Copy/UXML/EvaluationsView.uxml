@@ -1,39 +1,95 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-    <ui:VisualElement name="evaluations-page-container" class="page-view">
-        <ui:VisualElement name="evaluation-workspace" class="eval-layout">
-            <ui:VisualElement name="student-selection-sidebar">
-            <ui:Label text="Levels" class="section-heading" />
-                <ui:ScrollView class="eval-levels-scroll">
-                    <ui:VisualElement name="eval-levels-grid" />
-                </ui:ScrollView>
+    <ui:VisualElement name="eval-workspace-page" class="page-view">
+        <ui:Button text="← Back to candidates" name="back-to-eval-students-button" class="back-button" />
 
-            <ui:Label text="Candidates" class="section-heading" />
-                <ui:ScrollView name="students-list-scroll">
-                    <ui:VisualElement name="eval-students-grid" class="students-list-container" />
-                </ui:ScrollView>
-            </ui:VisualElement>
-
-            <ui:VisualElement name="video-player-container">
-                <ui:VisualElement name="mock-video-screen">
-                <ui:Label text="Select a candidate to view their interview" name="video-placeholder-text" />
+        <ui:VisualElement class="eval-workspace-layout">
+            <ui:VisualElement class="eval-video-panel">
+                <ui:VisualElement name="eval-video-screen">
+                    <ui:Label text="Interview recording will appear here" name="eval-video-placeholder" />
                 </ui:VisualElement>
-                <ui:VisualElement name="video-controls">
-                <ui:Button text="▶ Play" name="video-play-btn" />
-                <ui:Button text="Ⅱ Pause" name="video-pause-btn" />
+                <ui:VisualElement class="eval-video-controls">
+                    <ui:Button text="▶ Play recording" name="eval-video-play" class="secondary-button" />
+                    <ui:Button text="Ⅱ Pause" name="eval-video-pause" class="secondary-button" />
                 </ui:VisualElement>
             </ui:VisualElement>
 
-            <ui:ScrollView name="grading-panel">
-            <ui:Label text="Candidate evaluation" class="panel-heading" />
-            <ui:Label text="Candidate: select a person" name="student-name-label" class="student-meta" />
-            <ui:Label text="Questionnaire: —" name="student-quiz-label" class="student-meta" />
-            <ui:Label text="Detected criteria" class="section-heading" />
-                <ui:VisualElement name="detected-triggers-list" />
-            <ui:Label text="Grade and feedback" class="section-heading" />
-            <ui:TextField label="Final grade" name="final-grade-field" />
-            <ui:TextField label="Comments" name="teacher-comment-field" multiline="true" />
-            <ui:Button text="Save evaluation" name="save-evaluation-button" class="primary-button" />
+            <ui:ScrollView mode="Vertical" horizontal-scroller-visibility="Hidden" class="eval-grading-panel">
+                <ui:Label text="Candidate evaluation" class="panel-heading" />
+                <ui:Label text="Candidate: —" name="eval-student-name" class="student-meta" />
+                <ui:Label text="Detected criteria" class="section-heading" />
+                <ui:VisualElement name="eval-detected-triggers" />
+
+                <ui:VisualElement class="eval-rubric-header">
+                    <ui:Label text="ESL job interview rubric" class="section-heading" />
+                    <ui:Label text="100 points total" class="eval-rubric-total-hint" />
+                </ui:VisualElement>
+                <ui:Label text="Rating anchors: Excellent (5), Good (4), Satisfactory (3), Needs Improvement (2–1)." class="rubric-rating-scale-note" />
+                <ui:VisualElement class="eval-rubric-list">
+                    <ui:VisualElement class="eval-rubric-row">
+                        <ui:Label text="Language Use · 25 points" class="eval-rubric-label" />
+                        <ui:VisualElement class="eval-rubric-control-row">
+                            <ui:SliderInt name="eval-rubric-language-use-slider" low-value="0" high-value="25" value="0" class="eval-rubric-slider" />
+                            <ui:IntegerField name="eval-rubric-language-use-input" value="0" class="eval-rubric-input" />
+                        </ui:VisualElement>
+                        <ui:Label text="Evaluated: Grammar, Vocabulary, Pronunciation, Fluency, Accuracy of Responses" class="rubric-criteria-caption" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="eval-rubric-row">
+                        <ui:Label text="Professionalism and Interview Skills · 25 points" class="eval-rubric-label" />
+                        <ui:VisualElement class="eval-rubric-control-row">
+                            <ui:SliderInt name="eval-rubric-professionalism-slider" low-value="0" high-value="25" value="0" class="eval-rubric-slider" />
+                            <ui:IntegerField name="eval-rubric-professionalism-input" value="0" class="eval-rubric-input" />
+                        </ui:VisualElement>
+                        <ui:Label text="Evaluated: Professional Appearance, Eye Contact, Body Language, Active Listening, Courtesy and Professional Tone" class="rubric-criteria-caption" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="eval-rubric-row">
+                        <ui:Label text="Content of Answers · 20 points" class="eval-rubric-label" />
+                        <ui:VisualElement class="eval-rubric-control-row">
+                            <ui:SliderInt name="eval-rubric-content-slider" low-value="0" high-value="20" value="0" class="eval-rubric-slider" />
+                            <ui:IntegerField name="eval-rubric-content-input" value="0" class="eval-rubric-input" />
+                        </ui:VisualElement>
+                        <ui:Label text="Evaluated: Relevance, Detail, Self-Presentation, Confidence" class="rubric-criteria-caption" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="eval-rubric-row">
+                        <ui:Label text="STAR Technique · 20 points" class="eval-rubric-label" />
+                        <ui:VisualElement class="eval-rubric-control-row">
+                            <ui:SliderInt name="eval-rubric-star-slider" low-value="0" high-value="20" value="0" class="eval-rubric-slider" />
+                            <ui:IntegerField name="eval-rubric-star-input" value="0" class="eval-rubric-input" />
+                        </ui:VisualElement>
+                        <ui:Label text="Evaluated: Situation (Context), Task (Challenge), Action (Specifics), Result (Outcome/Reflection)" class="rubric-criteria-caption" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="eval-rubric-row">
+                        <ui:Label text="Overall Communication · 10 points" class="eval-rubric-label" />
+                        <ui:VisualElement class="eval-rubric-control-row">
+                            <ui:SliderInt name="eval-rubric-overall-communication-slider" low-value="0" high-value="10" value="0" class="eval-rubric-slider" />
+                            <ui:IntegerField name="eval-rubric-overall-communication-input" value="0" class="eval-rubric-input" />
+                        </ui:VisualElement>
+                        <ui:Label text="Evaluated: Engagement and Natural Conversation, Ability to Elaborate" class="rubric-criteria-caption" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement class="eval-total-score-card">
+                    <ui:VisualElement class="eval-total-score-summary">
+                        <ui:Label text="TOTAL SCORE: 0 / 100" name="eval-total-score-display" class="eval-total-score-label" />
+                        <ui:TextField label="Score out of 100" name="eval-grade-field" class="eval-total-score-field eval-internal-grade-field" />
+                    </ui:VisualElement>
+                    <ui:Label text="Limited ability to participate effectively in an interview." name="lbl-scoring-guide-feedback" class="eval-scoring-guide-feedback" />
+                </ui:VisualElement>
+
+                <ui:Label text="Bonus Teacher Observation Notes" class="section-heading eval-section-spaced" />
+                <ui:VisualElement class="eval-observations-grid">
+                    <ui:Toggle name="eval-observation-star-answer" label="Used at least one complete STAR answer" class="eval-observation" />
+                    <ui:Toggle name="eval-observation-follow-up" label="Asked a follow-up question to the interviewer" class="eval-observation" />
+                    <ui:Toggle name="eval-observation-vocabulary" label="Used professional vocabulary" class="eval-observation" />
+                    <ui:Toggle name="eval-observation-active-listening" label="Demonstrated active listening" class="eval-observation" />
+                    <ui:Toggle name="eval-observation-no-notes" label="Avoided reading from notes" class="eval-observation" />
+                    <ui:Toggle name="eval-observation-english" label="Maintained English throughout the interview" class="eval-observation" />
+                </ui:VisualElement>
+
+                <ui:TextField label="Feedback for the candidate" name="eval-comment-field" multiline="true" class="eval-feedback-field" />
+                <ui:Label name="eval-grade-hint" class="eval-grade-hint" />
+                <ui:Label name="eval-save-status" class="eval-save-status" />
+                <ui:Button text="Save evaluation" name="eval-save-button" class="primary-button success-button" />
             </ui:ScrollView>
         </ui:VisualElement>
     </ui:VisualElement>

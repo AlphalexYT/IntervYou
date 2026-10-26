@@ -337,7 +337,7 @@ public class NavigationEtudiant : MonoBehaviour
 
         EntrevueController controller = ecranEntrevue.GetComponent<EntrevueController>();
         if (controller != null)
-            controller.ArreterEntretien();
+            //controller.ArreterEntretien();
 
         Arreter3D(ecranSalleAttente);
         Arreter3D(ecranEntrevue);
@@ -404,7 +404,7 @@ public class NavigationEtudiant : MonoBehaviour
 
         EntrevueController controller = ecranEntrevue.GetComponent<EntrevueController>();
         if (controller != null)
-            controller.Demarrer(TableauBordController.DevoirSelectionne);
+            //controller.Demarrer(TableauBordController.DevoirSelectionne);
 
         // Vue 3D : caméra d'entrevue de la même salle
         Demarrer3D(ecranEntrevue);

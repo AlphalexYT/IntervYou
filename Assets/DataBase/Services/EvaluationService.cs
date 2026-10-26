@@ -6,39 +6,110 @@ using System.IO.Compression;
 using UnityEngine;
 
 public class EvaluationRecord { public int IdEvaluation; public string NomComplet; public bool EstCorrige; }
-[Serializable] public class S_StudentMetadata { public string Nom; public string Prenom; public string Courriel; public int IdNiveau; public int IdQuestionnaire; public string NameQuestionnaire; public string DateSession; public List<S_TriggerLog> TriggersDetectes; }
+public sealed class EvaluationSubmissionCounts
+{
+    public static readonly EvaluationSubmissionCounts Empty = new EvaluationSubmissionCounts();
+    public int TotalCount;
+    public int PendingCount;
+}
+public sealed class ImportFileIssue { public string FilePath; public Exception Exception; }
+public sealed class DuplicateSubmissionInfo
+{
+    public int EvaluationId;
+    public int LevelId;
+    public string StudentName;
+    public string LevelName;
+}
+public sealed class ImportBatchResult
+{
+    public int AttemptedCount;
+    public int ImportedCount;
+    public int CreatedStudentsCount;
+    public int ReplacedSubmissionCount;
+    public int SkippedDuplicateCount;
+    public readonly List<ImportFileIssue> Failures = new List<ImportFileIssue>();
+    public readonly List<ImportFileIssue> Warnings = new List<ImportFileIssue>();
+}
+[Serializable]
+public class S_StudentMetadata
+{
+    public string Nom;
+    public string Prenom;
+    public string Courriel;
+    public int IdNiveau;
+    public string NomNiveau;
+    public string NameNiveau;
+    public string LevelName;
+    public int IdQuestionnaire;
+    public string NameQuestionnaire;
+    public string DateSession;
+    public List<S_TriggerLog> TriggersDetectes;
+}
 [Serializable] public class S_TriggerLog { public int IdQuestion; public string MotCle; public int Points; }
 
 public class EvaluationService
 {
     private readonly string connectionString;
     private readonly string videoStorageDir;
+    private readonly string temporaryCacheDir;
+
+    private sealed class PendingEvaluationRecord
+    {
+        public int Id;
+        public string VideoPath;
+    }
+
     public EvaluationService()
     {
         connectionString = "Data Source=" + Path.Combine(Application.persistentDataPath, "InterviewSimulator.db");
         videoStorageDir = Path.Combine(Application.persistentDataPath, "ImportedStudentVideos");
+        temporaryCacheDir = Application.temporaryCachePath;
         if (!Directory.Exists(videoStorageDir)) Directory.CreateDirectory(videoStorageDir);
     }
 
-    public int ImportStudentZips(string[] zipPaths, int teacherId)
+    public ImportBatchResult ImportStudentZips(string[] zipPaths, int teacherId,
+        Func<DuplicateSubmissionInfo, bool> confirmDuplicate)
     {
-        if (teacherId <= 0 || zipPaths == null) return 0;
-        int imported = 0;
+        ImportBatchResult result = new ImportBatchResult();
+        if (zipPaths == null) return result;
+        result.AttemptedCount = zipPaths.Length;
+        if (teacherId <= 0)
+        {
+            result.Failures.Add(new ImportFileIssue { Exception = new InvalidOperationException("The active teacher session is invalid.") });
+            return result;
+        }
+
         foreach (string zipPath in zipPaths)
         {
-            string temp = Path.Combine(Application.temporaryCachePath, "Submission_" + Guid.NewGuid().ToString("N"));
+            string temp = null;
             string savedVideo = null;
+            bool studentCreated = false;
+            int replacedCount = 0;
+            List<string> legacyVideosToDelete = new List<string>();
+            string displayPath = GetDisplayPath(zipPath);
             try
             {
-                if (string.IsNullOrWhiteSpace(zipPath) || !File.Exists(zipPath)) continue;
+                if (string.IsNullOrWhiteSpace(zipPath) || !File.Exists(zipPath))
+                    throw new FileNotFoundException("The ZIP file could not be found.", zipPath);
+                temp = Path.Combine(temporaryCacheDir, "Submission_" + Guid.NewGuid().ToString("N"));
                 Directory.CreateDirectory(temp);
                 ZipFile.ExtractToDirectory(zipPath, temp);
-                string jsonPath = Path.Combine(temp, "student_info.json");
-                string sourceVideo = Path.Combine(temp, "student_recording.mp4");
-                if (!File.Exists(jsonPath) || !File.Exists(sourceVideo)) throw new InvalidDataException("The ZIP is missing required submission files.");
-                S_StudentMetadata metadata = JsonUtility.FromJson<S_StudentMetadata>(File.ReadAllText(jsonPath));
+                S_StudentMetadata metadata = ReadStudentMetadata(temp);
+                string sourceVideo = FindRecordingFile(temp);
                 if (metadata == null || string.IsNullOrWhiteSpace(metadata.Courriel) || metadata.IdNiveau <= 0 || metadata.IdQuestionnaire <= 0)
-                    throw new InvalidDataException("The submission metadata is incomplete.");
+                    throw new InvalidDataException("Submission metadata must include a student email and positive level and questionnaire IDs.");
+
+                DuplicateSubmissionInfo duplicate = FindPendingDuplicate(teacherId, metadata);
+                if (duplicate != null)
+                {
+                    if (confirmDuplicate == null)
+                        throw new InvalidOperationException("A duplicate submission needs a teacher confirmation, but no confirmation handler is available.");
+                    if (!confirmDuplicate(duplicate))
+                    {
+                        result.SkippedDuplicateCount++;
+                        continue;
+                    }
+                }
 
                 savedVideo = Path.Combine(videoStorageDir, Guid.NewGuid().ToString("N") + ".mp4");
                 File.Copy(sourceVideo, savedVideo, false);
@@ -47,30 +118,17 @@ public class EvaluationService
                     connection.OpenWithForeignKeys();
                     using (SqliteTransaction tx = connection.BeginTransaction())
                     {
-                        using (SqliteCommand validate = connection.CreateCommand())
+                        int levelId;
+                        int questionnaireId;
+                        EnsureTeacherAssignment(connection, tx, teacherId, metadata, out levelId, out questionnaireId);
+                        if (duplicate != null)
                         {
-                            validate.Transaction = tx;
-                            validate.CommandText = @"SELECT COUNT(*) FROM Questionnaire q JOIN Niveau n ON n.idNiveau=q.idNiveau
-                                WHERE q.idQuestionnaire=@quiz AND q.idNiveau=@level AND n.idEnseignant=@teacher;";
-                            validate.Parameters.AddWithValue("@quiz", metadata.IdQuestionnaire); validate.Parameters.AddWithValue("@level", metadata.IdNiveau);
-                            validate.Parameters.AddWithValue("@teacher", teacherId);
-                            if (Convert.ToInt32(validate.ExecuteScalar()) != 1) throw new InvalidDataException("The submitted level or questionnaire does not belong to the active teacher.");
+                            if (duplicate.LevelId != levelId)
+                                throw new InvalidOperationException("The target level changed while waiting for duplicate confirmation. Import the file again.");
+                            legacyVideosToDelete = DeletePendingDuplicates(
+                                connection, tx, teacherId, levelId, metadata.Courriel, out replacedCount);
                         }
-                        using (SqliteCommand link = connection.CreateCommand())
-                        {
-                            link.Transaction = tx;
-                            link.CommandText = @"UPDATE Etudiant SET idNiveau_Actuel=@level, idEnseignant=@teacher
-                                WHERE lower(courriel)=lower(@email) AND (idEnseignant IS NULL OR idEnseignant=0 OR idEnseignant=@teacher);";
-                            link.Parameters.AddWithValue("@level", metadata.IdNiveau); link.Parameters.AddWithValue("@teacher", teacherId); link.Parameters.AddWithValue("@email", metadata.Courriel.Trim());
-                            if (link.ExecuteNonQuery() != 1) throw new InvalidDataException("No unassigned student account matches this email, or the account belongs to another teacher.");
-                        }
-                        int studentId;
-                        using (SqliteCommand findStudent = connection.CreateCommand())
-                        {
-                            findStudent.Transaction = tx; findStudent.CommandText = "SELECT idEtudiant FROM Etudiant WHERE lower(courriel)=lower(@email) AND idEnseignant=@teacher;";
-                            findStudent.Parameters.AddWithValue("@email", metadata.Courriel.Trim()); findStudent.Parameters.AddWithValue("@teacher", teacherId);
-                            studentId = Convert.ToInt32(findStudent.ExecuteScalar());
-                        }
+                        int studentId = UpsertStudent(connection, tx, teacherId, levelId, metadata, out studentCreated);
                         int evaluationId;
                         using (SqliteCommand insert = connection.CreateCommand())
                         {
@@ -80,9 +138,9 @@ public class EvaluationService
                                 VALUES(@last, @first, @email, @level, @quiz, @video, @date, @teacher, @student);
                                 SELECT last_insert_rowid();";
                             insert.Parameters.AddWithValue("@last", metadata.Nom ?? string.Empty); insert.Parameters.AddWithValue("@first", metadata.Prenom ?? string.Empty);
-                            insert.Parameters.AddWithValue("@email", metadata.Courriel.Trim()); insert.Parameters.AddWithValue("@level", metadata.IdNiveau);
-                            insert.Parameters.AddWithValue("@quiz", metadata.IdQuestionnaire); insert.Parameters.AddWithValue("@video", savedVideo);
-                            insert.Parameters.AddWithValue("@date", (object)metadata.DateSession ?? DBNull.Value); insert.Parameters.AddWithValue("@teacher", teacherId);
+                            insert.Parameters.AddWithValue("@email", metadata.Courriel.Trim()); insert.Parameters.AddWithValue("@level", levelId);
+                            insert.Parameters.AddWithValue("@quiz", questionnaireId); insert.Parameters.AddWithValue("@video", savedVideo);
+                            insert.Parameters.AddWithValue("@date", string.IsNullOrWhiteSpace(metadata.DateSession) ? (object)DBNull.Value : metadata.DateSession); insert.Parameters.AddWithValue("@teacher", teacherId);
                             insert.Parameters.AddWithValue("@student", studentId); evaluationId = Convert.ToInt32(insert.ExecuteScalar());
                         }
                         if (metadata.TriggersDetectes != null)
@@ -95,7 +153,7 @@ public class EvaluationService
                                     validateQuestion.Transaction = tx;
                                     validateQuestion.CommandText = @"SELECT COUNT(*) FROM Question q JOIN Questionnaire quiz ON quiz.idQuestionnaire=q.idQuestionnaire
                                         JOIN Niveau n ON n.idNiveau=quiz.idNiveau WHERE q.idQuestion=@question AND quiz.idQuestionnaire=@quiz AND n.idEnseignant=@teacher;";
-                                    validateQuestion.Parameters.AddWithValue("@question", trigger.IdQuestion); validateQuestion.Parameters.AddWithValue("@quiz", metadata.IdQuestionnaire);
+                                    validateQuestion.Parameters.AddWithValue("@question", trigger.IdQuestion); validateQuestion.Parameters.AddWithValue("@quiz", questionnaireId);
                                     validateQuestion.Parameters.AddWithValue("@teacher", teacherId);
                                     if (Convert.ToInt32(validateQuestion.ExecuteScalar()) == 0) continue;
                                 }
@@ -112,16 +170,683 @@ public class EvaluationService
                         tx.Commit();
                     }
                 }
-                imported++; savedVideo = null;
+                result.ImportedCount++;
+                if (studentCreated) result.CreatedStudentsCount++;
+                result.ReplacedSubmissionCount += replacedCount;
+                savedVideo = null;
+                foreach (string legacyVideoPath in legacyVideosToDelete)
+                    TryDeleteLegacyVideo(legacyVideoPath, displayPath, result);
             }
             catch (Exception ex)
             {
-                Debug.LogError("[EvaluationService] Could not import " + Path.GetFileName(zipPath) + ": " + ex.Message);
-                if (savedVideo != null && File.Exists(savedVideo)) File.Delete(savedVideo);
+                result.Failures.Add(new ImportFileIssue { FilePath = displayPath, Exception = ex });
+                TryDeleteFile(savedVideo, displayPath, result);
             }
-            finally { if (Directory.Exists(temp)) Directory.Delete(temp, true); }
+            finally { TryDeleteDirectory(temp, displayPath, result); }
         }
-        return imported;
+        return result;
+    }
+
+    private DuplicateSubmissionInfo FindPendingDuplicate(int teacherId, S_StudentMetadata metadata)
+    {
+        using (SqliteConnection connection = new SqliteConnection(connectionString))
+        {
+            connection.OpenWithForeignKeys();
+            int levelId;
+            string levelName;
+            if (!TryFindTeacherLevelForImport(connection, teacherId, metadata, out levelId, out levelName))
+                return null;
+
+            using (SqliteCommand command = connection.CreateCommand())
+            {
+                command.CommandText = @"SELECT e.idEvaluation,e.prenomEtudiant,e.nomEtudiant,n.nom
+                    FROM EvaluationEtudiant e
+                    JOIN Niveau n ON n.idNiveau=e.idNiveau
+                    WHERE lower(trim(COALESCE(e.courrielEtudiant,'')))=lower(@email)
+                      AND e.idNiveau=@level AND e.estCorrige=0
+                      AND e.idEnseignant=@teacher AND n.idEnseignant=@teacher
+                    ORDER BY e.idEvaluation DESC LIMIT 1;";
+                command.Parameters.AddWithValue("@email", metadata.Courriel.Trim());
+                command.Parameters.AddWithValue("@level", levelId);
+                command.Parameters.AddWithValue("@teacher", teacherId);
+                using (SqliteDataReader reader = command.ExecuteReader())
+                {
+                    if (!reader.Read())
+                        return null;
+
+                    string existingName = JoinStudentName(
+                        reader.IsDBNull(1) ? string.Empty : reader.GetString(1),
+                        reader.IsDBNull(2) ? string.Empty : reader.GetString(2));
+                    string incomingName = JoinStudentName(metadata.Prenom, metadata.Nom);
+                    return new DuplicateSubmissionInfo
+                    {
+                        EvaluationId = reader.GetInt32(0),
+                        LevelId = levelId,
+                        StudentName = string.IsNullOrWhiteSpace(existingName)
+                            ? (string.IsNullOrWhiteSpace(incomingName) ? metadata.Courriel.Trim() : incomingName)
+                            : existingName,
+                        LevelName = reader.IsDBNull(3) ? levelName : reader.GetString(3)
+                    };
+                }
+            }
+        }
+    }
+
+    private static bool TryFindTeacherLevelForImport(SqliteConnection connection, int teacherId,
+        S_StudentMetadata metadata, out int levelId, out string levelName)
+    {
+        int canonicalOrder = GetCanonicalLevelOrder(metadata);
+        if (canonicalOrder > 0 && FindCanonicalTeacherLevel(
+                connection, null, teacherId, canonicalOrder, out levelId, out levelName))
+            return true;
+
+        using (SqliteCommand command = connection.CreateCommand())
+        {
+            command.CommandText = @"SELECT idNiveau,nom FROM Niveau
+                WHERE idNiveau=@level AND idEnseignant=@teacher LIMIT 1;";
+            command.Parameters.AddWithValue("@level", metadata.IdNiveau);
+            command.Parameters.AddWithValue("@teacher", teacherId);
+            using (SqliteDataReader reader = command.ExecuteReader())
+            {
+                if (reader.Read())
+                {
+                    string ownedName = reader.IsDBNull(1) ? string.Empty : reader.GetString(1);
+                    if (!IsLegacyImportedLevel(ownedName))
+                    {
+                        levelId = reader.GetInt32(0);
+                        levelName = string.IsNullOrWhiteSpace(ownedName) ? "this proficiency level" : ownedName;
+                        return true;
+                    }
+                }
+            }
+        }
+
+        // Older archives can contain a source database ID rather than a level name.
+        // Map unknown foreign IDs to the highest official proficiency band instead of
+        // creating a visible "Imported level N" card.
+        if (canonicalOrder <= 0 && !HasExplicitLevelName(metadata) && metadata.IdNiveau > 3)
+            return FindCanonicalTeacherLevel(connection, null, teacherId, 3, out levelId, out levelName);
+
+        levelId = 0;
+        levelName = null;
+        return false;
+    }
+
+    private static bool FindCanonicalTeacherLevel(SqliteConnection connection, SqliteTransaction tx,
+        int teacherId, int order, out int levelId, out string levelName)
+    {
+        string canonicalName = GetCanonicalLevelName(order);
+        using (SqliteCommand command = connection.CreateCommand())
+        {
+            if (tx != null)
+                command.Transaction = tx;
+            command.CommandText = @"SELECT idNiveau,nom FROM Niveau
+                WHERE idEnseignant=@teacher AND ordre=@order
+                  AND lower(trim(nom))=lower(@name)
+                ORDER BY idNiveau LIMIT 1;";
+            command.Parameters.AddWithValue("@teacher", teacherId);
+            command.Parameters.AddWithValue("@order", order);
+            command.Parameters.AddWithValue("@name", canonicalName);
+            using (SqliteDataReader reader = command.ExecuteReader())
+            {
+                if (reader.Read())
+                {
+                    levelId = reader.GetInt32(0);
+                    levelName = reader.IsDBNull(1) ? canonicalName : reader.GetString(1);
+                    return true;
+                }
+            }
+        }
+
+        levelId = 0;
+        levelName = null;
+        return false;
+    }
+
+    private static int GetCanonicalLevelOrder(S_StudentMetadata metadata)
+    {
+        if (metadata == null)
+            return 0;
+
+        string levelName = FirstNonEmpty(metadata.NomNiveau, metadata.NameNiveau, metadata.LevelName);
+        if (!string.IsNullOrWhiteSpace(levelName))
+        {
+            int namedOrder = GetCanonicalLevelOrder(levelName);
+            if (namedOrder > 0)
+                return namedOrder;
+            return 0;
+        }
+
+        return metadata.IdNiveau >= 1 && metadata.IdNiveau <= 3 ? metadata.IdNiveau : 0;
+    }
+
+    private static int GetCanonicalLevelOrder(string levelName)
+    {
+        string value = (levelName ?? string.Empty).Trim().ToLowerInvariant();
+        value = value.Replace("_", " ").Replace("-", " ");
+
+        if (value.Contains("beginner") || value.Contains("basic") || value == "level 1" ||
+            value == "l1" || value == "a1" || value == "a2")
+            return 1;
+        if (value.Contains("intermediate") || value.Contains("developing") || value == "level 2" ||
+            value == "l2" || value == "b1" || value == "b2")
+            return 2;
+        if (value.Contains("advanced") || value.Contains("expert") || value.Contains("proficient") ||
+            value == "level 3" || value == "level 4" || value == "l3" || value == "l4" ||
+            value == "c1" || value == "c2")
+            return 3;
+
+        return 0;
+    }
+
+    private static string GetCanonicalLevelName(int order)
+    {
+        switch (order)
+        {
+            case 1: return "Beginner ESL";
+            case 2: return "Intermediate ESL";
+            default: return "Advanced ESL";
+        }
+    }
+
+    private static string GetCanonicalLevelDescription(int order)
+    {
+        switch (order)
+        {
+            case 1: return "College ESL proficiency level for beginner learners.";
+            case 2: return "College ESL proficiency level for intermediate learners.";
+            default: return "College ESL proficiency level for advanced learners.";
+        }
+    }
+
+    private static string FirstNonEmpty(params string[] values)
+    {
+        if (values == null)
+            return null;
+        foreach (string value in values)
+            if (!string.IsNullOrWhiteSpace(value))
+                return value.Trim();
+        return null;
+    }
+
+    private static bool HasExplicitLevelName(S_StudentMetadata metadata)
+    {
+        return metadata != null && !string.IsNullOrWhiteSpace(
+            FirstNonEmpty(metadata.NomNiveau, metadata.NameNiveau, metadata.LevelName));
+    }
+
+    private static bool IsLegacyImportedLevel(string name)
+    {
+        return !string.IsNullOrWhiteSpace(name) &&
+            name.Trim().StartsWith("Imported level ", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string JoinStudentName(string firstName, string lastName)
+    {
+        string first = (firstName ?? string.Empty).Trim();
+        string last = (lastName ?? string.Empty).Trim();
+        return (first + " " + last).Trim();
+    }
+
+    private static List<string> DeletePendingDuplicates(SqliteConnection connection, SqliteTransaction tx,
+        int teacherId, int levelId, string email, out int deletedCount)
+    {
+        deletedCount = 0;
+        List<PendingEvaluationRecord> records = new List<PendingEvaluationRecord>();
+        using (SqliteCommand find = connection.CreateCommand())
+        {
+            find.Transaction = tx;
+            find.CommandText = @"SELECT idEvaluation,cheminVideo FROM EvaluationEtudiant
+                WHERE lower(trim(COALESCE(courrielEtudiant,'')))=lower(@email)
+                  AND idNiveau=@level AND estCorrige=0 AND idEnseignant=@teacher
+                ORDER BY idEvaluation;";
+            find.Parameters.AddWithValue("@email", email.Trim());
+            find.Parameters.AddWithValue("@level", levelId);
+            find.Parameters.AddWithValue("@teacher", teacherId);
+            using (SqliteDataReader reader = find.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    records.Add(new PendingEvaluationRecord
+                    {
+                        Id = reader.GetInt32(0),
+                        VideoPath = reader.IsDBNull(1) ? string.Empty : reader.GetString(1)
+                    });
+                }
+            }
+        }
+
+        List<string> removedVideoPaths = new List<string>();
+        foreach (PendingEvaluationRecord record in records)
+        {
+            using (SqliteCommand deleteTriggers = connection.CreateCommand())
+            {
+                deleteTriggers.Transaction = tx;
+                deleteTriggers.CommandText = "DELETE FROM TriggersDeclenchesEtudiant WHERE idEvaluation=@evaluation;";
+                deleteTriggers.Parameters.AddWithValue("@evaluation", record.Id);
+                deleteTriggers.ExecuteNonQuery();
+            }
+
+            using (SqliteCommand deleteEvaluation = connection.CreateCommand())
+            {
+                deleteEvaluation.Transaction = tx;
+                deleteEvaluation.CommandText = @"DELETE FROM EvaluationEtudiant
+                    WHERE idEvaluation=@evaluation AND idEnseignant=@teacher AND idNiveau=@level
+                      AND estCorrige=0 AND lower(trim(COALESCE(courrielEtudiant,'')))=lower(@email);";
+                deleteEvaluation.Parameters.AddWithValue("@evaluation", record.Id);
+                deleteEvaluation.Parameters.AddWithValue("@teacher", teacherId);
+                deleteEvaluation.Parameters.AddWithValue("@level", levelId);
+                deleteEvaluation.Parameters.AddWithValue("@email", email.Trim());
+                if (deleteEvaluation.ExecuteNonQuery() == 1)
+                {
+                    deletedCount++;
+                    if (!string.IsNullOrWhiteSpace(record.VideoPath))
+                        removedVideoPaths.Add(record.VideoPath);
+                }
+            }
+        }
+
+        List<string> safeToDelete = new List<string>();
+        HashSet<string> seenPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (string path in removedVideoPaths)
+        {
+            if (!seenPaths.Add(path))
+                continue;
+
+            using (SqliteCommand references = connection.CreateCommand())
+            {
+                references.Transaction = tx;
+                references.CommandText = "SELECT COUNT(*) FROM EvaluationEtudiant WHERE cheminVideo=@path;";
+                references.Parameters.AddWithValue("@path", path);
+                if (Convert.ToInt32(references.ExecuteScalar()) == 0)
+                    safeToDelete.Add(path);
+            }
+        }
+
+        return safeToDelete;
+    }
+
+    private static S_StudentMetadata ReadStudentMetadata(string extractionRoot)
+    {
+        string[] extractedFiles = Directory.GetFiles(extractionRoot, "*", SearchOption.AllDirectories);
+        List<string> candidates = new List<string>();
+        foreach (string path in extractedFiles)
+        {
+            if (!string.Equals(Path.GetExtension(path), ".json", StringComparison.OrdinalIgnoreCase))
+                continue;
+            string name = Path.GetFileName(path);
+            if (name.StartsWith("._", StringComparison.Ordinal) ||
+                path.IndexOf(Path.DirectorySeparatorChar + "__MACOSX" + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) >= 0)
+                continue;
+            candidates.Add(path);
+        }
+
+        candidates.Sort((left, right) =>
+        {
+            bool leftPreferred = string.Equals(Path.GetFileName(left), "student_info.json", StringComparison.OrdinalIgnoreCase);
+            bool rightPreferred = string.Equals(Path.GetFileName(right), "student_info.json", StringComparison.OrdinalIgnoreCase);
+            if (leftPreferred == rightPreferred) return string.Compare(left, right, StringComparison.OrdinalIgnoreCase);
+            return leftPreferred ? -1 : 1;
+        });
+
+        if (candidates.Count == 0)
+            throw new InvalidDataException("The ZIP contains no usable .json metadata file. Include student_info.json anywhere in the archive.");
+
+        List<Exception> parseErrors = new List<Exception>();
+        foreach (string path in candidates)
+        {
+            try
+            {
+                S_StudentMetadata metadata = JsonUtility.FromJson<S_StudentMetadata>(File.ReadAllText(path));
+                if (metadata != null && !string.IsNullOrWhiteSpace(metadata.Courriel) &&
+                    metadata.IdNiveau > 0 && metadata.IdQuestionnaire > 0)
+                    return metadata;
+
+                parseErrors.Add(new InvalidDataException(
+                    Path.GetFileName(path) + " does not contain Courriel, IdNiveau and IdQuestionnaire values."));
+            }
+            catch (Exception exception)
+            {
+                parseErrors.Add(new InvalidDataException("Could not parse " + Path.GetFileName(path) + ".", exception));
+            }
+        }
+
+        string message = "No valid student metadata was found in the ZIP's JSON files. " +
+            "A JSON file must contain a student email and positive IdNiveau and IdQuestionnaire values.";
+        Exception inner = parseErrors.Count == 1 ? parseErrors[0] : new AggregateException(parseErrors);
+        throw new InvalidDataException(message, inner);
+    }
+
+    private static string FindRecordingFile(string extractionRoot)
+    {
+        string[] extractedFiles = Directory.GetFiles(extractionRoot, "*", SearchOption.AllDirectories);
+        List<string> candidates = new List<string>();
+        foreach (string path in extractedFiles)
+        {
+            if (!string.Equals(Path.GetExtension(path), ".mp4", StringComparison.OrdinalIgnoreCase))
+                continue;
+            string name = Path.GetFileName(path);
+            if (!name.StartsWith("._", StringComparison.Ordinal) &&
+                path.IndexOf(Path.DirectorySeparatorChar + "__MACOSX" + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) < 0)
+                candidates.Add(path);
+        }
+
+        foreach (string path in candidates)
+            if (string.Equals(Path.GetFileName(path), "student_recording.mp4", StringComparison.OrdinalIgnoreCase))
+                return path;
+
+        if (candidates.Count == 1)
+            return candidates[0];
+        if (candidates.Count == 0)
+            throw new InvalidDataException("The ZIP does not contain a student_recording.mp4 or another MP4 video file.");
+
+        throw new InvalidDataException("The ZIP contains multiple MP4 files but none is named student_recording.mp4. Rename the submitted recording to avoid ambiguity.");
+    }
+
+    private static int UpsertStudent(SqliteConnection connection, SqliteTransaction tx, int teacherId,
+        int levelId, S_StudentMetadata metadata, out bool created)
+    {
+        created = false;
+        string email = metadata.Courriel.Trim();
+        int studentId = 0;
+        int? existingTeacherId = null;
+        int? existingLevelId = null;
+
+        using (SqliteCommand find = connection.CreateCommand())
+        {
+            find.Transaction = tx;
+            find.CommandText = @"SELECT idEtudiant,idEnseignant,idNiveau_Actuel FROM Etudiant
+                WHERE lower(courriel)=lower(@email) ORDER BY idEtudiant LIMIT 2;";
+            find.Parameters.AddWithValue("@email", email);
+            using (SqliteDataReader reader = find.ExecuteReader())
+            {
+                if (reader.Read())
+                {
+                    studentId = reader.GetInt32(0);
+                    existingTeacherId = reader.IsDBNull(1) ? (int?)null : reader.GetInt32(1);
+                    existingLevelId = reader.IsDBNull(2) ? (int?)null : reader.GetInt32(2);
+                    if (reader.Read())
+                        throw new InvalidDataException("Multiple student records match the email address " + email + ". Resolve the duplicate records before importing.");
+                }
+            }
+        }
+
+        if (studentId == 0)
+        {
+            using (SqliteCommand insert = connection.CreateCommand())
+            {
+                insert.Transaction = tx;
+                insert.CommandText = @"INSERT INTO Etudiant(prenom,nom,courriel,idEnseignant,idNiveau_Actuel)
+                    VALUES(@first,@last,@email,@teacher,@level);
+                    SELECT last_insert_rowid();";
+                insert.Parameters.AddWithValue("@first", metadata.Prenom ?? string.Empty);
+                insert.Parameters.AddWithValue("@last", metadata.Nom ?? string.Empty);
+                insert.Parameters.AddWithValue("@email", email);
+                insert.Parameters.AddWithValue("@teacher", teacherId);
+                insert.Parameters.AddWithValue("@level", levelId);
+                studentId = Convert.ToInt32(insert.ExecuteScalar());
+            }
+            created = true;
+            return studentId;
+        }
+
+        if (existingTeacherId.HasValue && existingTeacherId.Value != 0 && existingTeacherId.Value != teacherId)
+            throw new InvalidDataException("This student email is already assigned to another teacher workspace and cannot be imported here.");
+
+        bool assignLevel = !existingTeacherId.HasValue || existingTeacherId.Value == 0 || !existingLevelId.HasValue;
+        if (!assignLevel)
+        {
+            using (SqliteCommand verifyLevel = connection.CreateCommand())
+            {
+                verifyLevel.Transaction = tx;
+                verifyLevel.CommandText = "SELECT COUNT(*) FROM Niveau WHERE idNiveau=@level AND idEnseignant=@teacher;";
+                verifyLevel.Parameters.AddWithValue("@level", existingLevelId.Value);
+                verifyLevel.Parameters.AddWithValue("@teacher", teacherId);
+                assignLevel = Convert.ToInt32(verifyLevel.ExecuteScalar()) != 1;
+            }
+        }
+
+        using (SqliteCommand update = connection.CreateCommand())
+        {
+            update.Transaction = tx;
+            update.CommandText = @"UPDATE Etudiant
+                SET prenom=CASE WHEN trim(COALESCE(prenom,''))='' THEN @first ELSE prenom END,
+                    nom=CASE WHEN trim(COALESCE(nom,''))='' THEN @last ELSE nom END,
+                    idEnseignant=@teacher,
+                    idNiveau_Actuel=CASE WHEN @assignLevel=1 THEN @level ELSE idNiveau_Actuel END
+                WHERE idEtudiant=@student AND (idEnseignant IS NULL OR idEnseignant=0 OR idEnseignant=@teacher);";
+            update.Parameters.AddWithValue("@first", metadata.Prenom ?? string.Empty);
+            update.Parameters.AddWithValue("@last", metadata.Nom ?? string.Empty);
+            update.Parameters.AddWithValue("@teacher", teacherId);
+            update.Parameters.AddWithValue("@level", levelId);
+            update.Parameters.AddWithValue("@assignLevel", assignLevel ? 1 : 0);
+            update.Parameters.AddWithValue("@student", studentId);
+            if (update.ExecuteNonQuery() != 1)
+                throw new InvalidDataException("The existing student could not be assigned to this teacher's level.");
+        }
+
+        return studentId;
+    }
+
+    private static void EnsureTeacherAssignment(SqliteConnection connection, SqliteTransaction tx, int teacherId,
+        S_StudentMetadata metadata, out int levelId, out int questionnaireId)
+    {
+        int canonicalOrder = GetCanonicalLevelOrder(metadata);
+        if (canonicalOrder <= 0)
+        {
+            using (SqliteCommand exact = connection.CreateCommand())
+            {
+                exact.Transaction = tx;
+                exact.CommandText = @"SELECT n.idNiveau,q.idQuestionnaire FROM Questionnaire q JOIN Niveau n ON n.idNiveau=q.idNiveau
+                    WHERE q.idQuestionnaire=@quiz AND n.idNiveau=@level AND n.idEnseignant=@teacher
+                      AND lower(trim(n.nom)) NOT LIKE 'imported level %' LIMIT 1;";
+                exact.Parameters.AddWithValue("@quiz", metadata.IdQuestionnaire);
+                exact.Parameters.AddWithValue("@level", metadata.IdNiveau);
+                exact.Parameters.AddWithValue("@teacher", teacherId);
+                using (SqliteDataReader reader = exact.ExecuteReader())
+                    if (reader.Read()) { levelId = reader.GetInt32(0); questionnaireId = reader.GetInt32(1); return; }
+            }
+        }
+
+        levelId = canonicalOrder > 0
+            ? FindOrCreateCanonicalTeacherLevel(connection, tx, teacherId, canonicalOrder)
+            : 0;
+
+        if (levelId <= 0 && canonicalOrder <= 0)
+        {
+            levelId = FindOwnedLevel(connection, tx, teacherId, metadata.IdNiveau);
+            if (levelId <= 0 && !HasExplicitLevelName(metadata) && metadata.IdNiveau > 3)
+            {
+                canonicalOrder = 3;
+                levelId = FindOrCreateCanonicalTeacherLevel(connection, tx, teacherId, canonicalOrder);
+                Debug.LogWarning("[EVALUATION IMPORT] Source level " + metadata.IdNiveau +
+                    " has no proficiency name; it was mapped to Advanced ESL.");
+            }
+        }
+
+        if (levelId <= 0)
+            throw new InvalidDataException("The submission level could not be matched to this teacher's proficiency levels. Include NomNiveau as Beginner ESL, Intermediate ESL, or Advanced ESL in the metadata.");
+
+        using (SqliteCommand existingQuestionnaire = connection.CreateCommand())
+        {
+            existingQuestionnaire.Transaction = tx;
+            existingQuestionnaire.CommandText = @"SELECT q.idQuestionnaire FROM Questionnaire q
+                JOIN Niveau n ON n.idNiveau=q.idNiveau
+                WHERE q.idQuestionnaire=@quiz AND q.idNiveau=@level AND n.idEnseignant=@teacher LIMIT 1;";
+            existingQuestionnaire.Parameters.AddWithValue("@quiz", metadata.IdQuestionnaire);
+            existingQuestionnaire.Parameters.AddWithValue("@level", levelId);
+            existingQuestionnaire.Parameters.AddWithValue("@teacher", teacherId);
+            object existingId = existingQuestionnaire.ExecuteScalar();
+            if (existingId != null && existingId != DBNull.Value)
+            {
+                questionnaireId = Convert.ToInt32(existingId);
+                return;
+            }
+        }
+
+        string title = string.IsNullOrWhiteSpace(metadata.NameQuestionnaire)
+            ? "Imported questionnaire " + metadata.IdQuestionnaire : metadata.NameQuestionnaire.Trim();
+        string description = "Automatically provisioned for source questionnaire " + metadata.IdQuestionnaire + " because it was not available in this teacher workspace.";
+        questionnaireId = FindPlaceholderQuestionnaire(connection, tx, levelId, title, description);
+        if (questionnaireId <= 0)
+        {
+            using (SqliteCommand create = connection.CreateCommand())
+            {
+                create.Transaction = tx;
+                create.CommandText = "INSERT INTO Questionnaire(titre,description,idNiveau) VALUES(@title,@description,@level); SELECT last_insert_rowid();";
+                create.Parameters.AddWithValue("@title", title); create.Parameters.AddWithValue("@description", description); create.Parameters.AddWithValue("@level", levelId);
+                questionnaireId = Convert.ToInt32(create.ExecuteScalar());
+            }
+        }
+    }
+
+    private static int FindOwnedLevel(SqliteConnection connection, SqliteTransaction tx, int teacherId, int sourceLevelId)
+    {
+        using (SqliteCommand command = connection.CreateCommand())
+        {
+            command.Transaction = tx;
+            command.CommandText = @"SELECT idNiveau FROM Niveau WHERE idNiveau=@level AND idEnseignant=@teacher
+                AND lower(trim(nom)) NOT LIKE 'imported level %' LIMIT 1;";
+            command.Parameters.AddWithValue("@level", sourceLevelId); command.Parameters.AddWithValue("@teacher", teacherId);
+            object value = command.ExecuteScalar();
+            return value == null || value == DBNull.Value ? 0 : Convert.ToInt32(value);
+        }
+    }
+
+    private static int FindOrCreateCanonicalTeacherLevel(SqliteConnection connection, SqliteTransaction tx,
+        int teacherId, int order)
+    {
+        int levelId;
+        string levelName;
+        if (FindCanonicalTeacherLevel(connection, tx, teacherId, order, out levelId, out levelName))
+            return levelId;
+
+        using (SqliteCommand create = connection.CreateCommand())
+        {
+            create.Transaction = tx;
+            create.CommandText = @"INSERT INTO Niveau(nom,description,ordre,idEnseignant)
+                SELECT @name,@description,@order,@teacher
+                WHERE NOT EXISTS (SELECT 1 FROM Niveau WHERE idEnseignant=@teacher AND ordre=@order AND lower(trim(nom))=lower(@name));";
+            create.Parameters.AddWithValue("@name", GetCanonicalLevelName(order));
+            create.Parameters.AddWithValue("@description", GetCanonicalLevelDescription(order));
+            create.Parameters.AddWithValue("@order", order);
+            create.Parameters.AddWithValue("@teacher", teacherId);
+            create.ExecuteNonQuery();
+        }
+
+        return FindCanonicalTeacherLevel(connection, tx, teacherId, order, out levelId, out levelName)
+            ? levelId
+            : 0;
+    }
+
+    private static int FindPlaceholderQuestionnaire(SqliteConnection connection, SqliteTransaction tx, int levelId, string title, string description)
+    {
+        using (SqliteCommand command = connection.CreateCommand())
+        {
+            command.Transaction = tx;
+            command.CommandText = "SELECT idQuestionnaire FROM Questionnaire WHERE idNiveau=@level AND titre=@title AND description=@description ORDER BY idQuestionnaire LIMIT 1;";
+            command.Parameters.AddWithValue("@level", levelId); command.Parameters.AddWithValue("@title", title); command.Parameters.AddWithValue("@description", description);
+            object value = command.ExecuteScalar();
+            return value == null || value == DBNull.Value ? 0 : Convert.ToInt32(value);
+        }
+    }
+
+    private static string GetDisplayPath(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return "(unknown ZIP path)";
+        try { return Path.GetFullPath(path); } catch { return path; }
+    }
+
+    private void TryDeleteLegacyVideo(string path, string zipPath, ImportBatchResult result)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+            return;
+
+        try
+        {
+            string managedRoot = Path.GetFullPath(videoStorageDir)
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            string fullPath = Path.GetFullPath(path);
+            if (!fullPath.StartsWith(managedRoot, StringComparison.OrdinalIgnoreCase))
+            {
+                result.Warnings.Add(new ImportFileIssue
+                {
+                    FilePath = zipPath,
+                    Exception = new IOException("A replaced video was left on disk because its path is outside the managed video folder: " + fullPath)
+                });
+                return;
+            }
+
+            if (File.Exists(fullPath))
+                File.Delete(fullPath);
+        }
+        catch (Exception exception)
+        {
+            result.Warnings.Add(new ImportFileIssue
+            {
+                FilePath = zipPath,
+                Exception = new IOException("The replaced video could not be removed from disk.", exception)
+            });
+        }
+    }
+
+    private static void TryDeleteFile(string path, string zipPath, ImportBatchResult result)
+    {
+        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return;
+        try { File.Delete(path); }
+        catch (Exception ex) { result.Warnings.Add(new ImportFileIssue { FilePath = zipPath, Exception = new IOException("Failed to remove a staged video after import failure.", ex) }); }
+    }
+
+    private static void TryDeleteDirectory(string path, string zipPath, ImportBatchResult result)
+    {
+        if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path)) return;
+        try { Directory.Delete(path, true); }
+        catch (Exception ex) { result.Warnings.Add(new ImportFileIssue { FilePath = zipPath, Exception = new IOException("Temporary ZIP extraction files could not be fully removed.", ex) }); }
+    }
+
+    public Dictionary<int, EvaluationSubmissionCounts> GetSubmissionCountsByLevel()
+    {
+        Dictionary<int, EvaluationSubmissionCounts> countsByLevel =
+            new Dictionary<int, EvaluationSubmissionCounts>();
+        int teacherId = TeacherSession.CurrentTeacherId;
+        if (teacherId <= 0)
+            return countsByLevel;
+
+        const string sql = @"
+            SELECT n.idNiveau,
+                   COUNT(e.idEvaluation) AS totalCount,
+                   COALESCE(SUM(CASE
+                       WHEN e.idEvaluation IS NOT NULL AND COALESCE(e.estCorrige, 0) = 0 THEN 1
+                       ELSE 0 END), 0) AS pendingCount
+            FROM Niveau n
+            LEFT JOIN EvaluationEtudiant e
+                ON e.idNiveau = n.idNiveau AND e.idEnseignant = @teacher
+            WHERE n.idEnseignant = @teacher
+            GROUP BY n.idNiveau
+            ORDER BY n.ordre, n.nom;";
+
+        using (SqliteConnection connection = new SqliteConnection(connectionString))
+        {
+            connection.OpenWithForeignKeys();
+            using (SqliteCommand command = connection.CreateCommand())
+            {
+                command.CommandText = sql;
+                command.Parameters.AddWithValue("@teacher", teacherId);
+                using (SqliteDataReader reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        countsByLevel[reader.GetInt32(0)] = new EvaluationSubmissionCounts
+                        {
+                            TotalCount = Convert.ToInt32(reader.GetValue(1)),
+                            PendingCount = Convert.ToInt32(reader.GetValue(2))
+                        };
+                    }
+                }
+            }
+        }
+
+        return countsByLevel;
     }
 
     public List<EvaluationRecord> GetEvaluationsByLevel(int idNiveau)

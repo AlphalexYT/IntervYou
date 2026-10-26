@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Security.Cryptography;
 using System.Text;
+using System.Collections.Generic;
 using Microsoft.Data.Sqlite;
 using UnityEngine;
 using System.IO;
@@ -155,16 +156,25 @@ public static class TenantSchema
                 {
                     Execute(connection, tx, "PRAGMA defer_foreign_keys = ON;");
 
+                    stage = "migrating legacy starter level names";
+                    MigrateLegacyStarterLevelNames(connection, tx, teacherId);
+
                     stage = "provisioning starter levels";
                     ExecuteTeacherWorkspaceSeed(connection, tx, @"INSERT INTO Niveau(nom, description, ordre, idEnseignant)
                         SELECT t.nom, t.description, t.ordre, @teacher FROM Niveau t
-                        WHERE t.idEnseignant = 0 AND t.idNiveau < 0
+                        WHERE t.idEnseignant = 0 AND t.idNiveau < 0 AND t.ordre BETWEEN 1 AND 3
                         AND NOT EXISTS (SELECT 1 FROM Niveau n WHERE n.idEnseignant = @teacher AND n.nom = t.nom AND n.ordre = t.ordre);", teacherId);
+
+                    stage = "merging legacy imported levels into official proficiency levels";
+                    MigrateLegacyImportedLevels(connection, tx, teacherId);
+
+                    stage = "merging legacy fourth-level data into Advanced ESL";
+                    MigrateLegacyLevelFourToAdvanced(connection, tx, teacherId);
 
                     stage = "provisioning starter questionnaires";
                     ExecuteTeacherWorkspaceSeed(connection, tx, @"INSERT INTO Questionnaire(titre, description, idNiveau)
                         SELECT q.titre, q.description, mine.idNiveau
-                        FROM Questionnaire q JOIN Niveau template ON template.idNiveau = q.idNiveau AND template.idEnseignant = 0 AND template.idNiveau < 0
+                        FROM Questionnaire q JOIN Niveau template ON template.idNiveau = q.idNiveau AND template.idEnseignant = 0 AND template.idNiveau < 0 AND template.ordre BETWEEN 1 AND 3
                         JOIN Niveau mine ON mine.idEnseignant = @teacher AND mine.nom = template.nom AND mine.ordre = template.ordre
                         WHERE NOT EXISTS (SELECT 1 FROM Questionnaire existing WHERE existing.idNiveau = mine.idNiveau AND existing.titre = q.titre);", teacherId);
 
@@ -173,7 +183,7 @@ public static class TenantSchema
                         SELECT source.texte, source.ordre, targetQuiz.idQuestionnaire
                         FROM Question source
                         JOIN Questionnaire sourceQuiz ON sourceQuiz.idQuestionnaire = source.idQuestionnaire
-                        JOIN Niveau template ON template.idNiveau = sourceQuiz.idNiveau AND template.idEnseignant = 0 AND template.idNiveau < 0
+                        JOIN Niveau template ON template.idNiveau = sourceQuiz.idNiveau AND template.idEnseignant = 0 AND template.idNiveau < 0 AND template.ordre BETWEEN 1 AND 3
                         JOIN Niveau mine ON mine.idEnseignant = @teacher AND mine.nom = template.nom AND mine.ordre = template.ordre
                         JOIN Questionnaire targetQuiz ON targetQuiz.idNiveau = mine.idNiveau AND targetQuiz.titre = sourceQuiz.titre
                         WHERE NOT EXISTS (SELECT 1 FROM Question existing WHERE existing.idQuestionnaire = targetQuiz.idQuestionnaire AND existing.texte = source.texte AND existing.ordre = source.ordre);", teacherId);
@@ -438,18 +448,228 @@ public static class TenantSchema
             motCleDetecte TEXT NOT NULL, pointsGagnes INTEGER NOT NULL);");
     }
 
+    private static void MigrateLegacyStarterLevelNames(SqliteConnection connection, SqliteTransaction tx, int teacherId)
+    {
+        using (SqliteCommand command = connection.CreateCommand())
+        {
+            command.Transaction = tx;
+            command.CommandText = @"UPDATE Niveau
+                SET nom = CASE ordre
+                        WHEN 1 THEN 'Beginner ESL'
+                        WHEN 2 THEN 'Intermediate ESL'
+                        WHEN 3 THEN 'Advanced ESL'
+                    END,
+                    description = CASE ordre
+                        WHEN 1 THEN 'College ESL proficiency level for beginner learners.'
+                        WHEN 2 THEN 'College ESL proficiency level for intermediate learners.'
+                        WHEN 3 THEN 'College ESL proficiency level for advanced learners.'
+                    END
+                WHERE idEnseignant = @teacher AND (
+                    (nom = 'Level 1' AND description = 'Beginner' AND ordre = 1) OR
+                    (nom = 'Level 2' AND description = 'Intermediate' AND ordre = 2) OR
+                    (nom = 'Level 3' AND description = 'Advanced' AND ordre = 3));";
+            command.Parameters.AddWithValue("@teacher", teacherId);
+            command.ExecuteNonQuery();
+        }
+    }
+
+    private sealed class LegacyImportedLevel
+    {
+        public int Id;
+        public int SourceLevelId;
+    }
+
+    private static void MigrateLegacyImportedLevels(SqliteConnection connection, SqliteTransaction tx, int teacherId)
+    {
+        List<LegacyImportedLevel> legacyLevels = new List<LegacyImportedLevel>();
+        using (SqliteCommand find = connection.CreateCommand())
+        {
+            find.Transaction = tx;
+            find.CommandText = @"SELECT idNiveau,nom FROM Niveau
+                WHERE idEnseignant=@teacher AND nom LIKE 'Imported level %'
+                  AND description LIKE 'Automatically created because source level % was not present in this teacher workspace.'
+                ORDER BY idNiveau;";
+            find.Parameters.AddWithValue("@teacher", teacherId);
+            using (SqliteDataReader reader = find.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    string name = reader.IsDBNull(1) ? string.Empty : reader.GetString(1);
+                    const string prefix = "Imported level ";
+                    int sourceLevelId;
+                    if (name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) &&
+                        int.TryParse(name.Substring(prefix.Length).Trim(), out sourceLevelId))
+                    {
+                        legacyLevels.Add(new LegacyImportedLevel
+                        {
+                            Id = reader.GetInt32(0),
+                            SourceLevelId = sourceLevelId
+                        });
+                    }
+                }
+            }
+        }
+
+        foreach (LegacyImportedLevel legacy in legacyLevels)
+        {
+            int order = Math.Max(1, Math.Min(3, legacy.SourceLevelId));
+            int targetLevelId;
+            using (SqliteCommand findTarget = connection.CreateCommand())
+            {
+                findTarget.Transaction = tx;
+                findTarget.CommandText = @"SELECT idNiveau FROM Niveau
+                    WHERE idEnseignant=@teacher AND ordre=@order AND nom=@name
+                    ORDER BY idNiveau LIMIT 1;";
+                findTarget.Parameters.AddWithValue("@teacher", teacherId);
+                findTarget.Parameters.AddWithValue("@order", order);
+                findTarget.Parameters.AddWithValue("@name", OfficialLevelName(order));
+                object value = findTarget.ExecuteScalar();
+                if (value == null || value == DBNull.Value)
+                    continue;
+                targetLevelId = Convert.ToInt32(value);
+            }
+
+            using (SqliteCommand moveQuestionnaires = connection.CreateCommand())
+            {
+                moveQuestionnaires.Transaction = tx;
+                moveQuestionnaires.CommandText = "UPDATE Questionnaire SET idNiveau=@target WHERE idNiveau=@source;";
+                moveQuestionnaires.Parameters.AddWithValue("@target", targetLevelId);
+                moveQuestionnaires.Parameters.AddWithValue("@source", legacy.Id);
+                moveQuestionnaires.ExecuteNonQuery();
+            }
+
+            using (SqliteCommand moveEvaluations = connection.CreateCommand())
+            {
+                moveEvaluations.Transaction = tx;
+                moveEvaluations.CommandText = @"UPDATE EvaluationEtudiant SET idNiveau=@target
+                    WHERE idNiveau=@source AND idEnseignant=@teacher;";
+                moveEvaluations.Parameters.AddWithValue("@target", targetLevelId);
+                moveEvaluations.Parameters.AddWithValue("@source", legacy.Id);
+                moveEvaluations.Parameters.AddWithValue("@teacher", teacherId);
+                moveEvaluations.ExecuteNonQuery();
+            }
+
+            using (SqliteCommand moveStudents = connection.CreateCommand())
+            {
+                moveStudents.Transaction = tx;
+                moveStudents.CommandText = @"UPDATE Etudiant SET idNiveau_Actuel=@target
+                    WHERE idNiveau_Actuel=@source AND idEnseignant=@teacher;";
+                moveStudents.Parameters.AddWithValue("@target", targetLevelId);
+                moveStudents.Parameters.AddWithValue("@source", legacy.Id);
+                moveStudents.Parameters.AddWithValue("@teacher", teacherId);
+                moveStudents.ExecuteNonQuery();
+            }
+
+            using (SqliteCommand removeLegacyLevel = connection.CreateCommand())
+            {
+                removeLegacyLevel.Transaction = tx;
+                removeLegacyLevel.CommandText = @"DELETE FROM Niveau
+                    WHERE idNiveau=@source AND idEnseignant=@teacher
+                      AND NOT EXISTS (SELECT 1 FROM Questionnaire WHERE idNiveau=@source)
+                      AND NOT EXISTS (SELECT 1 FROM EvaluationEtudiant WHERE idNiveau=@source)
+                      AND NOT EXISTS (SELECT 1 FROM Etudiant WHERE idNiveau_Actuel=@source);";
+                removeLegacyLevel.Parameters.AddWithValue("@source", legacy.Id);
+                removeLegacyLevel.Parameters.AddWithValue("@teacher", teacherId);
+                removeLegacyLevel.ExecuteNonQuery();
+            }
+        }
+    }
+
+    private static void MigrateLegacyLevelFourToAdvanced(SqliteConnection connection, SqliteTransaction tx, int teacherId)
+    {
+        List<int> legacyLevelIds = new List<int>();
+        using (SqliteCommand find = connection.CreateCommand())
+        {
+            find.Transaction = tx;
+            find.CommandText = @"SELECT idNiveau FROM Niveau
+                WHERE idEnseignant=@teacher AND nom='Level 4' AND description='Expert' AND ordre=4;";
+            find.Parameters.AddWithValue("@teacher", teacherId);
+            using (SqliteDataReader reader = find.ExecuteReader())
+                while (reader.Read())
+                    legacyLevelIds.Add(reader.GetInt32(0));
+        }
+
+        foreach (int levelId in legacyLevelIds)
+        {
+            int advancedLevelId;
+            using (SqliteCommand findAdvanced = connection.CreateCommand())
+            {
+                findAdvanced.Transaction = tx;
+                findAdvanced.CommandText = @"SELECT idNiveau FROM Niveau
+                    WHERE idEnseignant=@teacher AND ordre=3 AND nom='Advanced ESL'
+                    ORDER BY idNiveau LIMIT 1;";
+                findAdvanced.Parameters.AddWithValue("@teacher", teacherId);
+                object value = findAdvanced.ExecuteScalar();
+                if (value == null || value == DBNull.Value)
+                    continue;
+                advancedLevelId = Convert.ToInt32(value);
+            }
+
+            using (SqliteCommand moveQuestionnaires = connection.CreateCommand())
+            {
+                moveQuestionnaires.Transaction = tx;
+                moveQuestionnaires.CommandText = "UPDATE Questionnaire SET idNiveau=@target WHERE idNiveau=@source;";
+                moveQuestionnaires.Parameters.AddWithValue("@target", advancedLevelId);
+                moveQuestionnaires.Parameters.AddWithValue("@source", levelId);
+                moveQuestionnaires.ExecuteNonQuery();
+            }
+
+            using (SqliteCommand moveEvaluations = connection.CreateCommand())
+            {
+                moveEvaluations.Transaction = tx;
+                moveEvaluations.CommandText = @"UPDATE EvaluationEtudiant SET idNiveau=@target
+                    WHERE idNiveau=@source AND idEnseignant=@teacher;";
+                moveEvaluations.Parameters.AddWithValue("@target", advancedLevelId);
+                moveEvaluations.Parameters.AddWithValue("@source", levelId);
+                moveEvaluations.Parameters.AddWithValue("@teacher", teacherId);
+                moveEvaluations.ExecuteNonQuery();
+            }
+
+            using (SqliteCommand moveStudents = connection.CreateCommand())
+            {
+                moveStudents.Transaction = tx;
+                moveStudents.CommandText = @"UPDATE Etudiant SET idNiveau_Actuel=@target
+                    WHERE idNiveau_Actuel=@source AND idEnseignant=@teacher;";
+                moveStudents.Parameters.AddWithValue("@target", advancedLevelId);
+                moveStudents.Parameters.AddWithValue("@source", levelId);
+                moveStudents.Parameters.AddWithValue("@teacher", teacherId);
+                moveStudents.ExecuteNonQuery();
+            }
+
+            using (SqliteCommand removeLevel = connection.CreateCommand())
+            {
+                removeLevel.Transaction = tx;
+                removeLevel.CommandText = @"DELETE FROM Niveau WHERE idNiveau=@source AND idEnseignant=@teacher
+                    AND NOT EXISTS (SELECT 1 FROM Questionnaire WHERE idNiveau=@source)
+                    AND NOT EXISTS (SELECT 1 FROM EvaluationEtudiant WHERE idNiveau=@source)
+                    AND NOT EXISTS (SELECT 1 FROM Etudiant WHERE idNiveau_Actuel=@source);";
+                removeLevel.Parameters.AddWithValue("@source", levelId);
+                removeLevel.Parameters.AddWithValue("@teacher", teacherId);
+                removeLevel.ExecuteNonQuery();
+            }
+        }
+    }
+
+    private static string OfficialLevelName(int order)
+    {
+        switch (order)
+        {
+            case 1: return "Beginner ESL";
+            case 2: return "Intermediate ESL";
+            default: return "Advanced ESL";
+        }
+    }
+
     private static void SeedTemplateData(SqliteConnection c, SqliteTransaction tx)
     {
-        SeedLevel(c, tx, -1, "Level 1", "Beginner", 1);
-        SeedLevel(c, tx, -2, "Level 2", "Intermediate", 2);
-        SeedLevel(c, tx, -3, "Level 3", "Advanced", 3);
-        SeedLevel(c, tx, -4, "Level 4", "Expert", 4);
+        SeedLevel(c, tx, -1, "Beginner ESL", "College ESL proficiency level for beginner learners.", 1);
+        SeedLevel(c, tx, -2, "Intermediate ESL", "College ESL proficiency level for intermediate learners.", 2);
+        SeedLevel(c, tx, -3, "Advanced ESL", "College ESL proficiency level for advanced learners.", 3);
         SeedQuestionnaire(c, tx, -101, "General Interview", "Basic interview questions", -1);
         SeedQuestionnaire(c, tx, -102, "Communication Skills", "Communication questions", -1);
         SeedQuestionnaire(c, tx, -103, "Technical Interview", "Technical questions", -2);
         SeedQuestionnaire(c, tx, -104, "Problem Solving", "Problem solving questions", -2);
         SeedQuestionnaire(c, tx, -105, "Leadership", "Leadership interview", -3);
-        SeedQuestionnaire(c, tx, -106, "Expert Assessment", "Advanced interview", -4);
         SeedQuestion(c, tx, "Tell me about yourself.", 1, -101);
         SeedQuestion(c, tx, "What are your strengths?", 2, -101);
         SeedQuestion(c, tx, "Why do you want this job?", 3, -101);
@@ -465,7 +685,15 @@ public static class TenantSchema
         {
             cmd.Transaction = tx;
             cmd.CommandText = "INSERT OR IGNORE INTO Niveau(idNiveau,nom,description,ordre,idEnseignant) VALUES(@id,@name,@description,@order,0);";
-            cmd.Parameters.AddWithValue("@id", id); cmd.Parameters.AddWithValue("@name", name); cmd.Parameters.AddWithValue("@description", description); cmd.Parameters.AddWithValue("@order", order); cmd.ExecuteNonQuery();
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.Parameters.AddWithValue("@name", name);
+            cmd.Parameters.AddWithValue("@description", description);
+            cmd.Parameters.AddWithValue("@order", order);
+            cmd.ExecuteNonQuery();
+
+            cmd.CommandText = @"UPDATE Niveau SET nom=@name, description=@description, ordre=@order
+                WHERE idNiveau=@id AND idEnseignant=0;";
+            cmd.ExecuteNonQuery();
         }
     }
 

@@ -259,6 +259,7 @@ Label {
 
 #profile-card,
 #security-card,
+#account-security-card,
 .account-panel,
 .glossary-list-panel,
 .glossary-form-panel {

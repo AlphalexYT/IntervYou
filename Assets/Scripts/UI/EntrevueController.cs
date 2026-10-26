@@ -12,9 +12,9 @@ using Cysharp.Threading.Tasks;
 // - fait réagir le niveau micro au vrai volume du son
 // - gère le minuteur global de l'entrevue
 // À attacher à l'objet EcranEntrevue.
-public class EntrevueController : MonoBehaviour
+public class EntrevueController2 : MonoBehaviour
 {
-    private VisualElement racine;
+   /* private VisualElement racine;
 
     // Webcam
     private WebCamTexture webcam;
@@ -586,5 +586,5 @@ public class EntrevueController : MonoBehaviour
 
         if (micDevice != null && Microphone.IsRecording(micDevice))
             Microphone.End(micDevice);
-    }
+    }*/
 }

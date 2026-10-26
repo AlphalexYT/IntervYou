@@ -1,0 +1,188 @@
+﻿/* Account layout: equal flexible columns that wrap on narrow viewports. */
+#account-page-container {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+    align-content: flex-start;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: 24px;
+}
+
+#profile-card,
+#account-security-card,
+#security-card,
+.account-security-card {
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 420px;
+    min-width: 320px;
+    max-width: 860px;
+    padding: 24px;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #8A94A3;
+    border-radius: 8px;
+}
+
+#profile-card {
+    margin-right: 16px;
+}
+
+/* Teacher profile */
+.profile-info-group {
+    flex-direction: column;
+    flex-grow: 0;
+    flex-shrink: 1;
+    width: 100%;
+    min-width: 0;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom-width: 1px;
+    border-bottom-color: #E2E8F0;
+}
+
+.profile-info-group-last {
+    margin-bottom: 4px;
+    padding-bottom: 4px;
+    border-bottom-width: 0;
+}
+
+.profile-field-label {
+    margin-bottom: 4px;
+    color: #000000;
+    font-size: 13px;
+    -unity-font-style: bold;
+}
+
+.profile-field-value {
+    display: flex;
+    visibility: visible;
+    min-width: 0;
+    min-height: 20px;
+    color: #000000;
+    font-size: 15px;
+    -unity-font-style: normal;
+    white-space: normal;
+}
+
+.account-profile-status {
+    margin-top: 8px;
+    color: #000000;
+    white-space: normal;
+}
+
+/* Password form */
+.account-security-description,
+.account-password-hint {
+    margin-bottom: 16px;
+    color: #000000;
+    font-size: 13px;
+    white-space: normal;
+}
+
+#account-security-card .account-password-field,
+.account-security-card .account-password-field {
+    flex-direction: column;
+    align-items: stretch;
+    flex-grow: 0;
+    flex-shrink: 1;
+    width: 100%;
+    min-width: 0;
+    margin-bottom: 16px;
+}
+
+#account-security-card .unity-base-field__label,
+.account-security-card .unity-base-field__label {
+    width: 100%;
+    margin-bottom: 6px;
+    color: #000000;
+    font-size: 13px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+#account-security-card .unity-base-field__input,
+.account-security-card .unity-base-field__input {
+    min-height: 40px;
+    padding: 8px 12px;
+    color: #000000;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #D1D5DB;
+    border-radius: 6px;
+    transition-property: border-color, background-color;
+    transition-duration: 0.18s;
+    transition-timing-function: ease-in-out;
+}
+
+#account-security-card .unity-text-field__input,
+.account-security-card .unity-text-field__input {
+    color: #000000;
+    -unity-text-outline-width: 0;
+}
+
+#account-security-card .unity-base-field:focus .unity-base-field__input,
+#account-security-card .unity-base-field__input:focus,
+.account-security-card .unity-base-field:focus .unity-base-field__input,
+.account-security-card .unity-base-field__input:focus {
+    border-color: #4F46E5;
+}
+
+.account-feedback {
+    min-height: 20px;
+    margin-top: 4px;
+    margin-bottom: 12px;
+    color: #000000;
+    white-space: normal;
+}
+
+.account-feedback.status-error,
+.account-feedback.status-success {
+    padding: 8px 12px;
+    border-radius: 6px;
+}
+
+.account-feedback.status-error {
+    color: #000000;
+    background-color: #FEE2E2;
+    border-width: 1px;
+    border-color: #FCA5A5;
+}
+
+.account-feedback.status-success {
+    color: #000000;
+    background-color: #DCFCE7;
+    border-width: 1px;
+    border-color: #86EFAC;
+}
+
+.btn-update-password {
+    align-self: flex-start;
+    min-width: 180px;
+    min-height: 44px;
+    margin-top: 4px;
+    padding: 10px 16px;
+    color: #FFFFFF;
+    background-color: #4F46E5;
+    border-width: 0;
+    border-radius: 8px;
+    -unity-font-style: bold;
+    transition-property: background-color, opacity;
+    transition-duration: 0.18s;
+    transition-timing-function: ease-in-out;
+}
+
+.btn-update-password:hover {
+    background-color: #3730A3;
+}
+
+.btn-update-password:active {
+    background-color: #312E81;
+}
+
+.btn-update-password:disabled {
+    opacity: 0.65;
+}

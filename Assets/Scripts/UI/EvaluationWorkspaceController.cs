@@ -9,50 +9,54 @@ using UnityEngine.Video;
 
 public class EvaluationWorkspaceController : MonoBehaviour
 {
+    private const int OfficialRubricVersion = 2;
+
     [Serializable]
     private sealed class GradingDetails
     {
+        public int rubricVersion;
         public bool rubricProvided;
         public string feedback;
-        public int presence;
-        public int communication;
-        public int relevance;
-        public int knowledge;
-        public int structure;
-        public bool eyeContact;
-        public bool activeListening;
-        public bool relevantExamples;
-        public bool clearStructure;
-        public bool professionalism;
-        public bool reflection;
+        public int languageUse;
+        public int professionalismInterviewSkills;
+        public int contentOfAnswers;
+        public int starTechnique;
+        public int overallCommunication;
+        public bool completeStarAnswer;
+        public bool askedFollowUpQuestion;
+        public bool usedProfessionalVocabulary;
+        public bool demonstratedActiveListening;
+        public bool avoidedReadingNotes;
+        public bool maintainedEnglishThroughout;
+        public string legacyGradingDetails;
     }
 
     private readonly string[] rubricSliderNames =
     {
-        "eval-rubric-presence-slider",
-        "eval-rubric-communication-slider",
-        "eval-rubric-relevance-slider",
-        "eval-rubric-knowledge-slider",
-        "eval-rubric-structure-slider"
+        "eval-rubric-language-use-slider",
+        "eval-rubric-professionalism-slider",
+        "eval-rubric-content-slider",
+        "eval-rubric-star-slider",
+        "eval-rubric-overall-communication-slider"
     };
 
     private readonly string[] rubricInputNames =
     {
-        "eval-rubric-presence-input",
-        "eval-rubric-communication-input",
-        "eval-rubric-relevance-input",
-        "eval-rubric-knowledge-input",
-        "eval-rubric-structure-input"
+        "eval-rubric-language-use-input",
+        "eval-rubric-professionalism-input",
+        "eval-rubric-content-input",
+        "eval-rubric-star-input",
+        "eval-rubric-overall-communication-input"
     };
 
     private readonly string[] observationNames =
     {
-        "eval-observation-eye-contact",
+        "eval-observation-star-answer",
+        "eval-observation-follow-up",
+        "eval-observation-vocabulary",
         "eval-observation-active-listening",
-        "eval-observation-examples",
-        "eval-observation-structure",
-        "eval-observation-professionalism",
-        "eval-observation-reflection"
+        "eval-observation-no-notes",
+        "eval-observation-english"
     };
 
     private readonly int[] rubricMaximums = { 25, 25, 20, 20, 10 };
@@ -60,6 +64,8 @@ public class EvaluationWorkspaceController : MonoBehaviour
     private Label studentNameLabel;
     private Label videoPlaceholder;
     private Label gradeHintLabel;
+    private Label totalScoreDisplayLabel;
+    private Label scoringGuideFeedbackLabel;
     private Label saveStatusLabel;
     private VisualElement triggersContainer;
     private VisualElement videoScreen;
@@ -81,6 +87,7 @@ public class EvaluationWorkspaceController : MonoBehaviour
     private EvaluationController evaluationController;
 
     private string connectionString;
+    private string legacyGradingDetails;
     private string saveButtonLabel;
 
     private int currentEvaluationId;
@@ -116,6 +123,8 @@ public class EvaluationWorkspaceController : MonoBehaviour
         gradeField = root.Q<TextField>("eval-grade-field");
         commentField = root.Q<TextField>("eval-comment-field");
         gradeHintLabel = root.Q<Label>("eval-grade-hint");
+        totalScoreDisplayLabel = root.Q<Label>("eval-total-score-display");
+        scoringGuideFeedbackLabel = root.Q<Label>("lbl-scoring-guide-feedback");
         saveStatusLabel = root.Q<Label>("eval-save-status");
         saveBtn = root.Q<Button>("eval-save-button");
         backToStudentsBtn = root.Q<Button>("back-to-eval-students-button");
@@ -248,15 +257,20 @@ public class EvaluationWorkspaceController : MonoBehaviour
 
     public void InitializeWorkspaceForSubmission(int idEvaluation)
     {
+        InitializeWorkspaceForSubmission(idEvaluation, null);
+    }
+
+    public void InitializeWorkspaceForSubmission(int idEvaluation, string candidateName)
+    {
         currentEvaluationId = idEvaluation;
 
         persistedLegacyGrade = 0;
         hasRubricScoreData = false;
+        legacyGradingDetails = null;
 
         if (triggersContainer != null)
             triggersContainer.Clear();
-        if (studentNameLabel != null)
-            studentNameLabel.text = "Candidate: —";
+        SetCandidateName(candidateName);
         SetCommentValue(string.Empty);
         if (saveBtn != null)
             saveBtn.text = saveButtonLabel;
@@ -293,8 +307,8 @@ public class EvaluationWorkspaceController : MonoBehaviour
                     {
                         if (reader.Read())
                         {
-                            if (studentNameLabel != null)
-                                studentNameLabel.text = $"Candidate: {ReadText(reader, 1)} {ReadText(reader, 0)}";
+                            string databaseName = $"{ReadText(reader, 1)} {ReadText(reader, 0)}".Trim();
+                            SetCandidateName(string.IsNullOrWhiteSpace(databaseName) ? candidateName : databaseName);
                             persistedLegacyGrade = reader.IsDBNull(2)
                                 ? 0
                                 : Convert.ToDouble(reader.GetValue(2), CultureInfo.InvariantCulture);
@@ -319,6 +333,17 @@ public class EvaluationWorkspaceController : MonoBehaviour
             SetSaveStatus("The submission could not be loaded. Please try again.", false);
             StopCurrentVideo("Recording unavailable");
         }
+    }
+
+    private void SetCandidateName(string candidateName)
+    {
+        if (studentNameLabel == null)
+            return;
+
+        string displayName = string.IsNullOrWhiteSpace(candidateName)
+            ? "—"
+            : candidateName.Trim();
+        studentNameLabel.text = $"Candidate: {displayName}";
     }
 
     private static string ReadText(SqliteDataReader reader, int ordinal)
@@ -357,12 +382,17 @@ public class EvaluationWorkspaceController : MonoBehaviour
 
     private void LoadGradingDetails(string json)
     {
+        legacyGradingDetails = null;
+        hasRubricScoreData = false;
+
         if (string.IsNullOrWhiteSpace(json))
         {
+            SyncRubricControls(new int[rubricMaximums.Length]);
+            SyncObservationControls(new bool[observationNames.Length]);
             SetTotalScore(persistedLegacyGrade);
             SetGradeHint(persistedLegacyGrade > 0
-                ? "This submission has an existing score without a saved rubric breakdown. The total will update as you complete the rubric."
-                : "Scores update automatically as you complete the rubric.");
+                ? "This submission has an existing score without a saved rubric breakdown. The total will update as you complete the official rubric."
+                : "Scores update automatically as you complete the official rubric.");
             return;
         }
 
@@ -372,6 +402,20 @@ public class EvaluationWorkspaceController : MonoBehaviour
             if (details == null)
                 throw new FormatException("The saved grading details are empty.");
 
+            if (details.rubricVersion != OfficialRubricVersion)
+            {
+                // Keep historical rubric data intact, but never present its differently named scores as this rubric.
+                legacyGradingDetails = json;
+                SyncRubricControls(new int[rubricMaximums.Length]);
+                SyncObservationControls(new bool[observationNames.Length]);
+                SetTotalScore(persistedLegacyGrade);
+                SetGradeHint("Previously saved rubric details are preserved. Complete the official client rubric to update the score.");
+                return;
+            }
+
+            legacyGradingDetails = string.IsNullOrWhiteSpace(details.legacyGradingDetails)
+                ? null
+                : details.legacyGradingDetails;
             hasRubricScoreData = details.rubricProvided;
             if (commentField != null &&
                 string.IsNullOrWhiteSpace(commentField.value) &&
@@ -379,43 +423,47 @@ public class EvaluationWorkspaceController : MonoBehaviour
             {
                 SetCommentValue(details.feedback);
             }
+
             SyncRubricControls(new[]
             {
-                details.presence,
-                details.communication,
-                details.relevance,
-                details.knowledge,
-                details.structure
+                details.languageUse,
+                details.professionalismInterviewSkills,
+                details.contentOfAnswers,
+                details.starTechnique,
+                details.overallCommunication
             });
             SyncObservationControls(new[]
             {
-                details.eyeContact,
-                details.activeListening,
-                details.relevantExamples,
-                details.clearStructure,
-                details.professionalism,
-                details.reflection
+                details.completeStarAnswer,
+                details.askedFollowUpQuestion,
+                details.usedProfessionalVocabulary,
+                details.demonstratedActiveListening,
+                details.avoidedReadingNotes,
+                details.maintainedEnglishThroughout
             });
 
             if (hasRubricScoreData)
             {
                 UpdateTotalScore();
-                SetGradeHint("Rubric breakdown loaded. Adjust any score to update the total.");
+                SetGradeHint("Official client rubric loaded. Adjust any category to recalculate the total.");
             }
             else
             {
                 SetTotalScore(persistedLegacyGrade);
-                SetGradeHint("Existing score retained. Complete the rubric to calculate a new total.");
+                SetGradeHint("Existing score retained. Complete the official rubric to calculate a new total.");
             }
         }
         catch (Exception exception)
         {
-            Debug.LogWarning($"[EVALUATION] Could not read grading details: {exception.Message}");
+            Debug.LogWarning("[EVALUATION] Could not read grading details: " + exception.Message);
+            legacyGradingDetails = json;
+            hasRubricScoreData = false;
+            SyncRubricControls(new int[rubricMaximums.Length]);
+            SyncObservationControls(new bool[observationNames.Length]);
             SetTotalScore(persistedLegacyGrade);
-            SetGradeHint("Existing score retained. Complete the rubric to calculate a new total.");
+            SetGradeHint("Saved rubric details are preserved. Complete the official client rubric to update the score.");
         }
     }
-
     private void LoadDetectedTriggers(SqliteConnection connection, int idEvaluation)
     {
         if (triggersContainer == null)
@@ -490,7 +538,7 @@ public class EvaluationWorkspaceController : MonoBehaviour
     {
         hasRubricScoreData = true;
         UpdateTotalScore();
-        SetGradeHint("Total calculated from the five rubric categories.");
+        SetGradeHint("Total calculated from the five official rubric categories.");
         MarkUnsavedChanges();
     }
 
@@ -531,10 +579,32 @@ public class EvaluationWorkspaceController : MonoBehaviour
             score = 0;
 
         score = Math.Max(0d, Math.Min(100d, score));
+        string scoreText = score.ToString("0.#", CultureInfo.InvariantCulture);
         if (gradeField != null)
-            gradeField.value = score.ToString("0.#", CultureInfo.InvariantCulture);
+            gradeField.value = scoreText;
+        if (totalScoreDisplayLabel != null)
+            totalScoreDisplayLabel.text = "TOTAL SCORE: " + scoreText + " / 100";
+
+        int scoreBandValue = (int)Math.Floor(score);
+        if (scoringGuideFeedbackLabel != null)
+        {
+            scoringGuideFeedbackLabel.text = GetScoringGuideFeedback(scoreBandValue);
+            scoringGuideFeedbackLabel.style.display = DisplayStyle.Flex;
+        }
     }
 
+    private static string GetScoringGuideFeedback(int score)
+    {
+        if (score >= 90)
+            return "Outstanding interview performance; workplace-ready communication.";
+        if (score >= 80)
+            return "Strong performance with minor language or communication issues.";
+        if (score >= 70)
+            return "Competent performance; several areas for improvement.";
+        if (score >= 60)
+            return "Basic interview skills demonstrated; significant development needed.";
+        return "Limited ability to participate effectively in an interview.";
+    }
     private void SetGradeHint(string message)
     {
         if (gradeHintLabel != null)
@@ -686,23 +756,24 @@ public class EvaluationWorkspaceController : MonoBehaviour
     {
         GradingDetails details = new GradingDetails
         {
+            rubricVersion = OfficialRubricVersion,
             rubricProvided = hasRubricScoreData,
             feedback = commentField != null ? commentField.value ?? string.Empty : string.Empty,
-            presence = GetRubricValue(0),
-            communication = GetRubricValue(1),
-            relevance = GetRubricValue(2),
-            knowledge = GetRubricValue(3),
-            structure = GetRubricValue(4),
-            eyeContact = GetObservationValue(0),
-            activeListening = GetObservationValue(1),
-            relevantExamples = GetObservationValue(2),
-            clearStructure = GetObservationValue(3),
-            professionalism = GetObservationValue(4),
-            reflection = GetObservationValue(5)
+            languageUse = GetRubricValue(0),
+            professionalismInterviewSkills = GetRubricValue(1),
+            contentOfAnswers = GetRubricValue(2),
+            starTechnique = GetRubricValue(3),
+            overallCommunication = GetRubricValue(4),
+            completeStarAnswer = GetObservationValue(0),
+            askedFollowUpQuestion = GetObservationValue(1),
+            usedProfessionalVocabulary = GetObservationValue(2),
+            demonstratedActiveListening = GetObservationValue(3),
+            avoidedReadingNotes = GetObservationValue(4),
+            maintainedEnglishThroughout = GetObservationValue(5),
+            legacyGradingDetails = legacyGradingDetails
         };
         return JsonUtility.ToJson(details);
     }
-
     private int GetRubricValue(int index)
     {
         return rubricInputs != null && rubricInputs[index] != null
@@ -792,17 +863,21 @@ public class EvaluationWorkspaceController : MonoBehaviour
 
     private void HandleBackToStudents()
     {
-        string levelName = navigationController != null
-            ? navigationController.CurrentEvaluationLevelName
-            : null;
-
-        if (string.IsNullOrWhiteSpace(levelName))
-            navigationController?.ShowEvaluationsPage();
-        else
+        if (navigationController == null)
         {
-            navigationController.ShowEvaluationStudentsList(levelName);
-            evaluationController?.RefreshCurrentLevel();
+            Debug.LogError("[EVALUATION UI] Cannot return to candidates because NavigationController is unavailable.");
+            return;
         }
+
+        string levelName = navigationController.CurrentEvaluationLevelName;
+        if (string.IsNullOrWhiteSpace(levelName))
+        {
+            navigationController.ShowEvaluationsPage();
+            return;
+        }
+
+        navigationController.ShowEvaluationStudentsList(levelName);
+        evaluationController?.RefreshCurrentLevel();
     }
 
     private void UnbindUiCallbacks()

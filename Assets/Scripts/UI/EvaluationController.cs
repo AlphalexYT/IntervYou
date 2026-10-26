@@ -89,6 +89,7 @@ public class EvaluationController : MonoBehaviour
         BindTab(pendingTabBtn, ShowPendingTab);
         BindTab(gradedTabBtn, ShowGradedTab);
         BindTab(registeredTabBtn, ShowRegisteredTab);
+        SetTableHeaders(activeTab);
         if (rosterNote != null)
             rosterNote.style.display = DisplayStyle.None;
 
@@ -100,47 +101,65 @@ public class EvaluationController : MonoBehaviour
 
     public void LoadEvaluationLevels()
     {
+        InitializeLevelSelection();
+    }
+
+    public void InitializeLevelSelection()
+    {
         if (evalLevelsGrid == null || levelService == null || evaluationService == null)
             return;
 
+        // Clear all previous/template children so this grid has a single SQL-backed source.
         evalLevelsGrid.Clear();
-        List<S_Niveau> levels = levelService.GetLevels();
-        if (levels == null || levels.Count == 0)
+
+        int teacherId = TeacherSession.CurrentTeacherId;
+        if (teacherId <= 0)
         {
             evalLevelsGrid.Add(UIEmptyStateFactory.Create(
-                "No levels available",
-                "Create a level before importing or grading student submissions.",
-                "Manage levels",
-                () => navigationController?.ShowLevelsPage()));
+                "Teacher session unavailable",
+                "Sign in again to load your proficiency levels."));
             return;
         }
 
-        Dictionary<int, List<EvaluationRecord>> submissionsByLevel =
-            new Dictionary<int, List<EvaluationRecord>>();
-        foreach (S_Niveau level in levels)
+        try
         {
-            List<EvaluationRecord> submissions = evaluationService.GetEvaluationsByLevel(level.IdNiveau);
-            if (submissions == null)
-                submissions = new List<EvaluationRecord>();
-
-            submissionsByLevel[level.IdNiveau] = submissions;
-        }
-
-        foreach (S_Niveau level in levels)
-        {
-            List<EvaluationRecord> submissions = submissionsByLevel[level.IdNiveau];
-            int pendingCount = 0;
-            foreach (EvaluationRecord submission in submissions)
+            List<S_Niveau> levels = levelService.GetLevels();
+            if (levels == null || levels.Count == 0)
             {
-                if (!submission.EstCorrige)
-                    pendingCount++;
+                evalLevelsGrid.Add(UIEmptyStateFactory.Create(
+                    "No proficiency levels available",
+                    "Your workspace could not provide any levels yet."));
+                return;
             }
 
-            evalLevelsGrid.Add(EvalLevelCardFactory.Create(
-                level,
-                pendingCount,
-                submissions.Count,
-                () => OpenLevelSubmissions(level)));
+            Dictionary<int, EvaluationSubmissionCounts> countsByLevel =
+                evaluationService.GetSubmissionCountsByLevel();
+
+            foreach (S_Niveau level in levels)
+            {
+                if (level == null)
+                    continue;
+
+                EvaluationSubmissionCounts counts;
+                if (countsByLevel == null || !countsByLevel.TryGetValue(level.IdNiveau, out counts))
+                    counts = EvaluationSubmissionCounts.Empty;
+
+                evalLevelsGrid.Add(EvalLevelCardFactory.Create(
+                    level,
+                    counts.PendingCount,
+                    counts.TotalCount,
+                    () => OpenLevelSubmissions(level)));
+            }
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError("[EVALUATION UI] Could not initialize the level selection: " + exception);
+            evalLevelsGrid.Clear();
+            evalLevelsGrid.Add(UIEmptyStateFactory.Create(
+                "Levels could not be loaded",
+                "Please try again in a moment.",
+                "Retry",
+                InitializeLevelSelection));
         }
     }
 
@@ -248,7 +267,7 @@ public class EvaluationController : MonoBehaviour
         if (gradedTabBtn != null)
             gradedTabBtn.text = $"Graded ({gradedCount})";
 
-        SetTableHeaders(isRoster);
+        SetTableHeaders(tab);
         if (isRoster)
         {
             List<RegisteredStudent> students = LoadRegisteredStudents();
@@ -281,8 +300,9 @@ public class EvaluationController : MonoBehaviour
             return;
         }
 
+        bool showScore = tab == StudentTab.Graded;
         foreach (SubmissionRow submission in visibleRows)
-            evalStudentsGrid.Add(CreateSubmissionRow(submission));
+            evalStudentsGrid.Add(CreateSubmissionRow(submission, showScore));
     }
 
     private static void SetTabActive(Button button, bool isActive)
@@ -291,21 +311,30 @@ public class EvaluationController : MonoBehaviour
             button.EnableInClassList("is-active", isActive);
     }
 
-    private void SetTableHeaders(bool isRoster)
+    private void SetTableHeaders(StudentTab tab)
     {
         if (tableHeaders == null || tableHeaders.Length < 5)
             return;
 
-        tableHeaders[0].text = isRoster ? "Student" : "Candidate";
-        tableHeaders[1].text = "Email";
-        tableHeaders[2].text = isRoster ? "Account" : "Status";
-        tableHeaders[3].text = isRoster ? string.Empty : "Submitted";
-        tableHeaders[4].text = isRoster ? string.Empty : "Score";
-        tableHeaders[3].style.display = isRoster ? DisplayStyle.None : DisplayStyle.Flex;
-        tableHeaders[4].style.display = isRoster ? DisplayStyle.None : DisplayStyle.Flex;
+        bool isRoster = tab == StudentTab.Registered;
+        bool showScore = tab == StudentTab.Graded;
+        if (tableHeaders[0] != null)
+            tableHeaders[0].text = isRoster ? "Student" : "Candidate";
+        if (tableHeaders[1] != null)
+            tableHeaders[1].text = "Email";
+        if (tableHeaders[2] != null)
+            tableHeaders[2].text = isRoster ? "Account" : "Status";
+        if (tableHeaders[3] != null)
+            tableHeaders[3].text = isRoster ? string.Empty : "Submitted";
+        if (tableHeaders[4] != null)
+            tableHeaders[4].text = showScore ? "Score" : string.Empty;
+        if (tableHeaders[3] != null)
+            tableHeaders[3].style.display = isRoster ? DisplayStyle.None : DisplayStyle.Flex;
+        if (tableHeaders[4] != null)
+            tableHeaders[4].style.display = showScore ? DisplayStyle.Flex : DisplayStyle.None;
     }
 
-    private VisualElement CreateSubmissionRow(SubmissionRow submission)
+    private VisualElement CreateSubmissionRow(SubmissionRow submission, bool showScore)
     {
         Button row = new Button { name = $"evaluation-row-{submission.Id}" };
         row.AddToClassList("eval-student-data-row");
@@ -320,7 +349,9 @@ public class EvaluationController : MonoBehaviour
             status.AddToClassList("is-graded");
         row.Add(status);
         row.Add(CreateCell(string.IsNullOrWhiteSpace(submission.SubmittedAt) ? "—" : submission.SubmittedAt, "eval-column-date"));
-        row.Add(CreateCell(submission.Score, "eval-column-score"));
+        Label score = CreateCell(submission.Score, "eval-column-score");
+        score.style.display = showScore ? DisplayStyle.Flex : DisplayStyle.None;
+        row.Add(score);
         row.clicked += () => OpenStudentWorkspace(submission);
         return row;
     }
@@ -384,8 +415,11 @@ public class EvaluationController : MonoBehaviour
 
     private void OpenStudentWorkspace(SubmissionRow student)
     {
-        navigationController?.ShowEvaluationWorkspace(student.Name);
-        workspaceController?.InitializeWorkspaceForSubmission(student.Id);
+        string candidateName = string.IsNullOrWhiteSpace(student.Name)
+            ? student.Email
+            : student.Name.Trim();
+        navigationController?.ShowEvaluationWorkspace(candidateName);
+        workspaceController?.InitializeWorkspaceForSubmission(student.Id, candidateName);
     }
 
     public void RefreshCurrentLevel()

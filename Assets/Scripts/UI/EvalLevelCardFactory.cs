@@ -9,11 +9,14 @@ public static class EvalLevelCardFactory
         int totalSubmissionsCount,
         Action onOpen)
     {
+        if (level == null)
+            throw new ArgumentNullException(nameof(level));
+
         VisualElement card = new VisualElement();
         card.AddToClassList("eval-level-card");
 
         VisualElement infoSection = new VisualElement();
-        Label titleLabel = new Label(level == null ? string.Empty : level.Nom);
+        Label titleLabel = new Label(string.IsNullOrWhiteSpace(level.Nom) ? "Untitled level" : level.Nom.Trim());
         titleLabel.AddToClassList("eval-level-title");
         infoSection.Add(titleLabel);
 
@@ -27,17 +30,16 @@ public static class EvalLevelCardFactory
             countText = "No submissions yet";
             countClass = "eval-level-count-empty";
         }
-        else if (pendingCount > 0)
+        else if (pendingCount == 0)
+        {
+            countText = "All submissions graded";
+            countClass = "eval-level-count-complete";
+        }
+        else
         {
             string noun = pendingCount == 1 ? "submission" : "submissions";
             countText = $"{pendingCount} {noun} to grade";
             countClass = "eval-level-count-pending";
-        }
-        else
-        {
-            string noun = totalCount == 1 ? "submission" : "submissions";
-            countText = $"{totalCount} {noun} graded";
-            countClass = "eval-level-count-complete";
         }
 
         Label countLabel = new Label(countText);
@@ -46,8 +48,12 @@ public static class EvalLevelCardFactory
         infoSection.Add(countLabel);
         card.Add(infoSection);
 
-        Button openButton = new Button(onOpen) { text = "Grade Level →" };
+        Button openButton = new Button { text = "Grade level →" };
         openButton.AddToClassList("eval-level-btn");
+        if (onOpen != null)
+            openButton.clicked += onOpen;
+        else
+            openButton.SetEnabled(false);
         card.Add(openButton);
         return card;
     }
