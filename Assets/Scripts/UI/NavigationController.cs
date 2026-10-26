@@ -50,6 +50,7 @@ public class NavigationController : MonoBehaviour
     private EvaluationController evaluationController;
     private LoginController loginController;
     private AccountController accountController;
+    private DashboardController dashboardController;
 
     private string currentEvaluationLevelName;
     private string currentLevelName;
@@ -67,6 +68,16 @@ public class NavigationController : MonoBehaviour
         rootVisualElement = root;
         loginController = GetComponent<LoginController>();
         accountController = GetComponent<AccountController>();
+        dashboardController = GetComponent<DashboardController>();
+        if (accountController == null)
+            accountController = GetComponentInChildren<AccountController>(true);
+        if (accountController == null)
+        {
+            accountController = gameObject.AddComponent<AccountController>();
+            if (accountController != null)
+                Debug.LogWarning("[NAV] AccountController was missing from the teacher scene; added it to the UI host.");
+        }
+        accountController?.Initialize(root);
 
         loginView = root.Q<VisualElement>("login-view");
         dashboardView = root.Q<VisualElement>("dashboard-view");
@@ -245,6 +256,17 @@ public class NavigationController : MonoBehaviour
         ShowPage(dashboardPage, dashboardBtn,
             "Dashboard", "Dashboard",
             "Manage interview content and student evaluations.");
+
+        if (dashboardController == null)
+            dashboardController = GetComponent<DashboardController>();
+
+        if (dashboardController == null)
+        {
+            Debug.LogWarning("[NAV] DashboardController is not available; dashboard metrics were not refreshed.");
+            return;
+        }
+
+        dashboardController.RefreshDashboardMetrics();
     }
 
     public void ShowLevelsPage()
@@ -312,8 +334,11 @@ public class NavigationController : MonoBehaviour
             accountController = GetComponent<AccountController>();
 
         if (accountController == null)
+            accountController = GetComponentInChildren<AccountController>(true);
+
+        if (accountController == null)
         {
-            Debug.LogError("[NAV] AccountController is missing; profile data cannot be refreshed.");
+            Debug.LogWarning("[NAV] AccountController component not found for the account-page view.");
             return;
         }
 

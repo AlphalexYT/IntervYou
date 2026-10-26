@@ -397,6 +397,7 @@ GameObject:
   - component: {fileID: 1956578232}
   - component: {fileID: 1956578233}
   - component: {fileID: 1956578234}
+  - component: {fileID: 1956578235}
   m_Layer: 5
   m_Name: UI_ROOT
   m_TagString: Untagged
@@ -589,6 +590,18 @@ MonoBehaviour:
   initializeOnStart: 0
   amyProfile: vits-piper-en_US-amy-medium
   ryanProfile: vits-piper-en_US-ryan-medium
+--- !u!114 &1956578235
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1956578220}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed2f7945bd9902e45b6ee2c2a9744cd7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AccountController
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

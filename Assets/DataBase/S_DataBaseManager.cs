@@ -10,6 +10,7 @@ public class S_DataBaseManager : MonoBehaviour
         try
         {
             string dbPath = Path.Combine(Application.persistentDataPath, "InterviewSimulator.db");
+            Debug.Log("========================================\nDATABASE ABSOLUTE PATH:\n" + dbPath + "\n========================================");
             using (SqliteConnection connection = new SqliteConnection("Data Source=" + dbPath))
             {
                 connection.OpenWithForeignKeys();

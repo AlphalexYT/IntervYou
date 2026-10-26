@@ -150,12 +150,12 @@
                             <ui:Button name="eval-tab-roster" text="Registered students" class="eval-tab" />
                         </ui:VisualElement>
                         <ui:VisualElement name="eval-students-table" class="eval-students-table">
-                            <ui:VisualElement name="eval-students-table-header" class="eval-student-row eval-student-table-header">
-                                <ui:Label name="eval-header-candidate" text="Candidate" class="eval-column-candidate" />
-                                <ui:Label name="eval-header-email" text="Email" class="eval-column-email" />
-                                <ui:Label name="eval-header-status" text="Status" class="eval-column-status" />
-                                <ui:Label name="eval-header-date" text="Submitted" class="eval-column-date" />
-                                <ui:Label name="eval-header-score" text="Score" class="eval-column-score" style="display: none;" />
+                            <ui:VisualElement name="eval-students-table-header" class="eval-student-table-header table-header-row table-row">
+                                <ui:Label name="eval-header-candidate" text="Candidate" class="eval-column-candidate col-35" />
+                                <ui:Label name="eval-header-email" text="Email" class="eval-column-email col-40" />
+                                <ui:Label name="eval-header-status" text="" class="eval-column-status col-14" style="display: none;" />
+                                <ui:Label name="eval-header-date" text="Submitted" class="eval-column-date col-25" />
+                                <ui:Label name="eval-header-score" text="Score" class="eval-column-score col-8" style="display: none;" />
                             </ui:VisualElement>
                             <ui:ScrollView name="eval-students-scroll" class="eval-students-scroll">
                                 <ui:VisualElement name="eval-students-grid" />

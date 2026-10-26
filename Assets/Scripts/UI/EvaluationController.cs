@@ -37,6 +37,7 @@ public class EvaluationController : MonoBehaviour
     private VisualElement evalLevelsGrid;
     private VisualElement evalStudentsGrid;
     private VisualElement evalStudentsTable;
+    private VisualElement evalStudentsTableHeader;
     private Label rosterNote;
     private Label[] tableHeaders;
     private Button backToLevelsBtn;
@@ -67,6 +68,7 @@ public class EvaluationController : MonoBehaviour
         evalLevelsGrid = root.Q<VisualElement>("eval-levels-grid");
         evalStudentsGrid = root.Q<VisualElement>("eval-students-grid");
         evalStudentsTable = root.Q<VisualElement>("eval-students-table");
+        evalStudentsTableHeader = root.Q<VisualElement>("eval-students-table-header");
         rosterNote = root.Q<Label>("eval-roster-note");
         backToLevelsBtn = root.Q<Button>("back-to-eval-levels-button");
         pendingTabBtn = root.Q<Button>("eval-tab-pending");
@@ -90,6 +92,7 @@ public class EvaluationController : MonoBehaviour
         BindTab(gradedTabBtn, ShowGradedTab);
         BindTab(registeredTabBtn, ShowRegisteredTab);
         SetTableHeaders(activeTab);
+        SetStudentTableHeaderVisible(false);
         if (rosterNote != null)
             rosterNote.style.display = DisplayStyle.None;
 
@@ -251,12 +254,19 @@ public class EvaluationController : MonoBehaviour
         SetTabActive(registeredTabBtn, tab == StudentTab.Registered);
 
         if (evalStudentsGrid == null)
+        {
+            SetStudentTableHeaderVisible(false);
             return;
+        }
 
         evalStudentsGrid.Clear();
+        SetStudentTableHeaderVisible(false);
         bool isRoster = tab == StudentTab.Registered;
         if (evalStudentsTable != null)
+        {
             evalStudentsTable.EnableInClassList("is-roster", isRoster);
+            evalStudentsTable.EnableInClassList("is-graded", tab == StudentTab.Graded);
+        }
         if (rosterNote != null)
             rosterNote.style.display = isRoster ? DisplayStyle.Flex : DisplayStyle.None;
 
@@ -273,12 +283,13 @@ public class EvaluationController : MonoBehaviour
             List<RegisteredStudent> students = LoadRegisteredStudents();
             if (students.Count == 0)
             {
-                evalStudentsGrid.Add(UIEmptyStateFactory.Create(
+                AddStudentEmptyState(
                     "No students registered yet",
-                    "Student accounts will appear here after they register."));
+                    "Student accounts will appear here after they register.");
                 return;
             }
 
+            SetStudentTableHeaderVisible(true);
             foreach (RegisteredStudent student in students)
                 evalStudentsGrid.Add(CreateRegisteredStudentRow(student));
             return;
@@ -290,21 +301,43 @@ public class EvaluationController : MonoBehaviour
         if (visibleRows.Count == 0)
         {
             bool pending = tab == StudentTab.Pending;
-            evalStudentsGrid.Add(UIEmptyStateFactory.Create(
+            AddStudentEmptyState(
                 pending ? "All caught up" : "No graded submissions yet",
                 pending
                     ? "There are no submissions waiting for review in this level."
                     : "Graded submissions will appear here once you save an evaluation.",
                 pending ? "Import submissions" : null,
-                pending ? (Action)(() => navigationController?.ShowImportSubmissionsPage()) : null));
+                pending ? (Action)(() => navigationController?.ShowImportSubmissionsPage()) : null,
+                pending ? "all-caught-up" : null);
             return;
         }
 
+        SetStudentTableHeaderVisible(true);
         bool showScore = tab == StudentTab.Graded;
         foreach (SubmissionRow submission in visibleRows)
             evalStudentsGrid.Add(CreateSubmissionRow(submission, showScore));
     }
 
+    private void SetStudentTableHeaderVisible(bool hasRows)
+    {
+        if (evalStudentsTableHeader != null)
+            evalStudentsTableHeader.style.display = hasRows ? DisplayStyle.Flex : DisplayStyle.None;
+    }
+
+    private void AddStudentEmptyState(
+        string title,
+        string message,
+        string actionText = null,
+        Action onAction = null,
+        string elementName = null)
+    {
+        VisualElement emptyState = UIEmptyStateFactory.Create(title, message, actionText, onAction);
+        emptyState.AddToClassList("eval-table-empty-state");
+        if (!string.IsNullOrWhiteSpace(elementName))
+            emptyState.name = elementName;
+
+        evalStudentsGrid.Add(emptyState);
+    }
     private static void SetTabActive(Button button, bool isActive)
     {
         if (button != null)
@@ -318,40 +351,86 @@ public class EvaluationController : MonoBehaviour
 
         bool isRoster = tab == StudentTab.Registered;
         bool showScore = tab == StudentTab.Graded;
+
         if (tableHeaders[0] != null)
             tableHeaders[0].text = isRoster ? "Student" : "Candidate";
         if (tableHeaders[1] != null)
             tableHeaders[1].text = "Email";
         if (tableHeaders[2] != null)
-            tableHeaders[2].text = isRoster ? "Account" : "Status";
+            tableHeaders[2].text = showScore ? "Status" : string.Empty;
         if (tableHeaders[3] != null)
             tableHeaders[3].text = isRoster ? string.Empty : "Submitted";
         if (tableHeaders[4] != null)
             tableHeaders[4].text = showScore ? "Score" : string.Empty;
+
+        ApplyColumnWidthClass(tableHeaders[0],
+            isRoster ? "col-40" : showScore ? "col-27" : "col-35");
+        ApplyColumnWidthClass(tableHeaders[1],
+            isRoster ? "col-60" : showScore ? "col-32" : "col-40");
+        ApplyColumnWidthClass(tableHeaders[2], showScore ? "col-14" : "col-15");
+        ApplyColumnWidthClass(tableHeaders[3], showScore ? "col-19" : "col-25");
+        ApplyColumnWidthClass(tableHeaders[4], "col-8");
+
+        if (tableHeaders[2] != null)
+            tableHeaders[2].style.display = showScore ? DisplayStyle.Flex : DisplayStyle.None;
         if (tableHeaders[3] != null)
             tableHeaders[3].style.display = isRoster ? DisplayStyle.None : DisplayStyle.Flex;
         if (tableHeaders[4] != null)
             tableHeaders[4].style.display = showScore ? DisplayStyle.Flex : DisplayStyle.None;
     }
 
+    private static void ApplyColumnWidthClass(Label label, string widthClass)
+    {
+        if (label == null)
+            return;
+
+        label.RemoveFromClassList("col-30");
+        label.RemoveFromClassList("col-35");
+        label.RemoveFromClassList("col-40");
+        label.RemoveFromClassList("col-15");
+        label.RemoveFromClassList("col-20");
+        label.RemoveFromClassList("col-25");
+        label.RemoveFromClassList("col-60");
+        label.RemoveFromClassList("col-27");
+        label.RemoveFromClassList("col-32");
+        label.RemoveFromClassList("col-14");
+        label.RemoveFromClassList("col-19");
+        label.RemoveFromClassList("col-8");
+        label.AddToClassList(widthClass);
+    }
     private VisualElement CreateSubmissionRow(SubmissionRow submission, bool showScore)
     {
         Button row = new Button { name = $"evaluation-row-{submission.Id}" };
         row.AddToClassList("eval-student-data-row");
         row.AddToClassList("eval-student-row");
-        row.Add(CreateCell(submission.Name, "eval-column-candidate"));
-        row.Add(CreateCell(submission.Email, "eval-column-email"));
+        row.AddToClassList("table-row");
 
-        Label status = new Label(submission.IsGraded ? "Graded" : "To grade");
-        status.AddToClassList("eval-column-status");
-        status.AddToClassList("eval-status-pill");
-        if (submission.IsGraded)
+        string candidateWidthClass = showScore ? "col-27" : "col-35";
+        string emailWidthClass = showScore ? "col-32" : "col-40";
+        string submittedWidthClass = showScore ? "col-19" : "col-25";
+
+        row.Add(CreateCell(submission.Name, "eval-column-candidate", candidateWidthClass));
+        row.Add(CreateCell(submission.Email, "eval-column-email", emailWidthClass));
+
+        if (showScore)
+        {
+            Label status = CreateCell(
+                submission.IsGraded ? "Graded" : "To grade",
+                "eval-column-status",
+                "col-14");
+            status.AddToClassList("eval-status-pill");
             status.AddToClassList("is-graded");
-        row.Add(status);
-        row.Add(CreateCell(string.IsNullOrWhiteSpace(submission.SubmittedAt) ? "—" : submission.SubmittedAt, "eval-column-date"));
-        Label score = CreateCell(submission.Score, "eval-column-score");
-        score.style.display = showScore ? DisplayStyle.Flex : DisplayStyle.None;
-        row.Add(score);
+            row.Add(status);
+        }
+
+        row.Add(CreateCell(
+            string.IsNullOrWhiteSpace(submission.SubmittedAt) ? "—" : submission.SubmittedAt,
+            "eval-column-date",
+            submittedWidthClass));
+
+        if (showScore)
+            row.Add(CreateCell(submission.Score, "eval-column-score", "col-8"));
+
         row.clicked += () => OpenStudentWorkspace(submission);
         return row;
     }
@@ -361,23 +440,20 @@ public class EvaluationController : MonoBehaviour
         VisualElement row = new VisualElement();
         row.AddToClassList("eval-student-data-row");
         row.AddToClassList("eval-roster-row");
-        row.Add(CreateCell(student.Name, "eval-column-candidate"));
-        row.Add(CreateCell(student.Email, "eval-column-email"));
-        Label status = new Label("Registered");
-        status.AddToClassList("eval-column-status");
-        status.AddToClassList("eval-status-pill");
-        status.AddToClassList("is-registered");
-        row.Add(status);
+        row.AddToClassList("table-row");
+
+        row.Add(CreateCell(student.Name, "eval-column-candidate", "col-40"));
+        row.Add(CreateCell(student.Email, "eval-column-email", "col-60"));
         return row;
     }
 
-    private static Label CreateCell(string text, string className)
+    private static Label CreateCell(string text, string columnClass, string widthClass)
     {
         Label label = new Label(string.IsNullOrWhiteSpace(text) ? "—" : text);
-        label.AddToClassList(className);
+        label.AddToClassList(columnClass);
+        label.AddToClassList(widthClass);
         return label;
     }
-
     private List<RegisteredStudent> LoadRegisteredStudents()
     {
         List<RegisteredStudent> students = new List<RegisteredStudent>();
