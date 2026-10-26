@@ -335,9 +335,10 @@ public class NavigationEtudiant : MonoBehaviour
     {
         ArreterPratiqueSalle();
 
+        // Arrête webcam, micro, chrono et enregistre la tentative
         EntrevueController controller = ecranEntrevue.GetComponent<EntrevueController>();
         if (controller != null)
-            //controller.ArreterEntretien();
+            controller.ArreterMinuteur();
 
         Arreter3D(ecranSalleAttente);
         Arreter3D(ecranEntrevue);
@@ -402,9 +403,12 @@ public class NavigationEtudiant : MonoBehaviour
 
         MontrerSeulement(ecranEntrevue);
 
+        // Démarre webcam, micro, chrono et questions
         EntrevueController controller = ecranEntrevue.GetComponent<EntrevueController>();
         if (controller != null)
-            //controller.Demarrer(TableauBordController.DevoirSelectionne);
+            controller.Demarrer();
+        else
+            Debug.LogWarning("[NAV] EntrevueController introuvable sur EcranEntrevue.");
 
         // Vue 3D : caméra d'entrevue de la même salle
         Demarrer3D(ecranEntrevue);
