@@ -8,7 +8,7 @@ using UnityEngine.Windows.Speech;
 
 public class S_Controler2 : MonoBehaviour
 {
-   /* [SerializeField] private GameObject[] interviewers;
+    [SerializeField] private GameObject[] interviewers;
     [SerializeField] private InterviewerGender[] interviewerGenders = new InterviewerGender[5];
 
     private DictationRecognizer dictationRecog;
@@ -392,10 +392,12 @@ public class S_Controler2 : MonoBehaviour
             if (dictationRecog.Status == SpeechSystemStatus.Running)
                 dictationRecog.Stop();
         }
-        catch { // disposal below releases the native recognizer  }
+        catch
+        { // disposal below releases the native recognizer  }
 
-        dictationRecog.Dispose();
-        dictationRecog = null;
+            dictationRecog.Dispose();
+            dictationRecog = null;
+        }
     }
 
     private void OnDestroy()
@@ -404,5 +406,4 @@ public class S_Controler2 : MonoBehaviour
         dictationEnded?.TrySetResult(true);
         DisposeDictationRecognizer();
     }
-  */
 }
