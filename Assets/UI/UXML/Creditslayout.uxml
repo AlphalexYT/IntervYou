@@ -1,22 +1,76 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
     <Style src="../USS/CreditsLayout.uss" />
     <ui:VisualElement name="root" class="root">
-        <ui:VisualElement name="watermark" class="watermark" picking-mode="Ignore" />
+        <ui:VisualElement name="fond" class="fond" picking-mode="Ignore" />
 
-        <ui:VisualElement name="ecran-logo" class="ecran">
-            <ui:VisualElement class="card card-logo">
-                <ui:Image name="logo-image" class="logo-image" />
-                <ui:Label text="Interview Simulator" class="titre" />
+        <!-- 1. Intro : logo, nom (lettres ajoutées par S_Credits), slogan, barre -->
+        <ui:VisualElement name="ecran-logo" class="ecran" picking-mode="Ignore">
+            <ui:VisualElement name="intro-bloc" class="intro-bloc" picking-mode="Ignore">
+                <ui:VisualElement name="logo-zone" class="logo-zone" picking-mode="Ignore">
+                    <ui:VisualElement name="lueur-logo" class="lueur lueur-logo" picking-mode="Ignore" />
+                    <ui:VisualElement name="logo-app" class="logo-app" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement name="titre-lettres" class="titre-lettres" picking-mode="Ignore" />
+                <ui:VisualElement name="slogan-zone" class="slogan-zone" picking-mode="Ignore">
+                    <ui:Label text="Prepare." class="slogan-mot slogan-mot-accent" picking-mode="Ignore" />
+                    <ui:Label text="Practice." class="slogan-mot" picking-mode="Ignore" />
+                    <ui:Label text="Succeed." class="slogan-mot" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement name="barre-piste" class="barre-piste" picking-mode="Ignore">
+                    <ui:VisualElement name="barre-remplissage" class="barre-remplissage" picking-mode="Ignore" />
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <ui:VisualElement name="ecran-choix" class="ecran" style="display: none;">
-            <ui:VisualElement class="card">
-                <ui:Image name="logo-small" class="logo-small" />
-                <ui:Label text="Interview Simulator" class="titre" />
-                <ui:Label text="Choisir la connexion" class="sous-titre" />
-                <ui:Button name="btn-etudiant" text="Étudiant" class="bouton bouton-primaire" />
-                <ui:Button name="btn-enseignant" text="Enseignant" class="bouton bouton-secondaire" />
+        <!-- 2. Choix du parcours -->
+        <ui:VisualElement name="ecran-choix" class="ecran ecran-choix" picking-mode="Ignore" style="display: none;">
+            <ui:VisualElement name="entete" class="entete" picking-mode="Ignore">
+                <ui:VisualElement class="entete-logo" picking-mode="Ignore" />
+                <ui:Label text="Interv_" class="entete-texte" picking-mode="Ignore" />
+                <ui:Label text="You" class="entete-texte entete-accent" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label name="sous-slogan" text="Prepare. Practice. Succeed." class="sous-slogan" picking-mode="Ignore" />
+
+            <ui:VisualElement class="choix-cartes" picking-mode="Ignore">
+                <ui:VisualElement name="entree-etudiant" class="carte-entree" picking-mode="Ignore">
+                    <ui:VisualElement name="btn-etudiant" class="choix-carte carte-etudiant">
+                        <ui:VisualElement class="carte-lueur" picking-mode="Ignore" />
+                        <ui:VisualElement class="carte-icone icone-etudiant" picking-mode="Ignore" />
+                        <ui:Label text="Student space" class="carte-titre" picking-mode="Ignore" />
+                        <ui:Label text="Practice interviews and build the skills you need to succeed." class="carte-texte" picking-mode="Ignore" />
+                        <ui:VisualElement class="carte-fleche fleche-etudiant" picking-mode="Ignore">
+                            <ui:VisualElement class="fleche-image" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement name="entree-enseignant" class="carte-entree" picking-mode="Ignore">
+                    <ui:VisualElement name="btn-enseignant" class="choix-carte carte-enseignant">
+                        <ui:VisualElement class="carte-lueur" picking-mode="Ignore" />
+                        <ui:VisualElement class="carte-icone icone-enseignant" picking-mode="Ignore" />
+                        <ui:Label text="Teacher space" class="carte-titre" picking-mode="Ignore" />
+                        <ui:Label text="Access your dedicated space and follow your students' progress." class="carte-texte" picking-mode="Ignore" />
+                        <ui:VisualElement class="carte-fleche fleche-enseignant" picking-mode="Ignore">
+                            <ui:VisualElement class="fleche-image" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:Label name="pied" text="A Lykos Innovation project" class="pied" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <!-- 3. Transition après le choix -->
+        <ui:VisualElement name="ecran-transition" class="ecran" picking-mode="Ignore" style="display: none;">
+            <ui:VisualElement name="transition-cercle" class="transition-cercle" picking-mode="Ignore">
+                <ui:VisualElement name="transition-icone" class="transition-icone" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label name="transition-titre" text="" class="transition-titre" picking-mode="Ignore" />
+            <ui:Label name="transition-texte" text="" class="transition-texte" picking-mode="Ignore" />
+            <ui:VisualElement name="transition-points" class="transition-points" picking-mode="Ignore">
+                <ui:VisualElement class="point" picking-mode="Ignore" />
+                <ui:VisualElement class="point" picking-mode="Ignore" />
+                <ui:VisualElement class="point" picking-mode="Ignore" />
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
