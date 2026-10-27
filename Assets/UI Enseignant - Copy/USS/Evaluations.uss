@@ -473,15 +473,6 @@
     white-space: normal;
 }
 
-.eval-workspace-layout {
-    flex-direction: row;
-    flex-wrap: wrap;
-    flex-grow: 1;
-    min-width: 0;
-    min-height: 0;
-    align-items: stretch;
-}
-
 .eval-video-panel {
     flex-basis: 480px;
 }
@@ -752,15 +743,6 @@
 }
 
 /* GRADING WORKSPACE */
-.eval-workspace-layout {
-    flex-direction: row;
-    flex-wrap: wrap;
-    flex-grow: 1;
-    min-width: 0;
-    min-height: 0;
-    align-items: stretch;
-}
-
 #eval-workspace-page .eval-video-panel {
     flex-grow: 11;
     flex-shrink: 1;
@@ -1086,12 +1068,9 @@
 
 /* Workspace overflow protection: keep the rubric vertically scrollable only. */
 #eval-workspace-page,
-#eval-workspace-page .eval-workspace-layout,
 #eval-workspace-page .eval-grading-panel {
     min-width: 0;
 }
-
-#eval-workspace-page .eval-workspace-layout,
 #eval-workspace-page .eval-grading-panel {
     flex-shrink: 1;
 }
@@ -1359,4 +1338,716 @@
 
 .eval-workspace-back-button:hover {
     background-color: #EEF2FF;
+}
+
+/* Vertical Grading Workspace */
+#eval-workspace-page {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: 16px 20px;
+    background-color: #F8FAFC;
+}
+
+.eval-workspace-topbar {
+    display: flex;
+    position: relative;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    margin-bottom: 12px;
+}
+
+#eval-workspace-page .eval-workspace-back-button {
+    display: flex;
+    position: relative;
+    align-self: flex-start;
+    flex-shrink: 0;
+    height: auto;
+    min-height: 36px;
+    margin: 0;
+    padding: 8px 12px;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #CBD5E1;
+    border-radius: 8px;
+    color: #4F46E5;
+    cursor: link;
+    transition-property: background-color, border-color, color;
+    transition-duration: 0.18s;
+}
+
+#eval-workspace-page .eval-workspace-back-button:hover {
+    background-color: #EEF2FF;
+    border-color: #A5B4FC;
+}
+
+#eval-workspace-page .eval-workspace-back-button:active {
+    background-color: #E0E7FF;
+}
+
+.eval-workspace-brand {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    margin-left: 12px;
+}
+
+.eval-workspace-brand-mark {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin-right: 8px;
+    background-color: #4F46E5;
+    border-radius: 8px;
+}
+
+.eval-workspace-brand-mark-core {
+    width: 10px;
+    height: 10px;
+    margin-right: 3px;
+    background-color: #FFFFFF;
+    border-radius: 3px;
+}
+
+.eval-workspace-brand-mark-dot {
+    width: 5px;
+    height: 5px;
+    background-color: #C7D2FE;
+    border-radius: 3px;
+}
+
+.eval-workspace-wordmark {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.eval-workspace-brand-prefix,
+.eval-workspace-brand-accent {
+    font-size: 15px;
+    -unity-font-style: bold;
+}
+
+.eval-workspace-brand-prefix { color: #111827; }
+.eval-workspace-brand-accent { color: #4F46E5; }
+
+#eval-workspace-page #eval-video-screen {
+    display: flex;
+    position: relative;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    justify-content: center;
+    align-items: center;
+    background-color: #E8EDF4;
+    border-width: 1px;
+    border-color: #D8E0EA;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#eval-workspace-page .eval-video-controls-bar {
+    display: flex;
+    position: relative;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    min-height: 44px;
+    margin-top: 12px;
+    padding: 6px 8px;
+    background-color: #F1F5F9;
+    border-radius: 10px;
+}
+
+#eval-workspace-page .eval-video-controls-bar Button {
+    flex-shrink: 0;
+    margin: 4px 6px;
+}
+
+#eval-workspace-page #eval-video-placeholder {
+    max-width: 520px;
+    padding: 16px;
+    color: #334155;
+    font-size: 14px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+#rubric-scroll-container .unity-scroll-view__content-and-vertical-scroll-container {
+    display: flex;
+    flex-direction: row;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+}
+
+#rubric-scroll-container .unity-scroll-view__content-viewport {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+#rubric-scroll-container .unity-scroll-view__content-container {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    flex-grow: 1;
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    padding-right: 12px;
+    background-color: rgba(0, 0, 0, 0);
+    opacity: 1;
+    visibility: visible;
+}
+
+#rubric-scroll-container .unity-scroll-view__content-container > * {
+    position: relative;
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+}
+
+#rubric-scroll-container .panel-heading,
+#rubric-scroll-container .section-heading {
+    color: #000000;
+    font-size: 16px;
+    -unity-font-style: bold;
+}
+
+#rubric-scroll-container .panel-heading { margin-bottom: 4px; }
+
+#rubric-scroll-container #lbl-workspace-student-name {
+    min-height: 24px;
+    margin-bottom: 16px;
+    color: #000000;
+    font-size: 14px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+#rubric-scroll-container #eval-detected-triggers {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    height: auto;
+    min-height: 0;
+    margin: 4px 0 16px 0;
+    padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+
+#rubric-scroll-container .eval-trigger-empty {
+    display: flex;
+    flex-grow: 1;
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 10px 12px;
+    background-color: #FFF7ED;
+    border-width: 1px;
+    border-color: #FED7AA;
+    border-radius: 8px;
+    color: #C2410C;
+    font-size: 13px;
+    white-space: normal;
+}
+
+#rubric-scroll-container .eval-trigger-badge {
+    margin: 4px;
+    padding: 6px 10px;
+    background-color: #E8F3EC;
+    border-radius: 8px;
+    color: #245E3D;
+}
+
+#rubric-scroll-container .eval-rubric-header {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    margin: 4px 0 8px 0;
+}
+
+#rubric-scroll-container .eval-rubric-header .section-heading {
+    margin-bottom: 0;
+}
+
+#rubric-scroll-container .eval-rubric-total-hint {
+    width: auto;
+    color: #475569;
+    font-size: 12px;
+}
+
+#rubric-scroll-container .eval-rubric-list {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+#rubric-scroll-container .criteria-score-card {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    align-items: stretch;
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    margin: 0 0 16px 0;
+    padding: 16px;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #E2E8F0;
+    border-radius: 12px;
+    visibility: visible;
+    min-height: 140px;
+    opacity: 1;
+}
+
+#rubric-scroll-container .criteria-score-card .eval-rubric-label {
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    margin: 0 0 10px 0;
+    color: #000000;
+    font-size: 14px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+#rubric-scroll-container .eval-rubric-control-row {
+    display: flex;
+    position: relative;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+}
+
+#rubric-scroll-container .eval-rubric-slider {
+    display: flex;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 160px;
+    width: auto;
+    height: auto;
+    min-width: 100px;
+    min-height: 28px;
+    margin: 0 12px 0 0;
+    color: #4F46E5;
+}
+
+#rubric-scroll-container .eval-rubric-slider .unity-base-slider__input,
+#rubric-scroll-container .eval-rubric-slider .unity-slider__input {
+    display: flex;
+    flex-grow: 1;
+    flex-shrink: 1;
+    height: auto;
+    min-width: 0;
+    min-height: 24px;
+}
+
+#rubric-scroll-container .eval-rubric-slider .unity-base-slider__tracker {
+    background-color: #E0E7FF;
+}
+
+#rubric-scroll-container .eval-rubric-slider .unity-base-slider__tracker-low {
+    background-color: #4F46E5;
+}
+
+#rubric-scroll-container .eval-rubric-slider .unity-base-slider__dragger,
+#rubric-scroll-container .eval-rubric-slider .unity-base-slider__dragger-border {
+    background-color: #4F46E5;
+    border-color: #4F46E5;
+}
+
+#rubric-scroll-container .eval-rubric-input {
+    display: flex;
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 72px;
+    height: auto;
+    min-width: 56px;
+    margin: 0;
+}
+
+#rubric-scroll-container .eval-rubric-input .unity-base-field__input,
+#rubric-scroll-container .eval-rubric-input .unity-text-field__input {
+    min-width: 0;
+    color: #000000;
+    background-color: #FFFFFF;
+    border-color: #CBD5E1;
+    border-radius: 6px;
+}
+
+#rubric-scroll-container .eval-total-score-card {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    align-items: stretch;
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    margin: 8px 0 16px 0;
+    padding: 16px;
+    background-color: #10B981;
+    border-width: 1px;
+    border-color: #059669;
+    border-radius: 12px;
+}
+
+#rubric-scroll-container .eval-total-score-summary {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+}
+
+#rubric-scroll-container .eval-total-score-label {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    color: #FFFFFF;
+    font-size: 18px;
+    -unity-font-style: bold;
+}
+
+#rubric-scroll-container .eval-internal-grade-field { display: none; }
+
+#rubric-scroll-container .eval-scoring-guide-feedback {
+    width: 100%;
+    min-width: 0;
+    min-height: 24px;
+    margin-top: 8px;
+    color: #FFFFFF;
+    font-size: 13px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+#rubric-scroll-container .eval-section-spaced {
+    margin-top: 8px;
+    margin-bottom: 8px;
+}
+
+#rubric-scroll-container .eval-observations-grid {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    width: 100%;
+    min-width: 0;
+    margin: 4px 0 0 0;
+    padding: 12px;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #E2E8F0;
+    border-radius: 12px;
+}
+
+#rubric-scroll-container .eval-observation {
+    display: flex;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 260px;
+    width: auto;
+    height: auto;
+    min-width: 180px;
+    min-height: 32px;
+    margin: 4px 8px 4px 0;
+    color: #111827;
+    white-space: normal;
+}
+
+#rubric-scroll-container .eval-observation:checked .unity-toggle__input .unity-toggle__checkmark {
+    background-color: #4F46E5;
+    border-color: #4F46E5;
+}
+
+#rubric-scroll-container .eval-observation .unity-toggle__checkmark {
+    border-color: #94A3B8;
+    border-radius: 4px;
+}
+
+#rubric-scroll-container .eval-feedback-field {
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 80px;
+    margin-top: 16px;
+}
+
+#rubric-scroll-container .eval-feedback-field .unity-text-field__input {
+    height: auto;
+    min-width: 0;
+    min-height: 64px;
+    color: #000000;
+    white-space: normal;
+}
+
+#rubric-scroll-container .eval-grade-hint,
+#rubric-scroll-container .eval-save-status {
+    width: 100%;
+    min-width: 0;
+    min-height: 16px;
+    margin-top: 4px;
+    color: #475569;
+    white-space: normal;
+}
+
+#rubric-scroll-container #eval-save-button {
+    display: flex;
+    align-self: stretch;
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    min-height: 48px;
+    margin-top: 16px;
+    background-color: #10B981;
+    border-width: 0;
+    border-radius: 8px;
+    color: #FFFFFF;
+    -unity-font-style: bold;
+    transition-property: background-color, opacity;
+    transition-duration: 0.18s;
+    visibility: visible;
+    margin-bottom: 32px;
+    opacity: 1;
+}
+
+#rubric-scroll-container #eval-save-button:hover { background-color: #059669; }
+#rubric-scroll-container #eval-save-button:active { background-color: #047857; }
+
+/* Final workspace layout lock: high-specificity rules prevent legacy row layouts from winning. */
+#eval-workspace-page {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    align-items: stretch;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+}
+
+/* Unified Grading Workspace: one continuous vertical scroll surface. */
+#eval-workspace-page {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    align-items: stretch;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+}
+
+#eval-workspace-page .eval-workspace-instance-host {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    width: 100%;
+    height: 0;
+    min-width: 0;
+    min-height: 0;
+    align-items: stretch;
+}
+
+#eval-workspace-page .eval-workspace-instance-host > * {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+}
+
+#eval-workspace-page #rubric-scroll-container {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    background-color: #F8FAFC;
+}
+
+#rubric-scroll-container .unity-scroll-view__content-and-vertical-scroll-container {
+    display: flex;
+    flex-direction: row;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+}
+
+#rubric-scroll-container .unity-scroll-view__content-viewport {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+#rubric-scroll-container .unity-scroll-view__content-container {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    flex-grow: 1;
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    padding: 16px;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+#rubric-scroll-container .unity-scroll-view__content-container > * {
+    position: relative;
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+}
+
+#rubric-scroll-container .eval-workspace-topbar {
+    flex-shrink: 0;
+    width: 100%;
+    margin-bottom: 16px;
+}
+
+#eval-workspace-page #video-section {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 360px;
+    margin: 0 0 24px 0;
+    padding: 16px;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #E2E8F0;
+    border-radius: 12px;
+}
+
+#eval-workspace-page #eval-video-screen {
+    display: flex;
+    position: relative;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 240px;
+    justify-content: center;
+    align-items: center;
+    background-color: #E8EDF4;
+    border-width: 1px;
+    border-color: #D8E0EA;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#eval-workspace-page #rubric-scroll-container .criteria-score-card {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 140px;
+    margin-bottom: 16px;
+    padding: 16px;
 }

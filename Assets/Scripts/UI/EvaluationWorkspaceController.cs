@@ -116,7 +116,9 @@ public class EvaluationWorkspaceController : MonoBehaviour
         string dbPath = Path.Combine(Application.persistentDataPath, "InterviewSimulator.db");
         connectionString = $"Data Source={dbPath}";
 
-        studentNameLabel = root.Q<Label>("eval-student-name");
+        studentNameLabel = root.Q<Label>("lbl-workspace-student-name");
+        if (studentNameLabel == null)
+            Debug.LogError("[EVALUATION UI] UXML element 'lbl-workspace-student-name' was not found.");
         triggersContainer = root.Q<VisualElement>("eval-detected-triggers");
         videoScreen = root.Q<VisualElement>("eval-video-screen");
         videoPlaceholder = root.Q<Label>("eval-video-placeholder");
@@ -128,6 +130,15 @@ public class EvaluationWorkspaceController : MonoBehaviour
         saveStatusLabel = root.Q<Label>("eval-save-status");
         saveBtn = root.Q<Button>("eval-save-button");
         backToStudentsBtn = root.Q<Button>("back-to-eval-students-button");
+        if (backToStudentsBtn == null)
+        {
+            Debug.LogError("[WORKSPACE QA] CRITICAL: Back button element was NOT found in the UXML hierarchy. Expected name: back-to-eval-students-button.");
+        }
+        else
+        {
+            backToStudentsBtn.pickingMode = PickingMode.Position;
+            Debug.Log("[WORKSPACE QA] Success: Back button found. Wiring click event handler.");
+        }
         playVideoBtn = root.Q<Button>("eval-video-play");
         pauseVideoBtn = root.Q<Button>("eval-video-pause");
         saveButtonLabel = saveBtn != null ? saveBtn.text : "Save evaluation";
@@ -154,6 +165,7 @@ public class EvaluationWorkspaceController : MonoBehaviour
         {
             backToStudentsBtn.clicked -= HandleBackToStudents;
             backToStudentsBtn.clicked += HandleBackToStudents;
+            Debug.Log("[WORKSPACE QA] Back button click handler registered.");
         }
         if (playVideoBtn != null)
         {
@@ -339,7 +351,7 @@ public class EvaluationWorkspaceController : MonoBehaviour
     {
         if (studentNameLabel == null)
         {
-            Debug.LogError("[EVALUATION UI] UXML element 'eval-student-name' was not found.");
+            Debug.LogError("[EVALUATION UI] UXML element 'lbl-workspace-student-name' was not found.");
             return;
         }
 
@@ -866,9 +878,10 @@ public class EvaluationWorkspaceController : MonoBehaviour
 
     private void HandleBackToStudents()
     {
+        Debug.Log("[WORKSPACE QA] Back button physically CLICKED! Executing navigation exit path callback.");
         if (navigationController == null)
         {
-            Debug.LogError("[EVALUATION UI] Cannot return to candidates because NavigationController is unavailable.");
+            Debug.LogError("[WORKSPACE QA] Cannot return to candidates because NavigationController is unavailable.");
             return;
         }
 
@@ -878,6 +891,7 @@ public class EvaluationWorkspaceController : MonoBehaviour
         // Always return to Screen 2, even if the level context is missing.
         navigationController.ShowEvaluationStudentsList(levelName);
         evaluationController?.RefreshCurrentLevel();
+        Debug.Log("[WORKSPACE QA] Workspace exit completed; submissions list refreshed.");
     }
 
     private void UnbindUiCallbacks()

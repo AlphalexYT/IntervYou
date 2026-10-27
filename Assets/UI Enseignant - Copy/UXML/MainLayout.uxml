@@ -164,7 +164,11 @@
                         <ui:Label name="eval-roster-note" text="Registered students are shown from the student account directory." class="eval-roster-note" />
                     </ui:VisualElement>
 
-                    <ui:Instance template="EvaluationWorkspaceTemplate" />
+                    <ui:VisualElement name="eval-workspace-page" class="page-view eval-workspace-host">
+                        <ui:VisualElement class="eval-workspace-instance-host">
+                            <ui:Instance template="EvaluationWorkspaceTemplate" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
