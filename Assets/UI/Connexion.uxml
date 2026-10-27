@@ -1,12 +1,18 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
     <Style src="EntretienPro.uss" />
-    <ui:VisualElement class="ecran-connexion">
+    <Style src="ThemeNuit.uss" />
+    <ui:VisualElement class="nuit ecran-connexion">
         <ui:VisualElement class="carte-connexion">
-            <!-- Logo rond : UI Builder > clique "LogoImage" > Background > Image -->
-            <ui:VisualElement name="LogoImage" class="logo-rond" />
+            <!-- Logo rond : le loup est mis par ThemeNuit.uss (rien a faire dans UI Builder) -->
+            <ui:VisualElement class="logo-bloc">
+                <ui:VisualElement class="logo-halo" picking-mode="Ignore" />
+                <ui:VisualElement name="LogoImage" class="logo-rond" picking-mode="Ignore">
+                    <ui:VisualElement class="logo-loup" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
             <ui:VisualElement class="logo-ligne-centre">
-                <ui:Label text="Interv" class="logo-connexion" />
-                <ui:Label text="_U" class="logo-connexion-accent" />
+                <ui:Label text="Interv_" class="logo-connexion" />
+                <ui:Label text="You" class="logo-connexion-accent" />
             </ui:VisualElement>
             <ui:Label text="Student Portal" class="titre-connexion" />
             <ui:Label text="Email" class="etiquette-champ" />
@@ -21,5 +27,6 @@
             </ui:VisualElement>
             <ui:Button text="Back to Credits" name="BoutonRetour" class="bouton-lien" />
         </ui:VisualElement>
+        <ui:Label text="A Lykos Innovation project" class="pied-connexion" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>

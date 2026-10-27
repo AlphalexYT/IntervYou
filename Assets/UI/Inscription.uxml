@@ -1,16 +1,29 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
     <Style src="EntretienPro.uss" />
-    <ui:VisualElement class="ecran-connexion">
-        <ui:VisualElement class="carte-connexion">
+    <Style src="ThemeNuit.uss" />
+    <ui:VisualElement class="nuit ecran-connexion">
+        <ui:VisualElement class="carte-connexion carte-large">
+            <ui:VisualElement class="logo-bloc logo-bloc-petit">
+                <ui:VisualElement class="logo-halo" picking-mode="Ignore" />
+                <ui:VisualElement name="LogoImage" class="logo-rond" picking-mode="Ignore">
+                    <ui:VisualElement class="logo-loup" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
             <ui:VisualElement class="logo-ligne-centre">
-                <ui:Label text="Interv" class="logo-connexion" />
-                <ui:Label text="_U" class="logo-connexion-accent" />
+                <ui:Label text="Interv_" class="logo-connexion" />
+                <ui:Label text="You" class="logo-connexion-accent" />
             </ui:VisualElement>
             <ui:Label text="Create Student Account" class="titre-connexion" />
-            <ui:Label text="First Name" class="etiquette-champ" />
-            <ui:TextField name="ChampPrenom" class="champ" />
-            <ui:Label text="Last Name" class="etiquette-champ" />
-            <ui:TextField name="ChampNom" class="champ" />
+            <ui:VisualElement class="rangee-champs">
+                <ui:VisualElement class="colonne-champ colonne-champ-gauche">
+                    <ui:Label text="First Name" class="etiquette-champ" />
+                    <ui:TextField name="ChampPrenom" class="champ" />
+                </ui:VisualElement>
+                <ui:VisualElement class="colonne-champ">
+                    <ui:Label text="Last Name" class="etiquette-champ" />
+                    <ui:TextField name="ChampNom" class="champ" />
+                </ui:VisualElement>
+            </ui:VisualElement>
             <ui:Label text="Email Address" class="etiquette-champ" />
             <ui:TextField name="ChampCourriel" class="champ" />
             <ui:Label text="Password" class="etiquette-champ" />
@@ -24,5 +37,6 @@
                 <ui:Label text="Sign In" name="LienConnexion" class="lien-connexion" />
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:Label text="A Lykos Innovation project" class="pied-connexion" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>
