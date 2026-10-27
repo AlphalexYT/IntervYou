@@ -12,7 +12,7 @@ using Cysharp.Threading.Tasks;
 // - fait réagir le niveau micro au vrai volume du son
 // - gère le minuteur global de l'entrevue
 // À attacher à l'objet EcranEntrevue.
-public class EntrevueLogique : MonoBehaviour
+public class EntrevueController2 : MonoBehaviour
 {
    /* private VisualElement racine;
 

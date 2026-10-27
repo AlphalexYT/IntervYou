@@ -374,6 +374,16 @@ public class QuestionJson
 {
     public int IdQuestion;
     public string Texte;
+    // Déclencheurs de l'enseignant : si l'étudiant dit le mot-clé, on pose une question de rebond
+    public List<DeclencheurJson> Declencheurs = new List<DeclencheurJson>();
+}
+
+[System.Serializable]
+public class DeclencheurJson
+{
+    public string MotCle;
+    public int Points;
+    public int IdQuestionDestination; // 0 = pas de question de rebond
 }
 
 [System.Serializable]

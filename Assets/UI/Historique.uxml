@@ -20,7 +20,7 @@
                 <ui:VisualElement>
                     <ui:Label text="History" class="banniere-fil" />
                     <ui:Label text="Attempts History" class="banniere-titre" />
-                    <ui:Label text="Find all your past interviews and their videos here." class="banniere-texte" />
+                    <ui:Label text="Find all your past interview attempts here." class="banniere-texte" />
                 </ui:VisualElement>
             </ui:VisualElement>
 
@@ -28,11 +28,11 @@
 
             <ui:VisualElement class="panneau">
                 <ui:VisualElement class="ligne-entete">
-                    <ui:Label text="DATE" class="cellule-entete" style="width: 18%;" />
-                    <ui:Label text="QUESTIONNAIRE" class="cellule-entete" style="width: 27%;" />
-                    <ui:Label text="TIME" class="cellule-entete" style="width: 10%;" />
-                    <ui:Label text="SCORE" class="cellule-entete" style="width: 10%;" />
-                    <ui:Label text="VIDEO" class="cellule-entete" style="width: 35%;" />
+                    <ui:Label text="DATE" class="cellule-entete" style="width: 20%;" />
+                    <ui:Label text="TIME" class="cellule-entete" style="width: 20%;" />
+                    <ui:Label text="QUESTIONNAIRE" class="cellule-entete" style="width: 28%;" />
+                    <ui:Label text="DURATION" class="cellule-entete" style="width: 15%;" />
+                    <ui:Label text="SCORE" class="cellule-entete" style="width: 17%;" />
                 </ui:VisualElement>
 
                 <!-- Rempli par HistoriqueController avec les vraies tentatives -->

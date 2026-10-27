@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
@@ -8,7 +8,9 @@ using UnityEngine.UIElements;
 // - affiche la vraie webcam de l'étudiant
 // - fait réagir le niveau micro au vrai volume du son
 // - gère le minuteur global de l'entrevue
-// - bouton "Enregistrer la vidéo" + fenêtre de confirmation quand on quitte
+// - enregistre la vidéo automatiquement dès qu'on clique sur "Start interview"
+// - bouton rouge : "Stop & save video", puis la fenêtre "Enregistrer sous" s'ouvre pour exporter la vidéo
+// - fenêtre de confirmation quand on quitte
 // À attacher à l'objet EcranEntrevue.
 public class EntrevueController : MonoBehaviour
 {
@@ -44,15 +46,12 @@ public class EntrevueController : MonoBehaviour
     private string dernierTexteBouton = "";
     private Color dernierCouleurBouton;
     private bool erreurAffichee;
+    private bool attenteEnregistrement;          // on attend que la caméra soit prête
+    private Coroutine coroutineAuto;
+    private bool exportApresSauvegarde;          // l'étudiant a cliqué sur Stop : on propose l'export dès que la vidéo est prête
 
-    // Tentatives (historique) : la vidéo se termine parfois APRÈS qu'on ait quitté l'entrevue
-    private class LienVideo
-    {
-        public EnregistreurVideo enregistreur;
-        public int idTentative;
-    }
     private TentativeService tentativeService;
-    private readonly List<LienVideo> liensEnAttente = new List<LienVideo>();
+    private bool videoExportee;                  // true quand l'étudiant a exporté sa vidéo
 
     // Fenêtre de confirmation
     private VisualElement popup;
@@ -111,6 +110,8 @@ public class EntrevueController : MonoBehaviour
 
         enregistreur = null; // nouvelle entrevue = nouvel enregistrement
         erreurAffichee = false;
+        exportApresSauvegarde = false;
+        videoExportee = false;
 
         DemarrerWebcam();
         DemarrerMicro();
@@ -119,6 +120,39 @@ public class EntrevueController : MonoBehaviour
         tempsEcoule = 0f;
         minuteurEnCours = true;
         MettreAJourMinuteur();
+
+        // L'enregistrement démarre tout seul avec l'entrevue
+        if (coroutineAuto != null)
+            StopCoroutine(coroutineAuto);
+        coroutineAuto = StartCoroutine(DemarrerEnregistrementAuto());
+
+        // Les questions : affichées, lues par un intervieweur, puis les déclencheurs
+        EntrevueQuestions questions = GetComponent<EntrevueQuestions>();
+        if (questions == null)
+            questions = gameObject.AddComponent<EntrevueQuestions>();
+        questions.Demarrer(TableauBordController.DevoirSelectionne);
+    }
+
+    // Attend que la caméra soit prête (1-2 secondes parfois), puis lance la vidéo
+    private IEnumerator DemarrerEnregistrementAuto()
+    {
+        attenteEnregistrement = true;
+
+        float attente = 0f;
+        while (webcam != null && (!webcam.isPlaying || webcam.width < 64) && attente < 5f)
+        {
+            attente += Time.unscaledDeltaTime;
+            yield return null;
+        }
+
+        attenteEnregistrement = false;
+        coroutineAuto = null;
+
+        // Pas de caméra, ou l'étudiant a déjà quitté : pas de vidéo
+        if (webcam == null || !minuteurEnCours)
+            yield break;
+
+        DemarrerEnregistrementVideo();
     }
 
     // Appelée par NavigationEtudiant quand on quitte l'entrevue.
@@ -126,6 +160,17 @@ public class EntrevueController : MonoBehaviour
     {
         bool entrevueEtaitEnCours = minuteurEnCours;
         minuteurEnCours = false;
+
+        if (coroutineAuto != null)
+        {
+            StopCoroutine(coroutineAuto);
+            coroutineAuto = null;
+        }
+        attenteEnregistrement = false;
+
+        EntrevueQuestions questions = GetComponent<EntrevueQuestions>();
+        if (questions != null)
+            questions.Arreter();
 
         // Si on quitte en plein enregistrement, on sauvegarde quand même la vidéo
         if (enregistreur != null && enregistreur.EtatActuel == EnregistreurVideo.Statut.EnCours)
@@ -139,50 +184,60 @@ public class EntrevueController : MonoBehaviour
         FermerPopup();
     }
 
-    // Appelée quand l'étudiant clique sur "Quitter l'entrevue".
-    // On lui demande confirmation selon l'état de la vidéo, puis on appelle "quitter".
+    // Appelée quand l'étudiant clique sur "Quit interview".
+    // On vérifie d'abord que sa vidéo est exportée, puis on appelle "quitter".
     public void DemanderQuitter(System.Action quitter)
     {
-        EnregistreurVideo.Statut etat = EnregistreurVideo.Statut.Erreur;
-        bool aDejaEnregistre = false;
-
-        if (enregistreur != null)
-        {
-            etat = enregistreur.EtatActuel;
-            aDejaEnregistre = etat != EnregistreurVideo.Statut.Erreur;
-        }
-
         VisualElement rangee;
 
-        if (aDejaEnregistre && etat == EnregistreurVideo.Statut.EnCours)
+        EnregistreurVideo.Statut etat = EnregistreurVideo.Statut.Erreur;
+        if (enregistreur != null)
+            etat = enregistreur.EtatActuel;
+
+        if (enregistreur != null && etat == EnregistreurVideo.Statut.EnCours)
         {
             rangee = OuvrirPopup("Recording in progress",
-                "The video is still being recorded. Do you want to stop it, save it and leave the interview?");
+                "The video is still being recorded. Stop it and export it before leaving?");
             AjouterBoutonPopup(rangee, "Continue interview", gris, null);
-            AjouterBoutonPopup(rangee, "Save and leave", vert, () =>
+            AjouterBoutonPopup(rangee, "Stop and export", vert, () =>
             {
+                exportApresSauvegarde = true;
                 enregistreur.Arreter();
-                quitter();
             });
         }
-        else if (aDejaEnregistre)
+        else if (enregistreur != null && etat == EnregistreurVideo.Statut.Sauvegarde)
         {
-            rangee = OuvrirPopup("Video saved",
-                "Your video is saved. Do you want to leave the interview?");
+            rangee = OuvrirPopup("Saving video",
+                "Your video is being saved. Please wait a few seconds: the export window will open.");
+            AjouterBoutonPopup(rangee, "OK", marine, null);
+            exportApresSauvegarde = true;
+        }
+        else if (enregistreur != null && etat == EnregistreurVideo.Statut.Termine && !videoExportee)
+        {
+            rangee = OuvrirPopup("Video not exported",
+                "You have not exported your video yet. Do you want to export it now?");
+            AjouterBoutonPopup(rangee, "Leave without exporting", rouge, quitter);
+            AjouterBoutonPopup(rangee, "Export video", vert, ExporterVideo);
+        }
+        else if (enregistreur != null && etat == EnregistreurVideo.Statut.Termine)
+        {
+            rangee = OuvrirPopup("Leave the interview?",
+                "Your video is exported. Do you want to leave the interview?");
             AjouterBoutonPopup(rangee, "Stay", gris, null);
             AjouterBoutonPopup(rangee, "Leave", vert, quitter);
         }
         else
         {
             rangee = OuvrirPopup("Video not recorded",
-                "The video was not recorded. If you leave now, your teacher will not be able to see your interview.");
+                "The video was not recorded. If you leave now, you will not have a video of your interview.");
             AjouterBoutonPopup(rangee, "Stay", gris, null);
-            AjouterBoutonPopup(rangee, "Leave without recording", rouge, quitter);
+            AjouterBoutonPopup(rangee, "Leave without video", rouge, quitter);
         }
     }
 
     // ---------------- Tentative (historique) ----------------
 
+    // On garde les infos de la tentative (date, heure, durée) pour la page History
     private void EnregistrerTentative()
     {
         if (!SessionEtudiant.EstConnecte) return;
@@ -196,36 +251,7 @@ public class EntrevueController : MonoBehaviour
         if (salle != null)
             idQuestionnaire = salle.idQuestionnaire;
 
-        string chemin = CheminVideo; // vide si la vidéo n'est pas encore terminée
-        int idTentative = tentativeService.Enregistrer(SessionEtudiant.Id, idQuestionnaire,
-            Mathf.RoundToInt(tempsEcoule), chemin);
-
-        // Vidéo encore en cours de sauvegarde : on la rattachera quand elle sera prête
-        if (idTentative > 0 && chemin == "" && enregistreur != null
-            && enregistreur.EtatActuel != EnregistreurVideo.Statut.Erreur)
-        {
-            liensEnAttente.Add(new LienVideo { enregistreur = enregistreur, idTentative = idTentative });
-        }
-    }
-
-    // Vérifie si une vidéo en attente est terminée, et la rattache à sa tentative
-    private void SurveillerLiensVideo()
-    {
-        for (int i = liensEnAttente.Count - 1; i >= 0; i--)
-        {
-            LienVideo lien = liensEnAttente[i];
-            EnregistreurVideo.Statut etat = lien.enregistreur.EtatActuel;
-
-            if (etat == EnregistreurVideo.Statut.Termine)
-            {
-                tentativeService.DefinirVideo(lien.idTentative, lien.enregistreur.FichierFinal);
-                liensEnAttente.RemoveAt(i);
-            }
-            else if (etat == EnregistreurVideo.Statut.Erreur)
-            {
-                liensEnAttente.RemoveAt(i);
-            }
-        }
+        tentativeService.Enregistrer(SessionEtudiant.Id, idQuestionnaire, Mathf.RoundToInt(tempsEcoule), "");
     }
 
     // ---------------- Webcam et micro ----------------
@@ -317,7 +343,7 @@ public class EntrevueController : MonoBehaviour
         foreach (string classe in quitter.GetClasses())
             boutonEnregistrer.AddToClassList(classe);
 
-        boutonEnregistrer.text = "Record video";
+        boutonEnregistrer.text = "Starting recording...";
         boutonEnregistrer.style.marginBottom = 8;
         boutonEnregistrer.style.color = Color.white;
         ColorerBouton(rouge);
@@ -327,18 +353,104 @@ public class EntrevueController : MonoBehaviour
 
     private void BoutonEnregistrerClique()
     {
-        if (enregistreur != null)
+        if (enregistreur == null)
+            return; // la vidéo démarre toute seule avec l'entrevue
+
+        switch (enregistreur.EtatActuel)
         {
-            // En cours : le bouton sert à arrêter
-            if (enregistreur.EtatActuel == EnregistreurVideo.Statut.EnCours)
+            case EnregistreurVideo.Statut.EnCours:
+                exportApresSauvegarde = true;    // "Stop & save video" : l'export sera proposé quand la vidéo sera prête
                 enregistreur.Arreter();
-
-            // Sauvegarde ou terminé : rien à faire (le bouton est désactivé)
-            if (enregistreur.EtatActuel != EnregistreurVideo.Statut.Erreur)
-                return;
+                break;
+            case EnregistreurVideo.Statut.Termine:
+                ExporterVideo();                 // "Export video"
+                break;
+            case EnregistreurVideo.Statut.Erreur:
+                DemarrerEnregistrementVideo();   // "Retry recording"
+                break;
         }
+    }
 
-        DemarrerEnregistrementVideo();
+    // Quand la vidéo est prête après un clic sur "Stop", on ouvre tout de suite la fenêtre d'export
+    private void VerifierExportAuto()
+    {
+        if (!exportApresSauvegarde || enregistreur == null) return;
+
+        if (enregistreur.EtatActuel == EnregistreurVideo.Statut.Termine)
+        {
+            exportApresSauvegarde = false;
+            ExporterVideo();
+        }
+        else if (enregistreur.EtatActuel == EnregistreurVideo.Statut.Erreur)
+        {
+            exportApresSauvegarde = false;
+        }
+    }
+
+    // Fenêtre "Enregistrer sous" : l'étudiant choisit où mettre sa vidéo (et son nom)
+    private void ExporterVideo()
+    {
+        string chemin = CheminVideo;
+        if (chemin == "" || !File.Exists(chemin)) return;
+
+        string depart = System.Environment.GetFolderPath(System.Environment.SpecialFolder.MyVideos);
+        if (string.IsNullOrEmpty(depart) || !Directory.Exists(depart))
+            depart = System.Environment.GetFolderPath(System.Environment.SpecialFolder.MyDocuments);
+
+        string nomParDefaut = Path.GetFileNameWithoutExtension(chemin);
+        string choix = SFB.StandaloneFileBrowser.SaveFilePanel("Export your interview video", depart, nomParDefaut, "mp4");
+
+        if (string.IsNullOrEmpty(choix))
+            return; // l'étudiant a annulé : il pourra recliquer sur "Export video"
+
+        if (!choix.EndsWith(".mp4", System.StringComparison.OrdinalIgnoreCase))
+            choix += ".mp4";
+
+        try
+        {
+            if (Path.GetFullPath(choix) != Path.GetFullPath(chemin))
+                File.Copy(chemin, choix, true);
+            videoExportee = true;
+
+            VisualElement rangee = OuvrirPopup("Video exported", "Your video was saved here:\n" + choix);
+            AjouterBoutonPopup(rangee, "Show in folder", gris, () => MontrerDansDossier(choix));
+            AjouterBoutonPopup(rangee, "OK", vert, null);
+        }
+        catch (System.Exception e)
+        {
+            VisualElement rangee = OuvrirPopup("Export failed",
+                "The video could not be copied there (" + e.Message + "). Choose another folder.");
+            AjouterBoutonPopup(rangee, "Try again", marine, ExporterVideo);
+            AjouterBoutonPopup(rangee, "Cancel", gris, null);
+        }
+    }
+
+    // Ouvre le dossier avec le fichier sélectionné
+    private void MontrerDansDossier(string chemin)
+    {
+        if (!File.Exists(chemin)) return;
+
+        try
+        {
+            switch (Application.platform)
+            {
+                case RuntimePlatform.WindowsEditor:
+                case RuntimePlatform.WindowsPlayer:
+                    System.Diagnostics.Process.Start("explorer.exe", "/select,\"" + chemin.Replace('/', '\\') + "\"");
+                    break;
+                case RuntimePlatform.OSXEditor:
+                case RuntimePlatform.OSXPlayer:
+                    System.Diagnostics.Process.Start("open", "-R \"" + chemin + "\"");
+                    break;
+                default:
+                    Application.OpenURL("file:///" + Path.GetDirectoryName(chemin).Replace('\\', '/'));
+                    break;
+            }
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogWarning("[Enregistrement] Impossible d'ouvrir le dossier : " + e.Message);
+        }
     }
 
     private void DemarrerEnregistrementVideo()
@@ -405,18 +517,24 @@ public class EntrevueController : MonoBehaviour
     {
         if (boutonEnregistrer == null) return;
 
-        string texte = "Record video";
-        Color couleur = rouge;
-        bool actif = true;
+        string texte = "Starting recording...";
+        Color couleur = gris;
+        bool actif = false;
 
-        if (enregistreur != null)
+        if (enregistreur == null)
+        {
+            if (!attenteEnregistrement && webcam == null)
+                texte = "No camera: no video";
+        }
+        else
         {
             switch (enregistreur.EtatActuel)
             {
                 case EnregistreurVideo.Statut.EnCours:
                     {
                         int s = Mathf.FloorToInt(enregistreur.Duree);
-                        texte = "Stop recording  (" + (s / 60).ToString("00") + ":" + (s % 60).ToString("00") + ")";
+                        texte = "Stop & save video  (" + (s / 60).ToString("00") + ":" + (s % 60).ToString("00") + ")";
+                        actif = true;
                         // le bouton clignote pour montrer qu'on enregistre
                         couleur = Mathf.FloorToInt(Time.unscaledTime * 2f) % 2 == 0 ? rouge : rougeFonce;
                         break;
@@ -424,15 +542,16 @@ public class EntrevueController : MonoBehaviour
                 case EnregistreurVideo.Statut.Sauvegarde:
                     texte = "Saving video...";
                     couleur = gris;
-                    actif = false;
                     break;
                 case EnregistreurVideo.Statut.Termine:
-                    texte = "Video saved";
+                    texte = "Export video";
                     couleur = vert;
-                    actif = false;
+                    actif = true;
                     break;
                 case EnregistreurVideo.Statut.Erreur:
-                    texte = "Error: try again";
+                    texte = "Retry recording";
+                    couleur = rouge;
+                    actif = true;
                     break;
             }
 
@@ -584,7 +703,7 @@ public class EntrevueController : MonoBehaviour
         if (enregistreur != null)
             enregistreur.MettreAJour();
         MettreAJourBoutonEnregistrer();
-        SurveillerLiensVideo();
+        VerifierExportAuto();
 
         // Micro : on calcule le volume et on allume les barres
         if (micClip != null && barresMicro != null)
