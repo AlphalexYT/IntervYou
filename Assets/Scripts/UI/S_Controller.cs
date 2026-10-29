@@ -23,6 +23,18 @@ public class S_Controler2 : MonoBehaviour
     private string dictationHypothesis = string.Empty;
     private bool dictationActive;
 
+    // --- Reconnaissance vocale Sherpa-ONNX (remplace la dictée Windows quand le modèle est installé) ---
+    private SherpaSpeechRecognizer sherpa;
+    private bool sherpaActive;
+    private bool sherpaPendingStart;
+    private Task<string> sherpaStopTask;
+    private string lastSherpaText = string.Empty;
+    private int lastPublishedVersion = -1;
+    private AudioClip micClip;
+    private string micDevice;
+    private bool ownsMic;
+    private int micLastPos;
+
     public event Action<string> DictationUpdated;
     public event Action<string> DictationStatusUpdated;
     public string LastDictationError { get; private set; }
@@ -54,6 +66,41 @@ public class S_Controler2 : MonoBehaviour
 
         if (textToSpeechService != null)
             _ = textToSpeechService.InitializeAsync();
+
+        PreloadSherpa();
+
+        InitEntrevue();   // place les interviewers dès le chargement de la scène
+    }
+
+    private void PreloadSherpa()
+    {
+        if (!SherpaSpeechRecognizer.IsModelInstalled())
+        {
+            Debug.LogWarning("[STT] Modèle Sherpa introuvable dans " + SherpaSpeechRecognizer.GetModelDirectory()
+                + " : la dictée Windows sera utilisée.");
+            return;
+        }
+
+        sherpa = new SherpaSpeechRecognizer();
+        _ = sherpa.LoadAsync();
+    }
+
+    private void Update()
+    {
+        if (sherpaPendingStart)
+            TryStartPendingSherpa();
+
+        if (!sherpaActive || sherpa == null)
+            return;
+
+        PumpMicrophone();
+
+        int version = sherpa.Version;
+        if (version != lastPublishedVersion)
+        {
+            lastPublishedVersion = version;
+            DictationUpdated?.Invoke(sherpa.CurrentText);
+        }
     }
 
     private void ParamsSalles()
@@ -229,6 +276,9 @@ public class S_Controler2 : MonoBehaviour
 
     public bool StartAnswerDictation()
     {
+        if (sherpa != null)
+            return StartSherpaDictation();
+
         if (dictationStopTask != null && !dictationStopTask.IsCompleted)
             return false;
 
@@ -325,6 +375,194 @@ public class S_Controler2 : MonoBehaviour
         DictationUpdated?.Invoke(text);
     }
 
+    // ---------------- Dictée avec Sherpa-ONNX ----------------
+
+    private bool StartSherpaDictation()
+    {
+        if (sherpaStopTask != null && !sherpaStopTask.IsCompleted)
+            return false;
+
+        if (sherpaActive || sherpaPendingStart)
+            return true;
+
+        LastDictationError = null;
+
+        if (sherpa.LoadError != null)
+            return FallbackToWindowsDictation("Le modèle Sherpa n'a pas pu être chargé : " + sherpa.LoadError);
+
+        if (!sherpa.IsLoaded)
+        {
+            // Le modèle finit de charger (surtout la 1re fois) : on démarre dès qu'il est prêt
+            sherpaPendingStart = true;
+            DictationStatusUpdated?.Invoke("Loading speech recognition...");
+            return true;
+        }
+
+        return BeginSherpaSession();
+    }
+
+    private void TryStartPendingSherpa()
+    {
+        if (sherpa == null)
+        {
+            sherpaPendingStart = false;
+            return;
+        }
+
+        if (sherpa.LoadError != null)
+        {
+            sherpaPendingStart = false;
+            if (FallbackToWindowsDictation("Le modèle Sherpa n'a pas pu être chargé : " + sherpa.LoadError))
+                return;
+            return;
+        }
+
+        if (!sherpa.IsLoaded)
+            return;
+
+        sherpaPendingStart = false;
+        BeginSherpaSession();
+    }
+
+    private bool FallbackToWindowsDictation(string reason)
+    {
+        Debug.LogWarning("[STT] " + reason + " -> dictée Windows.");
+        sherpa?.Dispose();
+        sherpa = null;
+        return StartAnswerDictation();
+    }
+
+    private bool BeginSherpaSession()
+    {
+        if (!AcquireMic())
+        {
+            SetDictationError("No microphone available.");
+            return false;
+        }
+
+        try
+        {
+            sherpa.BeginSession();
+        }
+        catch (Exception ex)
+        {
+            ReleaseMic();
+            SetDictationError("Could not start speech recognition: " + ex.Message);
+            return false;
+        }
+
+        lastSherpaText = string.Empty;
+        lastPublishedVersion = -1;
+        micLastPos = Mathf.Max(0, Microphone.GetPosition(micDevice));
+        sherpaActive = true;
+        DictationStatusUpdated?.Invoke("Speech recognition active.");
+        return true;
+    }
+
+    private async Task<string> StopSherpaAsync()
+    {
+        sherpaPendingStart = false;
+
+        if (!sherpaActive || sherpa == null)
+            return lastSherpaText;
+
+        PumpMicrophone();       // dernier bout de son avant d'arrêter
+        sherpaActive = false;
+
+        string text = await sherpa.EndSessionAsync();
+        ReleaseMic();
+
+        lastSherpaText = text ?? string.Empty;
+        DictationUpdated?.Invoke(lastSherpaText);
+        DictationStatusUpdated?.Invoke("Speech recognition stopped.");
+        return lastSherpaText;
+    }
+
+    // On réutilise le micro déjà ouvert par EntrevueController (un seul programme peut l'utiliser)
+    private bool AcquireMic()
+    {
+        ownsMic = false;
+        micClip = null;
+        micDevice = null;
+
+        EntrevueController entrevue = FindAnyObjectByType<EntrevueController>();
+        if (entrevue != null && entrevue.MicClip != null
+            && !string.IsNullOrEmpty(entrevue.MicDevice)
+            && Microphone.IsRecording(entrevue.MicDevice))
+        {
+            micClip = entrevue.MicClip;
+            micDevice = entrevue.MicDevice;
+            return true;
+        }
+
+        if (Microphone.devices.Length == 0)
+            return false;
+
+        string device = Microphone.devices[0];
+        if (Microphone.IsRecording(device))
+            return false;   // quelqu'un d'autre l'utilise et on n'a pas accès à son son
+
+        micClip = Microphone.Start(device, true, 10, 44100);
+        micDevice = device;
+        ownsMic = true;
+        return micClip != null;
+    }
+
+    private void ReleaseMic()
+    {
+        if (ownsMic && micDevice != null && Microphone.IsRecording(micDevice))
+            Microphone.End(micDevice);
+
+        ownsMic = false;
+        micClip = null;
+        micDevice = null;
+    }
+
+    // Lit le nouveau son du micro depuis le dernier passage et l'envoie à Sherpa
+    private void PumpMicrophone()
+    {
+        if (sherpa == null || micClip == null || micDevice == null)
+            return;
+
+        int position = Microphone.GetPosition(micDevice);
+        if (position < 0)
+            return;
+
+        int total = micClip.samples;
+        int available = position >= micLastPos ? position - micLastPos : total - micLastPos + position;
+        if (available <= 0)
+            return;
+        if (available > total)
+            available = total;
+
+        float[] mono = new float[available];
+        int firstPart = Mathf.Min(available, total - micLastPos);
+        ReadMono(micLastPos, firstPart, mono, 0);
+        if (firstPart < available)
+            ReadMono(0, available - firstPart, mono, firstPart);
+
+        micLastPos = position;
+        sherpa.Feed(mono, micClip.frequency);
+    }
+
+    private void ReadMono(int start, int count, float[] destination, int destinationOffset)
+    {
+        if (count <= 0)
+            return;
+
+        int channels = Mathf.Max(1, micClip.channels);
+        float[] raw = new float[count * channels];
+        micClip.GetData(raw, start);
+
+        for (int i = 0; i < count; i++)
+        {
+            float sum = 0f;
+            for (int c = 0; c < channels; c++)
+                sum += raw[i * channels + c];
+            destination[destinationOffset + i] = sum / channels;
+        }
+    }
+
     private void SetDictationError(string message)
     {
         LastDictationError = message;
@@ -334,6 +572,13 @@ public class S_Controler2 : MonoBehaviour
 
     public Task<string> StopAnswerDictationAsync()
     {
+        if (sherpa != null)
+        {
+            if (sherpaStopTask == null || sherpaStopTask.IsCompleted)
+                sherpaStopTask = StopSherpaAsync();
+            return sherpaStopTask;
+        }
+
         if (dictationStopTask != null && !dictationStopTask.IsCompleted)
             return dictationStopTask;
 
@@ -393,15 +638,22 @@ public class S_Controler2 : MonoBehaviour
                 dictationRecog.Stop();
         }
         catch
-        { // disposal below releases the native recognizer  }
-
-            dictationRecog.Dispose();
-            dictationRecog = null;
+        {
+            // disposal below releases the native recognizer
         }
+
+        dictationRecog.Dispose();
+        dictationRecog = null;
     }
 
     private void OnDestroy()
     {
+        sherpaActive = false;
+        sherpaPendingStart = false;
+        ReleaseMic();
+        sherpa?.Dispose();
+        sherpa = null;
+
         dictationActive = false;
         dictationEnded?.TrySetResult(true);
         DisposeDictationRecognizer();
