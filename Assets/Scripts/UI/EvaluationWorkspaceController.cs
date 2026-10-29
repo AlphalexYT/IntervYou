@@ -69,6 +69,8 @@ public class EvaluationWorkspaceController : MonoBehaviour
     private Label saveStatusLabel;
     private VisualElement triggersContainer;
     private VisualElement videoScreen;
+    private ProgressBar videoProgressBar;
+    private EventCallback<GeometryChangedEvent> videoScreenGeometryCallback;
     private TextField gradeField;
     private TextField commentField;
     private Button saveBtn;
@@ -121,7 +123,16 @@ public class EvaluationWorkspaceController : MonoBehaviour
             Debug.LogError("[EVALUATION UI] UXML element 'lbl-workspace-student-name' was not found.");
         triggersContainer = root.Q<VisualElement>("eval-detected-triggers");
         videoScreen = root.Q<VisualElement>("eval-video-screen");
+        videoProgressBar = root.Q<ProgressBar>("eval-video-progress");
         videoPlaceholder = root.Q<Label>("eval-video-placeholder");
+        if (videoScreen != null)
+        {
+            videoScreenGeometryCallback = _ => UpdateVideoScreenAspectRatio();
+            videoScreen.RegisterCallback(videoScreenGeometryCallback);
+            UpdateVideoScreenAspectRatio();
+        }
+        if (videoProgressBar != null)
+            videoProgressBar.value = 0f;
         gradeField = root.Q<TextField>("eval-grade-field");
         commentField = root.Q<TextField>("eval-comment-field");
         gradeHintLabel = root.Q<Label>("eval-grade-hint");
@@ -181,6 +192,38 @@ public class EvaluationWorkspaceController : MonoBehaviour
         }
 
         CreateVideoPlayer();
+    }
+
+    private void Update()
+    {
+        UpdateVideoProgress();
+    }
+
+    private void UpdateVideoScreenAspectRatio()
+    {
+        if (videoScreen == null)
+            return;
+
+        float width = videoScreen.contentRect.width;
+        if (width <= 0f || float.IsNaN(width) || float.IsInfinity(width))
+            return;
+
+        videoScreen.style.height = width * 9f / 16f;
+    }
+
+    private void UpdateVideoProgress()
+    {
+        if (videoProgressBar == null)
+            return;
+
+        if (videoPlayer == null || !videoPlayer.isPrepared || videoPlayer.length <= 0d)
+        {
+            videoProgressBar.value = 0f;
+            return;
+        }
+
+        float progress = Mathf.Clamp01((float)(videoPlayer.time / videoPlayer.length)) * 100f;
+        videoProgressBar.value = progress;
     }
 
     private void CacheAndBindRubricControls(VisualElement root)
@@ -246,7 +289,7 @@ public class EvaluationWorkspaceController : MonoBehaviour
         if (videoScreen == null)
             return;
 
-        videoTexture = new RenderTexture(1280, 720, 0, RenderTextureFormat.ARGB32)
+        videoTexture = new RenderTexture(1920, 1080, 0, RenderTextureFormat.ARGB32)
         {
             name = "EvaluationRecordingRenderTexture"
         };
@@ -645,6 +688,8 @@ public class EvaluationWorkspaceController : MonoBehaviour
         }
 
         videoPlayer.Stop();
+        if (videoProgressBar != null)
+            videoProgressBar.value = 0f;
         videoPlayer.url = new Uri(path).AbsoluteUri;
         if (videoPlaceholder != null)
         {
@@ -662,6 +707,8 @@ public class EvaluationWorkspaceController : MonoBehaviour
     {
         if (videoPlayer != null)
             videoPlayer.Stop();
+        if (videoProgressBar != null)
+            videoProgressBar.value = 0f;
         if (videoTexture != null && videoTexture.IsCreated())
         {
             videoTexture.Release();
@@ -925,6 +972,9 @@ public class EvaluationWorkspaceController : MonoBehaviour
 
         if (commentField != null && commentValueCallback != null)
             commentField.UnregisterValueChangedCallback(commentValueCallback);
+        if (videoScreen != null && videoScreenGeometryCallback != null)
+            videoScreen.UnregisterCallback(videoScreenGeometryCallback);
+        videoScreenGeometryCallback = null;
 
         if (saveBtn != null)
             saveBtn.clicked -= HandleSaveEvaluation;

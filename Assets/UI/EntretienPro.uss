@@ -1,21 +1,21 @@
 /* ===========================================================
-   Interv_U - Feuille de style de l'espace étudiant
+   Interv_U - Feuille de style de l'espace ï¿½tudiant
    (on garde le nom de fichier EntretienPro.uss pour ne pas
     casser les liens dans les UXML)
    Couleurs :
-     bleu marine  #1C376B   (barre latérale, titres)
-     bleu         #2F5FA7   (boutons, bannière)
+     bleu marine  #1C376B   (barre latï¿½rale, titres)
+     bleu         #2F5FA7   (boutons, banniï¿½re)
      orange       #F0A030   (accent)
    =========================================================== */
 
-/* --- Structure générale --- */
+/* --- Structure gï¿½nï¿½rale --- */
 .racine {
     flex-direction: row;
     flex-grow: 1;
     background-color: #F5F7FB;
 }
 
-/* --- Barre latérale --- */
+/* --- Barre latï¿½rale --- */
 .barre-laterale {
     width: 240px;
     background-color: #1C376B;
@@ -34,7 +34,7 @@
 .logo-accent {
     font-size: 26px;
     -unity-font-style: bold;
-    color: #F0A030;
+    color: #2F5FA7;
 }
 .sidebar-sous-titre {
     color: #8FA3C7;
@@ -80,7 +80,7 @@
     margin-bottom: 8px;
 }
 
-/* --- Bannière du haut --- */
+/* --- Banniï¿½re du haut --- */
 .banniere {
     flex-direction: row;
     justify-content: space-between;
@@ -256,7 +256,7 @@
     padding: 4px 10px; border-radius: 10px; font-size: 12px;
 }
 
-/* --- Écrans de connexion / inscription --- */
+/* --- ï¿½crans de connexion / inscription --- */
 .ecran-connexion {
     flex-grow: 1;
     background-color: #F5F7FB;
@@ -313,7 +313,7 @@
 }
 .lien-connexion:hover { color: #1C376B; }
 
-/* Logo rond (moins carré) : on met l'image dans Background > Image */
+/* Logo rond (moins carrï¿½) : on met l'image dans Background > Image */
 .logo-rond {
     width: 96px;
     height: 96px;
@@ -396,14 +396,14 @@
     margin-top: 0;
 }
 
-/* Corps : scène à gauche + panneaux à droite */
+/* Corps : scï¿½ne ï¿½ gauche + panneaux ï¿½ droite */
 .entrevue-corps {
     flex-direction: row;
     flex-grow: 1;
     padding: 24px;
 }
 
-/* La grande zone de la scène (gauche) */
+/* La grande zone de la scï¿½ne (gauche) */
 .entrevue-scene {
     flex-grow: 1;
     background-color: #2E4D7B;
@@ -425,7 +425,7 @@
     border-radius: 14px;
 }
 
-/* Le cadran central : c'est ICI que le rendu 3D est affiché */
+/* Le cadran central : c'est ICI que le rendu 3D est affichï¿½ */
 .viewport {
     flex-grow: 1;
     align-items: center;
@@ -470,7 +470,7 @@
     margin-top: 6px;
 }
 
-/* Bas de la scène : la question */
+/* Bas de la scï¿½ne : la question */
 .scene-bas {
     background-color: #1E3A63;
     padding: 16px;

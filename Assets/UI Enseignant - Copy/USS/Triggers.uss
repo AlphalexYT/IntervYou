@@ -27,20 +27,20 @@
     margin-bottom: 12px;
     padding: 16px;
     background-color: var(--surface);
-    border-radius: 8px;
-    border-width: 0;
+    border-radius: 12px;
+    border-width: 1px;
     border-color: var(--border);
     transition-property: background-color, border-color;
     transition-duration: 0.16s;
 }
 
 .trigger-card:hover {
-    background-color: #F1F3FF;
+    background-color: #F9FAFC;
     border-color: var(--accent-soft);
 }
 
 .trigger-card:active {
-    background-color: #E7E9FF;
+    background-color: #EEF2F9;
     border-color: var(--secondary-light);
 }
 
@@ -106,7 +106,7 @@
 }
 
 .btn-edit-trigger:active {
-    background-color: #E0E7FF;
+    background-color: #EEF2F9;
 }
 
 .btn-delete-trigger {

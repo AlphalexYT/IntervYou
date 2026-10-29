@@ -62,9 +62,9 @@ public class QuestionnaireController : MonoBehaviour
         if (questionnaires.Count == 0)
         {
             questionnairesGrid.Add(UIEmptyStateFactory.Create(
-                "No questionnaires yet",
-                "Create the first questionnaire for this level to organize its interview content.",
-                "Create questionnaire",
+                "No questionnaires available yet",
+                "Create a questionnaire to organize the interview questions for this level.",
+                "+ Create your first questionnaire",
                 OpenCreateQuestionnaireModal));
         }
     }

@@ -40,39 +40,32 @@
                         <ui:Label text="_You" class="brand-name-accent" />
                     </ui:VisualElement>
                 </ui:VisualElement>
+                <ui:Label text="TEACHER SPACE" class="sidebar-sous-titre" />
                 <ui:VisualElement name="sidebar-nav">
                     <ui:Button name="dashboard-button" class="sidebar-item sidebar-item-active">
-                        <ui:Label text="▦" class="sidebar-item-icon" />
                         <ui:Label text="Dashboard" class="sidebar-item-label" />
                     </ui:Button>
                     <ui:Button name="levels-button" class="sidebar-item">
-                        <ui:Label text="◈" class="sidebar-item-icon" />
                         <ui:Label text="Levels" class="sidebar-item-label" />
                     </ui:Button>
                     <ui:Button name="glossary-button" class="sidebar-item">
-                        <ui:Label text="Aa" class="sidebar-item-icon" />
                         <ui:Label text="Glossary" class="sidebar-item-label" />
                     </ui:Button>
                     <ui:Button name="import-submissions-button" class="sidebar-item">
-                        <ui:Label text="↓" class="sidebar-item-icon" />
                         <ui:Label text="Import" class="sidebar-item-label" />
                     </ui:Button>
                     <ui:Button name="export-exam-button" class="sidebar-item">
-                        <ui:Label text="↑" class="sidebar-item-icon" />
                         <ui:Label text="Export an exam" class="sidebar-item-label" />
                     </ui:Button>
                     <ui:Button name="evaluations-button" class="sidebar-item">
-                        <ui:Label text="✓" class="sidebar-item-icon" />
                         <ui:Label text="Evaluations" class="sidebar-item-label" />
                     </ui:Button>
                     <ui:Button name="account-button" class="sidebar-item">
-                        <ui:Label text="○" class="sidebar-item-icon" />
                         <ui:Label text="My account" class="sidebar-item-label" />
                     </ui:Button>
                 </ui:VisualElement>
                 <ui:VisualElement name="sidebar-spacer" />
                 <ui:Button name="logout-button" class="sidebar-item sidebar-item-logout">
-                    <ui:Label text="↗" class="sidebar-item-icon" />
                     <ui:Label text="Sign out" class="sidebar-item-label" />
                 </ui:Button>
             </ui:VisualElement>
@@ -128,7 +121,7 @@
                     </ui:VisualElement>
 
                     <ui:VisualElement name="export-exam-page" class="page-view">
-                        <ui:ScrollView>
+                        <ui:ScrollView class="export-levels-scroll">
                             <ui:VisualElement name="export-levels-grid" />
                         </ui:ScrollView>
                     </ui:VisualElement>
@@ -150,7 +143,7 @@
                             <ui:Button name="eval-tab-roster" text="Registered students" class="eval-tab" />
                         </ui:VisualElement>
                         <ui:VisualElement name="eval-students-table" class="eval-students-table">
-                            <ui:VisualElement name="eval-students-table-header" class="eval-student-row eval-student-table-header">
+                            <ui:VisualElement name="eval-students-table-header" class="eval-student-row eval-student-table-header table-row">
                                 <ui:Label name="eval-header-candidate" text="Candidate" class="eval-column-candidate" />
                                 <ui:Label name="eval-header-email" text="Email" class="eval-column-email" />
                                 <ui:Label name="eval-header-status" text="Status" class="eval-column-status" />

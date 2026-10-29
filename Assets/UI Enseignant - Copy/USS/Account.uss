@@ -23,7 +23,7 @@
     padding: 24px;
     background-color: #FFFFFF;
     border-width: 1px;
-    border-color: #8A94A3;
+    border-color: #E3E8F0;
     border-radius: 8px;
 }
 
@@ -41,7 +41,7 @@
     margin-bottom: 16px;
     padding-bottom: 16px;
     border-bottom-width: 1px;
-    border-bottom-color: #E2E8F0;
+    border-bottom-color: #E3E8F0;
 }
 
 .profile-info-group-last {
@@ -52,7 +52,7 @@
 
 .profile-field-label {
     margin-bottom: 4px;
-    color: #000000;
+    color: #1C376B;
     font-size: 13px;
     -unity-font-style: bold;
 }
@@ -62,7 +62,7 @@
     visibility: visible;
     min-width: 0;
     min-height: 20px;
-    color: #000000;
+    color: #1C376B;
     font-size: 15px;
     -unity-font-style: normal;
     white-space: normal;
@@ -70,7 +70,7 @@
 
 .account-profile-status {
     margin-top: 8px;
-    color: #000000;
+    color: #1C376B;
     white-space: normal;
 }
 
@@ -78,7 +78,7 @@
 .account-security-description,
 .account-password-hint {
     margin-bottom: 16px;
-    color: #000000;
+    color: #1C376B;
     font-size: 13px;
     white-space: normal;
 }
@@ -98,7 +98,7 @@
 .account-security-card .unity-base-field__label {
     width: 100%;
     margin-bottom: 6px;
-    color: #000000;
+    color: #1C376B;
     font-size: 13px;
     -unity-font-style: bold;
     white-space: normal;
@@ -108,10 +108,10 @@
 .account-security-card .unity-base-field__input {
     min-height: 40px;
     padding: 8px 12px;
-    color: #000000;
+    color: #1C376B;
     background-color: #FFFFFF;
     border-width: 1px;
-    border-color: #D1D5DB;
+    border-color: #C7D0E0;
     border-radius: 6px;
     transition-property: border-color, background-color;
     transition-duration: 0.18s;
@@ -120,7 +120,7 @@
 
 #account-security-card .unity-text-field__input,
 .account-security-card .unity-text-field__input {
-    color: #000000;
+    color: #1C376B;
     -unity-text-outline-width: 0;
 }
 
@@ -128,14 +128,14 @@
 #account-security-card .unity-base-field__input:focus,
 .account-security-card .unity-base-field:focus .unity-base-field__input,
 .account-security-card .unity-base-field__input:focus {
-    border-color: #4F46E5;
+    border-color: #2F5FA7;
 }
 
 .account-feedback {
     min-height: 20px;
     margin-top: 4px;
     margin-bottom: 12px;
-    color: #000000;
+    color: #1C376B;
     white-space: normal;
 }
 
@@ -146,17 +146,17 @@
 }
 
 .account-feedback.status-error {
-    color: #000000;
-    background-color: #FEE2E2;
+    color: #C0392B;
+    background-color: #FCEDEB;
     border-width: 1px;
-    border-color: #FCA5A5;
+    border-color: #E8B4AE;
 }
 
 .account-feedback.status-success {
-    color: #000000;
-    background-color: #DCFCE7;
+    color: #2E7D32;
+    background-color: #E3F2E1;
     border-width: 1px;
-    border-color: #86EFAC;
+    border-color: #E3E8F0;
 }
 
 .btn-update-password {
@@ -166,7 +166,7 @@
     margin-top: 4px;
     padding: 10px 16px;
     color: #FFFFFF;
-    background-color: #4F46E5;
+    background-color: #2F5FA7;
     border-width: 0;
     border-radius: 8px;
     -unity-font-style: bold;
@@ -176,11 +176,11 @@
 }
 
 .btn-update-password:hover {
-    background-color: #3730A3;
+    background-color: #26508F;
 }
 
 .btn-update-password:active {
-    background-color: #312E81;
+    background-color: #1C376B;
 }
 
 .btn-update-password:disabled {

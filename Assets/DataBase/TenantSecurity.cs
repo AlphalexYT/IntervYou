@@ -109,9 +109,7 @@ public static class TenantSchema
             Execute(connection, tx, @"CREATE TABLE IF NOT EXISTS Enseignant (
                 idEnseignant INTEGER PRIMARY KEY AUTOINCREMENT, prenom TEXT NOT NULL, nom TEXT NOT NULL,
                 courriel TEXT NOT NULL UNIQUE, motDePasseHash TEXT, dateCreation TEXT DEFAULT CURRENT_TIMESTAMP);");
-            Execute(connection, tx, @"INSERT OR IGNORE INTO Enseignant(idEnseignant, prenom, nom, courriel, motDePasseHash)
-                VALUES (0, 'System', 'Archive', 'system-archive@intervyou.invalid', NULL);");
-
+            
             EnsureNiveau(connection, tx);
             EnsureEtudiant(connection, tx);
             EnsureGlossaire(connection, tx);
@@ -171,22 +169,6 @@ public static class TenantSchema
                     stage = "merging legacy fourth-level data into Advanced ESL";
                     MigrateLegacyLevelFourToAdvanced(connection, tx, teacherId);
 
-                    stage = "provisioning starter questionnaires";
-                    ExecuteTeacherWorkspaceSeed(connection, tx, @"INSERT INTO Questionnaire(titre, description, idNiveau)
-                        SELECT q.titre, q.description, mine.idNiveau
-                        FROM Questionnaire q JOIN Niveau template ON template.idNiveau = q.idNiveau AND template.idEnseignant = 0 AND template.idNiveau < 0 AND template.ordre BETWEEN 1 AND 3
-                        JOIN Niveau mine ON mine.idEnseignant = @teacher AND mine.nom = template.nom AND mine.ordre = template.ordre
-                        WHERE NOT EXISTS (SELECT 1 FROM Questionnaire existing WHERE existing.idNiveau = mine.idNiveau AND existing.titre = q.titre);", teacherId);
-
-                    stage = "provisioning starter questions";
-                    ExecuteTeacherWorkspaceSeed(connection, tx, @"INSERT INTO Question(texte, ordre, idQuestionnaire)
-                        SELECT source.texte, source.ordre, targetQuiz.idQuestionnaire
-                        FROM Question source
-                        JOIN Questionnaire sourceQuiz ON sourceQuiz.idQuestionnaire = source.idQuestionnaire
-                        JOIN Niveau template ON template.idNiveau = sourceQuiz.idNiveau AND template.idEnseignant = 0 AND template.idNiveau < 0 AND template.ordre BETWEEN 1 AND 3
-                        JOIN Niveau mine ON mine.idEnseignant = @teacher AND mine.nom = template.nom AND mine.ordre = template.ordre
-                        JOIN Questionnaire targetQuiz ON targetQuiz.idNiveau = mine.idNiveau AND targetQuiz.titre = sourceQuiz.titre
-                        WHERE NOT EXISTS (SELECT 1 FROM Question existing WHERE existing.idQuestionnaire = targetQuiz.idQuestionnaire AND existing.texte = source.texte AND existing.ordre = source.ordre);", teacherId);
 
                     stage = "validating and committing the workspace";
                     Execute(connection, tx, "PRAGMA defer_foreign_keys = OFF;");
@@ -460,14 +442,14 @@ public static class TenantSchema
                         WHEN 3 THEN 'Advanced ESL'
                     END,
                     description = CASE ordre
-                        WHEN 1 THEN 'College ESL proficiency level for beginner learners.'
-                        WHEN 2 THEN 'College ESL proficiency level for intermediate learners.'
-                        WHEN 3 THEN 'College ESL proficiency level for advanced learners.'
+                        WHEN 1 THEN 'Cégep de La Pocatière ESL proficiency level for beginner learners.'
+                        WHEN 2 THEN 'Cégep de La Pocatière ESL proficiency level for intermediate learners.'
+                        WHEN 3 THEN 'Cégep de La Pocatière ESL proficiency level for advanced learners.'
                     END
                 WHERE idEnseignant = @teacher AND (
-                    (nom = 'Level 1' AND description = 'Beginner' AND ordre = 1) OR
-                    (nom = 'Level 2' AND description = 'Intermediate' AND ordre = 2) OR
-                    (nom = 'Level 3' AND description = 'Advanced' AND ordre = 3));";
+                    (ordre = 1 AND nom IN ('Level 1', 'Beginner ESL')) OR
+                    (ordre = 2 AND nom IN ('Level 2', 'Intermediate ESL')) OR
+                    (ordre = 3 AND nom IN ('Level 3', 'Advanced ESL')));";
             command.Parameters.AddWithValue("@teacher", teacherId);
             command.ExecuteNonQuery();
         }
@@ -662,21 +644,11 @@ public static class TenantSchema
 
     private static void SeedTemplateData(SqliteConnection c, SqliteTransaction tx)
     {
-        SeedLevel(c, tx, -1, "Beginner ESL", "College ESL proficiency level for beginner learners.", 1);
-        SeedLevel(c, tx, -2, "Intermediate ESL", "College ESL proficiency level for intermediate learners.", 2);
-        SeedLevel(c, tx, -3, "Advanced ESL", "College ESL proficiency level for advanced learners.", 3);
-        SeedQuestionnaire(c, tx, -101, "General Interview", "Basic interview questions", -1);
-        SeedQuestionnaire(c, tx, -102, "Communication Skills", "Communication questions", -1);
-        SeedQuestionnaire(c, tx, -103, "Technical Interview", "Technical questions", -2);
-        SeedQuestionnaire(c, tx, -104, "Problem Solving", "Problem solving questions", -2);
-        SeedQuestionnaire(c, tx, -105, "Leadership", "Leadership interview", -3);
-        SeedQuestion(c, tx, "Tell me about yourself.", 1, -101);
-        SeedQuestion(c, tx, "What are your strengths?", 2, -101);
-        SeedQuestion(c, tx, "Why do you want this job?", 3, -101);
-        SeedQuestion(c, tx, "Describe a difficult situation.", 1, -102);
-        SeedQuestion(c, tx, "How did you solve it?", 2, -102);
-        SeedQuestion(c, tx, "What is polymorphism?", 1, -103);
-        SeedQuestion(c, tx, "Explain encapsulation.", 2, -103);
+        // Seed only shared proficiency levels; teacher questionnaires and questions are always user-created.
+        SeedLevel(c, tx, -1, "Beginner ESL", "Cégep de La Pocatière ESL proficiency level for beginner learners.", 1);
+        SeedLevel(c, tx, -2, "Intermediate ESL", "Cégep de La Pocatière ESL proficiency level for intermediate learners.", 2);
+        SeedLevel(c, tx, -3, "Advanced ESL", "Cégep de La Pocatière ESL proficiency level for advanced learners.", 3);
+       
     }
 
     private static void SeedLevel(SqliteConnection c, SqliteTransaction tx, int id, string name, string description, int order)
@@ -694,28 +666,6 @@ public static class TenantSchema
             cmd.CommandText = @"UPDATE Niveau SET nom=@name, description=@description, ordre=@order
                 WHERE idNiveau=@id AND idEnseignant=0;";
             cmd.ExecuteNonQuery();
-        }
-    }
-
-    private static void SeedQuestionnaire(SqliteConnection c, SqliteTransaction tx, int id, string title, string description, int levelId)
-    {
-        using (SqliteCommand cmd = c.CreateCommand())
-        {
-            cmd.Transaction = tx;
-            cmd.CommandText = "INSERT OR IGNORE INTO Questionnaire(idQuestionnaire,titre,description,idNiveau) VALUES(@id,@title,@description,@level);";
-            cmd.Parameters.AddWithValue("@id", id); cmd.Parameters.AddWithValue("@title", title); cmd.Parameters.AddWithValue("@description", description); cmd.Parameters.AddWithValue("@level", levelId); cmd.ExecuteNonQuery();
-        }
-    }
-
-    private static void SeedQuestion(SqliteConnection c, SqliteTransaction tx, string text, int order, int questionnaireId)
-    {
-        using (SqliteCommand cmd = c.CreateCommand())
-        {
-            cmd.Transaction = tx;
-            cmd.CommandText = @"INSERT INTO Question(texte, ordre, idQuestionnaire)
-                SELECT @text, @order, q.idQuestionnaire FROM Questionnaire q WHERE q.idQuestionnaire=@quiz
-                AND NOT EXISTS(SELECT 1 FROM Question x WHERE x.idQuestionnaire=q.idQuestionnaire AND x.ordre=@order AND x.texte=@text);";
-            cmd.Parameters.AddWithValue("@text", text); cmd.Parameters.AddWithValue("@order", order); cmd.Parameters.AddWithValue("@quiz", questionnaireId); cmd.ExecuteNonQuery();
         }
     }
 

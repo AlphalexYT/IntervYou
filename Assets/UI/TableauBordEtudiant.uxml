@@ -4,7 +4,7 @@
         <ui:VisualElement class="barre-laterale">
             <ui:VisualElement class="logo-ligne">
                 <ui:Label text="Interv" class="logo" />
-                <ui:Label text="_U" class="logo-accent" />
+                <ui:Label text="_You" class="logo-accent" />
             </ui:VisualElement>
             <ui:Label text="STUDENT SPACE" class="sidebar-sous-titre" />
             <ui:Label text="Dashboard" name="MenuTableauBord" class="menu-item menu-item-actif" />

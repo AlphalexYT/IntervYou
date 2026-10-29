@@ -37,6 +37,7 @@ public class EvaluationController : MonoBehaviour
     private VisualElement evalLevelsGrid;
     private VisualElement evalStudentsGrid;
     private VisualElement evalStudentsTable;
+    private VisualElement tableHeaderRow;
     private Label rosterNote;
     private Label[] tableHeaders;
     private Button backToLevelsBtn;
@@ -67,6 +68,7 @@ public class EvaluationController : MonoBehaviour
         evalLevelsGrid = root.Q<VisualElement>("eval-levels-grid");
         evalStudentsGrid = root.Q<VisualElement>("eval-students-grid");
         evalStudentsTable = root.Q<VisualElement>("eval-students-table");
+        tableHeaderRow = root.Q<VisualElement>("eval-students-table-header");
         rosterNote = root.Q<Label>("eval-roster-note");
         backToLevelsBtn = root.Q<Button>("back-to-eval-levels-button");
         pendingTabBtn = root.Q<Button>("eval-tab-pending");
@@ -256,9 +258,16 @@ public class EvaluationController : MonoBehaviour
         evalStudentsGrid.Clear();
         bool isRoster = tab == StudentTab.Registered;
         if (evalStudentsTable != null)
+        {
             evalStudentsTable.EnableInClassList("is-roster", isRoster);
+            evalStudentsTable.EnableInClassList("is-graded", tab == StudentTab.Graded);
+            evalStudentsTable.EnableInClassList("is-empty", false);
+        }
         if (rosterNote != null)
             rosterNote.style.display = isRoster ? DisplayStyle.Flex : DisplayStyle.None;
+
+        if (tableHeaderRow != null)
+            tableHeaderRow.style.display = DisplayStyle.None;
 
         int pendingCount = currentSubmissions.FindAll(row => !row.IsGraded).Count;
         int gradedCount = currentSubmissions.Count - pendingCount;
@@ -273,12 +282,14 @@ public class EvaluationController : MonoBehaviour
             List<RegisteredStudent> students = LoadRegisteredStudents();
             if (students.Count == 0)
             {
+                SetTableHasRows(false);
                 evalStudentsGrid.Add(UIEmptyStateFactory.Create(
                     "No students registered yet",
                     "Student accounts will appear here after they register."));
                 return;
             }
 
+            SetTableHasRows(true);
             foreach (RegisteredStudent student in students)
                 evalStudentsGrid.Add(CreateRegisteredStudentRow(student));
             return;
@@ -289,6 +300,7 @@ public class EvaluationController : MonoBehaviour
 
         if (visibleRows.Count == 0)
         {
+            SetTableHasRows(false);
             bool pending = tab == StudentTab.Pending;
             evalStudentsGrid.Add(UIEmptyStateFactory.Create(
                 pending ? "All caught up" : "No graded submissions yet",
@@ -300,9 +312,18 @@ public class EvaluationController : MonoBehaviour
             return;
         }
 
+        SetTableHasRows(true);
         bool showScore = tab == StudentTab.Graded;
         foreach (SubmissionRow submission in visibleRows)
             evalStudentsGrid.Add(CreateSubmissionRow(submission, showScore));
+    }
+
+    private void SetTableHasRows(bool hasRows)
+    {
+        if (evalStudentsTable != null)
+            evalStudentsTable.EnableInClassList("is-empty", !hasRows);
+        if (tableHeaderRow != null)
+            tableHeaderRow.style.display = hasRows ? DisplayStyle.Flex : DisplayStyle.None;
     }
 
     private static void SetTabActive(Button button, bool isActive)
@@ -339,6 +360,7 @@ public class EvaluationController : MonoBehaviour
         Button row = new Button { name = $"evaluation-row-{submission.Id}" };
         row.AddToClassList("eval-student-data-row");
         row.AddToClassList("eval-student-row");
+        row.AddToClassList("table-row");
         row.Add(CreateCell(submission.Name, "eval-column-candidate"));
         row.Add(CreateCell(submission.Email, "eval-column-email"));
 
@@ -361,6 +383,7 @@ public class EvaluationController : MonoBehaviour
         VisualElement row = new VisualElement();
         row.AddToClassList("eval-student-data-row");
         row.AddToClassList("eval-roster-row");
+        row.AddToClassList("table-row");
         row.Add(CreateCell(student.Name, "eval-column-candidate"));
         row.Add(CreateCell(student.Email, "eval-column-email"));
         Label status = new Label("Registered");

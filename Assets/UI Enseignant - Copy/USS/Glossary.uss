@@ -1,4 +1,4 @@
-﻿/* GLOSSARY PAGE LAYOUT */
+﻿/* GLOSSARY — balanced two-column workspace */
 #glossary-page-container {
     flex-direction: row;
     flex-wrap: wrap;
@@ -6,19 +6,21 @@
     width: 100%;
     min-width: 0;
     min-height: 0;
-    padding: 8px 16px 24px;
-    background-color: #F8F9FA;
+    padding: 8px 4px 20px;
+    background-color: transparent;
 }
 
 #glossary-page-container .glossary-panel {
+    flex-direction: column;
     flex-grow: 1;
     flex-shrink: 1;
-    min-width: 280px;
+    min-width: 320px;
+    min-height: 360px;
     padding: 24px;
     background-color: #FFFFFF;
     border-width: 1px;
-    border-color: #CBD5E1;
-    border-radius: 12px;
+    border-color: #E3E8F0;
+    border-radius: 14px;
 }
 
 #glossary-page-container .glossary-list-panel {
@@ -28,19 +30,19 @@
 }
 
 #glossary-page-container #glossary-form-container {
-    flex-basis: 340px;
+    flex-basis: 360px;
     max-width: 560px;
 }
 
 .glossary-panel-intro {
     flex-direction: column;
-    margin-bottom: 16px;
+    margin-bottom: 20px;
 }
 
 #glossary-page-container .panel-heading {
-    margin: 0 0 4px 0;
+    margin: 0 0 6px 0;
     padding: 0;
-    color: #000000;
+    color: #1C376B;
     font-size: 20px;
     -unity-font-style: bold;
     border-bottom-width: 0;
@@ -48,8 +50,8 @@
 
 #glossary-page-container .glossary-panel-description {
     max-width: 560px;
-    color: #1F2937;
-    font-size: 14px;
+    color: #6B7280;
+    font-size: 13px;
     white-space: normal;
 }
 
@@ -57,7 +59,8 @@
     flex-grow: 1;
     flex-shrink: 1;
     min-height: 220px;
-    background-color: #FFFFFF;
+    background-color: transparent;
+    border-width: 0;
 }
 
 #glossary-list-container {
@@ -65,10 +68,10 @@
     flex-grow: 1;
     width: 100%;
     min-width: 0;
-    background-color: #FFFFFF;
+    background-color: transparent;
 }
 
-/* TERM ROWS: glossary-term-row is retained for the existing controller. */
+/* Keep both legacy and current row classes compatible with the controller. */
 #glossary-list-container > .glossary-term-row,
 #glossary-list-container > .glossary-item-row,
 .glossary-item-row {
@@ -78,11 +81,12 @@
     align-items: center;
     width: 100%;
     min-width: 0;
-    padding: 12px 8px;
+    padding: 14px 12px;
+    background-color: #F9FAFC;
     border-bottom-width: 1px;
-    border-bottom-color: #E2E8F0;
-    background-color: #FFFFFF;
-    transition-property: background-color;
+    border-bottom-color: #E3E8F0;
+    border-radius: 8px;
+    transition-property: background-color, border-color;
     transition-duration: 0.18s;
     transition-timing-function: ease-in-out;
 }
@@ -90,7 +94,8 @@
 #glossary-list-container > .glossary-term-row:hover,
 #glossary-list-container > .glossary-item-row:hover,
 .glossary-item-row:hover {
-    background-color: #F8FAFC;
+    background-color: #EEF2F9;
+    border-bottom-color: #2F5FA7;
 }
 
 #glossary-list-container > .glossary-term-row > .glossary-term-content,
@@ -105,39 +110,39 @@
 }
 
 .glossary-term-word {
-    color: #000000;
-    font-size: 16px;
+    color: #1C376B;
+    font-size: 15px;
     -unity-font-style: bold;
     white-space: normal;
 }
 
-#glossary-list-container .glossary-term-definition {
-    margin-top: 4px;
-    color: #1F2937;
-    font-size: 14px;
+.glossary-term-definition {
+    margin-top: 5px;
+    color: #6B7280;
+    font-size: 13px;
     white-space: normal;
 }
 
 .glossary-empty {
     padding: 12px 8px;
-    color: #000000;
+    color: #6B7280;
     font-size: 14px;
     white-space: normal;
 }
 
-/* MINIMAL DELETE ACTION */
+/* Quiet destructive action: discoverable, compact, and clear. */
 #glossary-list-container .glossary-delete-btn,
 #glossary-list-container .btn-delete-term {
     flex-shrink: 0;
     min-width: 36px;
     min-height: 36px;
-    padding: 4px 10px;
-    color: #334155;
+    padding: 6px 12px;
+    color: #6B7280;
     background-color: #FFFFFF;
     border-width: 1px;
-    border-color: #CBD5E1;
+    border-color: #C7D0E0;
     border-radius: 8px;
-    font-size: 18px;
+    font-size: 12px;
     transition-property: background-color, color, border-color;
     transition-duration: 0.18s;
     transition-timing-function: ease-in-out;
@@ -145,30 +150,23 @@
 
 #glossary-list-container .glossary-delete-btn:hover,
 #glossary-list-container .btn-delete-term:hover {
-    color: #991B1B;
-    background-color: #FEE2E2;
-    border-color: #FECACA;
+    color: #C0392B;
+    background-color: #FCEDEB;
+    border-color: #E8B4AE;
 }
 
 #glossary-list-container .glossary-delete-btn:active,
 #glossary-list-container .btn-delete-term:active {
-    color: #991B1B;
-    background-color: #FECACA;
-    border-color: #FCA5A5;
+    color: #C0392B;
+    background-color: #FCEDEB;
+    border-color: #C0392B;
 }
 
 #glossary-list-container .glossary-delete-btn Label,
 #glossary-list-container .btn-delete-term Label {
-    color: #334155;
+    color: inherit;
 }
 
-#glossary-list-container .glossary-delete-btn:hover Label,
-#glossary-list-container .btn-delete-term:hover Label,
-#glossary-list-container .glossary-delete-btn:active Label,
-#glossary-list-container .btn-delete-term:active Label {
-    color: #991B1B;
-}
-/* STACKED, HIGH-CONTRAST FORM */
 #glossary-form-container .glossary-form-fields {
     flex-direction: column;
     flex-grow: 1;
@@ -182,28 +180,29 @@
     margin-bottom: 16px;
 }
 
-#glossary-form-container .glossary-input .unity-base-field__label {
-    width: 100%;
-    margin-bottom: 8px;
-    color: #000000;
-    font-size: 14px;
-    -unity-font-style: bold;
-}
 #glossary-form-container .glossary-input {
     flex-direction: column;
     min-width: 0;
-    color: #000000;
-    background-color: #FFFFFF;
+    color: #1C376B;
+    background-color: transparent;
+}
+
+#glossary-form-container .glossary-input .unity-base-field__label {
+    width: 100%;
+    margin-bottom: 8px;
+    color: #6B7280;
+    font-size: 13px;
+    -unity-font-style: bold;
 }
 
 #glossary-form-container .glossary-input .unity-base-text-field__input {
     min-height: 42px;
     padding: 8px 12px;
-    color: #000000;
-    background-color: #FFFFFF;
+    color: #1C376B;
+    background-color: #F9FAFC;
     border-width: 1px;
-    border-color: #D1D5DB;
-    border-radius: 6px;
+    border-color: #C7D0E0;
+    border-radius: 8px;
     transition-property: border-color, background-color;
     transition-duration: 0.18s;
     transition-timing-function: ease-in-out;
@@ -211,7 +210,8 @@
 
 #glossary-form-container .glossary-input:focus .unity-base-text-field__input,
 #glossary-form-container .glossary-input .unity-base-text-field__input:focus {
-    border-color: #4F46E5;
+    border-color: #2F5FA7;
+    background-color: #FFFFFF;
 }
 
 #glossary-form-container .glossary-input-multiline .unity-base-text-field__input {
@@ -226,53 +226,128 @@
     margin-top: 8px;
     padding: 10px 20px;
     color: #FFFFFF;
-    background-color: #4F46E5;
+    background-color: #2F5FA7;
     border-width: 0;
     border-radius: 8px;
     font-size: 14px;
     -unity-font-style: bold;
-    transition-property: background-color, color;
-    transition-duration: 0.2s;
+    transition-property: background-color;
+    transition-duration: 0.18s;
     transition-timing-function: ease-in-out;
 }
 
 #glossary-form-container #glos-add-button:hover,
 #glossary-form-container .btn-add-to-glossary:hover {
     color: #FFFFFF;
-    background-color: #3730A3;
+    background-color: #26508F;
 }
 
 #glossary-form-container #glos-add-button:active,
 #glossary-form-container .btn-add-to-glossary:active {
     color: #FFFFFF;
-    background-color: #312E81;
+    background-color: #1C376B;
 }
 
-#glossary-form-container #glos-add-button Label,
-#glossary-form-container .btn-add-to-glossary Label,
-#glossary-form-container #glos-add-button:hover Label,
-#glossary-form-container .btn-add-to-glossary:hover Label,
-#glossary-form-container #glos-add-button:active Label,
-#glossary-form-container .btn-add-to-glossary:active Label {
-    color: #FFFFFF;
-}
 #glossary-form-container #glos-add-button:disabled {
-    color: #FFFFFF;
-    background-color: #4F46E5;
+    color: #6B7280;
+    background-color: #E3E8F0;
 }
 
-/* EMPTY STATE */
 #glossary-list-container .empty-state {
     margin: 8px 0;
     padding: 24px;
-    background-color: #F8FAFC;
+    background-color: #F9FAFC;
     border-width: 1px;
-    border-color: #E2E8F0;
-    border-radius: 8px;
+    border-color: #E3E8F0;
+    border-radius: 12px;
 }
 
-#glossary-list-container .empty-state-title,
+#glossary-list-container .empty-state-title {
+    color: #1C376B;
+}
+
 #glossary-list-container .empty-state-description {
-    color: #000000;
+    color: #6B7280;
 }
 
+/* CSS-drawn trash icon built from the controller's existing VisualElements. */
+#glossary-list-container .glossary-delete-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
+}
+
+#glossary-list-container .glossary-trash-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+}
+
+#glossary-list-container .glossary-trash-lid {
+    flex-shrink: 0;
+    width: 12px;
+    height: 2px;
+    margin-bottom: 2px;
+    background-color: #6B7280;
+    border-radius: 1px;
+}
+
+#glossary-list-container .glossary-trash-body {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 9px;
+    height: 9px;
+    border-width: 1px;
+    border-top-width: 0;
+    border-color: #6B7280;
+    border-radius: 0 0 2px 2px;
+}
+
+#glossary-list-container .glossary-trash-bar {
+    flex-shrink: 0;
+    width: 1px;
+    height: 4px;
+    margin: 0 1px;
+    background-color: #6B7280;
+    border-radius: 1px;
+}
+
+#glossary-list-container .glossary-delete-btn:hover .glossary-trash-lid,
+#glossary-list-container .glossary-delete-btn:hover .glossary-trash-bar {
+    background-color: #C0392B;
+}
+
+#glossary-list-container .glossary-delete-btn:hover .glossary-trash-body {
+    border-color: #C0392B;
+}
+
+#glossary-list-container .glossary-delete-btn:active .glossary-trash-lid,
+#glossary-list-container .glossary-delete-btn:active .glossary-trash-bar {
+    background-color: #C0392B;
+}
+
+#glossary-list-container .glossary-delete-btn:active .glossary-trash-body {
+    border-color: #C0392B;
+}
+
+#glossary-form-container .glossary-input .unity-base-text-field__input {
+    border-width: 1px;
+    border-color: #C7D0E0;
+}
+
+#glossary-form-container .glossary-input:focus .unity-base-text-field__input,
+#glossary-form-container .glossary-input .unity-base-text-field__input:focus {
+    border-color: #2F5FA7;
+}

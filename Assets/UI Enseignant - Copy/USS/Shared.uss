@@ -2,25 +2,25 @@
    TOKENS
    ========================================================================== */
 :root {
-    --primary: #000000;
-    --secondary: #4F46E5;
-    --secondary-light: #4F46E5;
-    --accent-bright: #6366F1;
-    --accent: #4F46E5;
-    --accent-soft: #EEF2FF;
-    --success: #0F766E;
-    --danger: #B42318;
-    --background: #F8F9FA;
+    --primary: #1C376B;
+    --secondary: #2F5FA7;
+    --secondary-light: #2F5FA7;
+    --accent-bright: #F0A030;
+    --accent: #2F5FA7;
+    --accent-soft: #EEF2F9;
+    --success: #3FA663;
+    --danger: #C0392B;
+    --background: #F5F7FB;
     --surface: #FFFFFF;
-    --surface-subtle: #F1F3F7;
-    --border: #8A94A3;
-    --text-primary: #000000;
-    --text-secondary: #000000;
-    --sidebar-background: #202633;
-    --sidebar-text: #F4F5F8;
-    --sidebar-muted: #B8C0CC;
-    --brand-wordmark-primary: #000000;
-    --brand-wordmark-accent: #4F46E5;
+    --surface-subtle: #F9FAFC;
+    --border: #E3E8F0;
+    --text-primary: #1C376B;
+    --text-secondary: #6B7280;
+    --sidebar-background: #1C376B;
+    --sidebar-text: #FFFFFF;
+    --sidebar-muted: #C9D5EB;
+    --brand-wordmark-primary: #FFFFFF;
+    --brand-wordmark-accent: #F0A030;
 }
 
 /* GLOBAL LAYOUT */
@@ -347,7 +347,7 @@ Label {
 }
 
 .primary-button:hover {
-    background-color: #4338CA;
+    background-color: #26508F;
 }
 
 .secondary-button {
@@ -364,7 +364,7 @@ Label {
 }
 
 .secondary-button:hover {
-    color: #4338CA;
+    color: #26508F;
     background-color: var(--accent-soft);
 }
 
@@ -502,7 +502,7 @@ Label {
 }
 /* SHARED NAVIGATION ACTIONS */
 #header-action-button:hover {
-    background-color: #4338CA;
+    background-color: #26508F;
 }
 
 .back-button {

@@ -22,11 +22,11 @@ public static class LevelCardFactory
         string questionnaireNoun = safeQuestionnaireCount == 1 ? "questionnaire" : "questionnaires";
         string questionNoun = safeQuestionCount == 1 ? "question" : "questions";
 
-        Label questionnaires = new Label($"📋 {safeQuestionnaireCount} {questionnaireNoun}");
+        Label questionnaires = new Label($"{safeQuestionnaireCount} {questionnaireNoun}");
         questionnaires.AddToClassList("card-stat");
         card.Add(questionnaires);
 
-        Label questions = new Label($"❓ {safeQuestionCount} {questionNoun}");
+        Label questions = new Label($"{safeQuestionCount} {questionNoun}");
         questions.AddToClassList("card-stat");
         card.Add(questions);
 

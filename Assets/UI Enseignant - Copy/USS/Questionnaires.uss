@@ -39,7 +39,7 @@
 }
 
 #add-questionnaire-button:hover {
-    background-color: #4338CA;
+    background-color: #26508F;
 }
 
 #add-questionnaire-button:active {
@@ -86,8 +86,8 @@
     margin-bottom: 12px;
     padding: 16px;
     background-color: var(--surface);
-    border-radius: 8px;
-    border-width: 0;
+    border-radius: 12px;
+    border-width: 1px;
     border-color: var(--border);
 }
 
@@ -145,7 +145,7 @@
 }
 
 .btn-open:hover {
-    background-color: #4338CA;
+    background-color: #26508F;
 }
 
 .btn-open:active {
@@ -164,7 +164,7 @@
 }
 
 .btn-edit:active {
-    background-color: #E0E7FF;
+    background-color: #EEF2F9;
 }
 
 .btn-delete {
@@ -181,4 +181,48 @@
 
 .btn-delete:active {
     background-color: #F9C9C4;
+}
+
+/* Spacious questionnaire empty state. */
+#questionnaires-grid .empty-state {
+    flex-grow: 1;
+    flex-shrink: 0;
+    min-height: 280px;
+    margin: 16px 0;
+    padding: 32px 24px;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #E2E8F0;
+    border-radius: 12px;
+}
+
+#questionnaires-grid .empty-state-title {
+    color: #111827;
+    font-size: 20px;
+    -unity-font-style: bold;
+}
+
+#questionnaires-grid .empty-state-description {
+    color: #475569;
+}
+
+#questionnaires-grid .empty-state-action {
+    min-height: 42px;
+    margin-top: 4px;
+    padding: 10px 18px;
+    color: #FFFFFF;
+    background-color: #4F46E5;
+    border-radius: 8px;
+    -unity-font-style: bold;
+    transition-property: background-color;
+    transition-duration: 0.18s;
+}
+
+#questionnaires-grid .empty-state-action:hover {
+    color: #FFFFFF;
+    background-color: #4338CA;
+}
+
+#questionnaires-grid .empty-state-action:active {
+    background-color: #3730A3;
 }

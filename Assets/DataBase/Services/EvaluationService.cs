@@ -637,14 +637,25 @@ public class EvaluationService
             using (SqliteCommand exact = connection.CreateCommand())
             {
                 exact.Transaction = tx;
-                exact.CommandText = @"SELECT n.idNiveau,q.idQuestionnaire FROM Questionnaire q JOIN Niveau n ON n.idNiveau=q.idNiveau
-                    WHERE q.idQuestionnaire=@quiz AND n.idNiveau=@level AND n.idEnseignant=@teacher
-                      AND lower(trim(n.nom)) NOT LIKE 'imported level %' LIMIT 1;";
+                exact.CommandText = @"SELECT n.idNiveau, q.idQuestionnaire
+                    FROM Questionnaire q
+                    JOIN Niveau n ON n.idNiveau = q.idNiveau
+                    WHERE q.idQuestionnaire = @quiz AND n.idNiveau = @level
+                      AND n.idEnseignant = @teacher
+                      AND lower(trim(n.nom)) NOT LIKE 'imported level %'
+                    LIMIT 1;";
                 exact.Parameters.AddWithValue("@quiz", metadata.IdQuestionnaire);
                 exact.Parameters.AddWithValue("@level", metadata.IdNiveau);
                 exact.Parameters.AddWithValue("@teacher", teacherId);
                 using (SqliteDataReader reader = exact.ExecuteReader())
-                    if (reader.Read()) { levelId = reader.GetInt32(0); questionnaireId = reader.GetInt32(1); return; }
+                {
+                    if (reader.Read())
+                    {
+                        levelId = reader.GetInt32(0);
+                        questionnaireId = reader.GetInt32(1);
+                        return;
+                    }
+                }
             }
         }
 
@@ -665,41 +676,69 @@ public class EvaluationService
         }
 
         if (levelId <= 0)
-            throw new InvalidDataException("The submission level could not be matched to this teacher's proficiency levels. Include NomNiveau as Beginner ESL, Intermediate ESL, or Advanced ESL in the metadata.");
+            throw new InvalidDataException(
+                "The submission level could not be matched to this teacher's proficiency levels. " +
+                "Include NomNiveau as Beginner ESL, Intermediate ESL, or Advanced ESL in the metadata.");
 
-        using (SqliteCommand existingQuestionnaire = connection.CreateCommand())
-        {
-            existingQuestionnaire.Transaction = tx;
-            existingQuestionnaire.CommandText = @"SELECT q.idQuestionnaire FROM Questionnaire q
-                JOIN Niveau n ON n.idNiveau=q.idNiveau
-                WHERE q.idQuestionnaire=@quiz AND q.idNiveau=@level AND n.idEnseignant=@teacher LIMIT 1;";
-            existingQuestionnaire.Parameters.AddWithValue("@quiz", metadata.IdQuestionnaire);
-            existingQuestionnaire.Parameters.AddWithValue("@level", levelId);
-            existingQuestionnaire.Parameters.AddWithValue("@teacher", teacherId);
-            object existingId = existingQuestionnaire.ExecuteScalar();
-            if (existingId != null && existingId != DBNull.Value)
-            {
-                questionnaireId = Convert.ToInt32(existingId);
-                return;
-            }
-        }
+        questionnaireId = FindTeacherQuestionnaire(
+            connection, tx, teacherId, levelId, metadata.IdQuestionnaire, metadata.NameQuestionnaire);
 
-        string title = string.IsNullOrWhiteSpace(metadata.NameQuestionnaire)
-            ? "Imported questionnaire " + metadata.IdQuestionnaire : metadata.NameQuestionnaire.Trim();
-        string description = "Automatically provisioned for source questionnaire " + metadata.IdQuestionnaire + " because it was not available in this teacher workspace.";
-        questionnaireId = FindPlaceholderQuestionnaire(connection, tx, levelId, title, description);
         if (questionnaireId <= 0)
         {
-            using (SqliteCommand create = connection.CreateCommand())
-            {
-                create.Transaction = tx;
-                create.CommandText = "INSERT INTO Questionnaire(titre,description,idNiveau) VALUES(@title,@description,@level); SELECT last_insert_rowid();";
-                create.Parameters.AddWithValue("@title", title); create.Parameters.AddWithValue("@description", description); create.Parameters.AddWithValue("@level", levelId);
-                questionnaireId = Convert.ToInt32(create.ExecuteScalar());
-            }
+            string requestedTitle = string.IsNullOrWhiteSpace(metadata.NameQuestionnaire)
+                ? "source questionnaire " + metadata.IdQuestionnaire
+                : "'" + metadata.NameQuestionnaire.Trim() + "'";
+            throw new InvalidDataException(
+                "No teacher questionnaire matches " + requestedTitle + " at this level. " +
+                "Create the questionnaire first, then import the submission again. " +
+                "No questionnaire was created automatically.");
         }
     }
 
+    private static int FindTeacherQuestionnaire(SqliteConnection connection, SqliteTransaction tx,
+        int teacherId, int levelId, int sourceQuestionnaireId, string questionnaireTitle)
+    {
+        if (sourceQuestionnaireId > 0)
+        {
+            using (SqliteCommand exact = connection.CreateCommand())
+            {
+                exact.Transaction = tx;
+                exact.CommandText = @"SELECT q.idQuestionnaire
+                    FROM Questionnaire q
+                    JOIN Niveau n ON n.idNiveau = q.idNiveau
+                    WHERE q.idQuestionnaire = @quiz AND q.idNiveau = @level
+                      AND n.idEnseignant = @teacher
+                    LIMIT 1;";
+                exact.Parameters.AddWithValue("@quiz", sourceQuestionnaireId);
+                exact.Parameters.AddWithValue("@level", levelId);
+                exact.Parameters.AddWithValue("@teacher", teacherId);
+                object value = exact.ExecuteScalar();
+                if (value != null && value != DBNull.Value)
+                    return Convert.ToInt32(value);
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(questionnaireTitle))
+            return 0;
+
+        using (SqliteCommand byTitle = connection.CreateCommand())
+        {
+            byTitle.Transaction = tx;
+            byTitle.CommandText = @"SELECT q.idQuestionnaire
+                FROM Questionnaire q
+                JOIN Niveau n ON n.idNiveau = q.idNiveau
+                WHERE q.idNiveau = @level
+                  AND n.idEnseignant = @teacher
+                  AND lower(trim(q.titre)) = lower(trim(@title))
+                ORDER BY q.idQuestionnaire
+                LIMIT 1;";
+            byTitle.Parameters.AddWithValue("@level", levelId);
+            byTitle.Parameters.AddWithValue("@teacher", teacherId);
+            byTitle.Parameters.AddWithValue("@title", questionnaireTitle.Trim());
+            object value = byTitle.ExecuteScalar();
+            return value == null || value == DBNull.Value ? 0 : Convert.ToInt32(value);
+        }
+    }
     private static int FindOwnedLevel(SqliteConnection connection, SqliteTransaction tx, int teacherId, int sourceLevelId)
     {
         using (SqliteCommand command = connection.CreateCommand())
@@ -737,18 +776,6 @@ public class EvaluationService
         return FindCanonicalTeacherLevel(connection, tx, teacherId, order, out levelId, out levelName)
             ? levelId
             : 0;
-    }
-
-    private static int FindPlaceholderQuestionnaire(SqliteConnection connection, SqliteTransaction tx, int levelId, string title, string description)
-    {
-        using (SqliteCommand command = connection.CreateCommand())
-        {
-            command.Transaction = tx;
-            command.CommandText = "SELECT idQuestionnaire FROM Questionnaire WHERE idNiveau=@level AND titre=@title AND description=@description ORDER BY idQuestionnaire LIMIT 1;";
-            command.Parameters.AddWithValue("@level", levelId); command.Parameters.AddWithValue("@title", title); command.Parameters.AddWithValue("@description", description);
-            object value = command.ExecuteScalar();
-            return value == null || value == DBNull.Value ? 0 : Convert.ToInt32(value);
-        }
     }
 
     private static string GetDisplayPath(string path)

@@ -34,6 +34,9 @@ public class EntrevueController : MonoBehaviour
     private string micDevice;
     private VisualElement[] barresMicro;
 
+    public AudioClip MicClip => micClip;
+    public string MicDevice => micDevice;
+
     // Minuteur
     private Label labelTimer;
     private float tempsEcoule;
