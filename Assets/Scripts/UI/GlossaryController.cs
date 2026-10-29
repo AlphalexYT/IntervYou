@@ -98,7 +98,7 @@ public class GlossaryController : MonoBehaviour
             glossaryListContainer.Add(row);
         }
     }
-
+        
     private void HandleAddTerm()
     {
         string word = inputWord.value?.Trim();
