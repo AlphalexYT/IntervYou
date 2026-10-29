@@ -1,0 +1,147 @@
+╔══════════════════════════════════════════════════════════════════════════╗
+║                    ⚠️  ERREURS DE COMPILATION NORMALES                   ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+Si vous voyez des erreurs dans Visual Studio/Rider pour WhisperTranscriber.cs,
+c'est NORMAL et ATTENDU !
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🔴 ERREURS TYPIQUES QUE VOUS VOYEZ:                                    │
+├─────────────────────────────────────────────────────────────────────────┤
+│ • CS0246: The type or namespace name 'Whisper' could not be found      │
+│ • CS0246: The type or namespace name 'WhisperManager' could not...     │
+│ • CS0246: The type or namespace name 'WhisperStream' could not...      │
+│ • etc. (environ 11 erreurs au total)                                    │
+└─────────────────────────────────────────────────────────────────────────┘
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║ 💡 POURQUOI CES ERREURS?                                                ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+Le package Whisper.Unity n'est PAS ENCORE IMPORTÉ dans Unity.
+
+Visual Studio/Rider analyse le code AVANT que Unity n'importe les packages.
+Les références "using Whisper;" n'existent donc pas encore pour l'IDE.
+
+C'est comme si vous écriviez du code qui utilise une bibliothèque que
+vous n'avez pas encore installée.
+
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║ ✅ SOLUTION: OUVRIR UNITY                                               ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+1. FERMEZ Visual Studio/Rider
+
+2. OUVREZ Unity Editor
+   → Unity va détecter le nouveau package dans Packages/manifest.json
+   → Unity va télécharger et importer Whisper.Unity automatiquement
+   → Cela peut prendre 2-5 minutes selon votre connexion
+
+3. ATTENDEZ que Unity termine l'import
+   → Vérifiez la barre de progression en bas de Unity
+   → Attendez "Importing complete"
+
+4. ROUVREZ Visual Studio/Rider
+   → Les erreurs auront disparu !
+   → Le namespace "Whisper" sera maintenant disponible
+
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║ 📋 ÉTAPES DÉTAILLÉES                                                    ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+Étape 1: Ouvrir Unity
+──────────────────────
+   → Lancez Unity Hub
+   → Ouvrez le projet InterviewGame
+   → Attendez le chargement complet
+
+Étape 2: Vérifier l'import du package
+──────────────────────────────────────
+   → Menu: Window → Package Manager
+   → Dans la liste, cherchez "Whisper Unity"
+   → Il devrait apparaître avec un ✓ (installé)
+
+   Si vous ne le voyez PAS:
+      → Fermez Unity
+      → Vérifiez que Packages/manifest.json contient:
+        "com.whisper.unity": "https://github.com/Macoron/whisper.unity.git?path=/Packages/com.whisper.unity"
+      → Rouvrez Unity
+
+Étape 3: Vérifier la compilation
+─────────────────────────────────
+   → Dans Unity: Menu → Assets → Reimport All (optionnel)
+   → Console Unity ne devrait montrer AUCUNE erreur
+   → Si erreurs persistent, voir section Troubleshooting ci-dessous
+
+Étape 4: Retourner à Visual Studio
+───────────────────────────────────
+   → Les erreurs ont disparu ✓
+   → IntelliSense fonctionne pour les types Whisper ✓
+
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║ 🐛 TROUBLESHOOTING                                                      ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+Problème: Unity ne télécharge pas le package
+─────────────────────────────────────────────
+   Solution:
+   1. Vérifiez votre connexion internet
+   2. Menu Unity: Window → Package Manager → ⚙️ → Reset Packages to defaults
+   3. Relancez Unity
+
+
+Problème: Erreur "Unable to add package"
+─────────────────────────────────────────
+   Solution:
+   1. Vérifiez que Git est installé sur votre machine
+   2. Unity utilise Git pour télécharger les packages
+   3. Téléchargez Git: https://git-scm.com/download/win
+
+
+Problème: Les erreurs persistent après import
+──────────────────────────────────────────────
+   Solution:
+   1. Fermez Visual Studio/Rider
+   2. Dans Unity: Assets → Reimport All
+   3. Redémarrez Unity
+   4. Rouvrez Visual Studio/Rider
+   5. Si toujours des erreurs: supprimez le dossier Library/ et rouvrez Unity
+
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║ ⏱️  COMBIEN DE TEMPS?                                                   ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+Import Whisper.Unity:   2-5 minutes (première fois)
+Compilation Unity:      30-60 secondes
+Total:                  ~3-6 minutes
+
+Une fois importé, les erreurs disparaîtront DÉFINITIVEMENT.
+
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║ ℹ️  INFORMATIONS SUPPLÉMENTAIRES                                        ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+• SpeechToTextManager.cs: ✅ PAS d'erreurs (n'utilise pas Whisper directement)
+• AudioRecorder.cs: ✅ PAS d'erreurs (code Unity pur)
+• WhisperTranscriber.cs: 🔴 11 erreurs (attend package Whisper.Unity)
+
+Les 2 premiers fichiers compilent déjà correctement car ils n'utilisent
+que des APIs Unity standard. Seul WhisperTranscriber attend Whisper.Unity.
+
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║ 📞 BESOIN D'AIDE?                                                       ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+Si après avoir suivi ces étapes les erreurs persistent:
+1. Vérifiez la console Unity pour messages d'erreur spécifiques
+2. Consultez README.md dans ce dossier (section Troubleshooting)
+3. Contactez Gregory
+
+NE PAS COMMITER avec des erreurs de compilation !
+Les erreurs DOIVENT disparaître après ouverture de Unity.
