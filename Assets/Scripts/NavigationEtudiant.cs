@@ -15,6 +15,7 @@ public class NavigationEtudiant : MonoBehaviour
     public UIDocument ecranHistorique;
     public UIDocument ecranEntrevue;
     public UIDocument ecranMonCompte;   // nouvelle page "My Account"
+    public UIDocument ecranExport;      // page "Export" (après l'entrevue)
 
     private EtudiantAuthService authEtudiant;
 
@@ -54,12 +55,16 @@ public class NavigationEtudiant : MonoBehaviour
         tousLesEcrans.Add(ecranEntrevue);
         if (ecranMonCompte != null)
             tousLesEcrans.Add(ecranMonCompte);
+        if (ecranExport != null)
+            tousLesEcrans.Add(ecranExport);
     }
 
     private IEnumerator InitialiserQuandPret()
     {
         if (ecranMonCompte == null)
             Debug.LogWarning("[NAV] ecranMonCompte est vide : la page My Account ne sera pas disponible.");
+        if (ecranExport == null)
+            Debug.LogWarning("[NAV] ecranExport est vide : la page Export ne sera pas disponible.");
 
         int images = 0;
         while (!TousLesEcransSontPrets())
@@ -89,7 +94,8 @@ public class NavigationEtudiant : MonoBehaviour
         return EstPret(ecranConnexion) && EstPret(ecranInscription)
             && EstPret(ecranTableauBord) && EstPret(ecranSalleAttente)
             && EstPret(ecranHistorique) && EstPret(ecranEntrevue)
-            && (ecranMonCompte == null || EstPret(ecranMonCompte));
+            && (ecranMonCompte == null || EstPret(ecranMonCompte))
+            && (ecranExport == null || EstPret(ecranExport));
     }
 
     // Pour savoir lequel pose problème (affiché dans la Console)
@@ -103,6 +109,7 @@ public class NavigationEtudiant : MonoBehaviour
         if (!EstPret(ecranHistorique)) liste += "Historique ";
         if (!EstPret(ecranEntrevue)) liste += "Entrevue ";
         if (ecranMonCompte != null && !EstPret(ecranMonCompte)) liste += "MonCompte ";
+        if (ecranExport != null && !EstPret(ecranExport)) liste += "Export ";
         return liste;
     }
 
@@ -175,13 +182,31 @@ public class NavigationEtudiant : MonoBehaviour
         {
             EntrevueController entrevue = ecranEntrevue.GetComponent<EntrevueController>();
             if (entrevue != null)
+            {
                 boutonQuitter.clicked += () => entrevue.DemanderQuitter(AllerAuTableauBord);
+
+                // "Stop & export" -> page Export du jeu (sinon : ancienne fenêtre "Enregistrer sous")
+                if (ecranExport != null && ecranExport.GetComponent<ExportController>() != null)
+                    entrevue.DemandeExport = AllerAExport;
+            }
             else
                 boutonQuitter.clicked += AllerAuTableauBord;
         }
         else
         {
             Debug.LogWarning("[NAV] BoutonQuitter introuvable dans EcranEntrevue");
+        }
+
+        // Page Export : menus + bouton "Back to dashboard"
+        if (ecranExport != null)
+        {
+            BrancherMenus(ecranExport);
+
+            ExportController export = ecranExport.GetComponent<ExportController>();
+            if (export != null)
+                export.RetourTableauBord = AllerAuTableauBord;
+            else
+                Debug.LogWarning("[NAV] ExportController manque sur EcranExport.");
         }
 
         // Bouton "Start" d'un devoir dans le tableau de bord
@@ -412,6 +437,29 @@ public class NavigationEtudiant : MonoBehaviour
 
         // Vue 3D : caméra d'entrevue de la même salle
         Demarrer3D(ecranEntrevue);
+    }
+
+    // Après "Stop & export" : on arrête l'entrevue et on ouvre la page Export
+    private void AllerAExport()
+    {
+        EntrevueController controller = ecranEntrevue.GetComponent<EntrevueController>();
+        EntrevueQuestions questions = ecranEntrevue.GetComponent<EntrevueQuestions>();
+
+        ExportController export = ecranExport != null ? ecranExport.GetComponent<ExportController>() : null;
+        if (export == null)
+        {
+            Debug.LogWarning("[NAV] Page Export absente : retour au tableau de bord.");
+            AllerAuTableauBord();
+            return;
+        }
+
+        // Arrête webcam, micro, chrono, questions et enregistre la tentative
+        if (controller != null)
+            controller.ArreterMinuteur();
+        Arreter3D(ecranEntrevue);
+
+        MontrerSeulement(ecranExport);
+        export.Preparer(controller, questions);
     }
 
     // --- Micro de pratique de la salle d'attente ---
