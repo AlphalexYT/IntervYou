@@ -43,6 +43,23 @@ public class EntrevueQuestions : MonoBehaviour
     private Task arretDictee = Task.CompletedTask;
     private Coroutine preparation;
 
+    // ---------------- Pour la page Export (lu par ExportController) ----------------
+    [Serializable]
+    public class QuestionPosee
+    {
+        public int IdQuestion;
+        public string Texte;
+        public bool EstSuivi;
+        public string Reponse;
+    }
+
+    // Questions posees pendant l'entrevue (dans l'ordre), avec la reponse reconnue
+    public readonly List<QuestionPosee> QuestionsPosees = new List<QuestionPosee>();
+    // Mots-cles detectes dans les reponses (format attendu par l'import de l'enseignant)
+    public readonly List<S_TriggerLog> DeclencheursDetectes = new List<S_TriggerLog>();
+    // Questionnaire tire au hasard pour cette entrevue
+    public QuestionnaireJson QuestionnaireActuel { get { return questionnaireActuel; } }
+
     // ---------------- Démarrer / arrêter ----------------
 
     public void Demarrer(DevoirImporte devoir)
@@ -55,6 +72,9 @@ public class EntrevueQuestions : MonoBehaviour
         rebondsDejaProgrammes.Clear();
         questionActuelle = null;
         intervieweur = null;
+        questionnaireActuel = null;
+        QuestionsPosees.Clear();
+        DeclencheursDetectes.Clear();
         controleur = null;
         actif = true;
 
@@ -216,6 +236,15 @@ public class EntrevueQuestions : MonoBehaviour
         questionActuelle = question;
         traitementReponse = false;
         int presentation = ++numeroPresentation;
+
+        // Pour l'export : on garde la question posee
+        QuestionsPosees.Add(new QuestionPosee
+        {
+            IdQuestion = question.IdQuestion,
+            Texte = question.Texte,
+            EstSuivi = estRebond,
+            Reponse = ""
+        });
         int total = questionnaireActuel.Questions.Count;
 
         if (labelQuestion != null)
@@ -332,6 +361,10 @@ public class EntrevueQuestions : MonoBehaviour
         if (!actif || presentation != numeroPresentation)
             return;
 
+        // Pour l'export : on garde la reponse reconnue
+        if (QuestionsPosees.Count > 0)
+            QuestionsPosees[QuestionsPosees.Count - 1].Reponse = reponse ?? "";
+
         AjouterRebonds(reponse);
         ProchaineQuestion();
     }
@@ -345,6 +378,10 @@ public class EntrevueQuestions : MonoBehaviour
         foreach (DeclencheurJson declencheur in questionActuelle.Declencheurs)
         {
             if (declencheur == null || string.IsNullOrWhiteSpace(declencheur.MotCle)) continue;
+
+            // Pour l'export : on note chaque mot-cle trouve (meme sans question de suivi)
+            if (reponse.IndexOf(declencheur.MotCle.Trim(), System.StringComparison.OrdinalIgnoreCase) >= 0)
+                NoterDeclencheur(questionActuelle.IdQuestion, declencheur);
             if (declencheur.IdQuestionDestination <= 0) continue;
 
             // Le mot-clé est-il dans la réponse ? (sans tenir compte des majuscules)
@@ -363,6 +400,19 @@ public class EntrevueQuestions : MonoBehaviour
             Debug.Log("[Questions] Déclencheur '" + declencheur.MotCle + "' -> rebond question " + rebond.IdQuestion);
             rebondsEnAttente.Enqueue(rebond);
         }
+    }
+
+    // Un meme mot-cle n'est note qu'une fois par question
+    private void NoterDeclencheur(int idQuestion, DeclencheurJson declencheur)
+    {
+        string mot = declencheur.MotCle.Trim();
+        foreach (S_TriggerLog deja in DeclencheursDetectes)
+        {
+            if (deja.IdQuestion == idQuestion && string.Equals(deja.MotCle, mot, StringComparison.OrdinalIgnoreCase))
+                return;
+        }
+
+        DeclencheursDetectes.Add(new S_TriggerLog { IdQuestion = idQuestion, MotCle = mot, Points = declencheur.Points });
     }
 
     private QuestionJson TrouverQuestion(int idQuestion)
@@ -400,7 +450,7 @@ public class EntrevueQuestions : MonoBehaviour
         if (labelQuestion != null)
             labelQuestion.text = "Interview finished.";
         if (labelStatut != null)
-            labelStatut.text = "All questions were asked. Click \"Stop & save video\" to finish.";
+            labelStatut.text = "All questions were asked. Click \"Stop & export\" to finish.";
         if (labelProgression != null)
             labelProgression.text = "Finished";
         if (barreProgression != null)

@@ -9,7 +9,7 @@ using UnityEngine.UIElements;
 // - fait réagir le niveau micro au vrai volume du son
 // - gère le minuteur global de l'entrevue
 // - enregistre la vidéo automatiquement dès qu'on clique sur "Start interview"
-// - bouton rouge : "Stop & save video", puis la fenêtre "Enregistrer sous" s'ouvre pour exporter la vidéo
+// - bouton rouge : "Stop & export" : la vidéo est sauvegardée, puis la page Export du jeu s'ouvre (ExportController)
 // - fenêtre de confirmation quand on quitte
 // À attacher à l'objet EcranEntrevue.
 public class EntrevueController : MonoBehaviour
@@ -52,6 +52,15 @@ public class EntrevueController : MonoBehaviour
 
     private TentativeService tentativeService;
     private bool videoExportee;                  // true quand l'étudiant a exporté sa vidéo
+
+    // Branché par NavigationEtudiant : ouvre la page Export quand la vidéo est prête
+    public System.Action DemandeExport;
+
+    // Durée de l'entrevue en secondes (lue par la page Export)
+    public float DureeSecondes { get { return tempsEcoule; } }
+
+    // Appelée par ExportController quand le zip est créé
+    public void MarquerExportee() { videoExportee = true; }
 
     // Fenêtre de confirmation
     private VisualElement popup;
@@ -208,7 +217,7 @@ public class EntrevueController : MonoBehaviour
         else if (enregistreur != null && etat == EnregistreurVideo.Statut.Sauvegarde)
         {
             rangee = OuvrirPopup("Saving video",
-                "Your video is being saved. Please wait a few seconds: the export window will open.");
+                "Your video is being saved. Please wait a few seconds: the export page will open.");
             AjouterBoutonPopup(rangee, "OK", marine, null);
             exportApresSauvegarde = true;
         }
@@ -217,7 +226,7 @@ public class EntrevueController : MonoBehaviour
             rangee = OuvrirPopup("Video not exported",
                 "You have not exported your video yet. Do you want to export it now?");
             AjouterBoutonPopup(rangee, "Leave without exporting", rouge, quitter);
-            AjouterBoutonPopup(rangee, "Export video", vert, ExporterVideo);
+            AjouterBoutonPopup(rangee, "Go to export", vert, OuvrirPageExport);
         }
         else if (enregistreur != null && etat == EnregistreurVideo.Statut.Termine)
         {
@@ -363,7 +372,7 @@ public class EntrevueController : MonoBehaviour
                 enregistreur.Arreter();
                 break;
             case EnregistreurVideo.Statut.Termine:
-                ExporterVideo();                 // "Export video"
+                OuvrirPageExport();              // "Go to export"
                 break;
             case EnregistreurVideo.Statut.Erreur:
                 DemarrerEnregistrementVideo();   // "Retry recording"
@@ -371,7 +380,7 @@ public class EntrevueController : MonoBehaviour
         }
     }
 
-    // Quand la vidéo est prête après un clic sur "Stop", on ouvre tout de suite la fenêtre d'export
+    // Quand la vidéo est prête après un clic sur "Stop", on ouvre tout de suite la page Export
     private void VerifierExportAuto()
     {
         if (!exportApresSauvegarde || enregistreur == null) return;
@@ -379,12 +388,24 @@ public class EntrevueController : MonoBehaviour
         if (enregistreur.EtatActuel == EnregistreurVideo.Statut.Termine)
         {
             exportApresSauvegarde = false;
-            ExporterVideo();
+            OuvrirPageExport();
         }
         else if (enregistreur.EtatActuel == EnregistreurVideo.Statut.Erreur)
         {
             exportApresSauvegarde = false;
         }
+    }
+
+    // Ouvre la page Export du jeu (branchée par NavigationEtudiant).
+    // Si elle n'existe pas, on garde l'ancienne fenêtre "Enregistrer sous".
+    private void OuvrirPageExport()
+    {
+        FermerPopup();
+
+        if (DemandeExport != null)
+            DemandeExport();
+        else
+            ExporterVideo();
     }
 
     // Fenêtre "Enregistrer sous" : l'étudiant choisit où mettre sa vidéo (et son nom)
@@ -533,7 +554,7 @@ public class EntrevueController : MonoBehaviour
                 case EnregistreurVideo.Statut.EnCours:
                     {
                         int s = Mathf.FloorToInt(enregistreur.Duree);
-                        texte = "Stop & save video  (" + (s / 60).ToString("00") + ":" + (s % 60).ToString("00") + ")";
+                        texte = "Stop & export  (" + (s / 60).ToString("00") + ":" + (s % 60).ToString("00") + ")";
                         actif = true;
                         // le bouton clignote pour montrer qu'on enregistre
                         couleur = Mathf.FloorToInt(Time.unscaledTime * 2f) % 2 == 0 ? rouge : rougeFonce;
@@ -544,7 +565,7 @@ public class EntrevueController : MonoBehaviour
                     couleur = gris;
                     break;
                 case EnregistreurVideo.Statut.Termine:
-                    texte = "Export video";
+                    texte = "Go to export";
                     couleur = vert;
                     actif = true;
                     break;
