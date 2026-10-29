@@ -1007,3 +1007,40 @@
 #dashboard-view #content #import-status-label.status-error {
     color: #B91C1C;
 }
+/* Full-width video override for the grading workspace. */
+#dashboard-view #content #eval-workspace-page #video-section {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    align-self: stretch;
+    background-color: #FFFFFF;
+    border-color: #DCE3EE;
+}
+
+#dashboard-view #content #eval-workspace-page #eval-video-screen.eval-video-screen-wide {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    min-height: 320px;
+    background-color: #0F172A;
+    border-color: #26364F;
+}
+
+#dashboard-view #content #eval-workspace-page #eval-video-progress .unity-progress-bar__progress {
+    background-color: #4F46E5;
+}
+
+#dashboard-view #content #eval-workspace-page .eval-video-controls-bar .video-control-button {
+    color: #FFFFFF;
+    background-color: #334155;
+}
+
+#dashboard-view #content #eval-workspace-page .eval-video-controls-bar .video-control-button:hover {
+    color: #FFFFFF;
+    background-color: #4F46E5;
+}
+
+#dashboard-view #content #eval-workspace-page .eval-video-controls-bar .video-control-button:active {
+    color: #FFFFFF;
+    background-color: #3730A3;
+}

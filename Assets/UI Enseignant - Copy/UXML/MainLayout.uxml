@@ -143,7 +143,7 @@
                             <ui:Button name="eval-tab-roster" text="Registered students" class="eval-tab" />
                         </ui:VisualElement>
                         <ui:VisualElement name="eval-students-table" class="eval-students-table">
-                            <ui:VisualElement name="eval-students-table-header" class="eval-student-row eval-student-table-header">
+                            <ui:VisualElement name="eval-students-table-header" class="eval-student-row eval-student-table-header table-row">
                                 <ui:Label name="eval-header-candidate" text="Candidate" class="eval-column-candidate" />
                                 <ui:Label name="eval-header-email" text="Email" class="eval-column-email" />
                                 <ui:Label name="eval-header-status" text="Status" class="eval-column-status" />

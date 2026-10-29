@@ -1198,6 +1198,139 @@
     text-overflow: ellipsis;
 }
 
+/* Evaluation tables use the same flex columns for static headings and runtime cells. */
+#eval-students-table-header,
+#eval-students-grid .eval-student-data-row {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    align-items: center;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 16px;
+    padding-right: 16px;
+}
+
+#eval-students-table-header {
+    flex-grow: 0;
+    flex-shrink: 0;
+    margin-top: 0;
+    margin-bottom: 8px;
+}
+
+#eval-students-grid .eval-student-data-row {
+    flex-grow: 0;
+    flex-shrink: 0;
+    min-height: 56px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+#eval-students-scroll,
+#eval-students-scroll .unity-scroll-view__content-container,
+#eval-students-grid {
+    width: 100%;
+    min-width: 0;
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+#eval-students-scroll .unity-scroll-view__content-container {
+    align-items: stretch;
+}
+
+/* Pending and graded submissions share Candidate, Email, Status and Submitted columns. */
+.eval-column-candidate,
+.eval-column-email,
+.eval-column-status,
+.eval-column-date,
+.eval-column-score {
+    flex-grow: 0;
+    flex-shrink: 0;
+    min-width: 0;
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 0;
+    padding-right: 8px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.eval-column-candidate { width: 30%; flex-basis: 30%; }
+.eval-column-email { width: 35%; flex-basis: 35%; }
+.eval-column-status { width: 15%; flex-basis: 15%; }
+.eval-column-date { width: 20%; flex-basis: 20%; }
+.eval-column-score { display: none; width: 8%; flex-basis: 8%; }
+
+/* The graded view adds a Score column and reallocates the same row width. */
+.eval-students-table.is-graded .eval-column-candidate { width: 27%; flex-basis: 27%; }
+.eval-students-table.is-graded .eval-column-email { width: 32%; flex-basis: 32%; }
+.eval-students-table.is-graded .eval-column-status { width: 19%; flex-basis: 19%; }
+.eval-students-table.is-graded .eval-column-date { width: 14%; flex-basis: 14%; }
+.eval-students-table.is-graded .eval-column-score { display: flex; width: 8%; flex-basis: 8%; }
+
+/* Registered roster has its own three-column proportions. */
+.eval-students-table.is-roster .eval-column-candidate { width: 35%; flex-basis: 35%; }
+.eval-students-table.is-roster .eval-column-email { width: 45%; flex-basis: 45%; }
+.eval-students-table.is-roster .eval-column-status { width: 20%; flex-basis: 20%; }
+.eval-students-table.is-roster .eval-column-date,
+.eval-students-table.is-roster .eval-column-score { display: none; }
+
+#eval-students-table-header .eval-column-candidate,
+#eval-students-grid .eval-student-data-row .eval-column-candidate {
+    margin-left: 0;
+    padding-left: 0;
+}
+
+#eval-students-table-header .eval-column-status,
+#eval-students-grid .eval-status-pill {
+    margin-right: 0;
+}
+
+#eval-students-table-header Label {
+    color: #475569;
+    font-size: 11px;
+    -unity-font-style: bold;
+    white-space: nowrap;
+}
+
+#eval-students-grid .eval-student-data-row Label {
+    font-size: 13px;
+    color: #111827;
+}
+
+#eval-students-grid .eval-status-pill {
+    align-self: center;
+    justify-content: center;
+    width: auto;
+    max-width: 100%;
+    padding: 4px 8px;
+    border-radius: 10px;
+    -unity-font-style: bold;
+    text-overflow: ellipsis;
+}
+
+#eval-students-grid .eval-status-pill.is-graded {
+    background-color: #DCFCE7;
+    color: #166534;
+}
+
+#eval-students-grid .eval-status-pill.is-registered {
+    background-color: #EEF2FF;
+    color: #3730A3;
+}
+
+/* Keep the empty state centered without leaving a redundant table heading above it. */
+#eval-students-table.is-empty #eval-students-table-header {
+    display: none;
+}
+
 /* GRADING WORKSPACE: protect the rubric from narrow-panel clipping. */
 #eval-workspace-page #eval-student-name {
     min-width: 0;
@@ -1999,4 +2132,110 @@
     min-height: 140px;
     margin-bottom: 16px;
     padding: 16px;
+}
+
+/* Cinema-width grading video surface. */
+#eval-workspace-page #video-section {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    height: auto;
+    min-height: 0;
+    margin: 0 0 24px 0;
+    padding: 16px;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #DCE3EE;
+    border-radius: 16px;
+}
+
+#eval-workspace-page #eval-video-screen.eval-video-screen-wide {
+    display: flex;
+    position: relative;
+    align-self: stretch;
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    height: 540px;
+    min-height: 320px;
+    margin: 0;
+    justify-content: center;
+    align-items: center;
+    background-color: #0F172A;
+    border-width: 1px;
+    border-color: #26364F;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+#eval-workspace-page #eval-video-progress {
+    width: 100%;
+    height: 4px;
+    min-height: 4px;
+    margin-top: 12px;
+    flex-shrink: 0;
+    background-color: #E8ECF4;
+    border-radius: 4px;
+}
+
+#eval-workspace-page #eval-video-progress .unity-progress-bar__progress {
+    background-color: #4F46E5;
+    border-radius: 4px;
+}
+
+#eval-workspace-page #eval-video-progress .unity-progress-bar__title {
+    display: none;
+}
+
+#eval-workspace-page .eval-video-controls-bar {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 52px;
+    margin-top: 8px;
+    padding: 6px 8px;
+    background-color: #F5F7FB;
+    border-radius: 10px;
+}
+
+#eval-workspace-page .eval-video-controls-bar .video-control-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    min-width: 40px;
+    height: 36px;
+    min-height: 36px;
+    margin: 0 4px;
+    padding: 0;
+    color: #FFFFFF;
+    background-color: #334155;
+    border-width: 0;
+    border-radius: 8px;
+    font-size: 14px;
+    -unity-font-style: bold;
+    transition-property: background-color, scale;
+    transition-duration: 0.16s;
+    transition-timing-function: ease-in-out;
+}
+
+#eval-workspace-page .eval-video-controls-bar .video-control-button:hover {
+    color: #FFFFFF;
+    background-color: #4F46E5;
+}
+
+#eval-workspace-page .eval-video-controls-bar .video-control-button:active {
+    color: #FFFFFF;
+    background-color: #3730A3;
+    scale: 0.96;
 }

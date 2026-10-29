@@ -21,13 +21,14 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <ui:VisualElement name="video-section" class="eval-video-panel" style="display: flex; flex-direction: column; flex-grow: 0; flex-shrink: 0; width: 100%; height: auto; min-width: 0; min-height: 360px; position: relative; margin: 0;">
-            <ui:VisualElement name="eval-video-screen">
+        <ui:VisualElement name="video-section" class="eval-video-panel" style="display: flex; flex-direction: column; flex-grow: 0; flex-shrink: 0; width: 100%; height: auto; min-width: 0; min-height: 0; position: relative; margin: 0;">
+            <ui:VisualElement name="eval-video-screen" class="eval-video-screen-wide">
                 <ui:Label text="Interview recording will appear here" name="eval-video-placeholder" />
             </ui:VisualElement>
+            <ui:ProgressBar name="eval-video-progress" class="eval-video-progress" title="Recording progress" low-value="0" high-value="100" value="0" />
             <ui:VisualElement class="eval-video-controls eval-video-controls-bar">
-                <ui:Button text="▶ Play recording" name="eval-video-play" class="secondary-button" />
-                <ui:Button text="Ⅱ Pause" name="eval-video-pause" class="secondary-button" />
+                <ui:Button text="▶" name="eval-video-play" tooltip="Play recording" class="secondary-button video-control-button" />
+                <ui:Button text="Ⅱ" name="eval-video-pause" tooltip="Pause recording" class="secondary-button video-control-button" />
             </ui:VisualElement>
         </ui:VisualElement>
 
