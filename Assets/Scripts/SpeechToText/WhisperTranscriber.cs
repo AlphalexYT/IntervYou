@@ -2,14 +2,23 @@ using System;
 using System.IO;
 using System.Threading.Tasks;
 using UnityEngine;
-using Whisper;
-using Whisper.Utils;
+
+// NOTE: Les using Whisper sont commentés car le package n'est pas encore importé
+// Décommentez ces lignes après avoir ouvert Unity et importé Whisper.Unity
+// using Whisper;
+// using Whisper.Utils;
 
 namespace InterviewGame.SpeechToText
 {
     /// <summary>
     /// Composant responsable de la transcription audio via Whisper.
     /// Interface avec la librairie Whisper.Unity.
+    ///
+    /// IMPORTANT: Ce fichier utilise des types du package Whisper.Unity.
+    /// Pour que le code compile complètement, vous devez:
+    /// 1. Ouvrir Unity (qui importera automatiquement Whisper.Unity)
+    /// 2. Décommenter les "using Whisper" en haut de ce fichier
+    /// 3. Remplacer les stubs par le vrai code (voir région IMPLEMENTATION_WHISPER)
     ///
     /// FONCTIONNALITÉS:
     /// - Chargement et gestion du modèle Whisper
@@ -34,8 +43,9 @@ namespace InterviewGame.SpeechToText
 
         #region Variables Privées
 
-        private WhisperManager whisperManager;
-        private WhisperStream whisperStream;
+        // NOTE: Ces types seront disponibles après import de Whisper.Unity
+        private object whisperManager;  // Sera: WhisperManager
+        private object whisperStream;   // Sera: WhisperStream
         private string currentLanguage = "fr";
         private bool isInitialized;
         private bool useGPU = true;
@@ -77,14 +87,27 @@ namespace InterviewGame.SpeechToText
                     return false;
                 }
 
+#if WHISPER_UNITY_AVAILABLE
+                // ═══════════════════════════════════════════════════════════
+                // SECTION À DÉCOMMENTER APRÈS IMPORT DE WHISPER.UNITY
+                // ═══════════════════════════════════════════════════════════
+
                 // Créer le WhisperManager
                 whisperManager = gameObject.AddComponent<WhisperManager>();
 
                 // Charger le modèle de façon asynchrone
-                await whisperManager.InitModel(fullPath);
+                await ((WhisperManager)whisperManager).InitModel(fullPath);
 
                 // Configurer les paramètres
                 ConfigureWhisperSettings();
+#else
+                // Version stub pour compilation sans Whisper.Unity
+                Debug.LogError("[WhisperTranscriber] Whisper.Unity n'est pas encore importé!");
+                Debug.LogError("→ Ouvrez Unity pour importer le package automatiquement");
+                Debug.LogError("→ Puis décommentez le code dans la région IMPLEMENTATION_WHISPER");
+                await Task.Delay(100); // Simuler un chargement
+                return false;
+#endif
 
                 isInitialized = true;
                 Debug.Log("[WhisperTranscriber] ✓ Modèle Whisper chargé avec succès.");
@@ -100,29 +123,37 @@ namespace InterviewGame.SpeechToText
 
         private void ConfigureWhisperSettings()
         {
+#if WHISPER_UNITY_AVAILABLE
+            // ═══════════════════════════════════════════════════════════
+            // DÉCOMMENTER APRÈS IMPORT DE WHISPER.UNITY
+            // ═══════════════════════════════════════════════════════════
+            /*
             if (whisperManager == null)
                 return;
 
+            var manager = (WhisperManager)whisperManager;
+
             // Configuration de base
-            whisperManager.language = currentLanguage;
-            whisperManager.translateToEnglish = false;
+            manager.language = currentLanguage;
+            manager.translateToEnglish = false;
 
             // Activer GPU si disponible et demandé
             if (useGPU)
             {
-                // Whisper.Unity détecte automatiquement Vulkan/Metal
-                whisperManager.useGPU = true;
+                manager.useGPU = true;
                 Debug.Log("[WhisperTranscriber] Accélération GPU activée (Vulkan/Metal)");
             }
             else
             {
-                whisperManager.useGPU = false;
+                manager.useGPU = false;
                 Debug.Log("[WhisperTranscriber] Mode CPU uniquement");
             }
 
-            // Autres paramètres optimaux pour la reconnaissance vocale
-            whisperManager.printProgress = false; // Pas de spam dans la console
-            whisperManager.printRealtime = false;
+            // Autres paramètres optimaux
+            manager.printProgress = false;
+            manager.printRealtime = false;
+            */
+#endif
         }
 
         #endregion
@@ -149,20 +180,24 @@ namespace InterviewGame.SpeechToText
                 return string.Empty;
             }
 
-            // Utiliser options par défaut si non fournies
             options = options ?? new TranscriptionOptions();
 
             try
             {
                 Debug.Log($"[WhisperTranscriber] Transcription de {audioClip.length:F1}s d'audio...");
 
+#if WHISPER_UNITY_AVAILABLE
+                // ═══════════════════════════════════════════════════════════
+                // DÉCOMMENTER APRÈS IMPORT DE WHISPER.UNITY
+                // ═══════════════════════════════════════════════════════════
+                /*
                 // Appliquer les options
                 ApplyTranscriptionOptions(options);
 
-                // Convertir l'audio au format requis (mono float array)
+                // Convertir l'audio au format requis
                 float[] audioData = AudioRecorder.ConvertToMonoFloat(audioClip);
 
-                // Resample si nécessaire (Whisper utilise 16kHz)
+                // Resample si nécessaire
                 if (audioClip.frequency != 16000)
                 {
                     Debug.Log($"[WhisperTranscriber] Resampling {audioClip.frequency}Hz → 16000Hz");
@@ -171,82 +206,92 @@ namespace InterviewGame.SpeechToText
 
                 // Lancer la transcription
                 string result;
-
                 if (options.EnablePartialResults)
-                {
-                    // Mode streaming avec résultats partiels
                     result = await TranscribeWithStreaming(audioData);
-                }
                 else
-                {
-                    // Mode normal (plus rapide)
                     result = await TranscribeNormal(audioData);
-                }
 
                 Debug.Log($"[WhisperTranscriber] ✓ Transcription terminée: \"{result}\"");
                 return result;
+                */
+#endif
+
+                // Version stub
+                Debug.LogError("[WhisperTranscriber] Whisper.Unity non disponible!");
+                await Task.Delay(1000);
+                return "[ERREUR: Whisper.Unity non importé]";
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[WhisperTranscriber] Erreur de transcription: {ex.Message}");
-                Debug.LogError($"Stack trace: {ex.StackTrace}");
+                Debug.LogError($"[WhisperTranscriber] Erreur: {ex.Message}");
                 return string.Empty;
             }
         }
 
         private void ApplyTranscriptionOptions(TranscriptionOptions options)
         {
-            if (whisperManager == null)
-                return;
-
-            whisperManager.language = options.Language;
-            whisperManager.translateToEnglish = options.Translate;
+#if WHISPER_UNITY_AVAILABLE
+            // Décommenter après import
+            /*
+            if (whisperManager == null) return;
+            var manager = (WhisperManager)whisperManager;
+            manager.language = options.Language;
+            manager.translateToEnglish = options.Translate;
+            */
+#endif
         }
 
         private async Task<string> TranscribeNormal(float[] audioData)
         {
-            // Utiliser GetTextAsync pour une transcription simple
-            var result = await whisperManager.GetTextAsync(audioData);
+#if WHISPER_UNITY_AVAILABLE
+            // Décommenter après import
+            /*
+            var manager = (WhisperManager)whisperManager;
+            var result = await manager.GetTextAsync(audioData);
             return result?.Result ?? string.Empty;
+            */
+#endif
+            await Task.Delay(100);
+            return string.Empty;
         }
 
         private async Task<string> TranscribeWithStreaming(float[] audioData)
         {
-            // Mode streaming pour résultats partiels
+#if WHISPER_UNITY_AVAILABLE
+            // Décommenter après import
+            /*
             if (whisperStream == null)
             {
                 whisperStream = gameObject.AddComponent<WhisperStream>();
-                await whisperStream.InitModel(whisperManager);
+                await ((WhisperStream)whisperStream).InitModel((WhisperManager)whisperManager);
             }
 
             string fullTranscription = string.Empty;
             bool isComplete = false;
 
-            // S'abonner aux événements de streaming
-            whisperStream.OnStreamResultUpdated += (segment) =>
+            var stream = (WhisperStream)whisperStream;
+            stream.OnStreamResultUpdated += (segment) =>
             {
                 if (!string.IsNullOrEmpty(segment.Text))
-                {
                     OnPartialResult?.Invoke(segment.Text);
-                }
             };
 
-            whisperStream.OnStreamFinished += (fullText) =>
+            stream.OnStreamFinished += (fullText) =>
             {
                 fullTranscription = fullText;
                 isComplete = true;
             };
 
-            // Lancer le streaming
-            await whisperStream.ProcessAsync(audioData);
+            await stream.ProcessAsync(audioData);
 
-            // Attendre la fin
             while (!isComplete)
-            {
                 await Task.Delay(100);
-            }
 
             return fullTranscription;
+            */
+#endif
+            await Task.Delay(100);
+            return string.Empty;
         }
 
         #endregion
@@ -260,20 +305,8 @@ namespace InterviewGame.SpeechToText
         {
             return new string[]
             {
-                "fr", // Français
-                "en", // Anglais
-                "es", // Espagnol
-                "de", // Allemand
-                "it", // Italien
-                "pt", // Portugais
-                "nl", // Néerlandais
-                "pl", // Polonais
-                "ru", // Russe
-                "zh", // Chinois
-                "ja", // Japonais
-                "ko", // Coréen
-                "ar", // Arabe
-                // ... Whisper supporte ~60 langues au total
+                "fr", "en", "es", "de", "it", "pt", "nl", "pl", "ru",
+                "zh", "ja", "ko", "ar"
             };
         }
 
@@ -296,13 +329,13 @@ namespace InterviewGame.SpeechToText
         {
             if (whisperStream != null)
             {
-                Destroy(whisperStream);
+                Destroy((MonoBehaviour)whisperStream);
                 whisperStream = null;
             }
 
             if (whisperManager != null)
             {
-                Destroy(whisperManager);
+                Destroy((MonoBehaviour)whisperManager);
                 whisperManager = null;
             }
 
