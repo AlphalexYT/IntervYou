@@ -1,36 +1,34 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-    <ui:VisualElement name="login-box" class="auth-card">
-        <ui:VisualElement name="logo-container" class="auth-brand-lockup">
-            <ui:VisualElement name="login-app-logo" class="app-logo">
-                <ui:VisualElement class="app-logo-mark-primary" />
-                <ui:VisualElement class="app-logo-mark-secondary" />
+    <ui:VisualElement class="nuit ecran-connexion">
+        <ui:VisualElement name="login-box" class="auth-card carte-connexion">
+            <ui:VisualElement name="logo-container" class="logo-bloc auth-brand-lockup">
+                <ui:VisualElement class="logo-halo" picking-mode="Ignore" />
+                <ui:VisualElement name="login-app-logo" class="app-logo logo-rond" picking-mode="Ignore">
+                    <ui:VisualElement class="logo-loup" picking-mode="Ignore" />
+                </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement name="app-title" class="brand-wordmark">
-                <ui:Label text="Interv" class="brand-name-regular" />
-                <ui:Label text="_You" class="brand-name-accent" />
+
+            <ui:VisualElement name="app-title" class="logo-ligne-centre brand-wordmark">
+                <ui:Label text="Interv_" class="logo-connexion brand-name-regular" picking-mode="Ignore" />
+                <ui:Label text="You" class="logo-connexion-accent brand-name-accent" picking-mode="Ignore" />
             </ui:VisualElement>
-        </ui:VisualElement>
+            <ui:Label text="Teacher workspace" name="login-title" class="titre-connexion auth-heading" />
 
-        <ui:Label text="Teacher workspace" name="login-title" />
+            <ui:Label text="Email address" class="etiquette-champ field-label" />
+            <ui:TextField name="email-field" class="champ" focusable="true" tabindex="1" />
 
-        <ui:Label text="Email address" class="field-label" />
-        <ui:TextField name="email-field" />
+            <ui:Label text="Password" class="etiquette-champ field-label" />
+            <ui:TextField name="password-field" class="champ" password="true" focusable="true" tabindex="2" />
 
-        <ui:Label text="Password" class="field-label" />
-        <ui:TextField name="password-field" password="true" />
+            <ui:Button text="Sign in" name="login-button" class="bouton bouton-pleine-largeur login-btn-style primary-button" focusable="true" tabindex="3" picking-mode="Position" />
+            <ui:Label text="" name="error-label" class="message-erreur auth-error" />
 
-        <ui:Button text="Sign in" name="login-button" class="login-btn-style primary-button" />
-        <ui:Label text="" name="error-label" />
-
-        <ui:VisualElement class="login-footer-links">
-            <ui:Label text="New to Interv_You?" class="login-footer-prompt" />
-            <ui:VisualElement class="login-footer-item">
-                <ui:Button text="Create an account" name="go-to-register-link" class="login-register-link-button login-footer-action" focusable="true" picking-mode="Position" />
+            <ui:VisualElement class="ligne-lien login-footer-links">
+                <ui:Label text="New to Interv_You?" class="texte-lien login-footer-prompt" />
+                <ui:Button text="Create an account" name="go-to-register-link" class="lien-connexion login-register-link-button login-footer-action" focusable="true" tabindex="4" picking-mode="Position" />
             </ui:VisualElement>
-            <ui:VisualElement class="login-footer-item">
-                <ui:Button text="← Back to credits" name="back-to-credits-login-btn" class="secondary-button login-footer-action" focusable="true" picking-mode="Position" />
-            </ui:VisualElement>
+            <ui:Button text="← Back to credits" name="back-to-credits-login-btn" class="bouton-lien secondary-button login-back-button" focusable="true" tabindex="5" picking-mode="Position" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <ui:ScrollView
-        name="rubric-scroll-container"
+        name="workspace-global-scroll"
         mode="Vertical"
         vertical-scroller-visibility="Auto"
         horizontal-scroller-visibility="Hidden"

@@ -39,7 +39,7 @@
 }
 
 #add-questionnaire-button:hover {
-    background-color: #4338CA;
+    background-color: #26508F;
 }
 
 #add-questionnaire-button:active {
@@ -86,8 +86,8 @@
     margin-bottom: 12px;
     padding: 16px;
     background-color: var(--surface);
-    border-radius: 8px;
-    border-width: 0;
+    border-radius: 12px;
+    border-width: 1px;
     border-color: var(--border);
 }
 
@@ -145,7 +145,7 @@
 }
 
 .btn-open:hover {
-    background-color: #4338CA;
+    background-color: #26508F;
 }
 
 .btn-open:active {
@@ -164,7 +164,7 @@
 }
 
 .btn-edit:active {
-    background-color: #E0E7FF;
+    background-color: #EEF2F9;
 }
 
 .btn-delete {

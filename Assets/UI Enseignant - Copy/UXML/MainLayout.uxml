@@ -40,6 +40,7 @@
                         <ui:Label text="_You" class="brand-name-accent" />
                     </ui:VisualElement>
                 </ui:VisualElement>
+                <ui:Label text="TEACHER SPACE" class="sidebar-sous-titre" />
                 <ui:VisualElement name="sidebar-nav">
                     <ui:Button name="dashboard-button" class="sidebar-item sidebar-item-active">
                         <ui:Label text="▦" class="sidebar-item-icon" />
@@ -128,7 +129,7 @@
                     </ui:VisualElement>
 
                     <ui:VisualElement name="export-exam-page" class="page-view">
-                        <ui:ScrollView>
+                        <ui:ScrollView class="export-levels-scroll">
                             <ui:VisualElement name="export-levels-grid" />
                         </ui:ScrollView>
                     </ui:VisualElement>

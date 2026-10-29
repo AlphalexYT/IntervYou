@@ -42,7 +42,25 @@ public class GlossaryController : MonoBehaviour
                 VisualElement content = new VisualElement(); content.AddToClassList("glossary-term-content");
                 Label word = new Label(term.mot); word.AddToClassList("glossary-term-word"); content.Add(word);
                 Label definition = new Label(term.definition); definition.AddToClassList("glossary-term-definition"); content.Add(definition); row.Add(content);
-                Button delete = new Button { text = "Delete" }; delete.AddToClassList("glossary-delete-btn"); delete.clicked += () => DeleteTerm(term, delete); row.Add(delete);
+                Button delete = new Button { tooltip = "Delete term" };
+                delete.AddToClassList("glossary-delete-btn");
+                VisualElement trashIcon = new VisualElement();
+                trashIcon.AddToClassList("glossary-trash-icon");
+                VisualElement trashLid = new VisualElement();
+                trashLid.AddToClassList("glossary-trash-lid");
+                VisualElement trashBody = new VisualElement();
+                trashBody.AddToClassList("glossary-trash-body");
+                VisualElement trashBarOne = new VisualElement();
+                trashBarOne.AddToClassList("glossary-trash-bar");
+                VisualElement trashBarTwo = new VisualElement();
+                trashBarTwo.AddToClassList("glossary-trash-bar");
+                trashBody.Add(trashBarOne);
+                trashBody.Add(trashBarTwo);
+                trashIcon.Add(trashLid);
+                trashIcon.Add(trashBody);
+                delete.Add(trashIcon);
+                delete.clicked += () => DeleteTerm(term, delete);
+                row.Add(delete);
                 glossaryListContainer.Add(row);
             }
         }
