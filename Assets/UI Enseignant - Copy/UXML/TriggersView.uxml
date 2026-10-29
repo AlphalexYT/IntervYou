@@ -1,8 +1,9 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-    <ui:VisualElement class="view-page">
-    <ui:Button text="← Back to questions" name="back-to-questions-button" class="back-button" />
-        <ui:ScrollView name="triggers-scroll">
+    <ui:VisualElement class="view-page triggers-view">
+        <ui:Button text="← Back to questions" name="back-to-questions-button" class="back-button" />
+        <ui:Label name="target-question-label" text="Target Question: Loading question..." class="target-question-label" />
+        <ui:ScrollView name="triggers-scroll" class="triggers-scroll">
             <ui:VisualElement name="triggers-grid" />
         </ui:ScrollView>
     </ui:VisualElement>

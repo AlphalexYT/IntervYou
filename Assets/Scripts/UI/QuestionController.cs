@@ -6,6 +6,7 @@ public class QuestionController : MonoBehaviour
 {
     private VisualElement rootVisualElement;
     private VisualElement questionsGrid;
+    private VisualElement cardActionsOverlay;
     private QuestionService questionService;
     private NavigationController navigationController;
     private TriggerController triggerController;
@@ -36,6 +37,9 @@ public class QuestionController : MonoBehaviour
         questionnaireController = questionnaireCtrl;
         questionService = new QuestionService();
         questionsGrid = root.Q<VisualElement>("questions-grid");
+        cardActionsOverlay = root.Q<VisualElement>("card-actions-overlay");
+        if (cardActionsOverlay == null && root.panel != null)
+            cardActionsOverlay = root.panel.visualTree.Q<VisualElement>("card-actions-overlay");
 
         Button backButton = root.Q<Button>("back-to-questionnaires-button");
         if (backButton != null)
@@ -85,7 +89,8 @@ public class QuestionController : MonoBehaviour
                 question,
                 onOpen: () => OpenQuestion(question),
                 onEdit: () => OpenEditQuestionModal(question),
-                onDelete: () => ConfirmDeleteQuestion(question));
+                onDelete: () => ConfirmDeleteQuestion(question),
+                actionMenuHost: cardActionsOverlay);
             questionsGrid.Add(card);
         }
 
@@ -154,12 +159,13 @@ public class QuestionController : MonoBehaviour
 
     private void OpenQuestion(S_Questions question)
     {
-        navigationController?.ShowTriggers(question.Texte);
+        navigationController?.ShowTriggers();
         triggerController?.LoadDeclencheurs(
             question.IdQuestion,
             question.IdQuestionnaire,
             currentLevelName,
-            currentQuestionnaireTitle);
+            currentQuestionnaireTitle,
+            question.Texte);
     }
 
     private void BackToQuestionnaires()

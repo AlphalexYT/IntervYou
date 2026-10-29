@@ -72,6 +72,8 @@
 .question-card {
     flex-direction: row;
     flex-wrap: wrap;
+    position: relative;
+    overflow: visible;
     justify-content: space-between;
     align-items: center;
     flex-grow: 1;
@@ -105,10 +107,11 @@
 
 .question-actions {
     flex-direction: row;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
     align-items: center;
-    flex-shrink: 1;
-    margin-top: 8px;
+    flex-shrink: 0;
+    margin-top: 0;
 }
 
 .question-btn {
@@ -135,33 +138,6 @@
     opacity: 0.82;
 }
 
-.btn-edit-question {
-    background-color: transparent;
-    color: var(--secondary);
-    border-width: 1px;
-    border-color: var(--border);
-}
-
-.btn-edit-question:hover {
-    background-color: var(--accent-soft);
-}
-
-.btn-edit-question:active {
-    background-color: #EEF2F9;
-}
-
-.btn-delete-question {
-    background-color: #FEF2F1;
-    color: var(--danger);
-    border-width: 1px;
-    border-color: #F2C7C3;
-}
-
-.btn-delete-question:hover {
-    background-color: #FDE3E0;
-    border-color: #E9AAA4;
-}
-
-.btn-delete-question:active {
-    background-color: #F9C9C4;
+.question-actions .question-btn {
+    margin: 0;
 }

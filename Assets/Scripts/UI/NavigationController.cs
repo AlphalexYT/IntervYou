@@ -347,11 +347,11 @@ public class NavigationController : MonoBehaviour
             "Manage questions for this questionnaire.");
     }
 
-    public void ShowTriggers(string questionText)
+    public void ShowTriggers()
     {
         ShowPage(triggersPage, levelsBtn,
-            $"Dashboard > Levels > {currentLevelName} > {currentQuestionnaireTitle} > Criteria",
-            questionText, "Manage detection criteria for this question.");
+            $"Dashboard > Levels > {currentLevelName} > {currentQuestionnaireTitle} > Triggers",
+            "Question Triggers", "Manage detection triggers for this question.");
     }
 
     private void ShowPage(VisualElement page, Button activeSidebarButton, string breadcrumb, string title, string subtitle)
