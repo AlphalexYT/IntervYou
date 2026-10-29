@@ -196,13 +196,14 @@
 
 /* AUTHENTICATED SHELL — fixed left navigation + flexible content column */
 #dashboard-view {
+    display: flex;
     flex-direction: row;
     flex-grow: 1;
     flex-shrink: 1;
     width: 100%;
     height: 100%;
     min-width: 0;
-    min-height: 0;
+    min-height: 100%;
 }
 
 #sidebar {
@@ -215,6 +216,7 @@
     min-width: 240px;
     max-width: 240px;
     height: 100%;
+    min-height: 100%;
     padding: 28px 16px 20px 16px;
     background-color: #1C376B;
     border-right-width: 0;
@@ -292,17 +294,6 @@
     font-size: 15px;
 }
 
-.sidebar-item-icon {
-    flex-shrink: 0;
-    width: 24px;
-    min-width: 24px;
-    margin-right: 12px;
-    color: #BFD0EE;
-    font-size: 16px;
-    -unity-font-style: bold;
-    -unity-text-align: middle-center;
-}
-
 .sidebar-item-label {
     flex-grow: 1;
     min-width: 0;
@@ -345,7 +336,7 @@
 
 .sidebar-item-logout {
     flex-shrink: 0;
-    margin-top: 0;
+    margin-top: auto;
     border-top-width: 0;
     border-radius: 8px;
     color: #F28B82;
@@ -357,7 +348,7 @@
 }
 
 .sidebar-item-logout .sidebar-item-label {
-    color: inherit;
+    color: #F28B82;
 }
 
 #content {

@@ -81,6 +81,7 @@ public class GlossaryService
         using (SqliteConnection connection = new SqliteConnection(connectionString))
         {
             connection.OpenWithForeignKeys();
+            ReplaceLegacyGlossaryDemoTerm(connection, glossaryId, teacherId);
             using (SqliteCommand command = connection.CreateCommand())
             {
                 command.CommandText = sql;
@@ -105,6 +106,58 @@ public class GlossaryService
         return terms;
     }
 
+    private static void ReplaceLegacyGlossaryDemoTerm(SqliteConnection connection, int glossaryId, int teacherId)
+    {
+        using (SqliteTransaction transaction = connection.BeginTransaction())
+        {
+            using (SqliteCommand update = connection.CreateCommand())
+            {
+                update.Transaction = transaction;
+                update.CommandText = @"
+                    UPDATE MotGlossaire
+                    SET mot = @word, definition = @definition
+                    WHERE idGlossaire = @glossary
+                      AND lower(mot) IN ('fxbnkgvfx', 'fxcbnkgvfx')
+                      AND lower(definition) = 'kjdfxv'
+                      AND EXISTS (
+                          SELECT 1 FROM Glossaire g
+                          WHERE g.idGlossaire = MotGlossaire.idGlossaire
+                            AND g.idEnseignant = @teacher)
+                      AND NOT EXISTS (
+                          SELECT 1 FROM MotGlossaire existing
+                          WHERE existing.idGlossaire = MotGlossaire.idGlossaire
+                            AND lower(existing.mot) = lower(@word));";
+                update.Parameters.AddWithValue("@word", "Idiom");
+                update.Parameters.AddWithValue("@definition", "An expression whose meaning is not predictable from the usual meanings of its constituent words.");
+                update.Parameters.AddWithValue("@glossary", glossaryId);
+                update.Parameters.AddWithValue("@teacher", teacherId);
+                update.ExecuteNonQuery();
+            }
+
+            using (SqliteCommand removeDuplicateDemo = connection.CreateCommand())
+            {
+                removeDuplicateDemo.Transaction = transaction;
+                removeDuplicateDemo.CommandText = @"
+                    DELETE FROM MotGlossaire
+                    WHERE idGlossaire = @glossary
+                      AND lower(mot) IN ('fxbnkgvfx', 'fxcbnkgvfx')
+                      AND lower(definition) = 'kjdfxv'
+                      AND EXISTS (
+                          SELECT 1 FROM Glossaire g
+                          WHERE g.idGlossaire = MotGlossaire.idGlossaire
+                            AND g.idEnseignant = @teacher)
+                      AND EXISTS (
+                          SELECT 1 FROM MotGlossaire existing
+                          WHERE existing.idGlossaire = MotGlossaire.idGlossaire
+                            AND lower(existing.mot) = 'idiom');";
+                removeDuplicateDemo.Parameters.AddWithValue("@glossary", glossaryId);
+                removeDuplicateDemo.Parameters.AddWithValue("@teacher", teacherId);
+                removeDuplicateDemo.ExecuteNonQuery();
+            }
+
+            transaction.Commit();
+        }
+    }
     public bool AddMotGlossaireForCurrentTeacher(string word, string definition)
     {
         int teacherId = TeacherSession.CurrentTeacherId;

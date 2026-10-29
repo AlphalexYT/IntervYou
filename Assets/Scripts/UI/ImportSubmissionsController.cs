@@ -16,6 +16,7 @@ public class ImportSubmissionsController : MonoBehaviour
     }
 
     private Button browseFolderBtn;
+    private VisualElement uploadDropzone;
     private Button bulkImportBtn;
     private Label selectedFolderLabel;
     private Label detectedCountLabel;
@@ -41,10 +42,7 @@ public class ImportSubmissionsController : MonoBehaviour
     private void OnEnable()
     {
         canPresentDuplicateConfirmation = overlayContainer != null;
-        if (browseFolderBtn != null)
-            browseFolderBtn.clicked += HandleBrowseFolder;
-        if (bulkImportBtn != null)
-            bulkImportBtn.clicked += HandleBulkImport;
+        RegisterCallbacks();
     }
 
     public void Initialize(VisualElement root)
@@ -60,6 +58,7 @@ public class ImportSubmissionsController : MonoBehaviour
         dashboardView = root.Q<VisualElement>("dashboard-view");
         canPresentDuplicateConfirmation = overlayContainer != null;
 
+        uploadDropzone = root.Q<VisualElement>("upload-box");
         browseFolderBtn = root.Q<Button>("browse-folder-button");
         bulkImportBtn = root.Q<Button>("bulk-import-button");
         selectedFolderLabel = root.Q<Label>("selected-folder-label");
@@ -67,14 +66,8 @@ public class ImportSubmissionsController : MonoBehaviour
         importStatusLabel = root.Q<Label>("import-status-label");
         defaultImportButtonText = bulkImportBtn != null ? bulkImportBtn.text : "Import submissions";
 
-        if (browseFolderBtn != null)
-        {
-            browseFolderBtn.clicked += HandleBrowseFolder;
-        }
-        if (bulkImportBtn != null)
-        {
-            bulkImportBtn.clicked += HandleBulkImport;
-        }
+        RegisterCallbacks();
+
 
         ResetInterface();
     }
@@ -86,12 +79,77 @@ public class ImportSubmissionsController : MonoBehaviour
         CancelDuplicateConfirmations();
     }
 
+    private void RegisterCallbacks()
+    {
+        if (browseFolderBtn != null)
+            browseFolderBtn.clicked += HandleBrowseFolder;
+        if (bulkImportBtn != null)
+            bulkImportBtn.clicked += HandleBulkImport;
+
+        if (uploadDropzone == null)
+            return;
+
+        uploadDropzone.RegisterCallback<ClickEvent>(HandleDropzoneClick);
+        uploadDropzone.RegisterCallback<DragEnterEvent>(HandleDropzoneDragEnter);
+        uploadDropzone.RegisterCallback<DragLeaveEvent>(HandleDropzoneDragLeave);
+        uploadDropzone.RegisterCallback<DragPerformEvent>(HandleDropzoneDragPerform);
+    }
+
     private void UnregisterCallbacks()
     {
         if (browseFolderBtn != null)
             browseFolderBtn.clicked -= HandleBrowseFolder;
         if (bulkImportBtn != null)
             bulkImportBtn.clicked -= HandleBulkImport;
+
+        if (uploadDropzone == null)
+            return;
+
+        uploadDropzone.UnregisterCallback<ClickEvent>(HandleDropzoneClick);
+        uploadDropzone.UnregisterCallback<DragEnterEvent>(HandleDropzoneDragEnter);
+        uploadDropzone.UnregisterCallback<DragLeaveEvent>(HandleDropzoneDragLeave);
+        uploadDropzone.UnregisterCallback<DragPerformEvent>(HandleDropzoneDragPerform);
+    }
+
+    private void HandleDropzoneClick(ClickEvent evt)
+    {
+        VisualElement target = evt.target as VisualElement;
+        if (target == null || IsWithin(target, browseFolderBtn) || IsWithin(target, bulkImportBtn))
+            return;
+
+        HandleBrowseFolder();
+    }
+
+    private static bool IsWithin(VisualElement target, VisualElement ancestor)
+    {
+        if (ancestor == null)
+            return false;
+
+        for (VisualElement current = target; current != null; current = current.parent)
+        {
+            if (current == ancestor)
+                return true;
+        }
+
+        return false;
+    }
+
+    private void HandleDropzoneDragEnter(DragEnterEvent evt)
+    {
+        if (uploadDropzone != null)
+            uploadDropzone.AddToClassList("drag-over");
+    }
+
+    private void HandleDropzoneDragLeave(DragLeaveEvent evt)
+    {
+        if (uploadDropzone != null)
+            uploadDropzone.RemoveFromClassList("drag-over");
+    }
+
+    private void HandleDropzoneDragPerform(DragPerformEvent evt)
+    {
+        if (uploadDropzone != null)
+            uploadDropzone.RemoveFromClassList("drag-over");
     }
 
     private void HandleBrowseFolder()

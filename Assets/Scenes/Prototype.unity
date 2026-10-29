@@ -403,6 +403,11 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 2, z: 1}
   m_Center: {x: 0, y: 2, z: 0}
+--- !u!1 &8116501 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 13d3d294658e9c1418f1278b6592de80, type: 3}
+  m_PrefabInstance: {fileID: 1132823513}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &25577977
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6109,11 +6114,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ca54b7dbf038dd846af9f43d0b03a8cc, type: 3}
---- !u!1 &474348063 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 95ddfe111a24ded43acb65109f53235e, type: 3}
-  m_PrefabInstance: {fileID: 436432241}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &504462913
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10688,11 +10688,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: af72d264c7e98f34bb10e8ef543204ed, type: 3}
---- !u!1 &1199469449 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: af72d264c7e98f34bb10e8ef543204ed, type: 3}
-  m_PrefabInstance: {fileID: 1199469448}
-  m_PrefabAsset: {fileID: 0}
 --- !u!114 &1202699810
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10751,11 +10746,6 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
---- !u!1 &1206564574 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 4a9f8b70f1ada6b4096dfa0bd6ee918d, type: 3}
-  m_PrefabInstance: {fileID: 1622589985}
-  m_PrefabAsset: {fileID: 0}
 --- !u!114 &1207798710
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11133,6 +11123,11 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &1267548604 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: af72d264c7e98f34bb10e8ef543204ed, type: 3}
+  m_PrefabInstance: {fileID: 1199469448}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &1267615027
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11429,11 +11424,6 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
---- !u!1 &1320735036 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 13d3d294658e9c1418f1278b6592de80, type: 3}
-  m_PrefabInstance: {fileID: 1132823513}
-  m_PrefabAsset: {fileID: 0}
 --- !u!114 &1324724070
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15546,6 +15536,7 @@ MonoBehaviour:
   ecranHistorique: {fileID: 0}
   ecranEntrevue: {fileID: 0}
   ecranMonCompte: {fileID: 0}
+  ecranExport: {fileID: 0}
 --- !u!114 &1887629643
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17555,6 +17546,8 @@ GameObject:
   m_Component:
   - component: {fileID: 2111552608}
   - component: {fileID: 2111552609}
+  - component: {fileID: 2111552610}
+  - component: {fileID: 2111552611}
   m_Layer: 0
   m_Name: Controller
   m_TagString: Untagged
@@ -17588,16 +17581,34 @@ MonoBehaviour:
   m_GameObject: {fileID: 2111552607}
   m_Enabled: 1
   m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efed4b3f21eed994daf92e23b5954bb7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::S_Controler
+  interviewers: []
+--- !u!114 &2111552610
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2111552607}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 429ce34cbc0deb64ba04f8cecb73ba47, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::S_Controler2
   interviewers:
-  - {fileID: 1828933143}
-  - {fileID: 1206564574}
-  - {fileID: 1320735036}
-  - {fileID: 474348063}
-  - {fileID: 1199469449}
-  interviewerGenders: 0200000001000000020000000100000001000000i
+  - {fileID: 8116501}
+  - {fileID: 1267548604}
+  interviewerGenders: 0000000000000000000000000000000000000000i
+--- !u!81 &2111552611
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2111552607}
+  m_Enabled: 1
 --- !u!114 &2113777845
 MonoBehaviour:
   m_ObjectHideFlags: 0

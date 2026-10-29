@@ -269,3 +269,85 @@
 #glossary-list-container .empty-state-description {
     color: #6B7280;
 }
+
+/* CSS-drawn trash icon built from the controller's existing VisualElements. */
+#glossary-list-container .glossary-delete-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
+}
+
+#glossary-list-container .glossary-trash-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+}
+
+#glossary-list-container .glossary-trash-lid {
+    flex-shrink: 0;
+    width: 12px;
+    height: 2px;
+    margin-bottom: 2px;
+    background-color: #6B7280;
+    border-radius: 1px;
+}
+
+#glossary-list-container .glossary-trash-body {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 9px;
+    height: 9px;
+    border-width: 1px;
+    border-top-width: 0;
+    border-color: #6B7280;
+    border-radius: 0 0 2px 2px;
+}
+
+#glossary-list-container .glossary-trash-bar {
+    flex-shrink: 0;
+    width: 1px;
+    height: 4px;
+    margin: 0 1px;
+    background-color: #6B7280;
+    border-radius: 1px;
+}
+
+#glossary-list-container .glossary-delete-btn:hover .glossary-trash-lid,
+#glossary-list-container .glossary-delete-btn:hover .glossary-trash-bar {
+    background-color: #C0392B;
+}
+
+#glossary-list-container .glossary-delete-btn:hover .glossary-trash-body {
+    border-color: #C0392B;
+}
+
+#glossary-list-container .glossary-delete-btn:active .glossary-trash-lid,
+#glossary-list-container .glossary-delete-btn:active .glossary-trash-bar {
+    background-color: #C0392B;
+}
+
+#glossary-list-container .glossary-delete-btn:active .glossary-trash-body {
+    border-color: #C0392B;
+}
+
+#glossary-form-container .glossary-input .unity-base-text-field__input {
+    border-width: 1px;
+    border-color: #C7D0E0;
+}
+
+#glossary-form-container .glossary-input:focus .unity-base-text-field__input,
+#glossary-form-container .glossary-input .unity-base-text-field__input:focus {
+    border-color: #2F5FA7;
+}
