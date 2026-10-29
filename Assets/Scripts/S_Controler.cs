@@ -1,3 +1,7 @@
+// S_Controler.cs
+// Programme écrit dans le cadre du cours de Projet d'entreprise et interrelations professionelles
+// Programme écrit par: Alexandre Bouchard
+
 using System;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -5,116 +9,136 @@ using UnityEngine.Windows.Speech;
 
 public class S_Controler : MonoBehaviour
 {
+    // Les références aux interviewers sont définies dans l'éditeur
     [SerializeField]
     GameObject[] interviewers;
 
-    DictationRecognizer dictationRecog;
-    PhraseRecognizer phraseRecog;
-
+    // Variables de numéro de salle et nombre d'interviewers
     int numSalle;
     int nbIntervs;
 
+    
     GameObject[] intervs;
 
+    // Construction des salles d'interview
     struct SalleInterview
     {
+        // Caméra de l'entretien
         public Camera cameraITV;
-        public int max_intervs;
-        public Vector3[] pos_interv;
-    }
-
-    static SalleInterview[] salleInt;
-
-    struct SalleAttente
-    {
+        // Caméra de la salle d'attente
         public Camera cameraAtt;
-        public float pos_att;
+        // Variable qui stocke le nombre maximum qu'une salle d'entretien peut avoir
+        public int max_intervs;
+        // Vecteur de vecteurs de position pré-réglés pour acceuillir les interviewers
+        public Vector3[] pos_interv;
+        
     }
 
-    SalleAttente[] salleAtt;
+    // Vecteur pour utiliser la construction
+    static SalleInterview[] salleInt;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        dictationRecog = new DictationRecognizer();
-        foreach (var Camera in GameObject.FindGameObjectsWithTag("CameraInt"))
+        // Pour chaque caméra dans la scène...
+        foreach (var Camera in GameObject.FindGameObjectsWithTag("Camera"))
         {
-            Camera.GetComponent<Camera>().enabled = false;
-        }
-        foreach (var Camera in GameObject.FindGameObjectsWithTag("CameraAtt"))
-        {
+            // ...on désactive
             Camera.GetComponent<Camera>().enabled = false;
         }
 
+        // Exécution de la fonction de remplissage des constructions de salle
         ParamsSalles();
 
+        // Exécution de la fonction qui détermine la salle d'interview, le nombre d'interviewers et lesquels d'entre eux vont être présents
         InitEntrevue();
     }
-
+     /// <summary>
+     /// Initialisation des paramètres des salles d'entrevue selon le vecteur salleInt de la construction SalleInterview
+     /// </summary>
     void ParamsSalles()
     {
-        /* ---------- SALLES D'INTERVIEW ---------- */
+        // Initialisation du nombre de salles (2)
         salleInt = new SalleInterview[2];
 
+        // La première salle peut avoir 3 intervieweurs maximum
         salleInt[0].max_intervs = 3;
+        // Initialisation du nombre de positions, égal au nombre d'intervieweurs maximum
         salleInt[0].pos_interv = new Vector3[salleInt[0].max_intervs];
+        // Référence à la caméra de la première salle d'entrevue
         salleInt[0].cameraITV = GameObject.Find("Cam_Conference").GetComponent<Camera>();
+        // Référence à la caméra de la première salle d'attente
+        salleInt[0].cameraAtt = GameObject.Find("Cam_AttConf").GetComponent<Camera>();
+        // Initiatilation des positions des interviewers
         salleInt[0].pos_interv[0] = new Vector3(94.692f, 9.615f, 42.791f);
         salleInt[0].pos_interv[1] = new Vector3(95.614f, 9.631f, 42.791f);
         salleInt[0].pos_interv[2] = new Vector3(96.665f, 9.631f, 42.791f);
 
+        // La deuxième salle peut avoir 2 interviewers maximum
         salleInt[1].max_intervs = 2;
+        // Initialisation du nombre de positions, égal au nombre d'intervieweurs maximum
         salleInt[1].pos_interv = new Vector3[salleInt[1].max_intervs];
+        // Référence à la caméra de la deuxième salle d'entrevue
         salleInt[1].cameraITV = GameObject.Find("Cam_Bureau").GetComponent<Camera>();
+        // Référence à la caméra de la deuxième salle d'attente
+        salleInt[1].cameraAtt = GameObject.Find("Cam_AttBure").GetComponent<Camera>();
+        // Initiatilation des positions des interviewers
         salleInt[1].pos_interv[0] = new Vector3(86.308f, 0.507f, 56.537f);
         salleInt[1].pos_interv[0] = new Vector3(86.308f, 0.507f, 57.849f);
-        // Ajouter les rotations de 90 degrés en Y.
-
-        /* ---------- SALLES D'ATTENTES ---------- */
-        salleAtt = new SalleAttente[5];
-
-        salleAtt[0].cameraAtt = GameObject.Find("Cam_AttConf").GetComponent<Camera>();
-        salleAtt[1].cameraAtt = GameObject.Find("Cam_AttBure").GetComponent<Camera>();
     }
 
+    /// <summary>
+    /// Initialisation de l'entrevue, détermination aléatoire de la salle, du nombre d'intervieweurs et lesquels d'entre eux vont être présents
+    /// </summary>
     public void InitEntrevue()
     {
-
+        // Détermination aléatoire du numéro de la salle, selon la longueur du vecteur de salleInt (le nombre de salles d'entrevue)
         numSalle = UnityEngine.Random.Range(0, salleInt.Length);
-        
+        // Détermination aléatoire du nombre d'intervieweurs, avec un minimum et 1 et un maximum égal au maximum d'intervieweurs de la salle déterminée aléatoirement
         nbIntervs = 1 + UnityEngine.Random.Range(0, salleInt[numSalle].max_intervs);
-
+        // Initialisation du vecteur des références en GameObject des intervieweurs de la salle, ayant comme longueur le nombre d'intervieweurs présents
         intervs = new GameObject[nbIntervs];
-
+        // Pour chaque intervieweur présent
         for (int i = 0; i < nbIntervs; i++)
         {
+            // Détermination aléatoire d'un intervieweur entre ceux référencés dans l'éditeur
             intervs[i] = interviewers[UnityEngine.Random.Range(0,interviewers.Length)];
         }
 
+        // Bloc try...catch qui essaie de prévenir les erreurs de dépassement du vecteur des intervieweurs de la salle
         try
         {
+            // Tant qu'on a deux intervieweurs avec le même nom...
             while (intervs[0].name == intervs[2].name || intervs[1].name == intervs[2].name)
             {
+                // On redétermine un nouvel intervieweur
                 intervs[2] = interviewers[UnityEngine.Random.Range(0, interviewers.Length)];
             }
         }
-        catch (IndexOutOfRangeException)
+        catch (IndexOutOfRangeException) // Si une erreur de dépassement de vecteur devrait arriver...
         {
+            // ...si on a pas qu'un seul intervieweur...
             if (intervs.Length == 1)
                 while (intervs[0].name == intervs[1].name)
                 {
+                    // On redétermine un nouvel intervieweur
                     intervs[1] = interviewers[UnityEngine.Random.Range(0, interviewers.Length)];
                 }
         }
-
+        // Pour chaque intervieweur déterminé...
         for (int i = 0; i < intervs.Length; i++)
         {
+            // ... on replace cet intervieweur selon les positions supposées de la salle choisie...
             intervs[i].transform.position = salleInt[numSalle].pos_interv[i];
+            // ...et si on est dans la deuxiéme salle...
             if (numSalle == 1)
+                // On effectue une rotation du transform de cet intervieweur
                 intervs[i].transform.rotation = new Quaternion(0,90,0,0);
         }
-
+        // On active la caméra de la salle d'entrevue
         salleInt[numSalle].cameraITV.enabled = true;
+        // On active la caméra de la salle d'attente
+        salleInt[numSalle].cameraAtt.enabled = true;
     }
 
     // Update is called once per frame
