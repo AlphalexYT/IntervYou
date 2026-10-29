@@ -112,3 +112,7 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Whisper AI models (too large for Git, download locally)
+/[Aa]ssets/StreamingAssets/Whisper/*.bin
+/[Aa]ssets/StreamingAssets/Whisper/*.bin.meta

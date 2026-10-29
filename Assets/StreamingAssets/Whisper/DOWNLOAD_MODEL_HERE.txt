@@ -1,0 +1,78 @@
+╔══════════════════════════════════════════════════════════════════════════╗
+║                    TÉLÉCHARGEMENT DU MODÈLE WHISPER                      ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+Le modèle Whisper n'est pas inclus dans le dépôt Git (trop volumineux).
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 📥 MODÈLE RECOMMANDÉ: ggml-base.bin                                     │
+├─────────────────────────────────────────────────────────────────────────┤
+│ Taille:    ~140 MB                                                      │
+│ Qualité:   Bonne (recommandé pour production)                           │
+│ Vitesse:   ~2-3 secondes sur CPU standard                               │
+│ Langues:   Multilingue (dont français excellent)                        │
+└─────────────────────────────────────────────────────────────────────────┘
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║ INSTRUCTIONS DE TÉLÉCHARGEMENT                                          ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+Option 1 - Téléchargement direct (RECOMMANDÉ):
+───────────────────────────────────────────────
+1. Visitez: https://huggingface.co/ggerganov/whisper.cpp/tree/main
+
+2. Téléchargez le fichier: ggml-base.bin
+   Lien direct: https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin
+
+3. Placez le fichier ici:
+   Assets/StreamingAssets/Whisper/ggml-base.bin
+
+4. Supprimez ce fichier DOWNLOAD_MODEL_HERE.txt
+
+
+Option 2 - Téléchargement via curl/wget:
+─────────────────────────────────────────
+Ouvrez un terminal dans ce dossier et exécutez:
+
+  curl -L -o ggml-base.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin
+
+Ou avec wget:
+
+  wget https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin
+
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║ ALTERNATIVES (si contraintes de taille/performance)                     ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+Modèle TINY (~75 MB) - Plus rapide mais moins précis:
+  https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.bin
+  → Utilisez "ggml-tiny.bin" comme ModelPath dans SpeechToTextManager
+
+Modèle SMALL (~466 MB) - Plus précis mais plus lent:
+  https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin
+  → Nécessite CPU plus puissant
+
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║ VÉRIFICATION                                                             ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+Structure attendue:
+  Assets/
+  └── StreamingAssets/
+      └── Whisper/
+          └── ggml-base.bin  ← ~140 MB
+
+Le modèle sera chargé automatiquement au démarrage du SpeechToTextManager.
+
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║ NOTE IMPORTANTE                                                          ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+Ce fichier .bin doit être dans StreamingAssets pour être accessible en
+build. Unity copiera automatiquement ce dossier dans la version finale.
+
+Ne commitez PAS le fichier .bin dans Git (il est dans .gitignore).
+Chaque développeur doit le télécharger localement.
