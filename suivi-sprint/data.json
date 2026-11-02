@@ -37,10 +37,10 @@
     "Assets/Scenes/Prototype.unity",
     "Assets/Scripts/S_Controler.cs"
    ],
-   "avancement": 0,
+   "avancement": 25,
    "bloquee": false,
    "cree": 1793624894871,
-   "maj": 1793628468858
+   "maj": 1793629263425
   },
   {
    "id": "g5ze49lphb5",
@@ -587,6 +587,11 @@
    "t": 1793628537750,
    "membre": "Salim",
    "txt": "a modifié « Numéroter les questionnaires, triggers,....... »"
+  },
+  {
+   "t": 1793629263425,
+   "membre": "Alexandre",
+   "txt": "a mis « Ajouter une troisième pièce » à 25 %"
   }
  ],
  "presences": [],
@@ -604,12 +609,12 @@
   },
   "2026-11-02": {
    "total": 78,
-   "reste": 75,
+   "reste": 74.3,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
     "Grégory": 0,
-    "Alexandre": 50,
+    "Alexandre": 63,
     "Patrick": 0
    }
   }
