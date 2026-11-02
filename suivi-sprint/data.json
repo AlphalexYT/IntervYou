@@ -84,7 +84,7 @@
    "heures": 8,
    "fichiers": [],
    "avancement": 0,
-   "bloquee": true,
+   "bloquee": false,
    "cree": 1793626769614,
    "maj": 1793628490919
   },
@@ -998,6 +998,11 @@
    "t": 1793642284871,
    "membre": "Alexandre",
    "txt": "est débloqué sur « Gérer l'enrégistrement de la vidéo dans le parcours étudiant »"
+  },
+  {
+   "t": 1793642286041,
+   "membre": "Alexandre",
+   "txt": "est débloqué sur « Corriger l'apparition des caméras »"
   }
  ],
  "presences": [],
