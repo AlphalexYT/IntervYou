@@ -174,6 +174,11 @@
    "t": 1793594414451,
    "membre": "Salim",
    "txt": "commence à travailler sur le projet"
+  },
+  {
+   "t": 1793595306914,
+   "membre": "Salim",
+   "txt": "a travaillé 15 min"
   }
  ],
  "presences": [],
@@ -195,7 +200,7 @@
    "id": "3p9xgg9szg3",
    "membre": "Salim",
    "debut": 1793594414451,
-   "fin": null,
+   "fin": 1793595314451,
    "note": "",
    "tache": ""
   }
