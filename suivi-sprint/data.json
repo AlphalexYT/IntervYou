@@ -59,10 +59,10 @@
    "membre": "Patrick",
    "heures": 8,
    "fichiers": [],
-   "avancement": 0,
+   "avancement": 25,
    "bloquee": false,
    "cree": 1793626573855,
-   "maj": 1793628481242
+   "maj": 1793635041641
   },
   {
    "id": "01l6r51znyg",
@@ -837,6 +837,11 @@
    "t": 1793634962987,
    "membre": "Salim",
    "txt": "a mis « Gérer la transcription des réponses de l'étudiant dans le parcours étudiant » à 50 %"
+  },
+  {
+   "t": 1793635041641,
+   "membre": "Patrick",
+   "txt": "a mis « Gérer l'enrégistrement de la vidéo dans le parcours étudiant » à 25 %"
   }
  ],
  "presences": [],
@@ -854,13 +859,13 @@
   },
   "2026-11-02": {
    "total": 78,
-   "reste": 65.5,
+   "reste": 63.5,
    "pct": {
     "Salim": 25,
     "Irénée Parfait": 8,
     "Grégory": 13,
     "Alexandre": 75,
-    "Patrick": 0
+    "Patrick": 13
    }
   }
  },
