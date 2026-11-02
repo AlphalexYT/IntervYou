@@ -48,10 +48,10 @@
    "membre": "Alexandre",
    "heures": 3,
    "fichiers": [],
-   "avancement": 0,
+   "avancement": 75,
    "bloquee": false,
    "cree": 1793626164212,
-   "maj": 1793626164212
+   "maj": 1793626917297
   },
   {
    "id": "gi8g4uuy9d0",
@@ -438,6 +438,11 @@
    "t": 1793626883309,
    "membre": "Salim",
    "txt": "a ajouté « Corriger la logique des déclencheurs » (3 h) pour Irénée Parfait"
+  },
+  {
+   "t": 1793626917297,
+   "membre": "Alexandre",
+   "txt": "a mis « Corriger l'affichage des interviewers » à 75 %"
   }
  ],
  "presences": [],
@@ -455,12 +460,12 @@
   },
   "2026-11-02": {
    "total": 24,
-   "reste": 24,
+   "reste": 21.8,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
     "Grégory": 0,
-    "Alexandre": 0,
+    "Alexandre": 38,
     "Patrick": 0
    }
   }
