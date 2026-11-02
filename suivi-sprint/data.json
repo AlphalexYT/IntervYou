@@ -161,7 +161,7 @@
    "heures": 8,
    "fichiers": [],
    "avancement": 0,
-   "bloquee": true,
+   "bloquee": false,
    "cree": 1793633650826,
    "maj": 1793633650826
   }
@@ -1008,6 +1008,11 @@
    "t": 1793642287580,
    "membre": "Alexandre",
    "txt": "est débloqué sur « Corriger l'affichage des interviewers »"
+  },
+  {
+   "t": 1793642288828,
+   "membre": "Alexandre",
+   "txt": "est débloqué sur « Ajouter le bouton quitter pour sortir de l’app »"
   }
  ],
  "presences": [],
