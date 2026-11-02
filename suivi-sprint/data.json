@@ -27,19 +27,7 @@
    "github": "Patrick Tchigui, tchigui"
   }
  ],
- "taches": [
-  {
-   "id": "4r3q2b2plo1",
-   "titre": "À propos",
-   "membre": "Salim",
-   "heures": 10,
-   "fichiers": [],
-   "avancement": 0,
-   "bloquee": false,
-   "cree": 1793592577240,
-   "maj": 1793592577240
-  }
- ],
+ "taches": [],
  "fichiers": [],
  "activite": [
   {
@@ -106,13 +94,18 @@
    "t": 1793592773376,
    "membre": "Salim",
    "txt": "a supprimé « Ajouter section À propos dans le parcours Étudiant »"
+  },
+  {
+   "t": 1793593350338,
+   "membre": "Salim",
+   "txt": "a supprimé « À propos »"
   }
  ],
  "presences": [],
  "historique": {
   "2026-11-01": {
-   "total": 10,
-   "reste": 10,
+   "total": 0,
+   "reste": 0,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
