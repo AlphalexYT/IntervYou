@@ -1033,6 +1033,11 @@
    "t": 1793642293984,
    "membre": "Alexandre",
    "txt": "est débloqué sur « Numéroter les questionnaires, triggers,....... »"
+  },
+  {
+   "t": 1793642475597,
+   "membre": "Patrick",
+   "txt": "commence à travailler sur le projet"
   }
  ],
  "presences": [],
@@ -1137,6 +1142,14 @@
    "id": "6koqrnb5sp2",
    "membre": "Alexandre",
    "debut": 1793642041478,
+   "fin": null,
+   "note": "",
+   "tache": ""
+  },
+  {
+   "id": "8qwtcltf3nx",
+   "membre": "Patrick",
+   "debut": 1793642475597,
    "fin": null,
    "note": "",
    "tache": ""
