@@ -6,6 +6,7 @@ public class TriggerController : MonoBehaviour
 {
     private VisualElement rootVisualElement;
     private VisualElement triggersGrid;
+    private Label targetQuestionLabel;
     private DeclencheurService declencheurService;
     private NavigationController navigationController;
     private QuestionController questionController;
@@ -14,6 +15,7 @@ public class TriggerController : MonoBehaviour
     private int currentQuestionId;
     private string currentLevelName;
     private string currentQuestionnaireTitle;
+    private string currentQuestionText;
 
     public void Initialize(VisualElement root, NavigationController nav, QuestionController questionCtrl)
     {
@@ -25,6 +27,7 @@ public class TriggerController : MonoBehaviour
         questionController = questionCtrl;
         declencheurService = new DeclencheurService();
         triggersGrid = root.Q<VisualElement>("triggers-grid");
+        targetQuestionLabel = root.Q<Label>("target-question-label");
 
         Button backButton = root.Q<Button>("back-to-questions-button");
         if (backButton != null)
@@ -40,20 +43,39 @@ public class TriggerController : MonoBehaviour
             idQuestion,
             idQuestionnaire,
             navigationController != null ? navigationController.CurrentLevelName : null,
-            navigationController != null ? navigationController.CurrentQuestionnaireTitle : null);
+            navigationController != null ? navigationController.CurrentQuestionnaireTitle : null,
+            null);
     }
 
     public void LoadDeclencheurs(int idQuestion, int idQuestionnaire, string levelName, string questionnaireTitle)
+    {
+        LoadDeclencheurs(idQuestion, idQuestionnaire, levelName, questionnaireTitle, null);
+    }
+
+    public void LoadDeclencheurs(
+        int idQuestion,
+        int idQuestionnaire,
+        string levelName,
+        string questionnaireTitle,
+        string questionText)
     {
         currentQuestionId = idQuestion;
         currentQuestionnaireId = idQuestionnaire;
         currentLevelName = levelName;
         currentQuestionnaireTitle = questionnaireTitle;
+        currentQuestionText = questionText;
 
-        navigationController?.ConfigureHeaderButton("+ Add Criterion", OpenCreateTriggerModal);
+        if (targetQuestionLabel != null)
+        {
+            string targetQuestion = string.IsNullOrWhiteSpace(currentQuestionText)
+                ? "Question text unavailable."
+                : currentQuestionText.Trim();
+            targetQuestionLabel.text = "Target Question: " + targetQuestion;
+        }
+
+        navigationController?.ConfigureHeaderButton("+ Add Trigger", OpenCreateTriggerModal);
         LoadDeclencheurs(idQuestion);
     }
-
     public void LoadDeclencheurs(int idQuestion)
     {
         if (triggersGrid == null || declencheurService == null)
@@ -74,9 +96,9 @@ public class TriggerController : MonoBehaviour
         if (triggers.Count == 0)
         {
             triggersGrid.Add(UIEmptyStateFactory.Create(
-                "No criteria defined",
+                "No triggers defined",
                 "Add keywords and scoring rules to identify relevant answers.",
-                "Add a criterion",
+                "Add a trigger",
                 OpenCreateTriggerModal));
         }
     }
@@ -84,7 +106,7 @@ public class TriggerController : MonoBehaviour
     private void OpenCreateTriggerModal()
     {
         List<string> fields = new List<string> { "Keyword", "Points", "Follow-up question ID" };
-        ModalWindowFactory.OpenForm(rootVisualElement, "New criterion", fields, null, results =>
+        ModalWindowFactory.OpenForm(rootVisualElement, "New trigger", fields, null, results =>
         {
             string keyword = results["Keyword"];
             int.TryParse(results["Points"], out int points);
@@ -112,7 +134,7 @@ public class TriggerController : MonoBehaviour
                 : string.Empty }
         };
 
-        ModalWindowFactory.OpenForm(rootVisualElement, "Edit criterion", fields, existingData, results =>
+        ModalWindowFactory.OpenForm(rootVisualElement, "Edit trigger", fields, existingData, results =>
         {
             string keyword = results["Keyword"];
             if (string.IsNullOrWhiteSpace(keyword))
@@ -134,7 +156,7 @@ public class TriggerController : MonoBehaviour
     {
         ModalWindowFactory.OpenForm(
             rootVisualElement,
-            $"Delete '{trigger.MotCle}'?",
+            $"Delete trigger '{trigger.MotCle}'?",
             new List<string>(),
             null,
             results =>

@@ -3,54 +3,64 @@ using UnityEngine.UIElements;
 
 public static class QuestionnaireCardFactory
 {
-    // Ajout du paramètre int questionCount dans la méthode
-    public static VisualElement Create(S_Questionnaire questionnaire, int questionCount, Action onOpen, Action onEdit, Action onDelete)
+    public static VisualElement Create(
+        S_Questionnaire questionnaire,
+        int questionCount,
+        Action onOpen,
+        Action onEdit,
+        Action onDelete,
+        VisualElement actionMenuHost)
     {
         VisualElement card = new VisualElement();
         card.AddToClassList("questionnaire-card");
 
-        // 1. NOUVEAU : Bloc pour grouper les textes à gauche
-        VisualElement textGroup = new VisualElement();
-        textGroup.AddToClassList("questionnaire-info");
+        VisualElement infoSection = new VisualElement();
+        infoSection.AddToClassList("questionnaire-info");
 
-        Label title = new Label(questionnaire.Titre);
+        string titleText = questionnaire == null || string.IsNullOrWhiteSpace(questionnaire.Titre)
+            ? "Untitled questionnaire"
+            : questionnaire.Titre;
+        Label title = new Label(titleText);
         title.AddToClassList("questionnaire-title");
-        textGroup.Add(title);
+        infoSection.Add(title);
 
-        Label description = new Label(questionnaire.Description);
-        description.AddToClassList("questionnaire-description"); // Conservé de votre ancien script
-        textGroup.Add(description);
+        string descriptionText = questionnaire == null || string.IsNullOrWhiteSpace(questionnaire.Description)
+            ? "No description provided."
+            : questionnaire.Description;
+        Label description = new Label(descriptionText);
+        description.AddToClassList("questionnaire-description");
+        infoSection.Add(description);
 
-        // Injection du vrai nombre calculé
-        Label stats = new Label($"❓ {questionCount} Questions");
-        stats.AddToClassList("questionnaire-stat"); // Conservé de votre ancien script
-        textGroup.Add(stats);
+        int safeQuestionCount = Math.Max(0, questionCount);
+        string questionNoun = safeQuestionCount == 1 ? "question" : "questions";
+        VisualElement statRow = new VisualElement();
+        statRow.AddToClassList("questionnaire-stat-row");
 
-        card.Add(textGroup); // Ajout du groupe de texte à la carte
+        VisualElement folderIcon = new VisualElement();
+        folderIcon.AddToClassList("questionnaire-folder-icon");
+        VisualElement folderTab = new VisualElement();
+        folderTab.AddToClassList("questionnaire-folder-tab");
+        VisualElement folderBody = new VisualElement();
+        folderBody.AddToClassList("questionnaire-folder-body");
+        folderIcon.Add(folderTab);
+        folderIcon.Add(folderBody);
+        statRow.Add(folderIcon);
 
-        // 2. Bloc Actions (Boutons à droite)
-        VisualElement actions = new VisualElement();
-        actions.AddToClassList("questionnaire-actions");
+        Label stats = new Label(safeQuestionCount + " " + questionNoun);
+        stats.AddToClassList("questionnaire-stat");
+        statRow.Add(stats);
+        infoSection.Add(statRow);
 
-        Button openButton = new Button { text = "Open" };
-        openButton.AddToClassList("questionnaire-btn");
-        openButton.AddToClassList("btn-open");
-        openButton.clicked += onOpen;
-
-        Button editButton = new Button { text = "Edit" };
-        editButton.AddToClassList("questionnaire-btn");
-        editButton.AddToClassList("btn-edit");
-        editButton.clicked += onEdit;
-
-        Button deleteButton = new Button { text = "Delete" };
-        deleteButton.AddToClassList("questionnaire-btn");
-        deleteButton.AddToClassList("btn-delete");
-        deleteButton.clicked += onDelete;
-
-        actions.Add(openButton);
-        actions.Add(editButton);
-        actions.Add(deleteButton);
-        card.Add(actions);
+        card.Add(infoSection);
+        card.Add(CardActionsMenuFactory.Create(
+            actionMenuHost,
+            "questionnaire-actions",
+            "Open",
+            "questionnaire-btn",
+            "btn-open",
+            onOpen,
+            onEdit,
+            onDelete));
 
         return card;
     }

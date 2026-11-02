@@ -77,6 +77,8 @@
 .questionnaire-card {
     flex-direction: row;
     flex-wrap: wrap;
+    position: relative;
+    overflow: visible;
     justify-content: space-between;
     align-items: center;
     flex-grow: 1;
@@ -122,10 +124,11 @@
 
 .questionnaire-actions {
     flex-direction: row;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
     align-items: center;
-    flex-shrink: 1;
-    margin-top: 8px;
+    flex-shrink: 0;
+    margin-top: 0;
 }
 
 .questionnaire-btn {
@@ -152,35 +155,45 @@
     opacity: 0.82;
 }
 
-.btn-edit {
-    background-color: transparent;
-    color: var(--secondary);
-    border-width: 1px;
-    border-color: var(--border);
+.questionnaire-actions .questionnaire-btn {
+    margin: 0;
 }
 
-.btn-edit:hover {
-    background-color: var(--accent-soft);
+.questionnaire-stat-row {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 4px;
 }
 
-.btn-edit:active {
-    background-color: #EEF2F9;
+.questionnaire-folder-icon {
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    flex-shrink: 0;
+    width: 16px;
+    height: 14px;
+    margin-right: 8px;
 }
 
-.btn-delete {
-    background-color: #FEF2F1;
-    color: var(--danger);
-    border-width: 1px;
-    border-color: #F2C7C3;
+.questionnaire-folder-tab {
+    width: 8px;
+    height: 4px;
+    background-color: #93C5FD;
+    border-top-left-radius: 2px;
+    border-top-right-radius: 2px;
 }
 
-.btn-delete:hover {
-    background-color: #FDE3E0;
-    border-color: #E9AAA4;
+.questionnaire-folder-body {
+    width: 16px;
+    height: 9px;
+    background-color: #DBEAFE;
+    border-radius: 2px;
 }
 
-.btn-delete:active {
-    background-color: #F9C9C4;
+.questionnaire-stat {
+    color: #475569;
+    font-size: 12px;
+    -unity-font-style: bold;
 }
 
 /* Spacious questionnaire empty state. */

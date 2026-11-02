@@ -166,6 +166,7 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
+        <ui:VisualElement name="card-actions-overlay" class="card-actions-overlay" picking-mode="Ignore" />
         <ui:VisualElement name="overlay-container" />
     </ui:VisualElement>
 </ui:UXML>

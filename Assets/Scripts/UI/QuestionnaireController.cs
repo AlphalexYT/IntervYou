@@ -6,6 +6,7 @@ public class QuestionnaireController : MonoBehaviour
 {
     private VisualElement rootVisualElement;
     private VisualElement questionnairesGrid;
+    private VisualElement cardActionsOverlay;
     private QuestionnaireService questionnaireService;
     private NavigationController navigationController;
     private QuestionController questionController;
@@ -21,6 +22,9 @@ public class QuestionnaireController : MonoBehaviour
         questionController = questionCtrl;
         questionnaireService = new QuestionnaireService();
         questionnairesGrid = root.Q<VisualElement>("questionnaires-grid");
+        cardActionsOverlay = root.Q<VisualElement>("card-actions-overlay");
+        if (cardActionsOverlay == null && root.panel != null)
+            cardActionsOverlay = root.panel.visualTree.Q<VisualElement>("card-actions-overlay");
 
         Button backButton = root.Q<Button>("back-to-dashboard-button");
         if (backButton != null)
@@ -55,7 +59,8 @@ public class QuestionnaireController : MonoBehaviour
                 questionCount,
                 onOpen: () => OpenQuestionnaire(questionnaire),
                 onEdit: () => OpenEditQuestionnaireModal(questionnaire),
-                onDelete: () => ConfirmDeleteQuestionnaire(questionnaire));
+                onDelete: () => ConfirmDeleteQuestionnaire(questionnaire),
+                actionMenuHost: cardActionsOverlay);
             questionnairesGrid.Add(card);
         }
 
@@ -74,40 +79,72 @@ public class QuestionnaireController : MonoBehaviour
         if (currentLevel == null)
             return;
 
+        Debug.Log("[QUESTIONNAIRE UI] Opening create form for level " + currentLevel.IdNiveau + ".");
         List<string> fields = new List<string> { "Title", "Description" };
-        ModalWindowFactory.OpenForm(rootVisualElement, "New questionnaire", fields, null, results =>
-        {
-            string title = results["Title"];
-            if (string.IsNullOrWhiteSpace(title))
-                return;
+        ModalWindowFactory.OpenFormWithResult(
+            rootVisualElement,
+            "New questionnaire",
+            fields,
+            null,
+            results =>
+            {
+                if (!results.TryGetValue("Title", out string title) || string.IsNullOrWhiteSpace(title))
+                    return "Enter a questionnaire title before saving.";
 
-            questionnaireService.AddQuestionnaire(title, results["Description"], currentLevel.IdNiveau);
-            LoadQuestionnaires(currentLevel);
-        });
+                results.TryGetValue("Description", out string description);
+                bool created = questionnaireService.AddQuestionnaire(
+                    title.Trim(),
+                    description ?? string.Empty,
+                    currentLevel.IdNiveau);
+                if (!created)
+                {
+                    Debug.LogWarning("[QUESTIONNAIRE] Create returned no saved row for the active teacher.");
+                    return "The questionnaire could not be created. Please try again.";
+                }
+
+                LoadQuestionnaires(currentLevel);
+                return null;
+            });
     }
 
     private void OpenEditQuestionnaireModal(S_Questionnaire questionnaire)
     {
+        if (questionnaire == null)
+            return;
+
+        Debug.Log("[QUESTIONNAIRE UI] Opening edit form for questionnaire " + questionnaire.IdQuestionnaire + ".");
         List<string> fields = new List<string> { "Title", "Description" };
         Dictionary<string, string> existingData = new Dictionary<string, string>
         {
-            { "Title", questionnaire.Titre },
-            { "Description", questionnaire.Description }
+            { "Title", questionnaire.Titre ?? string.Empty },
+            { "Description", questionnaire.Description ?? string.Empty }
         };
 
-        ModalWindowFactory.OpenForm(rootVisualElement, "Edit questionnaire", fields, existingData, results =>
-        {
-            string title = results["Title"];
-            if (string.IsNullOrWhiteSpace(title))
-                return;
+        ModalWindowFactory.OpenFormWithResult(
+            rootVisualElement,
+            "Edit questionnaire",
+            fields,
+            existingData,
+            results =>
+            {
+                if (!results.TryGetValue("Title", out string title) || string.IsNullOrWhiteSpace(title))
+                    return "Enter a questionnaire title before saving.";
 
-            questionnaire.Titre = title;
-            questionnaire.Description = results["Description"];
-            questionnaireService.UpdateQuestionnaire(questionnaire);
-            LoadQuestionnaires(currentLevel);
-        });
+                results.TryGetValue("Description", out string description);
+                bool updated = questionnaireService.UpdateQuestionnaire(
+                    questionnaire.IdQuestionnaire,
+                    title.Trim(),
+                    description ?? string.Empty);
+                if (!updated)
+                {
+                    Debug.LogWarning("[QUESTIONNAIRE] Update did not affect a questionnaire owned by the active teacher.");
+                    return "The changes could not be saved. Refresh the page and try again.";
+                }
+
+                LoadQuestionnaires(currentLevel);
+                return null;
+            });
     }
-
     private void ConfirmDeleteQuestionnaire(S_Questionnaire questionnaire)
     {
         ModalWindowFactory.OpenForm(

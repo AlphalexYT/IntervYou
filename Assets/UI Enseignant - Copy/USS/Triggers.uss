@@ -1,8 +1,46 @@
 ﻿/* TRIGGERS GRID AND CARDS */
 #triggers-page {
-    padding: 8px;
+    flex-direction: column;
+    flex-grow: 1;
+    min-width: 0;
+    min-height: 0;
+    padding: 16px 24px 24px;
 }
 
+.triggers-view {
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+.triggers-view .back-button {
+    align-self: flex-start;
+    flex-shrink: 0;
+    margin: 0 0 16px 0;
+}
+
+.target-question-label {
+    flex-shrink: 0;
+    margin: 0 0 16px 0;
+    padding: 16px;
+    background-color: var(--surface);
+    border-width: 1px;
+    border-color: var(--border);
+    border-radius: 10px;
+    color: var(--primary);
+    font-size: 18px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+.triggers-scroll {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    min-height: 0;
+}
 #triggers-grid {
     flex-direction: row;
     flex-wrap: wrap;

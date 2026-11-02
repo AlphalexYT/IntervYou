@@ -81,8 +81,11 @@ public class QuestionnaireService
     public bool AddQuestionnaire(string title, string description, int levelId)
     {
         int teacherId = TeacherSession.CurrentTeacherId;
-        if (teacherId <= 0 || string.IsNullOrWhiteSpace(title))
+        if (teacherId <= 0 || levelId <= 0 || string.IsNullOrWhiteSpace(title))
+        {
+            Debug.LogWarning("[QUESTIONNAIRE DB] Insert rejected because the teacher session, level, or title is invalid. Teacher ID: " + teacherId + ", level ID: " + levelId);
             return false;
+        }
 
         const string sql = @"
             INSERT INTO Questionnaire(titre, description, idNiveau)
@@ -93,53 +96,83 @@ public class QuestionnaireService
         using (SqliteConnection connection = new SqliteConnection(connectionString))
         {
             connection.OpenWithForeignKeys();
+            using (SqliteTransaction transaction = connection.BeginTransaction())
             using (SqliteCommand command = connection.CreateCommand())
             {
+                command.Transaction = transaction;
                 command.CommandText = sql;
                 command.Parameters.AddWithValue("@title", title.Trim());
                 command.Parameters.AddWithValue("@description", description ?? string.Empty);
                 command.Parameters.AddWithValue("@level", levelId);
                 command.Parameters.AddWithValue("@teacher", teacherId);
-                return command.ExecuteNonQuery() == 1;
+
+                int insertedRows = command.ExecuteNonQuery();
+                if (insertedRows != 1)
+                {
+                    transaction.Rollback();
+                    Debug.LogWarning("[QUESTIONNAIRE DB] Insert matched no level owned by the active teacher. Teacher ID: " + teacherId + ", level ID: " + levelId);
+                    return false;
+                }
+
+                transaction.Commit();
+                Debug.Log("[QUESTIONNAIRE DB] Questionnaire created for teacher " + teacherId + " at level " + levelId + ".");
+                return true;
             }
         }
     }
-
     public bool UpdateQuestionnaire(S_Questionnaire questionnaire)
     {
+        if (questionnaire == null)
+            return false;
+
+        return UpdateQuestionnaire(
+            questionnaire.IdQuestionnaire,
+            questionnaire.Titre,
+            questionnaire.Description);
+    }
+
+    public bool UpdateQuestionnaire(int questionnaireId, string title, string description)
+    {
         int teacherId = TeacherSession.CurrentTeacherId;
-        if (teacherId <= 0 || questionnaire == null || string.IsNullOrWhiteSpace(questionnaire.Titre))
+        if (teacherId <= 0 || questionnaireId <= 0 || string.IsNullOrWhiteSpace(title))
             return false;
 
         const string sql = @"
             UPDATE Questionnaire
-            SET titre = @title, description = @description, idNiveau = @level
+            SET titre = @title,
+                description = @description
             WHERE idQuestionnaire = @id
               AND EXISTS (
-                  SELECT 1 FROM Niveau currentLevel
-                  WHERE currentLevel.idNiveau = Questionnaire.idNiveau
-                    AND currentLevel.idEnseignant = @teacher)
-              AND EXISTS (
-                  SELECT 1 FROM Niveau targetLevel
-                  WHERE targetLevel.idNiveau = @level
-                    AND targetLevel.idEnseignant = @teacher);";
+                  SELECT 1
+                  FROM Niveau level
+                  WHERE level.idNiveau = Questionnaire.idNiveau
+                    AND level.idEnseignant = @teacher);";
 
         using (SqliteConnection connection = new SqliteConnection(connectionString))
         {
             connection.OpenWithForeignKeys();
+            using (SqliteTransaction transaction = connection.BeginTransaction())
             using (SqliteCommand command = connection.CreateCommand())
             {
+                command.Transaction = transaction;
                 command.CommandText = sql;
-                command.Parameters.AddWithValue("@title", questionnaire.Titre.Trim());
-                command.Parameters.AddWithValue("@description", questionnaire.Description ?? string.Empty);
-                command.Parameters.AddWithValue("@level", questionnaire.IdNiveau);
-                command.Parameters.AddWithValue("@id", questionnaire.IdQuestionnaire);
+                command.Parameters.AddWithValue("@title", title.Trim());
+                command.Parameters.AddWithValue("@description", description ?? string.Empty);
+                command.Parameters.AddWithValue("@id", questionnaireId);
                 command.Parameters.AddWithValue("@teacher", teacherId);
-                return command.ExecuteNonQuery() == 1;
+
+                int affectedRows = command.ExecuteNonQuery();
+                if (affectedRows != 1)
+                {
+                    transaction.Rollback();
+                    return false;
+                }
+
+                transaction.Commit();
+                return true;
             }
         }
     }
-
     public bool DeleteQuestionnaire(int questionnaireId)
     {
         int teacherId = TeacherSession.CurrentTeacherId;

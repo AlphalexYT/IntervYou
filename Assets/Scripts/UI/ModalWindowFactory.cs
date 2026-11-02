@@ -16,7 +16,8 @@ public static class ModalWindowFactory
         modalHost = host;
         loginContainer = loginViewContainer;
         dashboardView = dashboardViewContainer;
-        if (modalHost != null) modalHost.style.display = DisplayStyle.None;
+        if (modalHost != null)
+            modalHost.style.display = DisplayStyle.None;
     }
 
     public static void CloseActive()
@@ -25,7 +26,45 @@ public static class ModalWindowFactory
         closeActiveModal = null;
     }
 
-    public static void OpenForm(VisualElement root, string title, List<string> fieldNames, Dictionary<string, string> existingData, Action<Dictionary<string, string>> onSubmit, string submitText = null)
+    public static void OpenForm(
+        VisualElement root,
+        string title,
+        List<string> fieldNames,
+        Dictionary<string, string> existingData,
+        Action<Dictionary<string, string>> onSubmit,
+        string submitText = null)
+    {
+        OpenFormInternal(
+            root,
+            title,
+            fieldNames,
+            existingData,
+            results =>
+            {
+                onSubmit?.Invoke(results);
+                return null;
+            },
+            submitText);
+    }
+
+    public static void OpenFormWithResult(
+        VisualElement root,
+        string title,
+        List<string> fieldNames,
+        Dictionary<string, string> existingData,
+        Func<Dictionary<string, string>, string> onSubmit,
+        string submitText = null)
+    {
+        OpenFormInternal(root, title, fieldNames, existingData, onSubmit, submitText);
+    }
+
+    private static void OpenFormInternal(
+        VisualElement root,
+        string title,
+        List<string> fieldNames,
+        Dictionary<string, string> existingData,
+        Func<Dictionary<string, string>, string> onSubmit,
+        string submitText)
     {
         if (root == null)
             return;
@@ -37,17 +76,27 @@ public static class ModalWindowFactory
         }
 
         CloseActive();
-        DisplayStyle previousLoginDisplay = loginContainer != null ? loginContainer.resolvedStyle.display : DisplayStyle.None;
-        DisplayStyle previousDashboardDisplay = dashboardView != null ? dashboardView.resolvedStyle.display : DisplayStyle.None;
-        if (loginContainer != null) loginContainer.style.display = DisplayStyle.None;
-        if (dashboardView != null) dashboardView.style.display = DisplayStyle.None;
+        DisplayStyle previousLoginDisplay = loginContainer != null
+            ? loginContainer.resolvedStyle.display
+            : DisplayStyle.None;
+        DisplayStyle previousDashboardDisplay = dashboardView != null
+            ? dashboardView.resolvedStyle.display
+            : DisplayStyle.None;
+
+        if (loginContainer != null)
+            loginContainer.style.display = DisplayStyle.None;
+        if (dashboardView != null)
+            dashboardView.style.display = DisplayStyle.None;
 
         modalHost.Clear();
         modalHost.style.display = DisplayStyle.Flex;
+        modalHost.BringToFront();
 
         VisualElement backdrop = new VisualElement();
+        backdrop.pickingMode = PickingMode.Position;
         backdrop.AddToClassList("modal-backdrop");
         VisualElement box = new VisualElement();
+        box.pickingMode = PickingMode.Position;
         box.AddToClassList("modal-box");
         backdrop.Add(box);
 
@@ -70,8 +119,13 @@ public static class ModalWindowFactory
                 fieldGroup.Add(label);
 
                 TextField input = new TextField();
+                input.pickingMode = PickingMode.Position;
+                input.name = "modal-field-" + fieldName.ToLowerInvariant().Replace(' ', '-');
+                if (string.Equals(fieldName, "Description", StringComparison.OrdinalIgnoreCase))
+                    input.multiline = true;
+
                 if (existingData != null && existingData.TryGetValue(fieldName, out string existingValue))
-                    input.value = existingValue;
+                    input.value = existingValue ?? string.Empty;
 
                 fieldGroup.Add(input);
                 box.Add(fieldGroup);
@@ -79,10 +133,16 @@ public static class ModalWindowFactory
             }
         }
 
+        Label validationMessage = new Label();
+        validationMessage.AddToClassList("modal-validation-message");
+        validationMessage.style.display = DisplayStyle.None;
+        box.Add(validationMessage);
+
         VisualElement footer = new VisualElement();
         footer.AddToClassList("modal-footer");
 
         Button cancelButton = new Button(CloseActive) { text = "Cancel" };
+        cancelButton.pickingMode = PickingMode.Position;
         cancelButton.AddToClassList("modal-btn");
         cancelButton.AddToClassList("btn-modal-cancel");
         footer.Add(cancelButton);
@@ -91,30 +151,50 @@ public static class ModalWindowFactory
         {
             text = submitText ?? (existingData == null ? "Create" : "Save changes")
         };
+        submitButton.pickingMode = PickingMode.Position;
         submitButton.AddToClassList("modal-btn");
         submitButton.AddToClassList("btn-modal-submit");
 
         bool isSubmitting = false;
         submitButton.clicked += () =>
         {
-            if (isSubmitting) return;
+            if (isSubmitting)
+                return;
+
+            Debug.Log("[MODAL] Submit clicked: " + title);
+
             isSubmitting = true;
             submitButton.SetEnabled(false);
+            validationMessage.style.display = DisplayStyle.None;
 
             try
             {
                 Dictionary<string, string> results = new Dictionary<string, string>();
                 foreach (KeyValuePair<string, TextField> field in textFields)
-                    results.Add(field.Key, field.Value.value.Trim());
+                    results.Add(field.Key, field.Value.value ?? string.Empty);
 
-                onSubmit?.Invoke(results);
+                string error = onSubmit != null ? onSubmit(results) : null;
+                if (string.IsNullOrWhiteSpace(error))
+                    Debug.Log("[MODAL] Submit callback succeeded: " + title);
+                if (!string.IsNullOrWhiteSpace(error))
+                {
+                    Debug.LogWarning("[MODAL] Submit callback rejected: " + title + ". " + error);
+                    validationMessage.text = error;
+                    validationMessage.style.display = DisplayStyle.Flex;
+                    isSubmitting = false;
+                    submitButton.SetEnabled(true);
+                    return;
+                }
+
                 CloseActive();
             }
             catch (Exception exception)
             {
                 Debug.LogException(exception);
-                submitButton.SetEnabled(true);
+                validationMessage.text = "The changes could not be saved. Please try again.";
+                validationMessage.style.display = DisplayStyle.Flex;
                 isSubmitting = false;
+                submitButton.SetEnabled(true);
             }
         };
 
@@ -124,11 +204,15 @@ public static class ModalWindowFactory
 
         closeActiveModal = () =>
         {
-            if (modalHost == null) return;
+            if (modalHost == null)
+                return;
+
             modalHost.Clear();
             modalHost.style.display = DisplayStyle.None;
-            if (loginContainer != null) loginContainer.style.display = previousLoginDisplay;
-            if (dashboardView != null) dashboardView.style.display = previousDashboardDisplay;
+            if (loginContainer != null)
+                loginContainer.style.display = previousLoginDisplay;
+            if (dashboardView != null)
+                dashboardView.style.display = previousDashboardDisplay;
         };
     }
 }
