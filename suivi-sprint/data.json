@@ -85,6 +85,17 @@
    "bloquee": false,
    "cree": 1793626769614,
    "maj": 1793626769614
+  },
+  {
+   "id": "x6d9oxj3404",
+   "titre": "Ajouter la section À propos dans les parcours",
+   "membre": "Grégory",
+   "heures": 3,
+   "fichiers": [],
+   "avancement": 0,
+   "bloquee": false,
+   "cree": 1793626799984,
+   "maj": 1793626799984
   }
  ],
  "fichiers": [
@@ -390,6 +401,11 @@
    "t": 1793626769614,
    "membre": "Salim",
    "txt": "a ajouté « Corriger l'apparition des caméras » (3 h) pour Patrick"
+  },
+  {
+   "t": 1793626799984,
+   "membre": "Salim",
+   "txt": "a ajouté « Ajouter la section À propos dans les parcours » (3 h) pour Grégory"
   }
  ],
  "presences": [],
@@ -406,8 +422,8 @@
    }
   },
   "2026-11-02": {
-   "total": 15,
-   "reste": 15,
+   "total": 18,
+   "reste": 18,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
