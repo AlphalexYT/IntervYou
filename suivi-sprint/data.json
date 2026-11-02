@@ -8,7 +8,7 @@
  "membres": [
   {
    "nom": "Salim",
-   "github": "sam0169"
+   "github": ""
   },
   {
    "nom": "Irénée Parfait",
@@ -16,11 +16,11 @@
   },
   {
    "nom": "Grégory",
-   "github": ""
+   "github": "aalangreg"
   },
   {
    "nom": "Alexandre",
-   "github": "AlphalexYT"
+   "github": ""
   },
   {
    "nom": "Patrick",
@@ -711,6 +711,11 @@
    "t": 1793632545234,
    "membre": "Grégory",
    "txt": "est bloqué sur « Ajouter la section À propos dans les parcours »"
+  },
+  {
+   "t": 1793632771379,
+   "membre": "Salim",
+   "txt": "a mis à jour les réglages du sprint"
   }
  ],
  "presences": [],
