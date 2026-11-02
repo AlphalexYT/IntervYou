@@ -29,17 +29,6 @@
  ],
  "taches": [
   {
-   "id": "jrte7wwo2rv",
-   "titre": "Ajouter section À propos dans le parcours Étudiant",
-   "membre": "Salim",
-   "heures": 10,
-   "fichiers": [],
-   "avancement": 25,
-   "bloquee": true,
-   "cree": 1793592506120,
-   "maj": 1793592699110
-  },
-  {
    "id": "4r3q2b2plo1",
    "titre": "À propos",
    "membre": "Salim",
@@ -112,15 +101,20 @@
    "t": 1793592699110,
    "membre": "Salim",
    "txt": "a mis « Ajouter section À propos dans le parcours Étudiant » à 25 %"
+  },
+  {
+   "t": 1793592773376,
+   "membre": "Salim",
+   "txt": "a supprimé « Ajouter section À propos dans le parcours Étudiant »"
   }
  ],
  "presences": [],
  "historique": {
   "2026-11-01": {
-   "total": 20,
-   "reste": 17.5,
+   "total": 10,
+   "reste": 10,
    "pct": {
-    "Salim": 13,
+    "Salim": 0,
     "Irénée Parfait": 0,
     "Grégory": 0,
     "Alexandre": 0,
