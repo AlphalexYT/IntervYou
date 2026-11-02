@@ -49,7 +49,7 @@
    "heures": 3,
    "fichiers": [],
    "avancement": 100,
-   "bloquee": true,
+   "bloquee": false,
    "cree": 1793626164212,
    "maj": 1793627772278
   },
@@ -1003,6 +1003,11 @@
    "t": 1793642286041,
    "membre": "Alexandre",
    "txt": "est débloqué sur « Corriger l'apparition des caméras »"
+  },
+  {
+   "t": 1793642287580,
+   "membre": "Alexandre",
+   "txt": "est débloqué sur « Corriger l'affichage des interviewers »"
   }
  ],
  "presences": [],
