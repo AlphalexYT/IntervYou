@@ -1,9 +1,9 @@
 {
  "sprint": {
   "nom": "Sprint 4",
-  "debut": "",
-  "fin": "",
-  "objectif": ""
+  "debut": "2026-11-02",
+  "fin": "2026-11-12",
+  "objectif": "corriger les bugs et les erreurs dans le code"
  },
  "membres": [
   {
@@ -682,6 +682,11 @@
    "t": 1793630651540,
    "membre": "Irénée Parfait",
    "txt": "a mis « Ajouter le bouton quitter pour sortir définitivement de l’app » à 0 %"
+  },
+  {
+   "t": 1793630868749,
+   "membre": "Salim",
+   "txt": "a mis à jour les réglages du sprint"
   }
  ],
  "presences": [],
