@@ -92,10 +92,10 @@
    "membre": "Grégory",
    "heures": 8,
    "fichiers": [],
-   "avancement": 0,
+   "avancement": 25,
    "bloquee": false,
    "cree": 1793626799984,
-   "maj": 1793630390143
+   "maj": 1793630616011
   },
   {
    "id": "8c7fs1f49p0",
@@ -662,6 +662,11 @@
    "t": 1793630573192,
    "membre": "Salim",
    "txt": "est débloqué sur « Gérer la transcription des réponses de l'étudiant dans le parcours étudiant »"
+  },
+  {
+   "t": 1793630616011,
+   "membre": "Irénée Parfait",
+   "txt": "a mis « Ajouter la section À propos dans les parcours » à 25 %"
   }
  ],
  "presences": [],
@@ -679,11 +684,11 @@
   },
   "2026-11-02": {
    "total": 78,
-   "reste": 74.3,
+   "reste": 72.3,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
-    "Grégory": 0,
+    "Grégory": 13,
     "Alexandre": 63,
     "Patrick": 0
    }
