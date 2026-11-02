@@ -1106,6 +1106,11 @@
    "t": 1793646766369,
    "membre": "Alexandre",
    "txt": "modifie Assets/Scripts/S_Controler.cs"
+  },
+  {
+   "t": 1793646813974,
+   "membre": "Salim",
+   "txt": "commence à travailler sur le projet"
   }
  ],
  "presences": [],
@@ -1229,6 +1234,14 @@
    "fin": 1793646770712,
    "note": "",
    "tache": "01l6r51znyg"
+  },
+  {
+   "id": "rnsk2bc036e",
+   "membre": "Salim",
+   "debut": 1793646813974,
+   "fin": null,
+   "note": "",
+   "tache": ""
   }
  ],
  "melees": [
