@@ -34,10 +34,10 @@
    "membre": "Salim",
    "heures": 10,
    "fichiers": [],
-   "avancement": 0,
+   "avancement": 25,
    "bloquee": true,
    "cree": 1793592506120,
-   "maj": 1793592506120
+   "maj": 1793592699110
   },
   {
    "id": "4r3q2b2plo1",
@@ -107,15 +107,20 @@
    "t": 1793592634894,
    "membre": "Salim",
    "txt": "est bloqué sur « Ajouter section À propos dans le parcours Étudiant »"
+  },
+  {
+   "t": 1793592699110,
+   "membre": "Salim",
+   "txt": "a mis « Ajouter section À propos dans le parcours Étudiant » à 25 %"
   }
  ],
  "presences": [],
  "historique": {
   "2026-11-01": {
    "total": 20,
-   "reste": 20,
+   "reste": 17.5,
    "pct": {
-    "Salim": 0,
+    "Salim": 13,
     "Irénée Parfait": 0,
     "Grégory": 0,
     "Alexandre": 0,
