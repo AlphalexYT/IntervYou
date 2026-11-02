@@ -1,14 +1,14 @@
 {
  "sprint": {
   "nom": "Sprint 4",
-  "debut": "",
-  "fin": "",
+  "debut": "2026-11-02",
+  "fin": "2026-11-12",
   "objectif": ""
  },
  "membres": [
   {
    "nom": "Salim",
-   "github": ""
+   "github": "sam0169"
   },
   {
    "nom": "Irénée Parfait",
@@ -24,7 +24,7 @@
   },
   {
    "nom": "Patrick",
-   "github": "tchigui,patrick tchigui"
+   "github": "tchigui"
   }
  ],
  "taches": [
@@ -310,6 +310,11 @@
   {
    "t": 1793625703831,
    "membre": "Patrick",
+   "txt": "a mis à jour les réglages du sprint"
+  },
+  {
+   "t": 1793625731151,
+   "membre": "Salim",
    "txt": "a mis à jour les réglages du sprint"
   }
  ],
