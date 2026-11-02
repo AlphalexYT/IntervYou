@@ -8,7 +8,7 @@
  "membres": [
   {
    "nom": "Salim",
-   "github": ""
+   "github": "sam0169"
   },
   {
    "nom": "Irénée Parfait",
@@ -697,6 +697,11 @@
    "t": 1793631043626,
    "membre": "Alexandre",
    "txt": "commence à travailler sur le projet"
+  },
+  {
+   "t": 1793631283515,
+   "membre": "Salim",
+   "txt": "a mis à jour les réglages du sprint"
   }
  ],
  "presences": [],
