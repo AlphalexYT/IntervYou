@@ -373,6 +373,81 @@ Label {
     white-space: normal;
 }
 
+.page-identification {
+    flex-direction: column;
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 100%;
+    max-width: 1760px;
+    align-self: center;
+    align-items: flex-start;
+    padding: 0 8px;
+    margin-bottom: 16px;
+}
+
+#section-breadcrumb-label {
+    font-size: 12px;
+    color: #94A3B8;
+    margin: 0 0 4px 0;
+}
+.section-breadcrumb-links {
+    display: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    min-width: 0;
+    margin: 0 0 4px 0;
+}
+
+.section-breadcrumb-link {
+    flex-shrink: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    background-color: transparent;
+    border-width: 0;
+    color: #94A3B8;
+    font-size: 12px;
+    white-space: normal;
+    cursor: link;
+    transition-property: color;
+    transition-duration: 0.16s;
+}
+
+.section-breadcrumb-link:hover,
+.section-breadcrumb-link:active {
+    color: var(--secondary);
+}
+
+.section-breadcrumb-current {
+    flex-shrink: 1;
+    min-width: 0;
+    color: #64748B;
+    font-size: 12px;
+    white-space: normal;
+}
+
+.section-breadcrumb-separator {
+    flex-shrink: 0;
+    margin: 0 6px;
+    color: #94A3B8;
+    font-size: 12px;
+}
+
+#section-title {
+    font-size: 28px;
+    -unity-font-style: bold;
+    color: #1C376B;
+    margin: 0;
+    white-space: normal;
+}
+
+#section-subtitle {
+    font-size: 14px;
+    color: #64748B;
+    margin: 4px 0 0 0;
+    white-space: normal;
+}
 #teacher-info {
     flex-direction: column;
     align-items: flex-end;

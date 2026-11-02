@@ -5,6 +5,7 @@ public static class QuestionnaireCardFactory
 {
     public static VisualElement Create(
         S_Questionnaire questionnaire,
+        int displayIndex,
         int questionCount,
         Action onOpen,
         Action onEdit,
@@ -20,7 +21,7 @@ public static class QuestionnaireCardFactory
         string titleText = questionnaire == null || string.IsNullOrWhiteSpace(questionnaire.Titre)
             ? "Untitled questionnaire"
             : questionnaire.Titre;
-        Label title = new Label(titleText);
+        Label title = new Label("Questionnaire " + displayIndex + " : " + titleText);
         title.AddToClassList("questionnaire-title");
         infoSection.Add(title);
 

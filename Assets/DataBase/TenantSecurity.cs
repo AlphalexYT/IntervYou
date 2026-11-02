@@ -114,6 +114,7 @@ public static class TenantSchema
             EnsureEtudiant(connection, tx);
             EnsureGlossaire(connection, tx);
             CreateBaseTables(connection, tx);
+            EnsureQuestionType(connection, tx);
             EnsureArchivePlaceholders(connection, tx);
             EnsureDeclencheur(connection, tx);
             EnsureEvaluationEtudiant(connection, tx);
@@ -268,7 +269,8 @@ public static class TenantSchema
         Execute(c, tx, @"CREATE TABLE IF NOT EXISTS Questionnaire(idQuestionnaire INTEGER PRIMARY KEY AUTOINCREMENT, titre TEXT NOT NULL,
             description TEXT, idNiveau INTEGER NOT NULL REFERENCES Niveau(idNiveau));");
         Execute(c, tx, @"CREATE TABLE IF NOT EXISTS Question(idQuestion INTEGER PRIMARY KEY AUTOINCREMENT, texte TEXT NOT NULL,
-            ordre INTEGER NOT NULL, idQuestionnaire INTEGER NOT NULL REFERENCES Questionnaire(idQuestionnaire));");
+            ordre INTEGER NOT NULL, idQuestionnaire INTEGER NOT NULL REFERENCES Questionnaire(idQuestionnaire),
+            typeQuestion TEXT DEFAULT 'Principale');");
         Execute(c, tx, @"CREATE TABLE IF NOT EXISTS QuestionnaireQuestion(idQuestionnaire INTEGER NOT NULL REFERENCES Questionnaire(idQuestionnaire),
             idQuestion INTEGER NOT NULL REFERENCES Question(idQuestion), ordreAffichage INTEGER, obligatoire INTEGER DEFAULT 1,
             PRIMARY KEY(idQuestionnaire, idQuestion));");
@@ -295,6 +297,14 @@ public static class TenantSchema
         Execute(c, tx, "INSERT OR IGNORE INTO Questionnaire(idQuestionnaire, titre, description, idNiveau) VALUES(0, 'Legacy archive', 'Unassigned historical data', 0);");
     }
 
+    private static void EnsureQuestionType(SqliteConnection c, SqliteTransaction tx)
+    {
+        if (!HasColumn(c, tx, "Question", "typeQuestion"))
+            Execute(c, tx, "ALTER TABLE Question ADD COLUMN typeQuestion TEXT DEFAULT 'Principale';");
+
+        Execute(c, tx, "UPDATE Question SET typeQuestion = 'Principale' WHERE typeQuestion IS NULL OR trim(typeQuestion) = '';");
+        Execute(c, tx, "CREATE INDEX IF NOT EXISTS IX_Question_Questionnaire_Type ON Question(idQuestionnaire, typeQuestion, ordre);");
+    }
     private static void EnsureDeclencheur(SqliteConnection c, SqliteTransaction tx)
     {
         if (!TableExists(c, tx, "Declencheur"))
@@ -644,7 +654,6 @@ public static class TenantSchema
 
     private static void SeedTemplateData(SqliteConnection c, SqliteTransaction tx)
     {
-        // Seed only shared proficiency levels; teacher questionnaires and questions are always user-created.
         SeedLevel(c, tx, -1, "Beginner ESL", "Cégep de La Pocatière ESL proficiency level for beginner learners.", 1);
         SeedLevel(c, tx, -2, "Intermediate ESL", "Cégep de La Pocatière ESL proficiency level for intermediate learners.", 2);
         SeedLevel(c, tx, -3, "Advanced ESL", "Cégep de La Pocatière ESL proficiency level for advanced learners.", 3);
@@ -666,6 +675,28 @@ public static class TenantSchema
             cmd.CommandText = @"UPDATE Niveau SET nom=@name, description=@description, ordre=@order
                 WHERE idNiveau=@id AND idEnseignant=0;";
             cmd.ExecuteNonQuery();
+        }
+    }
+
+    private static void SeedQuestionnaire(SqliteConnection c, SqliteTransaction tx, int id, string title, string description, int levelId)
+    {
+        using (SqliteCommand cmd = c.CreateCommand())
+        {
+            cmd.Transaction = tx;
+            cmd.CommandText = "INSERT OR IGNORE INTO Questionnaire(idQuestionnaire,titre,description,idNiveau) VALUES(@id,@title,@description,@level);";
+            cmd.Parameters.AddWithValue("@id", id); cmd.Parameters.AddWithValue("@title", title); cmd.Parameters.AddWithValue("@description", description); cmd.Parameters.AddWithValue("@level", levelId); cmd.ExecuteNonQuery();
+        }
+    }
+
+    private static void SeedQuestion(SqliteConnection c, SqliteTransaction tx, string text, int order, int questionnaireId)
+    {
+        using (SqliteCommand cmd = c.CreateCommand())
+        {
+            cmd.Transaction = tx;
+            cmd.CommandText = @"INSERT INTO Question(texte, ordre, idQuestionnaire)
+                SELECT @text, @order, q.idQuestionnaire FROM Questionnaire q WHERE q.idQuestionnaire=@quiz
+                AND NOT EXISTS(SELECT 1 FROM Question x WHERE x.idQuestionnaire=q.idQuestionnaire AND x.ordre=@order AND x.texte=@text);";
+            cmd.Parameters.AddWithValue("@text", text); cmd.Parameters.AddWithValue("@order", order); cmd.Parameters.AddWithValue("@quiz", questionnaireId); cmd.ExecuteNonQuery();
         }
     }
 

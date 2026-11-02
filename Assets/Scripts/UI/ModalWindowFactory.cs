@@ -44,7 +44,7 @@ public static class ModalWindowFactory
                 onSubmit?.Invoke(results);
                 return null;
             },
-            submitText);
+            submitText, null, null, null, null, null);
     }
 
     public static void OpenFormWithResult(
@@ -55,16 +55,36 @@ public static class ModalWindowFactory
         Func<Dictionary<string, string>, string> onSubmit,
         string submitText = null)
     {
-        OpenFormInternal(root, title, fieldNames, existingData, onSubmit, submitText);
+        OpenFormInternal(root, title, fieldNames, existingData, onSubmit, submitText, null, null, null, null, null);
     }
 
+    public static void OpenFormWithDropdown(
+        VisualElement root,
+        string title,
+        List<string> fieldNames,
+        string dropdownFieldName,
+        List<string> dropdownChoices,
+        string initialDropdownChoice,
+        string conditionalChoice,
+        string conditionalTextFieldName,
+        Func<Dictionary<string, string>, string> onSubmit,
+        string submitText = null)
+    {
+        OpenFormInternal(root, title, fieldNames, null, onSubmit, submitText,
+            dropdownFieldName, dropdownChoices, initialDropdownChoice, conditionalChoice, conditionalTextFieldName);
+    }
     private static void OpenFormInternal(
         VisualElement root,
         string title,
         List<string> fieldNames,
         Dictionary<string, string> existingData,
         Func<Dictionary<string, string>, string> onSubmit,
-        string submitText)
+        string submitText,
+        string dropdownFieldName,
+        List<string> dropdownChoices,
+        string initialDropdownChoice,
+        string conditionalChoice,
+        string conditionalTextFieldName)
     {
         if (root == null)
             return;
@@ -108,6 +128,7 @@ public static class ModalWindowFactory
         box.Add(header);
 
         Dictionary<string, TextField> textFields = new Dictionary<string, TextField>();
+        Dictionary<string, DropdownField> dropdownFields = new Dictionary<string, DropdownField>();
         if (fieldNames != null)
         {
             foreach (string fieldName in fieldNames)
@@ -133,6 +154,58 @@ public static class ModalWindowFactory
             }
         }
 
+        DropdownField conditionalDropdown = null;
+        if (!string.IsNullOrWhiteSpace(dropdownFieldName))
+        {
+            VisualElement dropdownGroup = new VisualElement();
+            dropdownGroup.AddToClassList("modal-field");
+            dropdownGroup.Add(new Label(dropdownFieldName));
+
+            List<string> choices = dropdownChoices != null
+                ? new List<string>(dropdownChoices)
+                : new List<string>();
+            conditionalDropdown = new DropdownField();
+            conditionalDropdown.name = "modal-field-" + dropdownFieldName.ToLowerInvariant().Replace(' ', '-');
+            conditionalDropdown.pickingMode = PickingMode.Position;
+            conditionalDropdown.choices = choices;
+            conditionalDropdown.AddToClassList("modal-dropdown");
+            if (choices.Count > 0)
+                conditionalDropdown.value = choices.Contains(initialDropdownChoice) ? initialDropdownChoice : choices[0];
+
+            dropdownGroup.Add(conditionalDropdown);
+            box.Add(dropdownGroup);
+            dropdownFields.Add(dropdownFieldName, conditionalDropdown);
+        }
+
+        if (!string.IsNullOrWhiteSpace(conditionalTextFieldName))
+        {
+            VisualElement conditionalGroup = new VisualElement();
+            conditionalGroup.AddToClassList("modal-field");
+            conditionalGroup.style.display = conditionalDropdown != null &&
+                                             conditionalDropdown.value == conditionalChoice
+                ? DisplayStyle.Flex
+                : DisplayStyle.None;
+            conditionalGroup.Add(new Label(conditionalTextFieldName));
+
+            TextField conditionalInput = new TextField();
+            conditionalInput.name = conditionalTextFieldName;
+            conditionalInput.pickingMode = PickingMode.Position;
+            conditionalInput.AddToClassList("modal-conditional-input");
+            conditionalGroup.Add(conditionalInput);
+            box.Add(conditionalGroup);
+            textFields.Add(conditionalTextFieldName, conditionalInput);
+
+            if (conditionalDropdown != null)
+            {
+                conditionalDropdown.RegisterValueChangedCallback(evt =>
+                {
+                    bool show = evt.newValue == conditionalChoice;
+                    conditionalGroup.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+                    if (!show)
+                        conditionalInput.value = string.Empty;
+                });
+            }
+        }
         Label validationMessage = new Label();
         validationMessage.AddToClassList("modal-validation-message");
         validationMessage.style.display = DisplayStyle.None;
@@ -171,6 +244,8 @@ public static class ModalWindowFactory
             {
                 Dictionary<string, string> results = new Dictionary<string, string>();
                 foreach (KeyValuePair<string, TextField> field in textFields)
+                    results.Add(field.Key, field.Value.value ?? string.Empty);
+                foreach (KeyValuePair<string, DropdownField> field in dropdownFields)
                     results.Add(field.Key, field.Value.value ?? string.Empty);
 
                 string error = onSubmit != null ? onSubmit(results) : null;

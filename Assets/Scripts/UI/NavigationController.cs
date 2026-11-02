@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -28,6 +29,10 @@ public class NavigationController : MonoBehaviour
     private Label pageTitle;
     private Label pageSubtitle;
     private Label breadcrumbLabel;
+    private Label sectionBreadcrumbLabel;
+    private VisualElement sectionBreadcrumbLinks;
+    private Label sectionTitleLabel;
+    private Label sectionSubtitleLabel;
     private Button headerActionButton;
     private Label teacherNameLabel;
     private Label teacherRoleLabel;
@@ -45,6 +50,7 @@ public class NavigationController : MonoBehaviour
 
     private Action headerAction;
     private PageHeaderController pageHeaderController;
+    private PageHeaderController sectionHeaderController;
     private GlossaryController glossaryController;
     private ExportExamController exportExamController;
     private EvaluationController evaluationController;
@@ -54,10 +60,12 @@ public class NavigationController : MonoBehaviour
     private string currentEvaluationLevelName;
     private string currentLevelName;
     private string currentQuestionnaireTitle;
+    private string currentQuestionIndexPath;
 
     public string CurrentEvaluationLevelName => currentEvaluationLevelName;
     public string CurrentLevelName => currentLevelName;
     public string CurrentQuestionnaireTitle => currentQuestionnaireTitle;
+    public string CurrentQuestionIndexPath => currentQuestionIndexPath;
 
     public void Initialize(VisualElement root)
     {
@@ -97,6 +105,10 @@ public class NavigationController : MonoBehaviour
         pageTitle = root.Q<Label>("page-title");
         pageSubtitle = root.Q<Label>("page-subtitle");
         breadcrumbLabel = root.Q<Label>("breadcrumb-label");
+        sectionBreadcrumbLabel = root.Q<Label>("section-breadcrumb-label");
+        sectionBreadcrumbLinks = root.Q<VisualElement>("section-breadcrumb-links");
+        sectionTitleLabel = root.Q<Label>("section-title");
+        sectionSubtitleLabel = root.Q<Label>("section-subtitle");
         headerActionButton = root.Q<Button>("header-action-button");
         teacherNameLabel = root.Q<Label>("teacher-name");
         teacherRoleLabel = root.Q<Label>("teacher-role");
@@ -113,6 +125,7 @@ public class NavigationController : MonoBehaviour
         logoutBtn = root.Q<Button>("logout-button");
 
         pageHeaderController = new PageHeaderController(breadcrumbLabel, pageTitle, pageSubtitle);
+        sectionHeaderController = new PageHeaderController(sectionBreadcrumbLabel, sectionTitleLabel, sectionSubtitleLabel);
         glossaryController = GetComponent<GlossaryController>();
         exportExamController = GetComponent<ExportExamController>();
         evaluationController = GetComponent<EvaluationController>();
@@ -234,17 +247,16 @@ public class NavigationController : MonoBehaviour
     public void ShowExportExamPage()
     {
         ShowPage(exportExamPage, exportExamBtn,
-            "Dashboard > Export Exam", "Export Exam Subject",
-            "Prepare compressed exam packages for candidate evaluations.");
-        if (exportExamController != null)
-            exportExamController.LoadExportLevels();
+            "Dashboard > Export an exam", "Exam Subject Export",
+            "Download subject configuration packages ready for integration into Microsoft Teams.");
+        exportExamController?.LoadExportLevels();
     }
 
     public void ShowDashboard()
     {
         ShowPage(dashboardPage, dashboardBtn,
             "Dashboard", "Dashboard",
-            "Manage interview content and student evaluations.");
+            "Your teaching workspace at a glance.");
     }
 
     public void ShowLevelsPage()
@@ -258,18 +270,17 @@ public class NavigationController : MonoBehaviour
     public void ShowImportSubmissionsPage()
     {
         ShowPage(importSubmissionsPage, importSubmissionsBtn,
-            "Dashboard > Import Submissions", "Import Student Submissions",
-            "Bulk import candidate interview files (.zip) from Microsoft Teams.");
+            "Dashboard > Import submissions", "Import Student Submissions",
+            "Select or drag and drop the Microsoft Teams assignment folders to process candidate ZIP files.");
     }
 
     public void ShowEvaluationsPage()
     {
         currentEvaluationLevelName = null;
         ShowPage(evalLevelsPage, evaluationsBtn,
-            "Dashboard > Evaluations", "Evaluations",
-            "Choose a level to view candidate submissions.");
-        if (evaluationController != null)
-            evaluationController.LoadEvaluationLevels();
+            "Dashboard > Evaluations", "Student Evaluations & Grading",
+            "Review, watch, and grade candidate interview recordings and webcam feeds.");
+        evaluationController?.LoadEvaluationLevels();
     }
 
     public void ShowEvaluationStudentsList(string levelName)
@@ -282,8 +293,7 @@ public class NavigationController : MonoBehaviour
             : currentEvaluationLevelName;
 
         ShowPage(evalStudentsPage, evaluationsBtn,
-            $"Dashboard > Evaluations > {selectedLevel}",
-            $"{selectedLevel} submissions",
+            $"Evaluations > {selectedLevel}", "Submissions",
             "Select a candidate to start grading.");
     }
 
@@ -294,9 +304,9 @@ public class NavigationController : MonoBehaviour
             : currentEvaluationLevelName;
 
         ShowPage(evalWorkspacePage, evaluationsBtn,
-            $"Dashboard > Evaluations > {selectedLevel} > {studentName}",
-            $"Evaluating: {studentName}",
-            "Review the recorded interview and submit feedback.");
+            "Submissions", studentName,
+            "Review the recorded interview and submit feedback.",
+            "Teacher Workspace > Evaluations", selectedLevel, "Current proficiency level.");
     }
 
     public void ShowAccountPage()
@@ -323,38 +333,176 @@ public class NavigationController : MonoBehaviour
     public void ShowGlossaryPage()
     {
         ShowPage(glossaryPage, glossaryBtn,
-            "Dashboard > Glossary", "Vocabulary Glossary",
-            "Manage technical keywords, expressions, and default scoring values in Interv_You.");
-        if (glossaryController != null)
-            glossaryController.RefreshGlossaryList();
+            "Dashboard > Glossary", "Teaching Glossary",
+            "Add, modify, and reference the vocabulary terms your students need to know.");
+        glossaryController?.RefreshGlossaryList();
     }
 
     public void ShowQuestionnaires(string levelName)
     {
         currentLevelName = levelName;
         currentQuestionnaireTitle = null;
+        currentQuestionIndexPath = null;
         ShowPage(questionnairePage, levelsBtn,
-            $"Dashboard > Levels > {levelName}", levelName,
-            "Manage questionnaires for this level.");
+            "Dashboard > Levels", "Questionnaires",
+            "Manage and view questionnaires for this language proficiency level.",
+            "Teacher Workspace", levelName, "Current proficiency level.");
     }
 
     public void ShowQuestions(string levelName, string questionnaireTitle)
     {
         currentLevelName = levelName;
         currentQuestionnaireTitle = questionnaireTitle;
+        currentQuestionIndexPath = null;
         ShowPage(questionsPage, levelsBtn,
-            $"Dashboard > Levels > {levelName} > {questionnaireTitle}", questionnaireTitle,
-            "Manage questions for this questionnaire.");
+            "Questionnaires", questionnaireTitle,
+            "Configure questions and access target triggers for student evaluation.",
+            "Teacher Workspace", levelName, "Current proficiency level.");
     }
 
-    public void ShowTriggers()
+    public void ShowTriggers(string questionText)
     {
-        ShowPage(triggersPage, levelsBtn,
-            $"Dashboard > Levels > {currentLevelName} > {currentQuestionnaireTitle} > Triggers",
-            "Question Triggers", "Manage detection triggers for this question.");
+        ShowTriggers(questionText, BuildTriggerBreadcrumb(questionText), currentQuestionIndexPath);
     }
 
-    private void ShowPage(VisualElement page, Button activeSidebarButton, string breadcrumb, string title, string subtitle)
+    public void ShowTriggers(string questionText, string breadcrumb)
+    {
+        ShowTriggers(questionText, breadcrumb, currentQuestionIndexPath);
+    }
+
+    public void ShowTriggers(string questionText, string breadcrumb, string questionIndexPath)
+    {
+        ShowTriggers(questionText, breadcrumb, questionIndexPath, null, null);
+    }
+
+    public void ShowTriggers(
+        string questionText,
+        string breadcrumb,
+        string questionIndexPath,
+        List<string> questionTrail,
+        Action<int> onBreadcrumbSegmentClicked)
+    {
+        currentQuestionIndexPath = string.IsNullOrWhiteSpace(questionIndexPath)
+            ? "1"
+            : questionIndexPath.Trim();
+        string selectedLevel = string.IsNullOrWhiteSpace(currentLevelName)
+            ? "Teacher Workspace"
+            : currentLevelName;
+        string targetQuestion = string.IsNullOrWhiteSpace(questionText)
+            ? "Target question unavailable."
+            : questionText.Trim();
+
+        ShowPage(triggersPage, levelsBtn,
+            string.IsNullOrWhiteSpace(breadcrumb) ? BuildTriggerBreadcrumb(targetQuestion) : breadcrumb,
+            "Question Triggers",
+            "Manage detection triggers for this question.",
+            "Teacher Workspace", selectedLevel, "Current proficiency level.");
+
+        if (questionTrail != null && onBreadcrumbSegmentClicked != null)
+            RenderTriggerBreadcrumb(selectedLevel, questionTrail, onBreadcrumbSegmentClicked);
+    }
+
+    private void RenderTriggerBreadcrumb(
+        string selectedLevel,
+        List<string> questionTrail,
+        Action<int> onSegmentClicked)
+    {
+        if (sectionBreadcrumbLinks == null)
+            return;
+
+        if (sectionBreadcrumbLabel != null)
+            sectionBreadcrumbLabel.style.display = DisplayStyle.None;
+        sectionBreadcrumbLinks.Clear();
+        sectionBreadcrumbLinks.style.display = DisplayStyle.Flex;
+
+        List<string> segments = new List<string>
+        {
+            "Dashboard",
+            "Levels",
+            selectedLevel,
+            string.IsNullOrWhiteSpace(currentQuestionnaireTitle) ? "Questionnaire" : currentQuestionnaireTitle,
+            "Questions"
+        };
+        List<int> segmentRoutes = new List<int> { 0, 1, 2, 3, 4 };
+
+        for (int i = 0; i < questionTrail.Count; i++)
+        {
+            if (i > 0)
+            {
+                string childIndex = ExtractQuestionIndexPath(questionTrail[i]);
+                string triggerIndex = childIndex.EndsWith(".A", StringComparison.OrdinalIgnoreCase)
+                    ? childIndex.Substring(0, childIndex.Length - 2)
+                    : childIndex;
+                segments.Add("Trigger " + triggerIndex);
+                segmentRoutes.Add(-i);
+            }
+
+            segments.Add(questionTrail[i]);
+            segmentRoutes.Add(5 + i);
+        }
+        segments.Add("Triggers");
+        segmentRoutes.Add(int.MaxValue);
+
+        for (int i = 0; i < segments.Count; i++)
+        {
+            if (i > 0)
+            {
+                Label separator = new Label("›");
+                separator.AddToClassList("section-breadcrumb-separator");
+                sectionBreadcrumbLinks.Add(separator);
+            }
+
+            int route = segmentRoutes[i];
+            if (i < segments.Count - 1)
+            {
+                Button link = new Button { text = segments[i] };
+                link.AddToClassList("section-breadcrumb-link");
+                link.clicked += () => onSegmentClicked(route);
+                sectionBreadcrumbLinks.Add(link);
+            }
+            else
+            {
+                Label current = new Label(segments[i]);
+                current.AddToClassList("section-breadcrumb-current");
+                sectionBreadcrumbLinks.Add(current);
+            }
+        }
+    }
+
+    private static string ExtractQuestionIndexPath(string trailEntry)
+    {
+        if (string.IsNullOrWhiteSpace(trailEntry))
+            return string.Empty;
+
+        string value = trailEntry.Trim();
+        if (value.StartsWith("Q", StringComparison.OrdinalIgnoreCase))
+            value = value.Substring(1);
+
+        int textSeparator = value.IndexOf(". ", StringComparison.Ordinal);
+        return textSeparator > 0 ? value.Substring(0, textSeparator) : value;
+    }
+
+    private string BuildTriggerBreadcrumb(string questionText)
+    {
+        string breadcrumb = "Dashboard > Levels";
+        if (!string.IsNullOrWhiteSpace(currentLevelName))
+            breadcrumb += " > " + currentLevelName;
+        if (!string.IsNullOrWhiteSpace(currentQuestionnaireTitle))
+            breadcrumb += " > " + currentQuestionnaireTitle;
+        breadcrumb += " > Questions";
+        if (!string.IsNullOrWhiteSpace(questionText))
+            breadcrumb += " > " + questionText.Trim();
+        return breadcrumb + " > Triggers";
+    }
+    private void ShowPage(
+        VisualElement page,
+        Button activeSidebarButton,
+        string breadcrumb,
+        string title,
+        string subtitle,
+        string headerBreadcrumb = "Interv_You",
+        string headerTitle = "Teacher Workspace",
+        string headerSubtitle = "Manage your teaching workspace.")
     {
         if (page == null)
         {
@@ -373,11 +521,18 @@ public class NavigationController : MonoBehaviour
 
         SetAllPagesHidden();
         page.style.display = DisplayStyle.Flex;
-        pageHeaderController?.Update(breadcrumb, title, subtitle);
+        if (sectionBreadcrumbLabel != null)
+            sectionBreadcrumbLabel.style.display = DisplayStyle.Flex;
+        if (sectionBreadcrumbLinks != null)
+        {
+            sectionBreadcrumbLinks.Clear();
+            sectionBreadcrumbLinks.style.display = DisplayStyle.None;
+        }
+        pageHeaderController?.Update(headerBreadcrumb, headerTitle, headerSubtitle);
+        sectionHeaderController?.Update(breadcrumb, title, subtitle);
         ConfigureHeaderButton(string.Empty, null);
         UpdateActiveSidebarItem(activeSidebarButton);
     }
-
     public void ConfigureHeaderButton(string text, Action onClickAction)
     {
         if (headerActionButton == null)

@@ -3,7 +3,7 @@
     <ui:VisualElement class="view-page">
     <ui:Button text="← Back to levels" name="back-to-dashboard-button" />
         <ui:ScrollView name="questionnaires-scroll">
-            <ui:VisualElement name="questionnaires-grid" />
+            <ui:VisualElement name="questionnaires-grid" class="numbered-list" />
         </ui:ScrollView>
     </ui:VisualElement>
 </ui:UXML>

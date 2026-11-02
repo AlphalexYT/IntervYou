@@ -83,11 +83,14 @@ public class QuestionController : MonoBehaviour
         questionsGrid.Clear();
         List<S_Questions> questions = questionService.GetQuestionsByQuestionnaire(idQuestionnaire);
 
-        foreach (S_Questions question in questions)
+        for (int index = 0; index < questions.Count; index++)
         {
+            S_Questions question = questions[index];
+            int questionIndex = index + 1;
             VisualElement card = QuestionCardFactory.Create(
                 question,
-                onOpen: () => OpenQuestion(question),
+                questionIndex,
+                onOpen: () => OpenQuestion(question, questionIndex),
                 onEdit: () => OpenEditQuestionModal(question),
                 onDelete: () => ConfirmDeleteQuestion(question),
                 actionMenuHost: cardActionsOverlay);
@@ -144,28 +147,44 @@ public class QuestionController : MonoBehaviour
 
     private void ConfirmDeleteQuestion(S_Questions question)
     {
-        ModalWindowFactory.OpenForm(
+        ModalWindowFactory.OpenFormWithResult(
             rootVisualElement,
-            "Delete this question?",
+            "Delete this question and its follow-up tree?",
             new List<string>(),
             null,
             results =>
             {
-                questionService.DeleteQuestion(question.IdQuestion);
+                if (!questionService.DeleteQuestion(question.IdQuestion))
+                    return "The question and its follow-up tree could not be deleted. Refresh the page and try again.";
+
                 LoadQuestions(currentQuestionnaireId);
+                return null;
             },
             "Delete");
     }
-
-    private void OpenQuestion(S_Questions question)
+    private void OpenQuestion(S_Questions question, int questionIndex)
     {
-        navigationController?.ShowTriggers();
         triggerController?.LoadDeclencheurs(
             question.IdQuestion,
             question.IdQuestionnaire,
             currentLevelName,
             currentQuestionnaireTitle,
-            question.Texte);
+            question.Texte,
+            questionIndex.ToString());
+    }
+
+    public void ShowQuestionnairesForCurrentLevel()
+    {
+        BackToQuestionnaires();
+    }
+
+    public void ShowQuestionList()
+    {
+        if (currentQuestionnaireId <= 0)
+            return;
+
+        navigationController?.ShowQuestions(currentLevelName, currentQuestionnaireTitle);
+        LoadQuestions(currentQuestionnaireId);
     }
 
     private void BackToQuestionnaires()

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.IO;
 using Microsoft.Data.Sqlite;
 using UnityEngine;
@@ -7,19 +8,24 @@ using UnityEngine.UIElements;
 public class AccountController : MonoBehaviour
 {
     private VisualElement rootVisualElement;
-    private Label firstNameLabel;
-    private Label lastNameLabel;
-    private Label emailLabel;
-    private Label roleLabel;
+    private TextField firstNameField;
+    private TextField lastNameField;
+    private TextField emailField;
+    private TextField roleField;
     private Label profileStatusLabel;
     private Label passwordStatusLabel;
     private TextField currentPasswordField;
     private TextField newPasswordField;
     private TextField confirmPasswordField;
+    private Button saveProfileButton;
     private Button updatePasswordButton;
     private string connectionString;
     private S_Enseignant activeTeacherProfile;
+    private NavigationController navigationController;
+    private bool isSavingProfile;
     private bool isUpdatingPassword;
+    private Coroutine profileToastHideRoutine;
+    private Coroutine passwordToastHideRoutine;
 
     private void OnEnable()
     {
@@ -35,6 +41,20 @@ public class AccountController : MonoBehaviour
             Initialize(document.rootVisualElement);
     }
 
+    private void OnDisable()
+    {
+        if (profileToastHideRoutine != null)
+        {
+            StopCoroutine(profileToastHideRoutine);
+            profileToastHideRoutine = null;
+        }
+
+        if (passwordToastHideRoutine != null)
+        {
+            StopCoroutine(passwordToastHideRoutine);
+            passwordToastHideRoutine = null;
+        }
+    }
     public void Initialize(VisualElement root)
     {
         if (root == null || rootVisualElement == root)
@@ -43,27 +63,49 @@ public class AccountController : MonoBehaviour
         rootVisualElement = root;
         connectionString = "Data Source=" + Path.Combine(Application.persistentDataPath, "InterviewSimulator.db");
 
-        firstNameLabel = root.Q<Label>("lbl-profile-firstname");
-        lastNameLabel = root.Q<Label>("lbl-profile-lastname");
-        emailLabel = root.Q<Label>("lbl-profile-email");
-        roleLabel = root.Q<Label>("account-role-label");
+        firstNameField = root.Q<TextField>("lbl-profile-firstname");
+        lastNameField = root.Q<TextField>("lbl-profile-lastname");
+        emailField = root.Q<TextField>("lbl-profile-email");
+        roleField = root.Q<TextField>("account-role-label");
         profileStatusLabel = root.Q<Label>("account-profile-status-label");
         currentPasswordField = root.Q<TextField>("current-password-field");
         newPasswordField = root.Q<TextField>("new-password-field");
         confirmPasswordField = root.Q<TextField>("confirm-password-field");
         passwordStatusLabel = root.Q<Label>("password-status-label");
+        saveProfileButton = root.Q<Button>("btn-save-profile");
         updatePasswordButton = root.Q<Button>("btn-update-password");
+        navigationController = GetComponent<NavigationController>();
 
-        if (firstNameLabel == null || lastNameLabel == null || emailLabel == null)
-            Debug.LogError("[ACCOUNT] Profile value labels are missing. Check AccountView.uxml names.");
+        if (firstNameField == null || lastNameField == null || emailField == null)
+            Debug.LogError("[ACCOUNT] Profile fields are missing. Check AccountView.uxml names.");
 
-        BindPasswordField(currentPasswordField, 0);
-        BindPasswordField(newPasswordField, 1);
-        BindPasswordField(confirmPasswordField, 2);
+        BindProfileField(firstNameField, 0);
+        BindProfileField(lastNameField, 1);
+        BindProfileField(emailField, 2);
+        if (roleField != null)
+        {
+            roleField.tabIndex = 3;
+            roleField.SetEnabled(false);
+        }
+
+        if (saveProfileButton != null)
+        {
+            saveProfileButton.tabIndex = 4;
+            saveProfileButton.clicked -= HandleProfileSave;
+            saveProfileButton.clicked += HandleProfileSave;
+        }
+        else
+        {
+            Debug.LogError("[ACCOUNT] Profile button 'btn-save-profile' was not found.");
+        }
+
+        BindPasswordField(currentPasswordField, 5);
+        BindPasswordField(newPasswordField, 6);
+        BindPasswordField(confirmPasswordField, 7);
 
         if (updatePasswordButton != null)
         {
-            updatePasswordButton.tabIndex = 3;
+            updatePasswordButton.tabIndex = 8;
             updatePasswordButton.clicked -= HandlePasswordUpdate;
             updatePasswordButton.clicked += HandlePasswordUpdate;
         }
@@ -79,8 +121,19 @@ public class AccountController : MonoBehaviour
         {
             SetProfileValues("Loading...", "Loading...", "Loading...", "Teacher");
             SetProfileStatus(string.Empty);
+            saveProfileButton?.SetEnabled(false);
             updatePasswordButton?.SetEnabled(false);
         }
+    }
+
+    private void BindProfileField(TextField field, int tabIndex)
+    {
+        if (field == null)
+            return;
+
+        field.tabIndex = tabIndex;
+        field.UnregisterCallback<KeyDownEvent>(HandleProfileFieldKeyDown, TrickleDown.TrickleDown);
+        field.RegisterCallback<KeyDownEvent>(HandleProfileFieldKeyDown, TrickleDown.TrickleDown);
     }
 
     private void BindPasswordField(TextField field, int tabIndex)
@@ -102,6 +155,7 @@ public class AccountController : MonoBehaviour
             activeTeacherProfile = null;
             SetProfileValues("Unknown First Name", "Unknown Last Name", "Email unavailable", "Teacher");
             SetProfileStatus("The active account could not be verified. Please sign in again.");
+            saveProfileButton?.SetEnabled(false);
             updatePasswordButton?.SetEnabled(false);
             return;
         }
@@ -120,6 +174,7 @@ public class AccountController : MonoBehaviour
             activeTeacherProfile = null;
             Debug.LogWarning("Account view refreshed but CurrentTeacherId is missing");
             SetProfileStatus("Sign in to view your account details.");
+            saveProfileButton?.SetEnabled(false);
             updatePasswordButton?.SetEnabled(false);
             return;
         }
@@ -129,6 +184,7 @@ public class AccountController : MonoBehaviour
             activeTeacherProfile = null;
             SetProfileValues("Unknown First Name", "Unknown Last Name", "Email unavailable", "Teacher");
             SetProfileStatus("Account data is unavailable. Please try again.");
+            saveProfileButton?.SetEnabled(false);
             updatePasswordButton?.SetEnabled(false);
             return;
         }
@@ -156,6 +212,7 @@ public class AccountController : MonoBehaviour
                             activeTeacherProfile = null;
                             SetProfileValues("Unknown First Name", "Unknown Last Name", "Email unavailable", "Teacher");
                             SetProfileStatus("Account details could not be loaded. Please sign in again.");
+                            saveProfileButton?.SetEnabled(false);
                             updatePasswordButton?.SetEnabled(false);
                             return;
                         }
@@ -178,6 +235,7 @@ public class AccountController : MonoBehaviour
             SetProfileValues(activeTeacherProfile.Prenom, activeTeacherProfile.Nom,
                 activeTeacherProfile.Courriel, "Teacher");
             SetProfileStatus(string.Empty);
+            saveProfileButton?.SetEnabled(true);
             updatePasswordButton?.SetEnabled(true);
             Debug.Log("[ACCOUNT] Profile loaded successfully.");
         }
@@ -187,27 +245,172 @@ public class AccountController : MonoBehaviour
             activeTeacherProfile = null;
             SetProfileValues("Unknown First Name", "Unknown Last Name", "Email unavailable", "Teacher");
             SetProfileStatus("Account details could not be loaded. Please try again.");
+            saveProfileButton?.SetEnabled(false);
             updatePasswordButton?.SetEnabled(false);
         }
     }
 
-    private static void SetProfileValue(Label label, string value, string fallback)
+    private static void SetProfileValue(TextField field, string value, string fallback)
     {
-        if (label == null)
+        if (field == null)
             return;
 
-        label.text = string.IsNullOrWhiteSpace(value) ? fallback : value;
-        label.style.display = DisplayStyle.Flex;
-        label.style.visibility = Visibility.Visible;
-        label.style.minHeight = 20;
+        field.value = string.IsNullOrWhiteSpace(value) ? fallback : value;
+        field.style.display = DisplayStyle.Flex;
+        field.style.visibility = Visibility.Visible;
+        field.style.minHeight = 42;
     }
 
     private void SetProfileValues(string firstName, string lastName, string email, string role)
     {
-        SetProfileValue(firstNameLabel, firstName, "Unknown First Name");
-        SetProfileValue(lastNameLabel, lastName, "Unknown Last Name");
-        SetProfileValue(emailLabel, email, "Email unavailable");
-        SetProfileValue(roleLabel, role, "Teacher");
+        SetProfileValue(firstNameField, firstName, "Unknown First Name");
+        SetProfileValue(lastNameField, lastName, "Unknown Last Name");
+        SetProfileValue(emailField, email, "Email unavailable");
+        SetProfileValue(roleField, role, "Teacher");
+    }
+
+    private void HandleProfileFieldKeyDown(KeyDownEvent evt)
+    {
+        if (evt.keyCode != KeyCode.Return && evt.keyCode != KeyCode.KeypadEnter)
+            return;
+
+        evt.StopPropagation();
+        HandleProfileSave();
+    }
+
+    private void HandleProfileSave()
+    {
+        if (isSavingProfile || saveProfileButton == null ||
+            firstNameField == null || lastNameField == null || emailField == null)
+            return;
+
+        int teacherId = TeacherSession.CurrentTeacherId;
+        if (teacherId <= 0 || activeTeacherProfile == null || activeTeacherProfile.IdEnseignant != teacherId)
+        {
+            SetProfileStatus("Your session has expired. Please sign in again.");
+            return;
+        }
+
+        string firstName = (firstNameField.value ?? string.Empty).Trim();
+        string lastName = (lastNameField.value ?? string.Empty).Trim();
+        string email = (emailField.value ?? string.Empty).Trim();
+
+        if (string.IsNullOrWhiteSpace(firstName) ||
+            string.IsNullOrWhiteSpace(lastName) ||
+            string.IsNullOrWhiteSpace(email))
+        {
+            SetProfileStatus("Please complete your first name, last name, and email address.");
+            return;
+        }
+
+        if (!IsValidEmail(email))
+        {
+            SetProfileStatus("Enter a valid email address.");
+            emailField.Focus();
+            return;
+        }
+
+        isSavingProfile = true;
+        saveProfileButton.SetEnabled(false);
+        string originalButtonText = saveProfileButton.text;
+        saveProfileButton.text = "Saving...";
+        SetProfileStatus(string.Empty);
+
+        try
+        {
+            using (SqliteConnection connection = new SqliteConnection(connectionString))
+            {
+                connection.OpenWithForeignKeys();
+                using (SqliteTransaction transaction = connection.BeginTransaction())
+                {
+                    using (SqliteCommand duplicateEmail = connection.CreateCommand())
+                    {
+                        duplicateEmail.Transaction = transaction;
+                        duplicateEmail.CommandText = @"
+                            SELECT COUNT(*)
+                            FROM Enseignant
+                            WHERE lower(courriel) = lower(@email)
+                              AND idEnseignant <> @teacherId;";
+                        duplicateEmail.Parameters.AddWithValue("@email", email);
+                        duplicateEmail.Parameters.AddWithValue("@teacherId", teacherId);
+
+                        if (Convert.ToInt32(duplicateEmail.ExecuteScalar()) > 0)
+                        {
+                            SetProfileStatus("This email address is already used by another account.");
+                            emailField.Focus();
+                            return;
+                        }
+                    }
+
+                    using (SqliteCommand updateProfile = connection.CreateCommand())
+                    {
+                        updateProfile.Transaction = transaction;
+                        updateProfile.CommandText = @"
+                            UPDATE Enseignant
+                            SET prenom = @firstName,
+                                nom = @lastName,
+                                courriel = @email
+                            WHERE idEnseignant = @teacherId;";
+                        updateProfile.Parameters.AddWithValue("@firstName", firstName);
+                        updateProfile.Parameters.AddWithValue("@lastName", lastName);
+                        updateProfile.Parameters.AddWithValue("@email", email);
+                        updateProfile.Parameters.AddWithValue("@teacherId", teacherId);
+
+                        if (updateProfile.ExecuteNonQuery() != 1)
+                        {
+                            SetProfileStatus("Your profile could not be saved. Please sign in again.");
+                            return;
+                        }
+                    }
+
+                    if (TeacherSession.CurrentTeacherId != teacherId)
+                    {
+                        SetProfileStatus("Your session changed. Please sign in again.");
+                        return;
+                    }
+
+                    transaction.Commit();
+                }
+            }
+
+            activeTeacherProfile.Prenom = firstName;
+            activeTeacherProfile.Nom = lastName;
+            activeTeacherProfile.Courriel = email;
+            navigationController?.UpdateTeacherHeader(activeTeacherProfile);
+            SetProfileStatus("Profile changes saved successfully.", true);
+        }
+        catch (SqliteException exception)
+        {
+            Debug.LogException(exception);
+            SetProfileStatus(exception.SqliteErrorCode == 19
+                ? "That email address is already in use."
+                : "An error occurred while saving your profile. Please try again.");
+        }
+        catch (Exception exception)
+        {
+            Debug.LogException(exception);
+            SetProfileStatus("An error occurred while saving your profile. Please try again.");
+        }
+        finally
+        {
+            isSavingProfile = false;
+            if (saveProfileButton != null)
+            {
+                saveProfileButton.text = originalButtonText;
+                saveProfileButton.SetEnabled(activeTeacherProfile != null &&
+                    TeacherSession.CurrentTeacherId == activeTeacherProfile.IdEnseignant);
+            }
+        }
+    }
+
+    private static bool IsValidEmail(string email)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+            return false;
+
+        int at = email.IndexOf('@');
+        int dot = email.LastIndexOf('.');
+        return at > 0 && dot > at + 1 && dot < email.Length - 1;
     }
 
     private void HandlePasswordFieldKeyDown(KeyDownEvent evt)
@@ -343,17 +546,42 @@ public class AccountController : MonoBehaviour
         }
     }
 
-    private void SetProfileStatus(string message)
+    private void SetProfileStatus(string message, bool success = false)
     {
+        if (profileToastHideRoutine != null)
+        {
+            StopCoroutine(profileToastHideRoutine);
+            profileToastHideRoutine = null;
+        }
+
         if (profileStatusLabel == null)
             return;
 
+        bool hasMessage = !string.IsNullOrEmpty(message);
         profileStatusLabel.text = message ?? string.Empty;
-        profileStatusLabel.style.display = string.IsNullOrEmpty(message) ? DisplayStyle.None : DisplayStyle.Flex;
+        profileStatusLabel.style.display = hasMessage ? DisplayStyle.Flex : DisplayStyle.None;
+        profileStatusLabel.EnableInClassList("status-success", hasMessage && success);
+        profileStatusLabel.EnableInClassList("status-error", hasMessage && !success);
+
+        if (hasMessage && success)
+            profileToastHideRoutine = StartCoroutine(HideProfileToastAfterDelay());
+    }
+
+    private IEnumerator HideProfileToastAfterDelay()
+    {
+        yield return new WaitForSecondsRealtime(3f);
+        profileToastHideRoutine = null;
+        SetProfileStatus(string.Empty);
     }
 
     private void SetStatus(string message, bool success)
     {
+        if (passwordToastHideRoutine != null)
+        {
+            StopCoroutine(passwordToastHideRoutine);
+            passwordToastHideRoutine = null;
+        }
+
         if (passwordStatusLabel == null)
             return;
 
@@ -362,6 +590,16 @@ public class AccountController : MonoBehaviour
         passwordStatusLabel.style.display = hasMessage ? DisplayStyle.Flex : DisplayStyle.None;
         passwordStatusLabel.EnableInClassList("status-success", hasMessage && success);
         passwordStatusLabel.EnableInClassList("status-error", hasMessage && !success);
+
+        if (hasMessage && success)
+            passwordToastHideRoutine = StartCoroutine(HidePasswordToastAfterDelay());
+    }
+
+    private IEnumerator HidePasswordToastAfterDelay()
+    {
+        yield return new WaitForSecondsRealtime(3f);
+        passwordToastHideRoutine = null;
+        SetStatus(string.Empty, false);
     }
 
     private void ClearPasswordFields()

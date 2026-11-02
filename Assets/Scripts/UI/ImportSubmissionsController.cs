@@ -35,6 +35,7 @@ public class ImportSubmissionsController : MonoBehaviour
     private readonly List<string> selectedZipFiles = new List<string>();
     private string defaultImportButtonText;
     private bool isImporting;
+    private bool isSelectingFolder;
     private volatile bool canPresentDuplicateConfirmation;
     private DisplayStyle previousLoginDisplay;
     private DisplayStyle previousDashboardDisplay;
@@ -81,45 +82,43 @@ public class ImportSubmissionsController : MonoBehaviour
 
     private void RegisterCallbacks()
     {
-        if (browseFolderBtn != null)
-            browseFolderBtn.clicked += HandleBrowseFolder;
+        // Make registration safe if Unity invokes OnEnable and Initialize in close succession.
+        UnregisterCallbacks();
+
         if (bulkImportBtn != null)
             bulkImportBtn.clicked += HandleBulkImport;
 
         if (uploadDropzone == null)
             return;
 
-        uploadDropzone.RegisterCallback<ClickEvent>(HandleDropzoneClick);
+        // The drop zone is the single click route for folder selection. Register in trickle-down
+        // so the event is handled once even when a child button stops bubbling.
+        uploadDropzone.RegisterCallback<ClickEvent>(HandleDropzoneClick, TrickleDown.TrickleDown);
         uploadDropzone.RegisterCallback<DragEnterEvent>(HandleDropzoneDragEnter);
         uploadDropzone.RegisterCallback<DragLeaveEvent>(HandleDropzoneDragLeave);
         uploadDropzone.RegisterCallback<DragPerformEvent>(HandleDropzoneDragPerform);
     }
-
     private void UnregisterCallbacks()
     {
-        if (browseFolderBtn != null)
-            browseFolderBtn.clicked -= HandleBrowseFolder;
         if (bulkImportBtn != null)
             bulkImportBtn.clicked -= HandleBulkImport;
 
         if (uploadDropzone == null)
             return;
 
-        uploadDropzone.UnregisterCallback<ClickEvent>(HandleDropzoneClick);
+        uploadDropzone.UnregisterCallback<ClickEvent>(HandleDropzoneClick, TrickleDown.TrickleDown);
         uploadDropzone.UnregisterCallback<DragEnterEvent>(HandleDropzoneDragEnter);
         uploadDropzone.UnregisterCallback<DragLeaveEvent>(HandleDropzoneDragLeave);
         uploadDropzone.UnregisterCallback<DragPerformEvent>(HandleDropzoneDragPerform);
     }
-
     private void HandleDropzoneClick(ClickEvent evt)
     {
         VisualElement target = evt.target as VisualElement;
-        if (target == null || IsWithin(target, browseFolderBtn) || IsWithin(target, bulkImportBtn))
+        if (target == null || IsWithin(target, bulkImportBtn))
             return;
 
         HandleBrowseFolder();
     }
-
     private static bool IsWithin(VisualElement target, VisualElement ancestor)
     {
         if (ancestor == null)
@@ -154,8 +153,12 @@ public class ImportSubmissionsController : MonoBehaviour
 
     private void HandleBrowseFolder()
     {
-        if (isImporting)
+        if (isImporting || isSelectingFolder)
             return;
+
+        isSelectingFolder = true;
+        if (browseFolderBtn != null)
+            browseFolderBtn.SetEnabled(false);
 
         try
         {
@@ -165,6 +168,7 @@ public class ImportSubmissionsController : MonoBehaviour
             if (!Directory.Exists(defaultPath))
                 defaultPath = string.Empty;
 
+            Debug.Log("[IMPORT UI] Opening the folder picker.");
             string[] paths = StandaloneFileBrowser.OpenFolderPanel(
                 "Select the Teams assignment folder",
                 defaultPath,
@@ -172,8 +176,7 @@ public class ImportSubmissionsController : MonoBehaviour
 
             if (paths == null || paths.Length == 0 || string.IsNullOrWhiteSpace(paths[0]))
             {
-                if (importStatusLabel != null)
-                    SetImportStatus("Folder selection cancelled.");
+                SetImportStatus("Folder selection cancelled.");
                 return;
             }
 
@@ -209,8 +212,13 @@ public class ImportSubmissionsController : MonoBehaviour
             if (bulkImportBtn != null)
                 bulkImportBtn.style.display = DisplayStyle.None;
         }
+        finally
+        {
+            isSelectingFolder = false;
+            if (browseFolderBtn != null)
+                browseFolderBtn.SetEnabled(!isImporting);
+        }
     }
-
     private void HandleBulkImport()
     {
         if (isImporting || evaluationService == null ||

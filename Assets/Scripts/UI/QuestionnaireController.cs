@@ -51,11 +51,13 @@ public class QuestionnaireController : MonoBehaviour
         questionnairesGrid.Clear();
         List<S_Questionnaire> questionnaires = questionnaireService.GetQuestionnairesByLevel(level.IdNiveau);
 
-        foreach (S_Questionnaire questionnaire in questionnaires)
+        for (int index = 0; index < questionnaires.Count; index++)
         {
+            S_Questionnaire questionnaire = questionnaires[index];
             int questionCount = questionnaireService.GetQuestionCountByQuestionnaire(questionnaire.IdQuestionnaire);
             VisualElement card = QuestionnaireCardFactory.Create(
                 questionnaire,
+                index + 1,
                 questionCount,
                 onOpen: () => OpenQuestionnaire(questionnaire),
                 onEdit: () => OpenEditQuestionnaireModal(questionnaire),
