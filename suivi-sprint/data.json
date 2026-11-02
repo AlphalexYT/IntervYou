@@ -95,7 +95,7 @@
    "heures": 8,
    "fichiers": [],
    "avancement": 50,
-   "bloquee": true,
+   "bloquee": false,
    "cree": 1793626799984,
    "maj": 1793635830544
   },
@@ -983,6 +983,11 @@
    "t": 1793642281136,
    "membre": "Alexandre",
    "txt": "est débloqué sur « export pdf pour la correction »"
+  },
+  {
+   "t": 1793642282319,
+   "membre": "Alexandre",
+   "txt": "est débloqué sur « Ajouter la section À propos dans les parcours »"
   }
  ],
  "presences": [],
