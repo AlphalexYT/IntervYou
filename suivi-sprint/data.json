@@ -968,6 +968,11 @@
    "t": 1793637240103,
    "membre": "Salim",
    "txt": "a travaillé 1 h 14"
+  },
+  {
+   "t": 1793642041478,
+   "membre": "Alexandre",
+   "txt": "commence à travailler sur le projet"
   }
  ],
  "presences": [],
@@ -1065,6 +1070,14 @@
    "membre": "Salim",
    "debut": 1793632818823,
    "fin": 1793637258823,
+   "note": "",
+   "tache": ""
+  },
+  {
+   "id": "6koqrnb5sp2",
+   "membre": "Alexandre",
+   "debut": 1793642041478,
+   "fin": null,
    "note": "",
    "tache": ""
   }
