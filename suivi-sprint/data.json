@@ -145,12 +145,12 @@
    "id": "ytex3eteb49",
    "titre": "Numéroter les questionnaires, triggers,.......",
    "membre": "Irénée Parfait",
-   "heures": 3,
+   "heures": 5,
    "fichiers": [],
    "avancement": 0,
    "bloquee": false,
    "cree": 1793627322344,
-   "maj": 1793627322344
+   "maj": 1793628537750
   },
   {
    "id": "75v84lwmeso",
@@ -582,6 +582,11 @@
    "t": 1793628527730,
    "membre": "Salim",
    "txt": "a modifié « Modification de la logique du parcours enseignant »"
+  },
+  {
+   "t": 1793628537750,
+   "membre": "Salim",
+   "txt": "a modifié « Numéroter les questionnaires, triggers,....... »"
   }
  ],
  "presences": [],
@@ -598,8 +603,8 @@
    }
   },
   "2026-11-02": {
-   "total": 76,
-   "reste": 73,
+   "total": 78,
+   "reste": 75,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
