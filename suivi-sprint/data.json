@@ -1,8 +1,8 @@
 {
  "sprint": {
   "nom": "Sprint 4",
-  "debut": "2026-11-02",
-  "fin": "2026-11-12",
+  "debut": "",
+  "fin": "",
   "objectif": ""
  },
  "membres": [
@@ -34,6 +34,25 @@
    "t": 1793584020150,
    "membre": "Salim",
    "txt": "a mis à jour les réglages du sprint"
+  },
+  {
+   "t": 1793589402204,
+   "membre": "Salim",
+   "txt": "a mis à jour les réglages du sprint"
   }
- ]
+ ],
+ "presences": [],
+ "historique": {
+  "2026-11-01": {
+   "total": 0,
+   "reste": 0,
+   "pct": {
+    "Salim": 0,
+    "Irénée Parfait": 0,
+    "Grégory": 0,
+    "Alexandre": 0,
+    "Patrick": 0
+   }
+  }
+ }
 }
