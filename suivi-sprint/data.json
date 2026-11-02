@@ -12,7 +12,7 @@
   },
   {
    "nom": "Irénée Parfait",
-   "github": ""
+   "github": "parfait akakpo"
   },
   {
    "nom": "Grégory",
@@ -20,11 +20,11 @@
   },
   {
    "nom": "Alexandre",
-   "github": ""
+   "github": "Alphalex, AlphalexYT"
   },
   {
    "nom": "Patrick",
-   "github": ""
+   "github": "Patrick Tchigui, tchigui"
   }
  ],
  "taches": [
@@ -1048,6 +1048,11 @@
    "t": 1793642510712,
    "membre": "Salim",
    "txt": "commence à travailler sur le projet"
+  },
+  {
+   "t": 1793643358003,
+   "membre": "Salim",
+   "txt": "a mis à jour les réglages du sprint"
   }
  ],
  "presences": [],
