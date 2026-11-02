@@ -756,6 +756,11 @@
    "t": 1793633117531,
    "membre": "Grégory",
    "txt": "a rempli sa mêlée"
+  },
+  {
+   "t": 1793633188590,
+   "membre": "Grégory",
+   "txt": "a ajouté une carte de rétrospective"
   }
  ],
  "presences": [],
@@ -868,5 +873,14 @@
    "t": 1793633116603
   }
  ],
- "retro": []
+ "retro": [
+  {
+   "id": "xbnn68tw1ri",
+   "col": "bon",
+   "txt": "tout",
+   "auteur": "Grégory",
+   "t": 1793633188590,
+   "votes": {}
+  }
+ ]
 }
