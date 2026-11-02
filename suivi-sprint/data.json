@@ -602,6 +602,11 @@
    "t": 1793629816265,
    "membre": "Irénée Parfait",
    "txt": "commence à travailler sur le projet"
+  },
+  {
+   "t": 1793629948977,
+   "membre": "Patrick",
+   "txt": "commence à travailler sur le projet"
   }
  ],
  "presences": [],
@@ -650,6 +655,14 @@
    "id": "z9faom3vrnt",
    "membre": "Irénée Parfait",
    "debut": 1793629816265,
+   "fin": null,
+   "note": "",
+   "tache": ""
+  },
+  {
+   "id": "phcz2t5ym29",
+   "membre": "Patrick",
+   "debut": 1793629948977,
    "fin": null,
    "note": "",
    "tache": ""
