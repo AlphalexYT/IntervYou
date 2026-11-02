@@ -139,7 +139,7 @@
    "heures": 8,
    "fichiers": [],
    "avancement": 0,
-   "bloquee": true,
+   "bloquee": false,
    "cree": 1793627280225,
    "maj": 1793628527730
   },
@@ -1023,6 +1023,11 @@
    "t": 1793642291344,
    "membre": "Alexandre",
    "txt": "est débloqué sur « Activer les déclencheurs »"
+  },
+  {
+   "t": 1793642292659,
+   "membre": "Alexandre",
+   "txt": "est débloqué sur « Modification de la logique du parcours enseignant »"
   }
  ],
  "presences": [],
