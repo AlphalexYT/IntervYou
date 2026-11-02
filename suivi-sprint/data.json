@@ -741,6 +741,11 @@
    "t": 1793632816370,
    "membre": "Grégory",
    "txt": "commence à travailler sur le projet"
+  },
+  {
+   "t": 1793632818823,
+   "membre": "Salim",
+   "txt": "commence à travailler sur le projet"
   }
  ],
  "presences": [],
@@ -829,6 +834,14 @@
    "id": "ag6abkco2k2",
    "membre": "Grégory",
    "debut": 1793632816370,
+   "fin": null,
+   "note": "",
+   "tache": ""
+  },
+  {
+   "id": "q1jmpdjo4g7",
+   "membre": "Salim",
+   "debut": 1793632818823,
    "fin": null,
    "note": "",
    "tache": ""
