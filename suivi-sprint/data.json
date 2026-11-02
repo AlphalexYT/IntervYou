@@ -953,6 +953,11 @@
    "t": 1793637153351,
    "membre": "Alexandre",
    "txt": "est bloqué sur « Corriger l'apparition des caméras »"
+  },
+  {
+   "t": 1793637218684,
+   "membre": "Alexandre",
+   "txt": "a travaillé 1 h 43 sur « Ajouter une troisième pièce » : environment 3d"
   }
  ],
  "presences": [],
@@ -1025,9 +1030,9 @@
    "id": "snkv3i8m2p6",
    "membre": "Alexandre",
    "debut": 1793631043626,
-   "fin": null,
-   "note": "",
-   "tache": ""
+   "fin": 1793637223626,
+   "note": "environment 3d",
+   "tache": "7nd6hvoya4n"
   },
   {
    "id": "sykcy58ngrt",
