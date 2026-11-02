@@ -1166,6 +1166,11 @@
    "t": 1793652536991,
    "membre": "Grégory",
    "txt": "a travaillé 5 h 29"
+  },
+  {
+   "t": 1793652588411,
+   "membre": "Salim",
+   "txt": "a travaillé 1 h 36 sur « Gérer la transcription des réponses de l'étudiant dans le parcours étudiant »"
   }
  ],
  "presences": [],
@@ -1294,9 +1299,9 @@
    "id": "rnsk2bc036e",
    "membre": "Salim",
    "debut": 1793646813974,
-   "fin": null,
+   "fin": 1793652573974,
    "note": "",
-   "tache": ""
+   "tache": "01l6r51znyg"
   }
  ],
  "melees": [
