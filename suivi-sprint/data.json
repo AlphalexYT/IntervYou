@@ -74,6 +74,17 @@
    "bloquee": false,
    "cree": 1793626639371,
    "maj": 1793626639371
+  },
+  {
+   "id": "x2gvird2gg5",
+   "titre": "Corriger l'apparition des caméras",
+   "membre": "Patrick",
+   "heures": 3,
+   "fichiers": [],
+   "avancement": 0,
+   "bloquee": false,
+   "cree": 1793626769614,
+   "maj": 1793626769614
   }
  ],
  "fichiers": [
@@ -374,6 +385,11 @@
    "t": 1793626639371,
    "membre": "Salim",
    "txt": "a ajouté « Gérer la transcription des réponses de l'étudiant dans le parcours étudiant » (3 h) pour Salim"
+  },
+  {
+   "t": 1793626769614,
+   "membre": "Salim",
+   "txt": "a ajouté « Corriger l'apparition des caméras » (3 h) pour Patrick"
   }
  ],
  "presences": [],
@@ -390,8 +406,8 @@
    }
   },
   "2026-11-02": {
-   "total": 12,
-   "reste": 12,
+   "total": 15,
+   "reste": 15,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
