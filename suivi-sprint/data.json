@@ -1,30 +1,30 @@
 {
  "sprint": {
   "nom": "Sprint 4",
-  "debut": "2026-08-24",
-  "fin": "2026-11-02",
+  "debut": "",
+  "fin": "",
   "objectif": ""
  },
  "membres": [
   {
    "nom": "Salim",
-   "github": "sam0169"
+   "github": ""
   },
   {
    "nom": "Irénée Parfait",
-   "github": "parfait akakpo"
+   "github": ""
   },
   {
    "nom": "Grégory",
-   "github": "obiang"
+   "github": ""
   },
   {
    "nom": "Alexandre",
-   "github": "Alphalex,AlphalexYT"
+   "github": "Alphalex"
   },
   {
    "nom": "Patrick",
-   "github": "Patrick Tchigui, tchigui"
+   "github": ""
   }
  ],
  "taches": [],
@@ -213,6 +213,11 @@
   {
    "t": 1793597039152,
    "membre": "Salim",
+   "txt": "a mis à jour les réglages du sprint"
+  },
+  {
+   "t": 1793624679830,
+   "membre": "Alexandre",
    "txt": "a mis à jour les réglages du sprint"
   }
  ],
