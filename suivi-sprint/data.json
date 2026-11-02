@@ -1161,6 +1161,11 @@
    "t": 1793651924358,
    "membre": "Irénée Parfait",
    "txt": "a travaillé 6 h 08 sur « Corriger la logique des déclencheurs »"
+  },
+  {
+   "t": 1793652536991,
+   "membre": "Grégory",
+   "txt": "a travaillé 5 h 29"
   }
  ],
  "presences": [],
@@ -1249,7 +1254,7 @@
    "id": "ag6abkco2k2",
    "membre": "Grégory",
    "debut": 1793632816370,
-   "fin": null,
+   "fin": 1793652556370,
    "note": "",
    "tache": ""
   },
