@@ -606,6 +606,11 @@
    "t": 1793629987625,
    "membre": "Alexandre",
    "txt": "a mis à jour les réglages du sprint"
+  },
+  {
+   "t": 1793629990687,
+   "membre": "Alexandre",
+   "txt": "commence à travailler sur le projet"
   }
  ],
  "presences": [],
@@ -662,6 +667,14 @@
    "id": "phcz2t5ym29",
    "membre": "Patrick",
    "debut": 1793629948977,
+   "fin": null,
+   "note": "",
+   "tache": ""
+  },
+  {
+   "id": "dbi7krzzi8v",
+   "membre": "Alexandre",
+   "debut": 1793629990687,
    "fin": null,
    "note": "",
    "tache": ""
