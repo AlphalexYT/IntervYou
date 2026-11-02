@@ -116,10 +116,10 @@
    "membre": "Irénée Parfait",
    "heures": 8,
    "fichiers": [],
-   "avancement": 25,
+   "avancement": 50,
    "bloquee": false,
    "cree": 1793626883309,
-   "maj": 1793633610201
+   "maj": 1793636654446
   },
   {
    "id": "jh3dtsobbi9",
@@ -878,6 +878,11 @@
    "t": 1793636631510,
    "membre": "Patrick",
    "txt": "a mis « Gérer l'enrégistrement de la vidéo dans le parcours étudiant » à 50 %"
+  },
+  {
+   "t": 1793636654446,
+   "membre": "Irénée Parfait",
+   "txt": "a mis « Corriger la logique des déclencheurs » à 50 %"
   }
  ],
  "presences": [],
@@ -895,10 +900,10 @@
   },
   "2026-11-02": {
    "total": 78,
-   "reste": 57.5,
+   "reste": 55.5,
    "pct": {
     "Salim": 38,
-    "Irénée Parfait": 8,
+    "Irénée Parfait": 17,
     "Grégory": 25,
     "Alexandre": 75,
     "Patrick": 25
