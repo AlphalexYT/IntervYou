@@ -8,7 +8,7 @@
  "membres": [
   {
    "nom": "Salim",
-   "github": ""
+   "github": "sam0169"
   },
   {
    "nom": "Irénée Parfait",
@@ -621,6 +621,11 @@
    "t": 1793630103971,
    "membre": "Alexandre",
    "txt": "a travaillé 2 min sur « Ajouter une troisième pièce » : j'ai navigué dans l'interface"
+  },
+  {
+   "t": 1793630259922,
+   "membre": "Salim",
+   "txt": "a mis à jour les réglages du sprint"
   }
  ],
  "presences": [],
