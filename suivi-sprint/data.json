@@ -592,6 +592,11 @@
    "t": 1793629263425,
    "membre": "Alexandre",
    "txt": "a mis « Ajouter une troisième pièce » à 25 %"
+  },
+  {
+   "t": 1793629738754,
+   "membre": "Salim",
+   "txt": "commence à travailler sur le projet"
   }
  ],
  "presences": [],
@@ -625,6 +630,14 @@
    "membre": "Salim",
    "debut": 1793594414451,
    "fin": 1793595314451,
+   "note": "",
+   "tache": ""
+  },
+  {
+   "id": "crwy4fsu3uq",
+   "membre": "Salim",
+   "debut": 1793629738754,
+   "fin": null,
    "note": "",
    "tache": ""
   }
