@@ -38,7 +38,7 @@
     "Assets/Scripts/S_Controler.cs"
    ],
    "avancement": 50,
-   "bloquee": true,
+   "bloquee": false,
    "cree": 1793624894871,
    "maj": 1793634257492
   },
@@ -988,6 +988,11 @@
    "t": 1793642282319,
    "membre": "Alexandre",
    "txt": "est débloqué sur « Ajouter la section À propos dans les parcours »"
+  },
+  {
+   "t": 1793642283674,
+   "membre": "Alexandre",
+   "txt": "est débloqué sur « Ajouter une troisième pièce »"
   }
  ],
  "presences": [],
