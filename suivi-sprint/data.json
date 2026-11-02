@@ -84,7 +84,7 @@
    "heures": 8,
    "fichiers": [],
    "avancement": 0,
-   "bloquee": false,
+   "bloquee": true,
    "cree": 1793626769614,
    "maj": 1793628490919
   },
@@ -948,6 +948,11 @@
    "t": 1793637152104,
    "membre": "Alexandre",
    "txt": "est bloqué sur « Ajouter une troisième pièce »"
+  },
+  {
+   "t": 1793637153351,
+   "membre": "Alexandre",
+   "txt": "est bloqué sur « Corriger l'apparition des caméras »"
   }
  ],
  "presences": [],
