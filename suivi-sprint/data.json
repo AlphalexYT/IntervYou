@@ -71,7 +71,7 @@
    "heures": 8,
    "fichiers": [],
    "avancement": 0,
-   "bloquee": false,
+   "bloquee": true,
    "cree": 1793626639371,
    "maj": 1793628405460
   },
@@ -652,6 +652,11 @@
    "t": 1793630442779,
    "membre": "Salim",
    "txt": "a ajouté « Ajouter le bouton quitter pour sortir définitivement de l’app » (8 h) pour Grégory"
+  },
+  {
+   "t": 1793630541064,
+   "membre": "Irénée Parfait",
+   "txt": "est bloqué sur « Gérer la transcription des réponses de l'étudiant dans le parcours étudiant »"
   }
  ],
  "presences": [],
