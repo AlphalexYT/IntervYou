@@ -35,7 +35,7 @@
    "heures": 10,
    "fichiers": [],
    "avancement": 0,
-   "bloquee": false,
+   "bloquee": true,
    "cree": 1793592506120,
    "maj": 1793592506120
   },
@@ -102,6 +102,11 @@
    "t": 1793592577240,
    "membre": "Salim",
    "txt": "a ajouté « À propos » (10 h) pour Salim"
+  },
+  {
+   "t": 1793592634894,
+   "membre": "Salim",
+   "txt": "est bloqué sur « Ajouter section À propos dans le parcours Étudiant »"
   }
  ],
  "presences": [],
