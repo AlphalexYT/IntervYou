@@ -21,20 +21,6 @@
     margin: 0 0 16px 0;
 }
 
-.target-question-label {
-    flex-shrink: 0;
-    margin: 0 0 16px 0;
-    padding: 16px;
-    background-color: var(--surface);
-    border-width: 1px;
-    border-color: var(--border);
-    border-radius: 10px;
-    color: var(--primary);
-    font-size: 18px;
-    -unity-font-style: bold;
-    white-space: normal;
-}
-
 .triggers-scroll {
     flex-grow: 1;
     flex-shrink: 1;

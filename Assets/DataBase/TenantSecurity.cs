@@ -644,7 +644,6 @@ public static class TenantSchema
 
     private static void SeedTemplateData(SqliteConnection c, SqliteTransaction tx)
     {
-        // Seed only shared proficiency levels; teacher questionnaires and questions are always user-created.
         SeedLevel(c, tx, -1, "Beginner ESL", "Cégep de La Pocatière ESL proficiency level for beginner learners.", 1);
         SeedLevel(c, tx, -2, "Intermediate ESL", "Cégep de La Pocatière ESL proficiency level for intermediate learners.", 2);
         SeedLevel(c, tx, -3, "Advanced ESL", "Cégep de La Pocatière ESL proficiency level for advanced learners.", 3);
@@ -666,6 +665,28 @@ public static class TenantSchema
             cmd.CommandText = @"UPDATE Niveau SET nom=@name, description=@description, ordre=@order
                 WHERE idNiveau=@id AND idEnseignant=0;";
             cmd.ExecuteNonQuery();
+        }
+    }
+
+    private static void SeedQuestionnaire(SqliteConnection c, SqliteTransaction tx, int id, string title, string description, int levelId)
+    {
+        using (SqliteCommand cmd = c.CreateCommand())
+        {
+            cmd.Transaction = tx;
+            cmd.CommandText = "INSERT OR IGNORE INTO Questionnaire(idQuestionnaire,titre,description,idNiveau) VALUES(@id,@title,@description,@level);";
+            cmd.Parameters.AddWithValue("@id", id); cmd.Parameters.AddWithValue("@title", title); cmd.Parameters.AddWithValue("@description", description); cmd.Parameters.AddWithValue("@level", levelId); cmd.ExecuteNonQuery();
+        }
+    }
+
+    private static void SeedQuestion(SqliteConnection c, SqliteTransaction tx, string text, int order, int questionnaireId)
+    {
+        using (SqliteCommand cmd = c.CreateCommand())
+        {
+            cmd.Transaction = tx;
+            cmd.CommandText = @"INSERT INTO Question(texte, ordre, idQuestionnaire)
+                SELECT @text, @order, q.idQuestionnaire FROM Questionnaire q WHERE q.idQuestionnaire=@quiz
+                AND NOT EXISTS(SELECT 1 FROM Question x WHERE x.idQuestionnaire=q.idQuestionnaire AND x.ordre=@order AND x.texte=@text);";
+            cmd.Parameters.AddWithValue("@text", text); cmd.Parameters.AddWithValue("@order", order); cmd.Parameters.AddWithValue("@quiz", questionnaireId); cmd.ExecuteNonQuery();
         }
     }
 

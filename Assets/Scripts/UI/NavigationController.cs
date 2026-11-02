@@ -28,6 +28,9 @@ public class NavigationController : MonoBehaviour
     private Label pageTitle;
     private Label pageSubtitle;
     private Label breadcrumbLabel;
+    private Label sectionBreadcrumbLabel;
+    private Label sectionTitleLabel;
+    private Label sectionSubtitleLabel;
     private Button headerActionButton;
     private Label teacherNameLabel;
     private Label teacherRoleLabel;
@@ -45,6 +48,7 @@ public class NavigationController : MonoBehaviour
 
     private Action headerAction;
     private PageHeaderController pageHeaderController;
+    private PageHeaderController sectionHeaderController;
     private GlossaryController glossaryController;
     private ExportExamController exportExamController;
     private EvaluationController evaluationController;
@@ -97,6 +101,9 @@ public class NavigationController : MonoBehaviour
         pageTitle = root.Q<Label>("page-title");
         pageSubtitle = root.Q<Label>("page-subtitle");
         breadcrumbLabel = root.Q<Label>("breadcrumb-label");
+        sectionBreadcrumbLabel = root.Q<Label>("section-breadcrumb-label");
+        sectionTitleLabel = root.Q<Label>("section-title");
+        sectionSubtitleLabel = root.Q<Label>("section-subtitle");
         headerActionButton = root.Q<Button>("header-action-button");
         teacherNameLabel = root.Q<Label>("teacher-name");
         teacherRoleLabel = root.Q<Label>("teacher-role");
@@ -113,6 +120,7 @@ public class NavigationController : MonoBehaviour
         logoutBtn = root.Q<Button>("logout-button");
 
         pageHeaderController = new PageHeaderController(breadcrumbLabel, pageTitle, pageSubtitle);
+        sectionHeaderController = new PageHeaderController(sectionBreadcrumbLabel, sectionTitleLabel, sectionSubtitleLabel);
         glossaryController = GetComponent<GlossaryController>();
         exportExamController = GetComponent<ExportExamController>();
         evaluationController = GetComponent<EvaluationController>();
@@ -234,17 +242,16 @@ public class NavigationController : MonoBehaviour
     public void ShowExportExamPage()
     {
         ShowPage(exportExamPage, exportExamBtn,
-            "Dashboard > Export Exam", "Export Exam Subject",
-            "Prepare compressed exam packages for candidate evaluations.");
-        if (exportExamController != null)
-            exportExamController.LoadExportLevels();
+            "Dashboard > Export an exam", "Exam Subject Export",
+            "Download subject configuration packages ready for integration into Microsoft Teams.");
+        exportExamController?.LoadExportLevels();
     }
 
     public void ShowDashboard()
     {
         ShowPage(dashboardPage, dashboardBtn,
             "Dashboard", "Dashboard",
-            "Manage interview content and student evaluations.");
+            "Your teaching workspace at a glance.");
     }
 
     public void ShowLevelsPage()
@@ -258,18 +265,17 @@ public class NavigationController : MonoBehaviour
     public void ShowImportSubmissionsPage()
     {
         ShowPage(importSubmissionsPage, importSubmissionsBtn,
-            "Dashboard > Import Submissions", "Import Student Submissions",
-            "Bulk import candidate interview files (.zip) from Microsoft Teams.");
+            "Dashboard > Import submissions", "Import Student Submissions",
+            "Select or drag and drop the Microsoft Teams assignment folders to process candidate ZIP files.");
     }
 
     public void ShowEvaluationsPage()
     {
         currentEvaluationLevelName = null;
         ShowPage(evalLevelsPage, evaluationsBtn,
-            "Dashboard > Evaluations", "Evaluations",
-            "Choose a level to view candidate submissions.");
-        if (evaluationController != null)
-            evaluationController.LoadEvaluationLevels();
+            "Dashboard > Evaluations", "Student Evaluations & Grading",
+            "Review, watch, and grade candidate interview recordings and webcam feeds.");
+        evaluationController?.LoadEvaluationLevels();
     }
 
     public void ShowEvaluationStudentsList(string levelName)
@@ -282,8 +288,7 @@ public class NavigationController : MonoBehaviour
             : currentEvaluationLevelName;
 
         ShowPage(evalStudentsPage, evaluationsBtn,
-            $"Dashboard > Evaluations > {selectedLevel}",
-            $"{selectedLevel} submissions",
+            $"Evaluations > {selectedLevel}", "Submissions",
             "Select a candidate to start grading.");
     }
 
@@ -294,9 +299,9 @@ public class NavigationController : MonoBehaviour
             : currentEvaluationLevelName;
 
         ShowPage(evalWorkspacePage, evaluationsBtn,
-            $"Dashboard > Evaluations > {selectedLevel} > {studentName}",
-            $"Evaluating: {studentName}",
-            "Review the recorded interview and submit feedback.");
+            "Submissions", studentName,
+            "Review the recorded interview and submit feedback.",
+            "Teacher Workspace > Evaluations", selectedLevel, "Current proficiency level.");
     }
 
     public void ShowAccountPage()
@@ -323,10 +328,9 @@ public class NavigationController : MonoBehaviour
     public void ShowGlossaryPage()
     {
         ShowPage(glossaryPage, glossaryBtn,
-            "Dashboard > Glossary", "Vocabulary Glossary",
-            "Manage technical keywords, expressions, and default scoring values in Interv_You.");
-        if (glossaryController != null)
-            glossaryController.RefreshGlossaryList();
+            "Dashboard > Glossary", "Teaching Glossary",
+            "Add, modify, and reference the vocabulary terms your students need to know.");
+        glossaryController?.RefreshGlossaryList();
     }
 
     public void ShowQuestionnaires(string levelName)
@@ -334,8 +338,9 @@ public class NavigationController : MonoBehaviour
         currentLevelName = levelName;
         currentQuestionnaireTitle = null;
         ShowPage(questionnairePage, levelsBtn,
-            $"Dashboard > Levels > {levelName}", levelName,
-            "Manage questionnaires for this level.");
+            "Dashboard > Levels", "Questionnaires",
+            "Manage and view questionnaires for this language proficiency level.",
+            "Teacher Workspace", levelName, "Current proficiency level.");
     }
 
     public void ShowQuestions(string levelName, string questionnaireTitle)
@@ -343,18 +348,35 @@ public class NavigationController : MonoBehaviour
         currentLevelName = levelName;
         currentQuestionnaireTitle = questionnaireTitle;
         ShowPage(questionsPage, levelsBtn,
-            $"Dashboard > Levels > {levelName} > {questionnaireTitle}", questionnaireTitle,
-            "Manage questions for this questionnaire.");
+            "Questionnaires", questionnaireTitle,
+            "Configure questions and access target triggers for student evaluation.",
+            "Teacher Workspace", levelName, "Current proficiency level.");
     }
 
-    public void ShowTriggers()
+    public void ShowTriggers(string questionText)
     {
+        string selectedLevel = string.IsNullOrWhiteSpace(currentLevelName)
+            ? "Teacher Workspace"
+            : currentLevelName;
+        string targetQuestion = string.IsNullOrWhiteSpace(questionText)
+            ? "Target question unavailable."
+            : questionText.Trim();
+
         ShowPage(triggersPage, levelsBtn,
-            $"Dashboard > Levels > {currentLevelName} > {currentQuestionnaireTitle} > Triggers",
-            "Question Triggers", "Manage detection triggers for this question.");
+            "Questions > Triggers", "Question Triggers",
+            "Target Question: " + targetQuestion,
+            "Teacher Workspace", selectedLevel, "Current proficiency level.");
     }
 
-    private void ShowPage(VisualElement page, Button activeSidebarButton, string breadcrumb, string title, string subtitle)
+    private void ShowPage(
+        VisualElement page,
+        Button activeSidebarButton,
+        string breadcrumb,
+        string title,
+        string subtitle,
+        string headerBreadcrumb = "Interv_You",
+        string headerTitle = "Teacher Workspace",
+        string headerSubtitle = "Manage your teaching workspace.")
     {
         if (page == null)
         {
@@ -373,11 +395,11 @@ public class NavigationController : MonoBehaviour
 
         SetAllPagesHidden();
         page.style.display = DisplayStyle.Flex;
-        pageHeaderController?.Update(breadcrumb, title, subtitle);
+        pageHeaderController?.Update(headerBreadcrumb, headerTitle, headerSubtitle);
+        sectionHeaderController?.Update(breadcrumb, title, subtitle);
         ConfigureHeaderButton(string.Empty, null);
         UpdateActiveSidebarItem(activeSidebarButton);
     }
-
     public void ConfigureHeaderButton(string text, Action onClickAction)
     {
         if (headerActionButton == null)

@@ -87,6 +87,11 @@
                     </ui:VisualElement>
                 </ui:VisualElement>
 
+                <ui:VisualElement class="page-identification">
+                    <ui:Label text="Dashboard" name="section-breadcrumb-label" class="section-breadcrumb" />
+                    <ui:Label text="Dashboard" name="section-title" class="section-title" />
+                    <ui:Label text="Your teaching workspace at a glance." name="section-subtitle" class="section-subtitle" />
+                </ui:VisualElement>
                 <ui:VisualElement class="main-content">
                     <ui:VisualElement name="dashboard-page" class="page-view">
                         <ui:Instance template="DashboardTemplate" />

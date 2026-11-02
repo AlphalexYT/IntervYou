@@ -6,7 +6,6 @@ public class TriggerController : MonoBehaviour
 {
     private VisualElement rootVisualElement;
     private VisualElement triggersGrid;
-    private Label targetQuestionLabel;
     private DeclencheurService declencheurService;
     private NavigationController navigationController;
     private QuestionController questionController;
@@ -15,7 +14,6 @@ public class TriggerController : MonoBehaviour
     private int currentQuestionId;
     private string currentLevelName;
     private string currentQuestionnaireTitle;
-    private string currentQuestionText;
 
     public void Initialize(VisualElement root, NavigationController nav, QuestionController questionCtrl)
     {
@@ -27,7 +25,6 @@ public class TriggerController : MonoBehaviour
         questionController = questionCtrl;
         declencheurService = new DeclencheurService();
         triggersGrid = root.Q<VisualElement>("triggers-grid");
-        targetQuestionLabel = root.Q<Label>("target-question-label");
 
         Button backButton = root.Q<Button>("back-to-questions-button");
         if (backButton != null)
@@ -43,35 +40,15 @@ public class TriggerController : MonoBehaviour
             idQuestion,
             idQuestionnaire,
             navigationController != null ? navigationController.CurrentLevelName : null,
-            navigationController != null ? navigationController.CurrentQuestionnaireTitle : null,
-            null);
+            navigationController != null ? navigationController.CurrentQuestionnaireTitle : null);
     }
 
     public void LoadDeclencheurs(int idQuestion, int idQuestionnaire, string levelName, string questionnaireTitle)
-    {
-        LoadDeclencheurs(idQuestion, idQuestionnaire, levelName, questionnaireTitle, null);
-    }
-
-    public void LoadDeclencheurs(
-        int idQuestion,
-        int idQuestionnaire,
-        string levelName,
-        string questionnaireTitle,
-        string questionText)
     {
         currentQuestionId = idQuestion;
         currentQuestionnaireId = idQuestionnaire;
         currentLevelName = levelName;
         currentQuestionnaireTitle = questionnaireTitle;
-        currentQuestionText = questionText;
-
-        if (targetQuestionLabel != null)
-        {
-            string targetQuestion = string.IsNullOrWhiteSpace(currentQuestionText)
-                ? "Question text unavailable."
-                : currentQuestionText.Trim();
-            targetQuestionLabel.text = "Target Question: " + targetQuestion;
-        }
 
         navigationController?.ConfigureHeaderButton("+ Add Trigger", OpenCreateTriggerModal);
         LoadDeclencheurs(idQuestion);

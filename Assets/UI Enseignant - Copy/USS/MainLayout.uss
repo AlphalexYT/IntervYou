@@ -342,6 +342,22 @@
     font-size: 14px;
 }
 
+#content .page-identification #section-title {
+    color: #1C376B;
+    font-size: 28px;
+    -unity-font-style: bold;
+}
+
+#content .page-identification #section-breadcrumb-label {
+    color: #94A3B8;
+    font-size: 12px;
+}
+
+#content .page-identification #section-subtitle {
+    color: #64748B;
+    font-size: 14px;
+}
+
 #teacher-info {
     background-color: #FFFFFF;
     border-radius: 12px;
@@ -639,11 +655,11 @@
 #dashboard-view #content #page-header Label {
     color: #FFFFFF;
 }
-
 #dashboard-view #content #page-header #breadcrumb-label,
 #dashboard-view #content #page-header #page-subtitle {
     color: #BFD0EE;
 }
+
 
 #dashboard-view #content #page-header #teacher-name {
     color: #1C376B;
@@ -1061,4 +1077,115 @@
 #dashboard-view #content #eval-workspace-page .eval-video-controls-bar .video-control-button:active {
     color: #FFFFFF;
     background-color: #3730A3;
+}
+
+#content .page-identification #section-breadcrumb-label {
+    color: #94A3B8;
+}
+
+#content .page-identification #section-title {
+    color: #1C376B;
+}
+
+#content .page-identification #section-subtitle {
+    color: #64748B;
+}
+
+/* Account fields: keep the profile form above broad dashboard defaults. */
+#content #account-page-container .profile-field-label,
+#content #account-page-container .account-password-label {
+    color: #475569;
+    font-size: 13px;
+    -unity-font-style: bold;
+}
+
+#content #account-page-container .profile-field-input,
+#content #account-page-container #account-security-card .account-password-field {
+    min-height: 42px;
+    padding: 0;
+    color: #0F172A;
+    background-color: #F8FAFC;
+    border-width: 1px;
+    border-color: #94A3B8;
+    border-radius: 7px;
+}
+
+#content #account-page-container .profile-field-input:focus,
+#content #account-page-container #account-security-card .account-password-field:focus {
+    background-color: #FFFFFF;
+    border-color: #2F5FA7;
+}
+
+#content #account-page-container .profile-field-input:hover,
+#content #account-page-container #account-security-card .account-password-field:hover {
+    border-color: #64748B;
+}
+
+#content #account-page-container .profile-field-input .unity-base-text-field__input,
+#content #account-page-container #account-security-card .unity-base-field__input {
+    color: #0F172A;
+    background-color: transparent;
+    border-width: 0;
+    border-color: transparent;
+}
+
+#content #account-page-container .profile-field-input .unity-text-field__input,
+#content #account-page-container #account-security-card .unity-text-field__input {
+    color: #0F172A;
+}
+
+#content #account-page-container .profile-field-readonly .unity-base-text-field__input,
+#content #account-page-container .profile-field-readonly .unity-text-field__input {
+    color: #64748B;
+    background-color: #F1F5F9;
+    border-color: #E2E8F0;
+}
+
+#content #account-page-container .profile-field-readonly {
+    color: #64748B;
+    background-color: #F1F5F9;
+    border-color: #CBD5E1;
+}
+
+#content #account-page-container .profile-field-input:focus .unity-base-text-field__input,
+#content #account-page-container .profile-field-input:focus,
+#content #account-page-container TextField:focus .unity-base-text-field__input,
+#content #account-page-container #account-security-card .unity-base-field:focus .unity-base-field__input,
+#content #account-page-container #account-security-card TextField:focus .unity-base-text-field__input,
+#content #account-page-container #account-security-card .unity-base-field__input:focus {
+    border-color: #4F46E5;
+}
+
+#content #account-page-container .profile-field-readonly .unity-base-text-field__input,
+#content #account-page-container .profile-field-readonly .unity-text-field__input {
+    color: #64748B;
+    background-color: #F1F5F9;
+    border-color: #E2E8F0;
+}
+
+#content #account-page-container .btn-save-profile,
+#content #account-page-container #account-security-card .btn-update-password {
+    width: 100%;
+    min-height: 44px;
+    color: #FFFFFF;
+    background-color: #2F5FA7;
+}
+
+#content #account-page-container .btn-save-profile:hover,
+#content #account-page-container #account-security-card .btn-update-password:hover {
+    background-color: #244F90;
+}
+
+#content #account-page-container .account-profile-status.status-error,
+#content #account-page-container #account-security-card .account-feedback.status-error {
+    color: #991B1B;
+    background-color: #FEF2F2;
+    border-color: #FECACA;
+}
+
+#content #account-page-container .account-profile-status.status-success,
+#content #account-page-container #account-security-card .account-feedback.status-success {
+    color: #166534;
+    background-color: #F0FDF4;
+    border-color: #BBF7D0;
 }

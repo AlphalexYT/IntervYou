@@ -159,13 +159,12 @@ public class QuestionController : MonoBehaviour
 
     private void OpenQuestion(S_Questions question)
     {
-        navigationController?.ShowTriggers();
+        navigationController?.ShowTriggers(question.Texte);
         triggerController?.LoadDeclencheurs(
             question.IdQuestion,
             question.IdQuestionnaire,
             currentLevelName,
-            currentQuestionnaireTitle,
-            question.Texte);
+            currentQuestionnaireTitle);
     }
 
     private void BackToQuestionnaires()
