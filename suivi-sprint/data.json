@@ -201,6 +201,14 @@
    "tache": "7nd6hvoya4n",
    "depuis": 1793646760674,
    "pousse": false
+  },
+  {
+   "id": "v92kthrz2g1",
+   "chemin": "Assets/Scripts/S_Controler.cs",
+   "membre": "Alexandre",
+   "tache": "7nd6hvoya4n",
+   "depuis": 1793646766369,
+   "pousse": false
   }
  ],
  "activite": [
@@ -1093,6 +1101,11 @@
    "t": 1793646763969,
    "membre": "Salim",
    "txt": "a travaillé 1 h 11 sur « Gérer la transcription des réponses de l'étudiant dans le parcours étudiant »"
+  },
+  {
+   "t": 1793646766369,
+   "membre": "Alexandre",
+   "txt": "modifie Assets/Scripts/S_Controler.cs"
   }
  ],
  "presences": [],
