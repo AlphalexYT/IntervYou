@@ -109,6 +109,10 @@
     margin-bottom: 4px;
 }
 
+.numbered-list .questionnaire-title {
+    white-space: normal;
+}
+
 .questionnaire-description {
     font-size: 14px;
     color: var(--text-secondary);

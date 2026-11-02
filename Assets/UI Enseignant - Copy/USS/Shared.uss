@@ -390,6 +390,49 @@ Label {
     color: #94A3B8;
     margin: 0 0 4px 0;
 }
+.section-breadcrumb-links {
+    display: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    min-width: 0;
+    margin: 0 0 4px 0;
+}
+
+.section-breadcrumb-link {
+    flex-shrink: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    background-color: transparent;
+    border-width: 0;
+    color: #94A3B8;
+    font-size: 12px;
+    white-space: normal;
+    cursor: link;
+    transition-property: color;
+    transition-duration: 0.16s;
+}
+
+.section-breadcrumb-link:hover,
+.section-breadcrumb-link:active {
+    color: var(--secondary);
+}
+
+.section-breadcrumb-current {
+    flex-shrink: 1;
+    min-width: 0;
+    color: #64748B;
+    font-size: 12px;
+    white-space: normal;
+}
+
+.section-breadcrumb-separator {
+    flex-shrink: 0;
+    margin: 0 6px;
+    color: #94A3B8;
+    font-size: 12px;
+}
 
 #section-title {
     font-size: 28px;

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -29,6 +30,7 @@ public class NavigationController : MonoBehaviour
     private Label pageSubtitle;
     private Label breadcrumbLabel;
     private Label sectionBreadcrumbLabel;
+    private VisualElement sectionBreadcrumbLinks;
     private Label sectionTitleLabel;
     private Label sectionSubtitleLabel;
     private Button headerActionButton;
@@ -58,10 +60,12 @@ public class NavigationController : MonoBehaviour
     private string currentEvaluationLevelName;
     private string currentLevelName;
     private string currentQuestionnaireTitle;
+    private string currentQuestionIndexPath;
 
     public string CurrentEvaluationLevelName => currentEvaluationLevelName;
     public string CurrentLevelName => currentLevelName;
     public string CurrentQuestionnaireTitle => currentQuestionnaireTitle;
+    public string CurrentQuestionIndexPath => currentQuestionIndexPath;
 
     public void Initialize(VisualElement root)
     {
@@ -102,6 +106,7 @@ public class NavigationController : MonoBehaviour
         pageSubtitle = root.Q<Label>("page-subtitle");
         breadcrumbLabel = root.Q<Label>("breadcrumb-label");
         sectionBreadcrumbLabel = root.Q<Label>("section-breadcrumb-label");
+        sectionBreadcrumbLinks = root.Q<VisualElement>("section-breadcrumb-links");
         sectionTitleLabel = root.Q<Label>("section-title");
         sectionSubtitleLabel = root.Q<Label>("section-subtitle");
         headerActionButton = root.Q<Button>("header-action-button");
@@ -337,6 +342,7 @@ public class NavigationController : MonoBehaviour
     {
         currentLevelName = levelName;
         currentQuestionnaireTitle = null;
+        currentQuestionIndexPath = null;
         ShowPage(questionnairePage, levelsBtn,
             "Dashboard > Levels", "Questionnaires",
             "Manage and view questionnaires for this language proficiency level.",
@@ -347,6 +353,7 @@ public class NavigationController : MonoBehaviour
     {
         currentLevelName = levelName;
         currentQuestionnaireTitle = questionnaireTitle;
+        currentQuestionIndexPath = null;
         ShowPage(questionsPage, levelsBtn,
             "Questionnaires", questionnaireTitle,
             "Configure questions and access target triggers for student evaluation.",
@@ -355,6 +362,29 @@ public class NavigationController : MonoBehaviour
 
     public void ShowTriggers(string questionText)
     {
+        ShowTriggers(questionText, BuildTriggerBreadcrumb(questionText), currentQuestionIndexPath);
+    }
+
+    public void ShowTriggers(string questionText, string breadcrumb)
+    {
+        ShowTriggers(questionText, breadcrumb, currentQuestionIndexPath);
+    }
+
+    public void ShowTriggers(string questionText, string breadcrumb, string questionIndexPath)
+    {
+        ShowTriggers(questionText, breadcrumb, questionIndexPath, null, null);
+    }
+
+    public void ShowTriggers(
+        string questionText,
+        string breadcrumb,
+        string questionIndexPath,
+        List<string> questionTrail,
+        Action<int> onBreadcrumbSegmentClicked)
+    {
+        currentQuestionIndexPath = string.IsNullOrWhiteSpace(questionIndexPath)
+            ? "1"
+            : questionIndexPath.Trim();
         string selectedLevel = string.IsNullOrWhiteSpace(currentLevelName)
             ? "Teacher Workspace"
             : currentLevelName;
@@ -363,11 +393,107 @@ public class NavigationController : MonoBehaviour
             : questionText.Trim();
 
         ShowPage(triggersPage, levelsBtn,
-            "Questions > Triggers", "Question Triggers",
-            "Target Question: " + targetQuestion,
+            string.IsNullOrWhiteSpace(breadcrumb) ? BuildTriggerBreadcrumb(targetQuestion) : breadcrumb,
+            "Question Triggers",
+            "Manage detection triggers for this question.",
             "Teacher Workspace", selectedLevel, "Current proficiency level.");
+
+        if (questionTrail != null && onBreadcrumbSegmentClicked != null)
+            RenderTriggerBreadcrumb(selectedLevel, questionTrail, onBreadcrumbSegmentClicked);
     }
 
+    private void RenderTriggerBreadcrumb(
+        string selectedLevel,
+        List<string> questionTrail,
+        Action<int> onSegmentClicked)
+    {
+        if (sectionBreadcrumbLinks == null)
+            return;
+
+        if (sectionBreadcrumbLabel != null)
+            sectionBreadcrumbLabel.style.display = DisplayStyle.None;
+        sectionBreadcrumbLinks.Clear();
+        sectionBreadcrumbLinks.style.display = DisplayStyle.Flex;
+
+        List<string> segments = new List<string>
+        {
+            "Dashboard",
+            "Levels",
+            selectedLevel,
+            string.IsNullOrWhiteSpace(currentQuestionnaireTitle) ? "Questionnaire" : currentQuestionnaireTitle,
+            "Questions"
+        };
+        List<int> segmentRoutes = new List<int> { 0, 1, 2, 3, 4 };
+
+        for (int i = 0; i < questionTrail.Count; i++)
+        {
+            if (i > 0)
+            {
+                string childIndex = ExtractQuestionIndexPath(questionTrail[i]);
+                string triggerIndex = childIndex.EndsWith(".A", StringComparison.OrdinalIgnoreCase)
+                    ? childIndex.Substring(0, childIndex.Length - 2)
+                    : childIndex;
+                segments.Add("Trigger " + triggerIndex);
+                segmentRoutes.Add(-i);
+            }
+
+            segments.Add(questionTrail[i]);
+            segmentRoutes.Add(5 + i);
+        }
+        segments.Add("Triggers");
+        segmentRoutes.Add(int.MaxValue);
+
+        for (int i = 0; i < segments.Count; i++)
+        {
+            if (i > 0)
+            {
+                Label separator = new Label("›");
+                separator.AddToClassList("section-breadcrumb-separator");
+                sectionBreadcrumbLinks.Add(separator);
+            }
+
+            int route = segmentRoutes[i];
+            if (i < segments.Count - 1)
+            {
+                Button link = new Button { text = segments[i] };
+                link.AddToClassList("section-breadcrumb-link");
+                link.clicked += () => onSegmentClicked(route);
+                sectionBreadcrumbLinks.Add(link);
+            }
+            else
+            {
+                Label current = new Label(segments[i]);
+                current.AddToClassList("section-breadcrumb-current");
+                sectionBreadcrumbLinks.Add(current);
+            }
+        }
+    }
+
+    private static string ExtractQuestionIndexPath(string trailEntry)
+    {
+        if (string.IsNullOrWhiteSpace(trailEntry))
+            return string.Empty;
+
+        string value = trailEntry.Trim();
+        if (value.StartsWith("Q", StringComparison.OrdinalIgnoreCase))
+            value = value.Substring(1);
+
+        int textSeparator = value.IndexOf(". ", StringComparison.Ordinal);
+        return textSeparator > 0 ? value.Substring(0, textSeparator) : value;
+    }
+
+    private string BuildTriggerBreadcrumb(string questionText)
+    {
+        string breadcrumb = "Dashboard > Levels";
+        if (!string.IsNullOrWhiteSpace(currentLevelName))
+            breadcrumb += " > " + currentLevelName;
+        if (!string.IsNullOrWhiteSpace(currentQuestionnaireTitle))
+            breadcrumb += " > " + currentQuestionnaireTitle;
+        breadcrumb += " > Questions";
+        if (!string.IsNullOrWhiteSpace(questionText))
+            breadcrumb += " > " + questionText.Trim();
+        return breadcrumb + " > Triggers";
+    }
     private void ShowPage(
         VisualElement page,
         Button activeSidebarButton,
@@ -395,6 +521,13 @@ public class NavigationController : MonoBehaviour
 
         SetAllPagesHidden();
         page.style.display = DisplayStyle.Flex;
+        if (sectionBreadcrumbLabel != null)
+            sectionBreadcrumbLabel.style.display = DisplayStyle.Flex;
+        if (sectionBreadcrumbLinks != null)
+        {
+            sectionBreadcrumbLinks.Clear();
+            sectionBreadcrumbLinks.style.display = DisplayStyle.None;
+        }
         pageHeaderController?.Update(headerBreadcrumb, headerTitle, headerSubtitle);
         sectionHeaderController?.Update(breadcrumb, title, subtitle);
         ConfigureHeaderButton(string.Empty, null);

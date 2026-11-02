@@ -6,6 +6,7 @@ public static class QuestionCardFactory
 {
     public static VisualElement Create(
         S_Questions question,
+        int displayIndex,
         Action onOpen,
         Action onEdit,
         Action onDelete,
@@ -14,16 +15,21 @@ public static class QuestionCardFactory
         VisualElement card = new VisualElement();
         card.AddToClassList("question-card");
 
-        VisualElement infoSection = new VisualElement();
-        infoSection.AddToClassList("question-info");
-
         string questionText = question == null || string.IsNullOrWhiteSpace(question.Texte)
             ? "Untitled question"
             : question.Texte;
+
+        VisualElement numberBadge = new VisualElement();
+        numberBadge.AddToClassList("question-number-badge");
+
+        Label numberLabel = new Label(displayIndex.ToString());
+        numberLabel.AddToClassList("question-number-label");
+        numberBadge.Add(numberLabel);
+        card.Add(numberBadge);
+
         Label textLabel = new Label(questionText);
         textLabel.AddToClassList("question-text");
-        infoSection.Add(textLabel);
-        card.Add(infoSection);
+        card.Add(textLabel);
 
         card.Add(CardActionsMenuFactory.Create(
             actionMenuHost,

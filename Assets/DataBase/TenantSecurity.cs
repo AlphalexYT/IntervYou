@@ -114,6 +114,7 @@ public static class TenantSchema
             EnsureEtudiant(connection, tx);
             EnsureGlossaire(connection, tx);
             CreateBaseTables(connection, tx);
+            EnsureQuestionType(connection, tx);
             EnsureArchivePlaceholders(connection, tx);
             EnsureDeclencheur(connection, tx);
             EnsureEvaluationEtudiant(connection, tx);
@@ -268,7 +269,8 @@ public static class TenantSchema
         Execute(c, tx, @"CREATE TABLE IF NOT EXISTS Questionnaire(idQuestionnaire INTEGER PRIMARY KEY AUTOINCREMENT, titre TEXT NOT NULL,
             description TEXT, idNiveau INTEGER NOT NULL REFERENCES Niveau(idNiveau));");
         Execute(c, tx, @"CREATE TABLE IF NOT EXISTS Question(idQuestion INTEGER PRIMARY KEY AUTOINCREMENT, texte TEXT NOT NULL,
-            ordre INTEGER NOT NULL, idQuestionnaire INTEGER NOT NULL REFERENCES Questionnaire(idQuestionnaire));");
+            ordre INTEGER NOT NULL, idQuestionnaire INTEGER NOT NULL REFERENCES Questionnaire(idQuestionnaire),
+            typeQuestion TEXT DEFAULT 'Principale');");
         Execute(c, tx, @"CREATE TABLE IF NOT EXISTS QuestionnaireQuestion(idQuestionnaire INTEGER NOT NULL REFERENCES Questionnaire(idQuestionnaire),
             idQuestion INTEGER NOT NULL REFERENCES Question(idQuestion), ordreAffichage INTEGER, obligatoire INTEGER DEFAULT 1,
             PRIMARY KEY(idQuestionnaire, idQuestion));");
@@ -295,6 +297,14 @@ public static class TenantSchema
         Execute(c, tx, "INSERT OR IGNORE INTO Questionnaire(idQuestionnaire, titre, description, idNiveau) VALUES(0, 'Legacy archive', 'Unassigned historical data', 0);");
     }
 
+    private static void EnsureQuestionType(SqliteConnection c, SqliteTransaction tx)
+    {
+        if (!HasColumn(c, tx, "Question", "typeQuestion"))
+            Execute(c, tx, "ALTER TABLE Question ADD COLUMN typeQuestion TEXT DEFAULT 'Principale';");
+
+        Execute(c, tx, "UPDATE Question SET typeQuestion = 'Principale' WHERE typeQuestion IS NULL OR trim(typeQuestion) = '';");
+        Execute(c, tx, "CREATE INDEX IF NOT EXISTS IX_Question_Questionnaire_Type ON Question(idQuestionnaire, typeQuestion, ordre);");
+    }
     private static void EnsureDeclencheur(SqliteConnection c, SqliteTransaction tx)
     {
         if (!TableExists(c, tx, "Declencheur"))

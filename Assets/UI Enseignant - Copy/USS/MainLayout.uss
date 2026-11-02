@@ -132,6 +132,17 @@
     margin-bottom: 12px;
 }
 
+.modal-dropdown {
+    width: 100%;
+    min-height: 36px;
+    margin-top: 4px;
+    color: #1C376B;
+    background-color: #F9FAFC;
+    border-width: 1px;
+    border-color: #C7D0E0;
+    border-radius: 6px;
+}
+
 .modal-field Label {
     font-size: 13px;
     -unity-font-style: bold;
