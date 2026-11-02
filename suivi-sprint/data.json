@@ -173,7 +173,8 @@
    "membre": "Alexandre",
    "tache": "7nd6hvoya4n",
    "depuis": 1793624977589,
-   "pousse": false
+   "pousse": true,
+   "libere": 1793646744200
   },
   {
    "id": "06co53e1j7n",
@@ -1063,6 +1064,11 @@
    "t": 1793646578589,
    "membre": "Alexandre",
    "txt": "a mis « Corriger l'affichage des interviewers » à 100 %"
+  },
+  {
+   "t": 1793646744200,
+   "membre": "Alexandre",
+   "txt": "a poussé Assets/Scenes/Prototype.unity (fichier libre)"
   }
  ],
  "presences": [],
