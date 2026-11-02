@@ -158,10 +158,10 @@
    "membre": "Grégory",
    "heures": 8,
    "fichiers": [],
-   "avancement": 25,
+   "avancement": 0,
    "bloquee": false,
    "cree": 1793630442778,
-   "maj": 1793630619231
+   "maj": 1793630651540
   }
  ],
  "fichiers": [
@@ -677,6 +677,11 @@
    "t": 1793630649201,
    "membre": "Irénée Parfait",
    "txt": "a mis « Ajouter la section À propos dans les parcours » à 0 %"
+  },
+  {
+   "t": 1793630651540,
+   "membre": "Irénée Parfait",
+   "txt": "a mis « Ajouter le bouton quitter pour sortir définitivement de l’app » à 0 %"
   }
  ],
  "presences": [],
@@ -694,11 +699,11 @@
   },
   "2026-11-02": {
    "total": 78,
-   "reste": 72.3,
+   "reste": 74.3,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
-    "Grégory": 13,
+    "Grégory": 0,
     "Alexandre": 63,
     "Patrick": 0
    }
