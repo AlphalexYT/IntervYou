@@ -150,7 +150,7 @@
    "heures": 5,
    "fichiers": [],
    "avancement": 0,
-   "bloquee": true,
+   "bloquee": false,
    "cree": 1793627322344,
    "maj": 1793628537750
   },
@@ -1028,6 +1028,11 @@
    "t": 1793642292659,
    "membre": "Alexandre",
    "txt": "est débloqué sur « Modification de la logique du parcours enseignant »"
+  },
+  {
+   "t": 1793642293984,
+   "membre": "Alexandre",
+   "txt": "est débloqué sur « Numéroter les questionnaires, triggers,....... »"
   }
  ],
  "presences": [],
