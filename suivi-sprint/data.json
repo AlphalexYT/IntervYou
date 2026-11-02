@@ -38,7 +38,7 @@
     "Assets/Scripts/S_Controler.cs"
    ],
    "avancement": 50,
-   "bloquee": false,
+   "bloquee": true,
    "cree": 1793624894871,
    "maj": 1793634257492
   },
@@ -943,6 +943,11 @@
    "t": 1793637150867,
    "membre": "Alexandre",
    "txt": "est bloqué sur « Ajouter le bouton quitter pour sortir de l’app »"
+  },
+  {
+   "t": 1793637152104,
+   "membre": "Alexandre",
+   "txt": "est bloqué sur « Ajouter une troisième pièce »"
   }
  ],
  "presences": [],
