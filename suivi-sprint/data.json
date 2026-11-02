@@ -79,12 +79,12 @@
    "id": "x2gvird2gg5",
    "titre": "Corriger l'apparition des caméras",
    "membre": "Patrick",
-   "heures": 3,
+   "heures": 8,
    "fichiers": [],
    "avancement": 0,
    "bloquee": false,
    "cree": 1793626769614,
-   "maj": 1793626769614
+   "maj": 1793628490919
   },
   {
    "id": "x6d9oxj3404",
@@ -557,6 +557,11 @@
    "t": 1793628481242,
    "membre": "Salim",
    "txt": "a modifié « Gérer l'enrégistrement de la vidéo dans le parcours étudiant »"
+  },
+  {
+   "t": 1793628490919,
+   "membre": "Salim",
+   "txt": "a modifié « Corriger l'apparition des caméras »"
   }
  ],
  "presences": [],
@@ -573,8 +578,8 @@
    }
   },
   "2026-11-02": {
-   "total": 61,
-   "reste": 58,
+   "total": 66,
+   "reste": 63,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
