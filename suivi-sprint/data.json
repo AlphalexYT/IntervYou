@@ -1156,6 +1156,11 @@
    "t": 1793651887781,
    "membre": "Irénée Parfait",
    "txt": "a mis « export pdf pour la correction » à 50 %"
+  },
+  {
+   "t": 1793651924358,
+   "membre": "Irénée Parfait",
+   "txt": "a travaillé 6 h 08 sur « Corriger la logique des déclencheurs »"
   }
  ],
  "presences": [],
@@ -1204,9 +1209,9 @@
    "id": "z9faom3vrnt",
    "membre": "Irénée Parfait",
    "debut": 1793629816265,
-   "fin": null,
+   "fin": 1793651896265,
    "note": "",
-   "tache": ""
+   "tache": "k6aqzmi4wbd"
   },
   {
    "id": "phcz2t5ym29",
