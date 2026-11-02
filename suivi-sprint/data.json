@@ -83,10 +83,10 @@
    "membre": "Patrick",
    "heures": 8,
    "fichiers": [],
-   "avancement": 0,
+   "avancement": 100,
    "bloquee": false,
    "cree": 1793626769614,
-   "maj": 1793628490919
+   "maj": 1793647516526
   },
   {
    "id": "x6d9oxj3404",
@@ -1131,6 +1131,11 @@
    "t": 1793646871699,
    "membre": "Alexandre",
    "txt": "a mis « Ajouter une troisième pièce » à 100 %"
+  },
+  {
+   "t": 1793647516526,
+   "membre": "Patrick",
+   "txt": "a mis « Corriger l'apparition des caméras » à 100 %"
   }
  ],
  "presences": [],
@@ -1148,13 +1153,13 @@
   },
   "2026-11-02": {
    "total": 78,
-   "reste": 56,
+   "reste": 48,
    "pct": {
     "Salim": 38,
     "Irénée Parfait": 17,
     "Grégory": 25,
     "Alexandre": 100,
-    "Patrick": 13
+    "Patrick": 63
    }
   }
  },
