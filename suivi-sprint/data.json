@@ -71,7 +71,7 @@
    "heures": 8,
    "fichiers": [],
    "avancement": 0,
-   "bloquee": true,
+   "bloquee": false,
    "cree": 1793626639371,
    "maj": 1793628405460
   },
@@ -657,6 +657,11 @@
    "t": 1793630541064,
    "membre": "Irénée Parfait",
    "txt": "est bloqué sur « Gérer la transcription des réponses de l'étudiant dans le parcours étudiant »"
+  },
+  {
+   "t": 1793630573192,
+   "membre": "Salim",
+   "txt": "est débloqué sur « Gérer la transcription des réponses de l'étudiant dans le parcours étudiant »"
   }
  ],
  "presences": [],
