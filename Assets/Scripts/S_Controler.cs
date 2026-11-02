@@ -3,9 +3,7 @@
 // Programme écrit par: Alexandre Bouchard
 
 using System;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.Windows.Speech;
 
 public class S_Controler : MonoBehaviour
 {
