@@ -27,7 +27,19 @@
    "github": ""
   }
  ],
- "taches": [],
+ "taches": [
+  {
+   "id": "7nd6hvoya4n",
+   "titre": "Ajouter une troisième pièce",
+   "membre": "Alexandre",
+   "heures": 3,
+   "fichiers": [],
+   "avancement": 0,
+   "bloquee": false,
+   "cree": 1793624894871,
+   "maj": 1793624894871
+  }
+ ],
  "fichiers": [],
  "activite": [
   {
@@ -224,6 +236,11 @@
    "t": 1793624762230,
    "membre": "Alexandre",
    "txt": "a mis à jour les réglages du sprint"
+  },
+  {
+   "t": 1793624894871,
+   "membre": "Alexandre",
+   "txt": "a ajouté « Ajouter une troisième pièce » (3 h) pour Alexandre"
   }
  ],
  "presences": [],
@@ -240,8 +257,8 @@
    }
   },
   "2026-11-02": {
-   "total": 0,
-   "reste": 0,
+   "total": 3,
+   "reste": 3,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
