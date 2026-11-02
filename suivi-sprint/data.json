@@ -1,14 +1,14 @@
 {
  "sprint": {
   "nom": "Sprint 4",
-  "debut": "2026-11-02",
-  "fin": "2026-11-12",
-  "objectif": "Corriger les bugs et les erreurs de chaque parcours."
+  "debut": "",
+  "fin": "",
+  "objectif": ""
  },
  "membres": [
   {
    "nom": "Salim",
-   "github": "sam0169"
+   "github": ""
   },
   {
    "nom": "Irénée Parfait",
@@ -20,11 +20,11 @@
   },
   {
    "nom": "Alexandre",
-   "github": "ALphalexYT"
+   "github": "AlphalexYT"
   },
   {
    "nom": "Patrick",
-   "github": "tchigui"
+   "github": ""
   }
  ],
  "taches": [
@@ -601,6 +601,11 @@
    "t": 1793629969937,
    "membre": "Grégory",
    "txt": "a supprimé « Ajouter un bouton \"Quitter\" pour sortir définitivement de l'app »"
+  },
+  {
+   "t": 1793629987625,
+   "membre": "Alexandre",
+   "txt": "a mis à jour les réglages du sprint"
   }
  ],
  "presences": [],
