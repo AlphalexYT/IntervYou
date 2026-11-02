@@ -96,6 +96,17 @@
    "bloquee": false,
    "cree": 1793626799984,
    "maj": 1793626799984
+  },
+  {
+   "id": "8c7fs1f49p0",
+   "titre": "export pdf pour la correction",
+   "membre": "Irénée Parfait",
+   "heures": 3,
+   "fichiers": [],
+   "avancement": 0,
+   "bloquee": false,
+   "cree": 1793626853986,
+   "maj": 1793626853986
   }
  ],
  "fichiers": [
@@ -406,6 +417,11 @@
    "t": 1793626799984,
    "membre": "Salim",
    "txt": "a ajouté « Ajouter la section À propos dans les parcours » (3 h) pour Grégory"
+  },
+  {
+   "t": 1793626853986,
+   "membre": "Salim",
+   "txt": "a ajouté « export pdf pour la correction » (3 h) pour Irénée Parfait"
   }
  ],
  "presences": [],
@@ -422,8 +438,8 @@
    }
   },
   "2026-11-02": {
-   "total": 18,
-   "reste": 18,
+   "total": 21,
+   "reste": 21,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
