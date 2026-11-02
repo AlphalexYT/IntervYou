@@ -12,8 +12,9 @@ public class S_Controler2 : MonoBehaviour
     [SerializeField] private InterviewerGender[] interviewerGenders = new InterviewerGender[5];
 
     private DictationRecognizer dictationRecog;
-    private int numSalle;
-    private int nbIntervs;
+    // S_Controler est le SEUL script qui tire la salle et place les intervieweurs.
+    // Ici on récupère seulement les intervieweurs présents pour leur donner une voix.
+    private S_Controler salles;
     private GameObject[] intervs = Array.Empty<GameObject>();
     private readonly Dictionary<GameObject, InterviewerVoiceProfile> interviewerVoices = new();
     private readonly StringBuilder dictationTranscript = new();
@@ -39,26 +40,9 @@ public class S_Controler2 : MonoBehaviour
     public event Action<string> DictationStatusUpdated;
     public string LastDictationError { get; private set; }
 
-    private struct SalleInterview
-    {
-        public Camera cameraITV;
-        public int max_intervs;
-        public Vector3[] pos_interv;
-    }
-
-    private static SalleInterview[] salleInt;
-
-    private struct SalleAttente
-    {
-        public Camera cameraAtt;
-        public float pos_att;
-    }
-
-    private SalleAttente[] salleAtt;
-
     private void Start()
     {
-        ParamsSalles();
+        salles = TrouverSalles();
 
         textToSpeechService = FindAnyObjectByType<TextToSpeechService>();
         if (textToSpeechService == null)
@@ -68,8 +52,6 @@ public class S_Controler2 : MonoBehaviour
             _ = textToSpeechService.InitializeAsync();
 
         PreloadSherpa();
-
-        InitEntrevue();   // place les interviewers dès le chargement de la scène
     }
 
     private void PreloadSherpa()
@@ -103,83 +85,74 @@ public class S_Controler2 : MonoBehaviour
         }
     }
 
-    private void ParamsSalles()
+    private S_Controler TrouverSalles()
     {
-        salleInt = new SalleInterview[2];
-
-        salleInt[0].max_intervs = 3;
-        salleInt[0].pos_interv = new[]
-        {
-            new Vector3(94.692f, 9.615f, 42.791f),
-            new Vector3(95.614f, 9.631f, 42.791f),
-            new Vector3(96.665f, 9.631f, 42.791f)
-        };
-        salleInt[0].cameraITV = FindCamera("Cam_Conference");
-
-        salleInt[1].max_intervs = 2;
-        salleInt[1].pos_interv = new[]
-        {
-            new Vector3(86.308f, 0.507f, 56.537f),
-            new Vector3(86.308f, 0.507f, 57.849f)
-        };
-        salleInt[1].cameraITV = FindCamera("Cam_Bureau");
-
-        salleAtt = new SalleAttente[5];
-        salleAtt[0].cameraAtt = FindCamera("Cam_AttConf");
-        salleAtt[1].cameraAtt = FindCamera("Cam_AttBure");
+        if (salles == null)
+            salles = GetComponent<S_Controler>();
+        if (salles == null)
+            salles = FindAnyObjectByType<S_Controler>();
+        return salles;
     }
 
-    private static Camera FindCamera(string cameraName)
-    {
-        GameObject cameraObject = GameObject.Find(cameraName);
-        if (cameraObject != null && cameraObject.TryGetComponent(out Camera camera))
-            return camera;
+    // S_Controler n'est pas modifie : on lit son tableau prive "intervs" par reflexion.
+    private static readonly System.Reflection.FieldInfo champIntervs = typeof(S_Controler).GetField(
+        "intervs", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
 
-        Debug.LogWarning($"[Entrevue] Caméra '{cameraName}' introuvable ou sans composant Camera.");
-        return null;
+    private static GameObject[] LireIntervieweursPresents(S_Controler source)
+    {
+        if (champIntervs == null)
+        {
+            Debug.LogError("[Entrevue] Champ 'intervs' introuvable dans S_Controler (renomme ?).");
+            return Array.Empty<GameObject>();
+        }
+
+        var presents = new List<GameObject>();
+        if (champIntervs.GetValue(source) is GameObject[] valeur)
+        {
+            foreach (GameObject g in valeur)
+            {
+                if (g != null && !presents.Contains(g))
+                    presents.Add(g);
+            }
+        }
+        return presents.ToArray();
     }
 
+    // Ne tire plus de salle (S_Controler le fait) : récupère les intervieweurs présents et leurs voix.
+    // Gardé sous ce nom pour EntrevueQuestions, qui l'appelle au début de l'entrevue.
     public void InitEntrevue()
     {
-        if (salleInt == null || salleInt.Length == 0)
-            ParamsSalles();
+        SynchroniserIntervieweurs();
+    }
 
+    private void SynchroniserIntervieweurs()
+    {
         interviewerVoices.Clear();
-        List<GameObject> candidates = GetDistinctConfiguredInterviewers();
-        foreach (GameObject interviewer in candidates)
-            interviewer.SetActive(false);
 
-        if (candidates.Count == 0)
+        S_Controler source = TrouverSalles();
+        if (source == null)
         {
             intervs = Array.Empty<GameObject>();
-            nbIntervs = 0;
-            Debug.LogError("[Entrevue] Aucun intervieweur valide n'est configuré dans l'inspecteur.");
+            Debug.LogError("[Entrevue] S_Controler introuvable : aucun intervieweur.");
             return;
         }
 
-        numSalle = UnityEngine.Random.Range(0, salleInt.Length);
-        SalleInterview salle = salleInt[numSalle];
-        int capacite = Mathf.Min(salle.max_intervs, salle.pos_interv?.Length ?? 0, candidates.Count);
-        if (capacite <= 0 || salle.cameraITV == null)
+        intervs = LireIntervieweursPresents(source);
+
+        // On ne montre que les intervieweurs presents (S_Controler deplace les choisis mais ne cache pas les autres)
+        if (interviewers != null)
         {
-            intervs = Array.Empty<GameObject>();
-            nbIntervs = 0;
-            Debug.LogError($"[Entrevue] La salle {numSalle} est incomplète (caméra ou places manquantes).");
-            return;
+            foreach (GameObject candidat in interviewers)
+            {
+                if (candidat != null)
+                    candidat.SetActive(Array.IndexOf(intervs, candidat) >= 0);
+            }
         }
 
-        nbIntervs = UnityEngine.Random.Range(1, capacite + 1);
-        // Mélanger puis prendre les premières références garantit des GameObjects distincts.
-        for (int i = candidates.Count - 1; i > 0; i--)
+        foreach (GameObject interviewer in intervs)
         {
-            int j = UnityEngine.Random.Range(0, i + 1);
-            (candidates[i], candidates[j]) = (candidates[j], candidates[i]);
-        }
+            if (interviewer == null) continue;
 
-        intervs = candidates.GetRange(0, nbIntervs).ToArray();
-        for (int i = 0; i < intervs.Length; i++)
-        {
-            GameObject interviewer = intervs[i];
             int interviewerIndex = Array.IndexOf(interviewers, interviewer);
             InterviewerGender gender = interviewerIndex >= 0
                 && interviewerGenders != null
@@ -193,31 +166,16 @@ public class S_Controler2 : MonoBehaviour
                 interviewerVoices[interviewer] = InterviewerVoiceProfile.Ryan;
             else
                 Debug.LogError(
-                    $"[TTS] Genre non configuré pour l'intervieweur Inspector à l'index {interviewerIndex}. " +
-                    "Configurez interviewerGenders dans l'inspecteur.");
-
-            interviewer.SetActive(true);
-            interviewer.transform.position = salle.pos_interv[i];
-            interviewer.transform.LookAt(salle.cameraITV.transform.position);
+                    $"[TTS] Genre non configuré pour l'intervieweur '{interviewer.name}' (index {interviewerIndex}). " +
+                    "Configurez interviewers / interviewerGenders de S_Controler2 dans l'inspecteur.");
         }
-    }
-
-    private List<GameObject> GetDistinctConfiguredInterviewers()
-    {
-        var candidates = new List<GameObject>();
-        if (interviewers == null)
-            return candidates;
-
-        foreach (GameObject interviewer in interviewers)
-        {
-            if (interviewer != null && !candidates.Contains(interviewer))
-                candidates.Add(interviewer);
-        }
-        return candidates;
     }
 
     public GameObject ChooseRandomInterviewer()
     {
+        // Toujours la salle actuelle de S_Controler (elle change à chaque tentative)
+        SynchroniserIntervieweurs();
+
         if (intervs == null || intervs.Length == 0)
             return null;
 

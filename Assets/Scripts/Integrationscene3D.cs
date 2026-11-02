@@ -1,12 +1,16 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEngine.SceneManagement;
 using UnityEngine.EventSystems;
 
 // Affiche une camera de la scene Prototype dans un VisualElement (Viewport3D).
-// Une salle est tiree au hasard en arrivant dans la salle d'attente :
-//  - EcranSalleAttente (mode SalleAttente) : camera d'attente de la salle (Cam_Att...)
+// La SALLE est choisie par S_Controler (seul responsable du tirage et des intervieweurs).
+// Ici on recupere seulement la salle tiree et on affiche sa camera :
+//  - EcranSalleAttente (mode SalleAttente) : nouvelle salle tiree (S_Controler.InitEntrevue),
+//                                           puis camera d'attente de cette salle (Cam_Att...)
 //  - EcranEntrevue     (mode Entrevue)     : camera d'entrevue de la MEME salle
+// Si S_Controler est absent, on garde l'ancien tirage local (liste "salles").
 public class IntegrationScene3D : MonoBehaviour
 {
     public enum ModeEcran { SalleAttente, Entrevue }
@@ -33,18 +37,18 @@ public class IntegrationScene3D : MonoBehaviour
     [SerializeField] private string nomViewport = "Viewport3D";
     public RenderTexture renderTexture;
 
-    // Meme liste (dans le meme ordre) sur les deux ecrans
+    // Secours seulement (si S_Controler est introuvable). Meme ordre que S_Controler.
     [SerializeField] private SalleConfig[] salles = new SalleConfig[]
     {
         new SalleConfig("Conference", "Cam_AttConf", "Cam_Conference"),
         new SalleConfig("Bureau",     "Cam_AttBure", "Cam_Bureau")
     };
 
-    // Salle tiree au hasard, partagee entre les ecrans
+    // Salle affichee (lue par d'autres ecrans si besoin)
     public static int IndexSalle = -1;
     public static string NomSalle = "";
 
-    // Evite de charger Prototype 2 fois
+    // Partage entre les instances : evite de charger Prototype 2 fois
     private static bool chargementEnCours = false;
 
     public void Demarrer()
@@ -55,70 +59,182 @@ public class IntegrationScene3D : MonoBehaviour
             return;
         }
 
-        if (salles == null || salles.Length == 0)
-        {
-            Debug.LogWarning("[3D] ERREUR : aucune salle configuree sur " + name);
-            return;
-        }
-
-        // Nouvelle salle au hasard a chaque arrivee en salle d'attente
-        // (ou si l'entrevue demarre sans salle choisie)
-        if (mode == ModeEcran.SalleAttente || IndexSalle < 0 || IndexSalle >= salles.Length)
-        {
-            IndexSalle = Random.Range(0, salles.Length);
-            NomSalle = salles[IndexSalle].Nom;
-            Debug.Log("[3D] Salle tiree au hasard : " + NomSalle);
-        }
-
-        // Prototype deja charge -> on affiche direct
-        Scene proto = SceneManager.GetSceneByName(nomScenePrototype);
-        if (proto.IsValid() && proto.isLoaded)
-        {
-            AfficherSalle();
-            return;
-        }
-
-        // Sinon on attend la fin du chargement
-        SceneManager.sceneLoaded -= OnPrototypeCharge;
-        SceneManager.sceneLoaded += OnPrototypeCharge;
-
-        if (!chargementEnCours)
-        {
-            chargementEnCours = true;
-            SceneManager.LoadScene(nomScenePrototype, LoadSceneMode.Additive);
-        }
+        StopAllCoroutines();
+        StartCoroutine(Sequence());
     }
 
-    // Garde pour NavigationEtudiant (plus de sequence a arreter)
     public void Arreter()
     {
         StopAllCoroutines();
     }
 
-    private void OnDestroy()
+    private IEnumerator Sequence()
     {
-        SceneManager.sceneLoaded -= OnPrototypeCharge;
+        // 1. Charger Prototype si besoin
+        Scene proto = SceneManager.GetSceneByName(nomScenePrototype);
+        if (!proto.IsValid() || !proto.isLoaded)
+        {
+            if (!chargementEnCours)
+            {
+                chargementEnCours = true;
+                SceneManager.LoadScene(nomScenePrototype, LoadSceneMode.Additive);
+            }
+
+            while (true)
+            {
+                proto = SceneManager.GetSceneByName(nomScenePrototype);
+                if (proto.IsValid() && proto.isLoaded) break;
+                yield return null;
+            }
+            chargementEnCours = false;
+
+            DesactiverEventSystemPrototype(proto);
+            DesactiverEcouteursPrototype(proto);
+
+            // On laisse les Start() de Prototype s'executer (S_Controler prepare ses salles)
+            yield return null;
+            yield return null;
+        }
+
+        // 2. La salle vient de S_Controler (une seule source de hasard)
+        Camera cam = null;
+        S_Controler controleur = FindAnyObjectByType<S_Controler>();
+
+        if (controleur != null)
+        {
+            // Nouvelle salle + nouveaux intervieweurs a chaque arrivee en salle d'attente
+            if (mode == ModeEcran.SalleAttente || !EntrevuePreparee(controleur))
+                TirerSalle(controleur);
+
+            int salle = LireNumSalle(controleur);
+            if (salles != null && salle >= 0 && salle < salles.Length)
+            {
+                IndexSalle = salle;
+                NomSalle = salles[salle].Nom;
+                string nomCamera = mode == ModeEcran.SalleAttente ? salles[salle].CameraAttente : salles[salle].CameraEntrevue;
+                GameObject obj = TrouverMemeInactif(nomCamera);
+                cam = obj != null ? obj.GetComponent<Camera>() : null;
+            }
+            else
+            {
+                Debug.LogWarning("[3D] Salle de S_Controler illisible (" + salle + ") : tirage local.");
+                cam = CameraDeSecours();
+            }
+        }
+        else
+        {
+            Debug.LogWarning("[3D] S_Controler introuvable : tirage local de la salle (les intervieweurs peuvent etre ailleurs).");
+            cam = CameraDeSecours();
+        }
+
+        if (cam == null)
+        {
+            Debug.LogWarning("[3D] ERREUR : aucune camera trouvee pour la salle " + IndexSalle + " (" + mode + ").");
+            yield break;
+        }
+
+        AfficherCamera(cam);
     }
 
-    private void OnPrototypeCharge(Scene scene, LoadSceneMode mode)
+    // ---------------- Lecture de S_Controler (non modifie) ----------------
+    // numSalle et intervs sont prives dans S_Controler : on les lit par reflexion.
+    private static readonly System.Reflection.FieldInfo champNumSalle = typeof(S_Controler).GetField(
+        "numSalle", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+    private static readonly System.Reflection.FieldInfo champIntervs = typeof(S_Controler).GetField(
+        "intervs", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+
+    private static int LireNumSalle(S_Controler controleur)
     {
-        if (scene.name != nomScenePrototype) return;
-
-        chargementEnCours = false;
-        SceneManager.sceneLoaded -= OnPrototypeCharge;
-
-        DesactiverEventSystemPrototype(scene);
-        AfficherSalle();
+        if (champNumSalle == null)
+        {
+            Debug.LogError("[3D] Champ 'numSalle' introuvable dans S_Controler (renomme ?).");
+            return -1;
+        }
+        return (int)champNumSalle.GetValue(controleur);
     }
 
-    // Choisit la bonne camera selon l'ecran (attente ou entrevue)
-    private void AfficherSalle()
+    private static bool EntrevuePreparee(S_Controler controleur)
     {
-        SalleConfig salle = salles[IndexSalle];
-        string nomCamera = mode == ModeEcran.SalleAttente ? salle.CameraAttente : salle.CameraEntrevue;
-
-        AfficherCamera(TrouverMemeInactif(nomCamera), nomCamera);
+        if (champIntervs == null) return false;
+        return champIntervs.GetValue(controleur) is GameObject[] intervs && intervs.Length > 0;
     }
+
+    // Demande un nouveau tirage a S_Controler, puis synchronise S_Controler2 (voix + intervieweurs visibles)
+    private static void TirerSalle(S_Controler controleur)
+    {
+        try
+        {
+            controleur.InitEntrevue();
+        }
+        catch (System.Exception e)
+        {
+            // S_Controler peut planter apres avoir choisi la salle (ex. 1 seul intervieweur) : on affiche quand meme
+            Debug.LogWarning("[3D] S_Controler.InitEntrevue a leve une erreur (salle quand meme tiree) : " + e.Message);
+        }
+
+        S_Controler2 voix = FindAnyObjectByType<S_Controler2>();
+        if (voix != null)
+            voix.InitEntrevue();
+    }
+
+    // Ancien fonctionnement : tirage local + recherche de la camera par son nom
+    private Camera CameraDeSecours()
+    {
+        if (salles == null || salles.Length == 0) return null;
+
+        if (mode == ModeEcran.SalleAttente || IndexSalle < 0 || IndexSalle >= salles.Length)
+            IndexSalle = Random.Range(0, salles.Length);
+
+        NomSalle = salles[IndexSalle].Nom;
+        string nomCamera = mode == ModeEcran.SalleAttente ? salles[IndexSalle].CameraAttente : salles[IndexSalle].CameraEntrevue;
+
+        GameObject obj = TrouverMemeInactif(nomCamera);
+        return obj != null ? obj.GetComponent<Camera>() : null;
+    }
+
+    // ---------------- Affichage ----------------
+
+    private void AfficherCamera(Camera cam)
+    {
+        VisualElement viewport = ObtenirViewport();
+        if (viewport == null) return;
+
+        // Une seule camera active dans Prototype : celle qu'on affiche (les autres ne calculent rien)
+        Scene scene = SceneManager.GetSceneByName(nomScenePrototype);
+        if (scene.IsValid() && scene.isLoaded)
+        {
+            foreach (GameObject racine in scene.GetRootGameObjects())
+            {
+                foreach (Camera c in racine.GetComponentsInChildren<Camera>(true))
+                {
+                    if (c == cam) continue;
+                    if (c.targetTexture == renderTexture) c.targetTexture = null;
+                    c.enabled = false;
+                }
+            }
+        }
+
+        if (!cam.gameObject.activeSelf)
+            cam.gameObject.SetActive(true);
+        cam.enabled = true;   // S_Controler eteint les cameras au demarrage
+
+        AudioListener ecouteurCam = cam.GetComponent<AudioListener>();
+        if (ecouteurCam != null) ecouteurCam.enabled = false;
+
+        cam.targetTexture = renderTexture;
+
+        Label attente = viewport.Q<Label>();
+        if (attente != null) attente.style.display = DisplayStyle.None;
+
+        viewport.style.backgroundImage = Background.FromRenderTexture(renderTexture);
+        viewport.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop;
+
+        PlacerEcouteurPrincipal(cam);
+
+        Debug.Log("[3D] " + name + " affiche " + cam.name + " (salle " + NomSalle + ")");
+    }
+
+    // ---------------- Nettoyage de Prototype ----------------
 
     // Le EventSystem de Prototype entre en conflit avec celui de l'UI
     private void DesactiverEventSystemPrototype(Scene scene)
@@ -136,49 +252,39 @@ public class IntegrationScene3D : MonoBehaviour
         }
     }
 
-    private void AfficherCamera(GameObject camObj, string nomCamera)
+    // Un seul Audio Listener doit rester : celui de Parcours_Etudiant (Main Camera)
+    private void DesactiverEcouteursPrototype(Scene scene)
     {
-        if (camObj == null)
-        {
-            Debug.LogWarning("[3D] ERREUR : camera '" + nomCamera + "' introuvable dans " + nomScenePrototype);
-            return;
-        }
-
-        if (!camObj.activeSelf)
-            camObj.SetActive(true);
-
-        Camera cam = camObj.GetComponent<Camera>();
-        VisualElement viewport = ObtenirViewport();
-        if (cam == null || viewport == null) return;
-
-        // Une seule camera a la fois dans la RenderTexture
-        LibererAutresCameras(cam);
-
-        cam.targetTexture = renderTexture;
-
-        Label attente = viewport.Q<Label>();
-        if (attente != null) attente.style.display = DisplayStyle.None;
-
-        viewport.style.backgroundImage = Background.FromRenderTexture(renderTexture);
-        viewport.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop;
-
-        Debug.Log("[3D] " + name + " affiche " + camObj.name + " (salle " + NomSalle + ")");
-    }
-
-    private void LibererAutresCameras(Camera garder)
-    {
-        Scene scene = SceneManager.GetSceneByName(nomScenePrototype);
-        if (!scene.IsValid() || !scene.isLoaded) return;
-
         foreach (GameObject racine in scene.GetRootGameObjects())
         {
-            foreach (Camera c in racine.GetComponentsInChildren<Camera>(true))
+            foreach (AudioListener ecouteur in racine.GetComponentsInChildren<AudioListener>(true))
             {
-                if (c != garder && c.targetTexture == renderTexture)
-                    c.targetTexture = null;
+                if (ecouteur.enabled)
+                {
+                    ecouteur.enabled = false;
+                    Debug.Log("[3D] AudioListener de Prototype desactive : " + ecouteur.name);
+                }
             }
         }
     }
+
+    // Place l'Audio Listener principal a la camera affichee
+    // (les voix des intervieweurs sont entendues comme si on etait dans la piece)
+    private void PlacerEcouteurPrincipal(Camera cam)
+    {
+        AudioListener[] ecouteurs = FindObjectsByType<AudioListener>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+
+        foreach (AudioListener ecouteur in ecouteurs)
+        {
+            if (!ecouteur.enabled) continue;
+            if (ecouteur.gameObject.scene.name == nomScenePrototype) continue;
+
+            ecouteur.transform.SetPositionAndRotation(cam.transform.position, cam.transform.rotation);
+            return;
+        }
+    }
+
+    // ---------------- Outils ----------------
 
     private VisualElement ObtenirViewport()
     {
