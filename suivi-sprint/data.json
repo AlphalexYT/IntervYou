@@ -193,6 +193,14 @@
    "depuis": 1793635107731,
    "pousse": true,
    "libere": 1793636218647
+  },
+  {
+   "id": "q0eqcegyy1u",
+   "chemin": "Assets/Scenes/Prototype.unity",
+   "membre": "Alexandre",
+   "tache": "7nd6hvoya4n",
+   "depuis": 1793646760674,
+   "pousse": false
   }
  ],
  "activite": [
@@ -1075,6 +1083,11 @@
    "t": 1793646746864,
    "membre": "Alexandre",
    "txt": "a poussé Assets/Scripts/S_Controler.cs (fichier libre)"
+  },
+  {
+   "t": 1793646760674,
+   "membre": "Alexandre",
+   "txt": "modifie Assets/Scenes/Prototype.unity"
   }
  ],
  "presences": [],
