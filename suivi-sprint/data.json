@@ -48,10 +48,10 @@
    "membre": "Alexandre",
    "heures": 3,
    "fichiers": [],
-   "avancement": 100,
+   "avancement": 0,
    "bloquee": false,
    "cree": 1793626164212,
-   "maj": 1793627772278
+   "maj": 1793646562596
   },
   {
    "id": "gi8g4uuy9d0",
@@ -1053,6 +1053,11 @@
    "t": 1793643358003,
    "membre": "Salim",
    "txt": "a mis à jour les réglages du sprint"
+  },
+  {
+   "t": 1793646562596,
+   "membre": "Alexandre",
+   "txt": "a mis « Corriger l'affichage des interviewers » à 0 %"
   }
  ],
  "presences": [],
@@ -1070,12 +1075,12 @@
   },
   "2026-11-02": {
    "total": 78,
-   "reste": 57.5,
+   "reste": 60.5,
    "pct": {
     "Salim": 38,
     "Irénée Parfait": 17,
     "Grégory": 25,
-    "Alexandre": 75,
+    "Alexandre": 25,
     "Patrick": 13
    }
   }
