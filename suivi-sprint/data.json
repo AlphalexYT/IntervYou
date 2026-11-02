@@ -16,11 +16,11 @@
   },
   {
    "nom": "Grégory",
-   "github": ""
+   "github": "aalangreg"
   },
   {
    "nom": "Alexandre",
-   "github": "AlphalexYT"
+   "github": ""
   },
   {
    "nom": "Patrick",
@@ -271,6 +271,11 @@
    "t": 1793625046403,
    "membre": "Alexandre",
    "txt": "modifie Assets/Scripts/S_Controler.cs"
+  },
+  {
+   "t": 1793625248777,
+   "membre": "Salim",
+   "txt": "a mis à jour les réglages du sprint"
   }
  ],
  "presences": [],
