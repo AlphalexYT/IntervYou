@@ -189,7 +189,8 @@
    "membre": "Salim",
    "tache": "01l6r51znyg",
    "depuis": 1793635107731,
-   "pousse": false
+   "pousse": true,
+   "libere": 1793636218647
   }
  ],
  "activite": [
@@ -867,6 +868,11 @@
    "t": 1793635830544,
    "membre": "Grégory",
    "txt": "a mis « Ajouter la section À propos dans les parcours » à 50 %"
+  },
+  {
+   "t": 1793636218647,
+   "membre": "Salim",
+   "txt": "a poussé SherpaSpeechRecognizer.cs (fichier libre)"
   }
  ],
  "presences": [],
