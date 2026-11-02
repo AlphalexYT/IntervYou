@@ -93,7 +93,7 @@
    "heures": 8,
    "fichiers": [],
    "avancement": 0,
-   "bloquee": false,
+   "bloquee": true,
    "cree": 1793626799984,
    "maj": 1793630649201
   },
@@ -706,6 +706,11 @@
    "t": 1793632479764,
    "membre": "Grégory",
    "txt": "est débloqué sur « Ajouter la section À propos dans les parcours »"
+  },
+  {
+   "t": 1793632545234,
+   "membre": "Grégory",
+   "txt": "est bloqué sur « Ajouter la section À propos dans les parcours »"
   }
  ],
  "presences": [],
