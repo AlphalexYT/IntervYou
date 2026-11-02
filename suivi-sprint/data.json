@@ -3,7 +3,7 @@
   "nom": "Sprint 4",
   "debut": "",
   "fin": "",
-  "objectif": ""
+  "objectif": "Corrigé les erreurs et les bugs"
  },
  "membres": [
   {
@@ -761,6 +761,11 @@
    "t": 1793633188590,
    "membre": "Grégory",
    "txt": "a ajouté une carte de rétrospective"
+  },
+  {
+   "t": 1793633413361,
+   "membre": "Salim",
+   "txt": "a mis à jour les réglages du sprint"
   }
  ],
  "presences": [],
