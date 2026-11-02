@@ -35,7 +35,7 @@
    "heures": 3,
    "fichiers": [],
    "avancement": 75,
-   "bloquee": false,
+   "bloquee": true,
    "cree": 1793593462569,
    "maj": 1793593491238
   }
@@ -171,6 +171,11 @@
    "t": 1793593491238,
    "membre": "Salim",
    "txt": "a mis « À propos » à 75 %"
+  },
+  {
+   "t": 1793593531409,
+   "membre": "Salim",
+   "txt": "est bloqué sur « À propos »"
   }
  ],
  "presences": [],
