@@ -117,7 +117,7 @@
    "heures": 8,
    "fichiers": [],
    "avancement": 50,
-   "bloquee": false,
+   "bloquee": true,
    "cree": 1793626883309,
    "maj": 1793636679227
   },
@@ -923,6 +923,11 @@
    "t": 1793637049489,
    "membre": "Alexandre",
    "txt": "est bloqué sur « Corriger l'affichage des interviewers »"
+  },
+  {
+   "t": 1793637050791,
+   "membre": "Alexandre",
+   "txt": "est bloqué sur « Corriger la logique des déclencheurs »"
   }
  ],
  "presences": [],
