@@ -597,6 +597,11 @@
    "t": 1793629738754,
    "membre": "Salim",
    "txt": "commence à travailler sur le projet"
+  },
+  {
+   "t": 1793629816265,
+   "membre": "Irénée Parfait",
+   "txt": "commence à travailler sur le projet"
   }
  ],
  "presences": [],
@@ -637,6 +642,14 @@
    "id": "crwy4fsu3uq",
    "membre": "Salim",
    "debut": 1793629738754,
+   "fin": null,
+   "note": "",
+   "tache": ""
+  },
+  {
+   "id": "z9faom3vrnt",
+   "membre": "Irénée Parfait",
+   "debut": 1793629816265,
    "fin": null,
    "note": "",
    "tache": ""
