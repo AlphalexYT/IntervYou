@@ -116,10 +116,10 @@
    "membre": "Irénée Parfait",
    "heures": 8,
    "fichiers": [],
-   "avancement": 50,
+   "avancement": 75,
    "bloquee": false,
    "cree": 1793626883309,
-   "maj": 1793636679227
+   "maj": 1793648815732
   },
   {
    "id": "jh3dtsobbi9",
@@ -1141,6 +1141,11 @@
    "t": 1793648803685,
    "membre": "Irénée Parfait",
    "txt": "a mis « Ajouter la section À propos dans les parcours » à 75 %"
+  },
+  {
+   "t": 1793648815732,
+   "membre": "Irénée Parfait",
+   "txt": "a mis « Corriger la logique des déclencheurs » à 75 %"
   }
  ],
  "presences": [],
@@ -1158,10 +1163,10 @@
   },
   "2026-11-02": {
    "total": 78,
-   "reste": 46,
+   "reste": 44,
    "pct": {
     "Salim": 38,
-    "Irénée Parfait": 17,
+    "Irénée Parfait": 25,
     "Grégory": 38,
     "Alexandre": 100,
     "Patrick": 63
