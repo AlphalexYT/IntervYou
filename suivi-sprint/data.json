@@ -136,10 +136,10 @@
    "membre": "Irénée Parfait",
    "heures": 3,
    "fichiers": [],
-   "avancement": 0,
+   "avancement": 75,
    "bloquee": false,
    "cree": 1793627280225,
-   "maj": 1793627280225
+   "maj": 1793628513386
   },
   {
    "id": "ytex3eteb49",
@@ -567,6 +567,11 @@
    "t": 1793628509136,
    "membre": "Salim",
    "txt": "a modifié « Corriger la logique des déclencheurs »"
+  },
+  {
+   "t": 1793628513386,
+   "membre": "Salim",
+   "txt": "a mis « Modification de la logique du parcours enseignant » à 75 %"
   }
  ],
  "presences": [],
@@ -584,10 +589,10 @@
   },
   "2026-11-02": {
    "total": 71,
-   "reste": 68,
+   "reste": 65.8,
    "pct": {
     "Salim": 0,
-    "Irénée Parfait": 0,
+    "Irénée Parfait": 13,
     "Grégory": 0,
     "Alexandre": 50,
     "Patrick": 0
