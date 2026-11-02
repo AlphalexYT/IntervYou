@@ -40,7 +40,7 @@
    "avancement": 0,
    "bloquee": false,
    "cree": 1793624894871,
-   "maj": 1793624894871
+   "maj": 1793628468858
   },
   {
    "id": "g5ze49lphb5",
@@ -547,6 +547,11 @@
    "t": 1793628442345,
    "membre": "Salim",
    "txt": "a modifié « Ajouter un bouton \"Quitter\" pour sortir définitivement de l'app »"
+  },
+  {
+   "t": 1793628468858,
+   "membre": "Salim",
+   "txt": "a modifié « Ajouter une troisième pièce »"
   }
  ],
  "presences": [],
