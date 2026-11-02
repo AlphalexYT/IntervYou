@@ -37,10 +37,10 @@
     "Assets/Scenes/Prototype.unity",
     "Assets/Scripts/S_Controler.cs"
    ],
-   "avancement": 75,
+   "avancement": 100,
    "bloquee": false,
    "cree": 1793624894871,
-   "maj": 1793646861692
+   "maj": 1793646871699
   },
   {
    "id": "g5ze49lphb5",
@@ -1126,6 +1126,11 @@
    "t": 1793646861692,
    "membre": "Alexandre",
    "txt": "a mis « Ajouter une troisième pièce » à 75 %"
+  },
+  {
+   "t": 1793646871699,
+   "membre": "Alexandre",
+   "txt": "a mis « Ajouter une troisième pièce » à 100 %"
   }
  ],
  "presences": [],
@@ -1143,12 +1148,12 @@
   },
   "2026-11-02": {
    "total": 78,
-   "reste": 56.8,
+   "reste": 56,
    "pct": {
     "Salim": 38,
     "Irénée Parfait": 17,
     "Grégory": 25,
-    "Alexandre": 88,
+    "Alexandre": 100,
     "Patrick": 13
    }
   }
