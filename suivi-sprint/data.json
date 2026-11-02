@@ -151,6 +151,17 @@
    "bloquee": false,
    "cree": 1793627322344,
    "maj": 1793627322344
+  },
+  {
+   "id": "75v84lwmeso",
+   "titre": "Ajouter un bouton \"Quitter\" pour sortir définitivement de l'app",
+   "membre": "Grégory",
+   "heures": 3,
+   "fichiers": [],
+   "avancement": 0,
+   "bloquee": false,
+   "cree": 1793627700420,
+   "maj": 1793627700420
   }
  ],
  "fichiers": [
@@ -496,6 +507,11 @@
    "t": 1793627322344,
    "membre": "Salim",
    "txt": "a ajouté « Numéroter les questionnaires, triggers,....... » (3 h) pour Irénée Parfait"
+  },
+  {
+   "t": 1793627700420,
+   "membre": "Salim",
+   "txt": "a ajouté « Ajouter un bouton \"Quitter\" pour sortir définitivement de l'app » (3 h) pour Grégory"
   }
  ],
  "presences": [],
@@ -512,8 +528,8 @@
    }
   },
   "2026-11-02": {
-   "total": 33,
-   "reste": 30.8,
+   "total": 36,
+   "reste": 33.8,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
