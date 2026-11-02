@@ -169,6 +169,11 @@
    "t": 1793593553323,
    "membre": "Salim",
    "txt": "a supprimé « À propos »"
+  },
+  {
+   "t": 1793594414451,
+   "membre": "Salim",
+   "txt": "commence à travailler sur le projet"
   }
  ],
  "presences": [],
@@ -184,5 +189,15 @@
     "Patrick": 0
    }
   }
- }
+ },
+ "sessions": [
+  {
+   "id": "3p9xgg9szg3",
+   "membre": "Salim",
+   "debut": 1793594414451,
+   "fin": null,
+   "note": "",
+   "tache": ""
+  }
+ ]
 }
