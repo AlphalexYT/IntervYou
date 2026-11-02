@@ -94,10 +94,10 @@
    "membre": "Grégory",
    "heures": 8,
    "fichiers": [],
-   "avancement": 75,
+   "avancement": 50,
    "bloquee": false,
    "cree": 1793626799984,
-   "maj": 1793648803685
+   "maj": 1793648830100
   },
   {
    "id": "8c7fs1f49p0",
@@ -1146,6 +1146,11 @@
    "t": 1793648815732,
    "membre": "Irénée Parfait",
    "txt": "a mis « Corriger la logique des déclencheurs » à 75 %"
+  },
+  {
+   "t": 1793648830100,
+   "membre": "Irénée Parfait",
+   "txt": "a mis « Ajouter la section À propos dans les parcours » à 50 %"
   }
  ],
  "presences": [],
@@ -1163,11 +1168,11 @@
   },
   "2026-11-02": {
    "total": 78,
-   "reste": 44,
+   "reste": 46,
    "pct": {
     "Salim": 38,
     "Irénée Parfait": 25,
-    "Grégory": 38,
+    "Grégory": 25,
     "Alexandre": 100,
     "Patrick": 63
    }
