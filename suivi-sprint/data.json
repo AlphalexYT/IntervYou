@@ -73,7 +73,7 @@
     "SherpaSpeechRecognizer.cs"
    ],
    "avancement": 75,
-   "bloquee": true,
+   "bloquee": false,
    "cree": 1793626639371,
    "maj": 1793635586276
   },
@@ -973,6 +973,11 @@
    "t": 1793642041478,
    "membre": "Alexandre",
    "txt": "commence à travailler sur le projet"
+  },
+  {
+   "t": 1793642279951,
+   "membre": "Alexandre",
+   "txt": "est débloqué sur « Gérer la transcription des réponses de l'étudiant dans le parcours étudiant »"
   }
  ],
  "presences": [],
