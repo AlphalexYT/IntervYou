@@ -106,7 +106,7 @@
    "heures": 3,
    "fichiers": [],
    "avancement": 0,
-   "bloquee": true,
+   "bloquee": false,
    "cree": 1793626853986,
    "maj": 1793626853986
   },
@@ -978,6 +978,11 @@
    "t": 1793642279951,
    "membre": "Alexandre",
    "txt": "est débloqué sur « Gérer la transcription des réponses de l'étudiant dans le parcours étudiant »"
+  },
+  {
+   "t": 1793642281136,
+   "membre": "Alexandre",
+   "txt": "est débloqué sur « export pdf pour la correction »"
   }
  ],
  "presences": [],
