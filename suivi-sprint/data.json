@@ -60,7 +60,7 @@
    "heures": 8,
    "fichiers": [],
    "avancement": 50,
-   "bloquee": false,
+   "bloquee": true,
    "cree": 1793626573855,
    "maj": 1793636631509
   },
@@ -908,6 +908,11 @@
    "t": 1793637039062,
    "membre": "Alexandre",
    "txt": "est bloqué sur « Activer les déclencheurs »"
+  },
+  {
+   "t": 1793637046906,
+   "membre": "Alexandre",
+   "txt": "est bloqué sur « Gérer l'enrégistrement de la vidéo dans le parcours étudiant »"
   }
  ],
  "presences": [],
