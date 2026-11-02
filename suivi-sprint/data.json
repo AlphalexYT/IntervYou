@@ -27,19 +27,7 @@
    "github": "Patrick Tchigui, tchigui"
   }
  ],
- "taches": [
-  {
-   "id": "87tdiwv9pqi",
-   "titre": "Hhhh",
-   "membre": "Salim",
-   "heures": 3,
-   "fichiers": [],
-   "avancement": 50,
-   "bloquee": false,
-   "cree": 1793596874841,
-   "maj": 1793596887802
-  }
- ],
+ "taches": [],
  "fichiers": [],
  "activite": [
   {
@@ -216,6 +204,11 @@
    "t": 1793596887802,
    "membre": "Salim",
    "txt": "a mis « Hhhh » à 50 %"
+  },
+  {
+   "t": 1793596896204,
+   "membre": "Salim",
+   "txt": "a supprimé « Hhhh »"
   }
  ],
  "presences": [],
@@ -232,10 +225,10 @@
    }
   },
   "2026-11-02": {
-   "total": 3,
-   "reste": 1.5,
+   "total": 0,
+   "reste": 0,
    "pct": {
-    "Salim": 50,
+    "Salim": 0,
     "Irénée Parfait": 0,
     "Grégory": 0,
     "Alexandre": 0,
