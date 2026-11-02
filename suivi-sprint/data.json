@@ -161,7 +161,7 @@
    "heures": 8,
    "fichiers": [],
    "avancement": 0,
-   "bloquee": false,
+   "bloquee": true,
    "cree": 1793633650826,
    "maj": 1793633650826
   }
@@ -938,6 +938,11 @@
    "t": 1793637149618,
    "membre": "Alexandre",
    "txt": "est bloqué sur « Numéroter les questionnaires, triggers,....... »"
+  },
+  {
+   "t": 1793637150867,
+   "membre": "Alexandre",
+   "txt": "est bloqué sur « Ajouter le bouton quitter pour sortir de l’app »"
   }
  ],
  "presences": [],
