@@ -151,6 +151,17 @@
    "bloquee": false,
    "cree": 1793627322344,
    "maj": 1793628537750
+  },
+  {
+   "id": "7n16alg96g8",
+   "titre": "Ajouter le bouton quitter pour sortir définitivement de l’app",
+   "membre": "Grégory",
+   "heures": 8,
+   "fichiers": [],
+   "avancement": 0,
+   "bloquee": false,
+   "cree": 1793630442778,
+   "maj": 1793630442778
   }
  ],
  "fichiers": [
@@ -636,6 +647,11 @@
    "t": 1793630390144,
    "membre": "Salim",
    "txt": "a mis « Ajouter la section À propos dans les parcours » à 0 %"
+  },
+  {
+   "t": 1793630442779,
+   "membre": "Salim",
+   "txt": "a ajouté « Ajouter le bouton quitter pour sortir définitivement de l’app » (8 h) pour Grégory"
   }
  ],
  "presences": [],
@@ -652,8 +668,8 @@
    }
   },
   "2026-11-02": {
-   "total": 70,
-   "reste": 66.3,
+   "total": 78,
+   "reste": 74.3,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
