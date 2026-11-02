@@ -90,12 +90,12 @@
    "id": "x6d9oxj3404",
    "titre": "Ajouter la section À propos dans les parcours",
    "membre": "Grégory",
-   "heures": 3,
+   "heures": 8,
    "fichiers": [],
    "avancement": 0,
    "bloquee": false,
    "cree": 1793626799984,
-   "maj": 1793626799984
+   "maj": 1793628429446
   },
   {
    "id": "8c7fs1f49p0",
@@ -537,6 +537,11 @@
    "t": 1793628416091,
    "membre": "Salim",
    "txt": "a modifié « Activer les déclencheurs »"
+  },
+  {
+   "t": 1793628429446,
+   "membre": "Salim",
+   "txt": "a modifié « Ajouter la section À propos dans les parcours »"
   }
  ],
  "presences": [],
@@ -553,8 +558,8 @@
    }
   },
   "2026-11-02": {
-   "total": 46,
-   "reste": 43,
+   "total": 51,
+   "reste": 48,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
