@@ -34,10 +34,10 @@
    "membre": "Salim",
    "heures": 3,
    "fichiers": [],
-   "avancement": 50,
+   "avancement": 25,
    "bloquee": false,
    "cree": 1793596874841,
-   "maj": 1793596880823
+   "maj": 1793596884503
   }
  ],
  "fichiers": [],
@@ -206,6 +206,11 @@
    "t": 1793596880823,
    "membre": "Salim",
    "txt": "a mis « Hhhh » à 50 %"
+  },
+  {
+   "t": 1793596884503,
+   "membre": "Salim",
+   "txt": "a mis « Hhhh » à 25 %"
   }
  ],
  "presences": [],
@@ -223,9 +228,9 @@
   },
   "2026-11-02": {
    "total": 3,
-   "reste": 1.5,
+   "reste": 2.3,
    "pct": {
-    "Salim": 50,
+    "Salim": 25,
     "Irénée Parfait": 0,
     "Grégory": 0,
     "Alexandre": 0,
