@@ -151,17 +151,6 @@
    "bloquee": false,
    "cree": 1793627322344,
    "maj": 1793628537750
-  },
-  {
-   "id": "7n16alg96g8",
-   "titre": "Ajouter le bouton quitter pour sortir définitivement de l’app",
-   "membre": "Grégory",
-   "heures": 8,
-   "fichiers": [],
-   "avancement": 0,
-   "bloquee": false,
-   "cree": 1793630442778,
-   "maj": 1793630651540
   }
  ],
  "fichiers": [
@@ -702,6 +691,11 @@
    "t": 1793631283515,
    "membre": "Salim",
    "txt": "a mis à jour les réglages du sprint"
+  },
+  {
+   "t": 1793632169728,
+   "membre": "Grégory",
+   "txt": "a supprimé « Ajouter le bouton quitter pour sortir définitivement de l’app »"
   }
  ],
  "presences": [],
@@ -718,8 +712,8 @@
    }
   },
   "2026-11-02": {
-   "total": 78,
-   "reste": 74.3,
+   "total": 70,
+   "reste": 66.3,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
