@@ -59,10 +59,10 @@
    "membre": "Patrick",
    "heures": 8,
    "fichiers": [],
-   "avancement": 25,
+   "avancement": 50,
    "bloquee": false,
    "cree": 1793626573855,
-   "maj": 1793635041641
+   "maj": 1793636631509
   },
   {
    "id": "01l6r51znyg",
@@ -873,6 +873,11 @@
    "t": 1793636218647,
    "membre": "Salim",
    "txt": "a poussé SherpaSpeechRecognizer.cs (fichier libre)"
+  },
+  {
+   "t": 1793636631510,
+   "membre": "Patrick",
+   "txt": "a mis « Gérer l'enrégistrement de la vidéo dans le parcours étudiant » à 50 %"
   }
  ],
  "presences": [],
@@ -890,13 +895,13 @@
   },
   "2026-11-02": {
    "total": 78,
-   "reste": 59.5,
+   "reste": 57.5,
    "pct": {
     "Salim": 38,
     "Irénée Parfait": 8,
     "Grégory": 25,
     "Alexandre": 75,
-    "Patrick": 13
+    "Patrick": 25
    }
   }
  },
