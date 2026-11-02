@@ -60,7 +60,7 @@
    "heures": 8,
    "fichiers": [],
    "avancement": 50,
-   "bloquee": true,
+   "bloquee": false,
    "cree": 1793626573855,
    "maj": 1793636631509
   },
@@ -993,6 +993,11 @@
    "t": 1793642283674,
    "membre": "Alexandre",
    "txt": "est débloqué sur « Ajouter une troisième pièce »"
+  },
+  {
+   "t": 1793642284871,
+   "membre": "Alexandre",
+   "txt": "est débloqué sur « Gérer l'enrégistrement de la vidéo dans le parcours étudiant »"
   }
  ],
  "presences": [],
