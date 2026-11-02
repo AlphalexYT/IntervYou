@@ -106,7 +106,7 @@
    "heures": 3,
    "fichiers": [],
    "avancement": 0,
-   "bloquee": false,
+   "bloquee": true,
    "cree": 1793626853986,
    "maj": 1793626853986
   },
@@ -893,6 +893,11 @@
    "t": 1793636679227,
    "membre": "Irénée Parfait",
    "txt": "a mis « Corriger la logique des déclencheurs » à 50 %"
+  },
+  {
+   "t": 1793637032334,
+   "membre": "Alexandre",
+   "txt": "est bloqué sur « export pdf pour la correction »"
   }
  ],
  "presences": [],
