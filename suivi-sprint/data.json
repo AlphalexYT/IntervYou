@@ -72,10 +72,10 @@
    "fichiers": [
     "SherpaSpeechRecognizer.cs"
    ],
-   "avancement": 50,
+   "avancement": 75,
    "bloquee": false,
    "cree": 1793626639371,
-   "maj": 1793634962987
+   "maj": 1793635586276
   },
   {
    "id": "x2gvird2gg5",
@@ -857,6 +857,11 @@
    "t": 1793635107731,
    "membre": "Salim",
    "txt": "modifie SherpaSpeechRecognizer.cs"
+  },
+  {
+   "t": 1793635586276,
+   "membre": "Salim",
+   "txt": "a mis « Gérer la transcription des réponses de l'étudiant dans le parcours étudiant » à 75 %"
   }
  ],
  "presences": [],
@@ -874,9 +879,9 @@
   },
   "2026-11-02": {
    "total": 78,
-   "reste": 63.5,
+   "reste": 61.5,
    "pct": {
-    "Salim": 25,
+    "Salim": 38,
     "Irénée Parfait": 8,
     "Grégory": 13,
     "Alexandre": 75,
