@@ -27,7 +27,19 @@
    "github": "Patrick Tchigui, tchigui"
   }
  ],
- "taches": [],
+ "taches": [
+  {
+   "id": "jrte7wwo2rv",
+   "titre": "Ajouter section À propos dans le parcours Étudiant",
+   "membre": "Salim",
+   "heures": 10,
+   "fichiers": [],
+   "avancement": 0,
+   "bloquee": false,
+   "cree": 1793592506120,
+   "maj": 1793592506120
+  }
+ ],
  "fichiers": [],
  "activite": [
   {
@@ -69,13 +81,18 @@
    "t": 1793590694360,
    "membre": "Salim",
    "txt": "a mis à jour les réglages du sprint"
+  },
+  {
+   "t": 1793592506120,
+   "membre": "Salim",
+   "txt": "a ajouté « Ajouter section À propos dans le parcours Étudiant » (10 h) pour Salim"
   }
  ],
  "presences": [],
  "historique": {
   "2026-11-01": {
-   "total": 0,
-   "reste": 0,
+   "total": 10,
+   "reste": 10,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
