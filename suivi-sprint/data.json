@@ -117,7 +117,7 @@
    "heures": 8,
    "fichiers": [],
    "avancement": 50,
-   "bloquee": true,
+   "bloquee": false,
    "cree": 1793626883309,
    "maj": 1793636679227
   },
@@ -1013,6 +1013,11 @@
    "t": 1793642288828,
    "membre": "Alexandre",
    "txt": "est débloqué sur « Ajouter le bouton quitter pour sortir de l’app »"
+  },
+  {
+   "t": 1793642290132,
+   "membre": "Alexandre",
+   "txt": "est débloqué sur « Corriger la logique des déclencheurs »"
   }
  ],
  "presences": [],
