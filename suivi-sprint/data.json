@@ -59,10 +59,10 @@
    "membre": "Patrick",
    "heures": 8,
    "fichiers": [],
-   "avancement": 50,
+   "avancement": 25,
    "bloquee": false,
    "cree": 1793626573855,
-   "maj": 1793636631509
+   "maj": 1793642483583
   },
   {
    "id": "01l6r51znyg",
@@ -1038,6 +1038,11 @@
    "t": 1793642475597,
    "membre": "Patrick",
    "txt": "commence à travailler sur le projet"
+  },
+  {
+   "t": 1793642483583,
+   "membre": "Patrick",
+   "txt": "a mis « Gérer l'enrégistrement de la vidéo dans le parcours étudiant » à 25 %"
   }
  ],
  "presences": [],
@@ -1055,13 +1060,13 @@
   },
   "2026-11-02": {
    "total": 78,
-   "reste": 55.5,
+   "reste": 57.5,
    "pct": {
     "Salim": 38,
     "Irénée Parfait": 17,
     "Grégory": 25,
     "Alexandre": 75,
-    "Patrick": 25
+    "Patrick": 13
    }
   }
  },
