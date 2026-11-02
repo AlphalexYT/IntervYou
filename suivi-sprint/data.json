@@ -94,10 +94,10 @@
    "membre": "Grégory",
    "heures": 8,
    "fichiers": [],
-   "avancement": 50,
+   "avancement": 75,
    "bloquee": false,
    "cree": 1793626799984,
-   "maj": 1793635830544
+   "maj": 1793648803685
   },
   {
    "id": "8c7fs1f49p0",
@@ -1136,6 +1136,11 @@
    "t": 1793647516526,
    "membre": "Patrick",
    "txt": "a mis « Corriger l'apparition des caméras » à 100 %"
+  },
+  {
+   "t": 1793648803685,
+   "membre": "Irénée Parfait",
+   "txt": "a mis « Ajouter la section À propos dans les parcours » à 75 %"
   }
  ],
  "presences": [],
@@ -1153,11 +1158,11 @@
   },
   "2026-11-02": {
    "total": 78,
-   "reste": 48,
+   "reste": 46,
    "pct": {
     "Salim": 38,
     "Irénée Parfait": 17,
-    "Grégory": 25,
+    "Grégory": 38,
     "Alexandre": 100,
     "Patrick": 63
    }
