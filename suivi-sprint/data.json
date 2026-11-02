@@ -1,8 +1,8 @@
 {
  "sprint": {
   "nom": "Sprint 4",
-  "debut": "",
-  "fin": "",
+  "debut": "2026-11-02",
+  "fin": "2026-11-12",
   "objectif": "Corrigé les erreurs et les bugs"
  },
  "membres": [
@@ -827,6 +827,11 @@
    "t": 1793634553067,
    "membre": "Grégory",
    "txt": "a mis « Ajouter la section À propos dans les parcours » à 25 %"
+  },
+  {
+   "t": 1793634561405,
+   "membre": "Salim",
+   "txt": "a mis à jour les réglages du sprint"
   }
  ],
  "presences": [],
