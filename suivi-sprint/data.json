@@ -34,7 +34,8 @@
    "membre": "Alexandre",
    "heures": 3,
    "fichiers": [
-    "Assets/Scenes/Prototype.unity"
+    "Assets/Scenes/Prototype.unity",
+    "Assets/Scripts/S_Controler.cs"
    ],
    "avancement": 0,
    "bloquee": false,
@@ -49,6 +50,14 @@
    "membre": "Alexandre",
    "tache": "7nd6hvoya4n",
    "depuis": 1793624977589,
+   "pousse": false
+  },
+  {
+   "id": "06co53e1j7n",
+   "chemin": "Assets/Scripts/S_Controler.cs",
+   "membre": "Alexandre",
+   "tache": "7nd6hvoya4n",
+   "depuis": 1793625046403,
    "pousse": false
   }
  ],
@@ -257,6 +266,11 @@
    "t": 1793624977589,
    "membre": "Alexandre",
    "txt": "modifie Assets/Scenes/Prototype.unity"
+  },
+  {
+   "t": 1793625046403,
+   "membre": "Alexandre",
+   "txt": "modifie Assets/Scripts/S_Controler.cs"
   }
  ],
  "presences": [],
