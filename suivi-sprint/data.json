@@ -1111,6 +1111,11 @@
    "t": 1793646813974,
    "membre": "Salim",
    "txt": "commence à travailler sur le projet"
+  },
+  {
+   "t": 1793646854119,
+   "membre": "Alexandre",
+   "txt": "a travaillé 1 h 20 sur « Ajouter une troisième pièce » : fini de créer la troisieme piece, reste a pousser"
   }
  ],
  "presences": [],
@@ -1215,9 +1220,9 @@
    "id": "6koqrnb5sp2",
    "membre": "Alexandre",
    "debut": 1793642041478,
-   "fin": null,
-   "note": "",
-   "tache": ""
+   "fin": 1793646841478,
+   "note": "fini de créer la troisieme piece, reste a pousser",
+   "tache": "7nd6hvoya4n"
   },
   {
    "id": "8qwtcltf3nx",
