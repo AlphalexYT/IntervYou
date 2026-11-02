@@ -93,7 +93,7 @@
    "heures": 8,
    "fichiers": [],
    "avancement": 0,
-   "bloquee": false,
+   "bloquee": true,
    "cree": 1793626799984,
    "maj": 1793630649201
   },
@@ -696,6 +696,11 @@
    "t": 1793632169728,
    "membre": "Grégory",
    "txt": "a supprimé « Ajouter le bouton quitter pour sortir définitivement de l’app »"
+  },
+  {
+   "t": 1793632457698,
+   "membre": "Grégory",
+   "txt": "est bloqué sur « Ajouter la section À propos dans les parcours »"
   }
  ],
  "presences": [],
