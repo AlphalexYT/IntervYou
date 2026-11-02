@@ -8,7 +8,7 @@
  "membres": [
   {
    "nom": "Salim",
-   "github": ""
+   "github": "sam0169"
   },
   {
    "nom": "Irénée Parfait",
@@ -20,7 +20,7 @@
   },
   {
    "nom": "Alexandre",
-   "github": "AlphalexYT"
+   "github": ""
   },
   {
    "nom": "Patrick",
@@ -280,6 +280,11 @@
   {
    "t": 1793625340241,
    "membre": "Grégory",
+   "txt": "a mis à jour les réglages du sprint"
+  },
+  {
+   "t": 1793625356216,
+   "membre": "Salim",
    "txt": "a mis à jour les réglages du sprint"
   }
  ],
