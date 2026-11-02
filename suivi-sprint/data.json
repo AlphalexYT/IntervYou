@@ -151,6 +151,17 @@
    "bloquee": false,
    "cree": 1793627322344,
    "maj": 1793628537750
+  },
+  {
+   "id": "33a6cza5xgi",
+   "titre": "Ajouter le bouton quitter pour sortir de l’app",
+   "membre": "Grégory",
+   "heures": 8,
+   "fichiers": [],
+   "avancement": 0,
+   "bloquee": false,
+   "cree": 1793633650826,
+   "maj": 1793633650826
   }
  ],
  "fichiers": [
@@ -786,6 +797,11 @@
    "t": 1793633610201,
    "membre": "Irénée Parfait",
    "txt": "a mis « Corriger la logique des déclencheurs » à 25 %"
+  },
+  {
+   "t": 1793633650826,
+   "membre": "Salim",
+   "txt": "a ajouté « Ajouter le bouton quitter pour sortir de l’app » (8 h) pour Grégory"
   }
  ],
  "presences": [],
@@ -802,8 +818,8 @@
    }
   },
   "2026-11-02": {
-   "total": 70,
-   "reste": 64.3,
+   "total": 78,
+   "reste": 72.3,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 8,
