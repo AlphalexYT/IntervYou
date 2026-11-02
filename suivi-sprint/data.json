@@ -51,7 +51,7 @@
    "avancement": 100,
    "bloquee": false,
    "cree": 1793626164212,
-   "maj": 1793627741992
+   "maj": 1793627772278
   },
   {
    "id": "gi8g4uuy9d0",
@@ -515,6 +515,11 @@
   },
   {
    "t": 1793627741992,
+   "membre": "Alexandre",
+   "txt": "a mis « Corriger l'affichage des interviewers » à 100 %"
+  },
+  {
+   "t": 1793627772278,
    "membre": "Alexandre",
    "txt": "a mis « Corriger l'affichage des interviewers » à 100 %"
   }
