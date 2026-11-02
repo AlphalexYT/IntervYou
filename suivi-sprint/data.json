@@ -20,7 +20,7 @@
   },
   {
    "nom": "Alexandre",
-   "github": ""
+   "github": "AlphalexYT"
   },
   {
    "nom": "Patrick",
@@ -285,6 +285,11 @@
   {
    "t": 1793625356216,
    "membre": "Salim",
+   "txt": "a mis à jour les réglages du sprint"
+  },
+  {
+   "t": 1793625433476,
+   "membre": "Alexandre",
    "txt": "a mis à jour les réglages du sprint"
   }
  ],
