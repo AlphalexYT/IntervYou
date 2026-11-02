@@ -128,7 +128,7 @@
    "heures": 8,
    "fichiers": [],
    "avancement": 0,
-   "bloquee": true,
+   "bloquee": false,
    "cree": 1793627183176,
    "maj": 1793628416091
   },
@@ -1018,6 +1018,11 @@
    "t": 1793642290132,
    "membre": "Alexandre",
    "txt": "est débloqué sur « Corriger la logique des déclencheurs »"
+  },
+  {
+   "t": 1793642291344,
+   "membre": "Alexandre",
+   "txt": "est débloqué sur « Activer les déclencheurs »"
   }
  ],
  "presences": [],
