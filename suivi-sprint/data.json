@@ -123,12 +123,12 @@
    "id": "jh3dtsobbi9",
    "titre": "Activer les déclencheurs",
    "membre": "Salim",
-   "heures": 3,
+   "heures": 8,
    "fichiers": [],
    "avancement": 0,
    "bloquee": false,
    "cree": 1793627183176,
-   "maj": 1793627183176
+   "maj": 1793628416091
   },
   {
    "id": "ewjpcvwdedy",
@@ -532,6 +532,11 @@
    "t": 1793628405460,
    "membre": "Salim",
    "txt": "a modifié « Gérer la transcription des réponses de l'étudiant dans le parcours étudiant »"
+  },
+  {
+   "t": 1793628416091,
+   "membre": "Salim",
+   "txt": "a modifié « Activer les déclencheurs »"
   }
  ],
  "presences": [],
@@ -548,8 +553,8 @@
    }
   },
   "2026-11-02": {
-   "total": 41,
-   "reste": 38,
+   "total": 46,
+   "reste": 43,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
