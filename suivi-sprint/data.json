@@ -27,19 +27,7 @@
    "github": "Patrick Tchigui, tchigui"
   }
  ],
- "taches": [
-  {
-   "id": "paf9ym48kst",
-   "titre": "À propos",
-   "membre": "Salim",
-   "heures": 3,
-   "fichiers": [],
-   "avancement": 75,
-   "bloquee": true,
-   "cree": 1793593462569,
-   "maj": 1793593491238
-  }
- ],
+ "taches": [],
  "fichiers": [],
  "activite": [
   {
@@ -176,15 +164,20 @@
    "t": 1793593531409,
    "membre": "Salim",
    "txt": "est bloqué sur « À propos »"
+  },
+  {
+   "t": 1793593553323,
+   "membre": "Salim",
+   "txt": "a supprimé « À propos »"
   }
  ],
  "presences": [],
  "historique": {
   "2026-11-01": {
-   "total": 3,
-   "reste": 0.8,
+   "total": 0,
+   "reste": 0,
    "pct": {
-    "Salim": 75,
+    "Salim": 0,
     "Irénée Parfait": 0,
     "Grégory": 0,
     "Alexandre": 0,
