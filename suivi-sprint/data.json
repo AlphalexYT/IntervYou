@@ -12,19 +12,19 @@
   },
   {
    "nom": "Irénée Parfait",
-   "github": ""
+   "github": "parfait akapko"
   },
   {
    "nom": "Grégory",
-   "github": ""
+   "github": "obiang"
   },
   {
    "nom": "Alexandre",
-   "github": ""
+   "github": "Alphalex,AlphalexYT"
   },
   {
    "nom": "Patrick",
-   "github": ""
+   "github": "Patrick Tchigui, tchigui"
   }
  ],
  "taches": [],
@@ -52,6 +52,11 @@
   },
   {
    "t": 1793590304968,
+   "membre": "Salim",
+   "txt": "a mis à jour les réglages du sprint"
+  },
+  {
+   "t": 1793590561878,
    "membre": "Salim",
    "txt": "a mis à jour les réglages du sprint"
   }
