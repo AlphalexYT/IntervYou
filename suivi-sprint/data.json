@@ -1043,6 +1043,11 @@
    "t": 1793642483583,
    "membre": "Patrick",
    "txt": "a mis « Gérer l'enrégistrement de la vidéo dans le parcours étudiant » à 25 %"
+  },
+  {
+   "t": 1793642510712,
+   "membre": "Salim",
+   "txt": "commence à travailler sur le projet"
   }
  ],
  "presences": [],
@@ -1155,6 +1160,14 @@
    "id": "8qwtcltf3nx",
    "membre": "Patrick",
    "debut": 1793642475597,
+   "fin": null,
+   "note": "",
+   "tache": ""
+  },
+  {
+   "id": "r48wzthfurc",
+   "membre": "Salim",
+   "debut": 1793642510712,
    "fin": null,
    "note": "",
    "tache": ""
