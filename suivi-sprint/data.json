@@ -1088,6 +1088,11 @@
    "t": 1793646760674,
    "membre": "Alexandre",
    "txt": "modifie Assets/Scenes/Prototype.unity"
+  },
+  {
+   "t": 1793646763969,
+   "membre": "Salim",
+   "txt": "a travaillé 1 h 11 sur « Gérer la transcription des réponses de l'étudiant dans le parcours étudiant »"
   }
  ],
  "presences": [],
@@ -1208,9 +1213,9 @@
    "id": "r48wzthfurc",
    "membre": "Salim",
    "debut": 1793642510712,
-   "fin": null,
+   "fin": 1793646770712,
    "note": "",
-   "tache": ""
+   "tache": "01l6r51znyg"
   }
  ],
  "melees": [
