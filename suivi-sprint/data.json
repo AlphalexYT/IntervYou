@@ -33,14 +33,25 @@
    "titre": "Ajouter une troisième pièce",
    "membre": "Alexandre",
    "heures": 3,
-   "fichiers": [],
+   "fichiers": [
+    "Assets/Scenes/Prototype.unity"
+   ],
    "avancement": 0,
    "bloquee": false,
    "cree": 1793624894871,
    "maj": 1793624894871
   }
  ],
- "fichiers": [],
+ "fichiers": [
+  {
+   "id": "v3qkcsi0245",
+   "chemin": "Assets/Scenes/Prototype.unity",
+   "membre": "Alexandre",
+   "tache": "7nd6hvoya4n",
+   "depuis": 1793624977589,
+   "pousse": false
+  }
+ ],
  "activite": [
   {
    "t": 1793584020150,
@@ -241,6 +252,11 @@
    "t": 1793624894871,
    "membre": "Alexandre",
    "txt": "a ajouté « Ajouter une troisième pièce » (3 h) pour Alexandre"
+  },
+  {
+   "t": 1793624977589,
+   "membre": "Alexandre",
+   "txt": "modifie Assets/Scenes/Prototype.unity"
   }
  ],
  "presences": [],
