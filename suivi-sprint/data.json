@@ -1,8 +1,8 @@
 {
  "sprint": {
   "nom": "Sprint 4",
-  "debut": "2026-11-02",
-  "fin": "2026-11-12",
+  "debut": "",
+  "fin": "",
   "objectif": ""
  },
  "membres": [
@@ -295,6 +295,11 @@
   {
    "t": 1793625549520,
    "membre": "Irénée Parfait",
+   "txt": "a mis à jour les réglages du sprint"
+  },
+  {
+   "t": 1793625566364,
+   "membre": "Salim",
    "txt": "a mis à jour les réglages du sprint"
   }
  ],
