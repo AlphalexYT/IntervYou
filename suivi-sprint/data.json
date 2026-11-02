@@ -41,6 +41,17 @@
    "bloquee": false,
    "cree": 1793624894871,
    "maj": 1793624894871
+  },
+  {
+   "id": "g5ze49lphb5",
+   "titre": "Corriger l'affichage des interviewers",
+   "membre": "Alexandre",
+   "heures": 3,
+   "fichiers": [],
+   "avancement": 0,
+   "bloquee": false,
+   "cree": 1793626164212,
+   "maj": 1793626164212
   }
  ],
  "fichiers": [
@@ -326,6 +337,11 @@
    "t": 1793626040765,
    "membre": "Salim",
    "txt": "a mis à jour les réglages du sprint"
+  },
+  {
+   "t": 1793626164212,
+   "membre": "Salim",
+   "txt": "a ajouté « Corriger l'affichage des interviewers » (3 h) pour Alexandre"
   }
  ],
  "presences": [],
@@ -342,8 +358,8 @@
    }
   },
   "2026-11-02": {
-   "total": 3,
-   "reste": 3,
+   "total": 6,
+   "reste": 6,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
