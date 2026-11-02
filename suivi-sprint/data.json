@@ -3,7 +3,7 @@
   "nom": "Sprint 4",
   "debut": "2026-11-02",
   "fin": "2026-11-12",
-  "objectif": "git"
+  "objectif": "Corriger les bugs et les erreurs de chaque parcours."
  },
  "membres": [
   {
@@ -319,6 +319,11 @@
   },
   {
    "t": 1793625963044,
+   "membre": "Salim",
+   "txt": "a mis à jour les réglages du sprint"
+  },
+  {
+   "t": 1793626040765,
    "membre": "Salim",
    "txt": "a mis à jour les réglages du sprint"
   }
