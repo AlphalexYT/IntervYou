@@ -69,7 +69,9 @@
    "titre": "Gérer la transcription des réponses de l'étudiant dans le parcours étudiant",
    "membre": "Salim",
    "heures": 8,
-   "fichiers": [],
+   "fichiers": [
+    "SherpaSpeechRecognizer.cs"
+   ],
    "avancement": 50,
    "bloquee": false,
    "cree": 1793626639371,
@@ -179,6 +181,14 @@
    "membre": "Alexandre",
    "tache": "7nd6hvoya4n",
    "depuis": 1793625046403,
+   "pousse": false
+  },
+  {
+   "id": "9likyaf16kz",
+   "chemin": "SherpaSpeechRecognizer.cs",
+   "membre": "Salim",
+   "tache": "01l6r51znyg",
+   "depuis": 1793635107731,
    "pousse": false
   }
  ],
@@ -842,6 +852,11 @@
    "t": 1793635041641,
    "membre": "Patrick",
    "txt": "a mis « Gérer l'enrégistrement de la vidéo dans le parcours étudiant » à 25 %"
+  },
+  {
+   "t": 1793635107731,
+   "membre": "Salim",
+   "txt": "modifie SherpaSpeechRecognizer.cs"
   }
  ],
  "presences": [],
