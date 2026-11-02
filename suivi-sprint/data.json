@@ -48,10 +48,10 @@
    "membre": "Alexandre",
    "heures": 3,
    "fichiers": [],
-   "avancement": 0,
+   "avancement": 100,
    "bloquee": false,
    "cree": 1793626164212,
-   "maj": 1793646562596
+   "maj": 1793646578589
   },
   {
    "id": "gi8g4uuy9d0",
@@ -1058,6 +1058,11 @@
    "t": 1793646562596,
    "membre": "Alexandre",
    "txt": "a mis « Corriger l'affichage des interviewers » à 0 %"
+  },
+  {
+   "t": 1793646578589,
+   "membre": "Alexandre",
+   "txt": "a mis « Corriger l'affichage des interviewers » à 100 %"
   }
  ],
  "presences": [],
@@ -1075,12 +1080,12 @@
   },
   "2026-11-02": {
    "total": 78,
-   "reste": 60.5,
+   "reste": 57.5,
    "pct": {
     "Salim": 38,
     "Irénée Parfait": 17,
     "Grégory": 25,
-    "Alexandre": 25,
+    "Alexandre": 75,
     "Patrick": 13
    }
   }
