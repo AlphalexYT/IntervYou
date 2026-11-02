@@ -151,17 +151,6 @@
    "bloquee": false,
    "cree": 1793627322344,
    "maj": 1793628537750
-  },
-  {
-   "id": "75v84lwmeso",
-   "titre": "Ajouter un bouton \"Quitter\" pour sortir définitivement de l'app",
-   "membre": "Grégory",
-   "heures": 8,
-   "fichiers": [],
-   "avancement": 0,
-   "bloquee": false,
-   "cree": 1793627700420,
-   "maj": 1793628442345
   }
  ],
  "fichiers": [
@@ -607,6 +596,11 @@
    "t": 1793629948977,
    "membre": "Patrick",
    "txt": "commence à travailler sur le projet"
+  },
+  {
+   "t": 1793629969937,
+   "membre": "Grégory",
+   "txt": "a supprimé « Ajouter un bouton \"Quitter\" pour sortir définitivement de l'app »"
   }
  ],
  "presences": [],
@@ -623,8 +617,8 @@
    }
   },
   "2026-11-02": {
-   "total": 78,
-   "reste": 74.3,
+   "total": 70,
+   "reste": 66.3,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
