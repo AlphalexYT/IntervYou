@@ -726,6 +726,11 @@
    "t": 1793632786504,
    "membre": "Salim",
    "txt": "a travaillé 51 min"
+  },
+  {
+   "t": 1793632788137,
+   "membre": "Salim",
+   "txt": "commence à travailler sur le projet"
   }
  ],
  "presences": [],
@@ -798,6 +803,14 @@
    "id": "snkv3i8m2p6",
    "membre": "Alexandre",
    "debut": 1793631043626,
+   "fin": null,
+   "note": "",
+   "tache": ""
+  },
+  {
+   "id": "sykcy58ngrt",
+   "membre": "Salim",
+   "debut": 1793632788137,
    "fin": null,
    "note": "",
    "tache": ""
