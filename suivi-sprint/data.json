@@ -692,6 +692,11 @@
    "t": 1793631031638,
    "membre": "Alexandre",
    "txt": "a mis à jour les réglages du sprint"
+  },
+  {
+   "t": 1793631043626,
+   "membre": "Alexandre",
+   "txt": "commence à travailler sur le projet"
   }
  ],
  "presences": [],
@@ -759,6 +764,14 @@
    "fin": 1793630110687,
    "note": "j'ai navigué dans l'interface",
    "tache": "7nd6hvoya4n"
+  },
+  {
+   "id": "snkv3i8m2p6",
+   "membre": "Alexandre",
+   "debut": 1793631043626,
+   "fin": null,
+   "note": "",
+   "tache": ""
   }
  ],
  "melees": [],
