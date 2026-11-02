@@ -1,8 +1,8 @@
 {
  "sprint": {
   "nom": "Sprint 4",
-  "debut": "",
-  "fin": "",
+  "debut": "2026-08-24",
+  "fin": "2026-11-02",
   "objectif": ""
  },
  "membres": [
@@ -209,6 +209,11 @@
    "t": 1793596896204,
    "membre": "Salim",
    "txt": "a supprimé « Hhhh »"
+  },
+  {
+   "t": 1793597039152,
+   "membre": "Salim",
+   "txt": "a mis à jour les réglages du sprint"
   }
  ],
  "presences": [],
