@@ -958,6 +958,11 @@
    "t": 1793637218684,
    "membre": "Alexandre",
    "txt": "a travaillé 1 h 43 sur « Ajouter une troisième pièce » : environment 3d"
+  },
+  {
+   "t": 1793637228011,
+   "membre": "Patrick",
+   "txt": "a travaillé 2 h 01"
   }
  ],
  "presences": [],
@@ -1014,7 +1019,7 @@
    "id": "phcz2t5ym29",
    "membre": "Patrick",
    "debut": 1793629948977,
-   "fin": null,
+   "fin": 1793637208977,
    "note": "",
    "tache": ""
   },
