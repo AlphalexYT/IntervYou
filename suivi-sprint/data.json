@@ -92,10 +92,10 @@
    "membre": "Grégory",
    "heures": 8,
    "fichiers": [],
-   "avancement": 50,
+   "avancement": 0,
    "bloquee": false,
    "cree": 1793626799984,
-   "maj": 1793630316608
+   "maj": 1793630390143
   },
   {
    "id": "8c7fs1f49p0",
@@ -631,6 +631,11 @@
    "t": 1793630316608,
    "membre": "Grégory",
    "txt": "a mis « Ajouter la section À propos dans les parcours » à 50 %"
+  },
+  {
+   "t": 1793630390144,
+   "membre": "Salim",
+   "txt": "a mis « Ajouter la section À propos dans les parcours » à 0 %"
   }
  ],
  "presences": [],
@@ -648,11 +653,11 @@
   },
   "2026-11-02": {
    "total": 70,
-   "reste": 62.3,
+   "reste": 66.3,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
-    "Grégory": 50,
+    "Grégory": 0,
     "Alexandre": 63,
     "Patrick": 0
    }
