@@ -721,6 +721,11 @@
    "t": 1793632777328,
    "membre": "Salim",
    "txt": "est débloqué sur « Ajouter la section À propos dans les parcours »"
+  },
+  {
+   "t": 1793632786504,
+   "membre": "Salim",
+   "txt": "a travaillé 51 min"
   }
  ],
  "presences": [],
@@ -761,7 +766,7 @@
    "id": "crwy4fsu3uq",
    "membre": "Salim",
    "debut": 1793629738754,
-   "fin": null,
+   "fin": 1793632798754,
    "note": "",
    "tache": ""
   },
