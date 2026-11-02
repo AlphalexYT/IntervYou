@@ -70,10 +70,10 @@
    "membre": "Salim",
    "heures": 8,
    "fichiers": [],
-   "avancement": 0,
+   "avancement": 25,
    "bloquee": false,
    "cree": 1793626639371,
-   "maj": 1793628405460
+   "maj": 1793633920778
   },
   {
    "id": "x2gvird2gg5",
@@ -802,6 +802,11 @@
    "t": 1793633650826,
    "membre": "Salim",
    "txt": "a ajouté « Ajouter le bouton quitter pour sortir de l’app » (8 h) pour Grégory"
+  },
+  {
+   "t": 1793633920778,
+   "membre": "Salim",
+   "txt": "a mis « Gérer la transcription des réponses de l'étudiant dans le parcours étudiant » à 25 %"
   }
  ],
  "presences": [],
@@ -819,9 +824,9 @@
   },
   "2026-11-02": {
    "total": 78,
-   "reste": 72.3,
+   "reste": 70.3,
    "pct": {
-    "Salim": 0,
+    "Salim": 13,
     "Irénée Parfait": 8,
     "Grégory": 0,
     "Alexandre": 63,
