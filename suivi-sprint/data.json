@@ -34,10 +34,10 @@
    "membre": "Salim",
    "heures": 21,
    "fichiers": [],
-   "avancement": 0,
+   "avancement": 25,
    "bloquee": false,
    "cree": 1793593369956,
-   "maj": 1793593369956
+   "maj": 1793593373367
   }
  ],
  "fichiers": [],
@@ -116,15 +116,20 @@
    "t": 1793593369956,
    "membre": "Salim",
    "txt": "a ajouté « A propos » (21 h) pour Salim"
+  },
+  {
+   "t": 1793593373367,
+   "membre": "Salim",
+   "txt": "a mis « A propos » à 25 %"
   }
  ],
  "presences": [],
  "historique": {
   "2026-11-01": {
    "total": 21,
-   "reste": 21,
+   "reste": 15.8,
    "pct": {
-    "Salim": 0,
+    "Salim": 25,
     "Irénée Parfait": 0,
     "Grégory": 0,
     "Alexandre": 0,
