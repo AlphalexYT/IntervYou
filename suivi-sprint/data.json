@@ -129,6 +129,17 @@
    "bloquee": false,
    "cree": 1793627183176,
    "maj": 1793627183176
+  },
+  {
+   "id": "ewjpcvwdedy",
+   "titre": "Modification de la logique du parcours enseignant",
+   "membre": "Irénée Parfait",
+   "heures": 3,
+   "fichiers": [],
+   "avancement": 0,
+   "bloquee": false,
+   "cree": 1793627280225,
+   "maj": 1793627280225
   }
  ],
  "fichiers": [
@@ -464,6 +475,11 @@
    "t": 1793627183176,
    "membre": "Salim",
    "txt": "a ajouté « Activer les déclencheurs » (3 h) pour Salim"
+  },
+  {
+   "t": 1793627280226,
+   "membre": "Salim",
+   "txt": "a ajouté « Modification de la logique du parcours enseignant » (3 h) pour Irénée Parfait"
   }
  ],
  "presences": [],
@@ -480,8 +496,8 @@
    }
   },
   "2026-11-02": {
-   "total": 27,
-   "reste": 24.8,
+   "total": 30,
+   "reste": 27.8,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
