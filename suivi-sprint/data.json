@@ -92,10 +92,10 @@
    "membre": "Grégory",
    "heures": 8,
    "fichiers": [],
-   "avancement": 0,
+   "avancement": 25,
    "bloquee": false,
    "cree": 1793626799984,
-   "maj": 1793628429446
+   "maj": 1793630101549
   },
   {
    "id": "8c7fs1f49p0",
@@ -611,6 +611,11 @@
    "t": 1793629990687,
    "membre": "Alexandre",
    "txt": "commence à travailler sur le projet"
+  },
+  {
+   "t": 1793630101549,
+   "membre": "Grégory",
+   "txt": "a mis « Ajouter la section À propos dans les parcours » à 25 %"
   }
  ],
  "presences": [],
@@ -628,11 +633,11 @@
   },
   "2026-11-02": {
    "total": 70,
-   "reste": 66.3,
+   "reste": 64.3,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
-    "Grégory": 0,
+    "Grégory": 25,
     "Alexandre": 63,
     "Patrick": 0
    }
