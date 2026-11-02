@@ -117,7 +117,7 @@
    "avancement": 25,
    "bloquee": false,
    "cree": 1793626883309,
-   "maj": 1793633605403
+   "maj": 1793633607023
   },
   {
    "id": "jh3dtsobbi9",
@@ -769,6 +769,11 @@
   },
   {
    "t": 1793633605404,
+   "membre": "Irénée Parfait",
+   "txt": "a mis « Corriger la logique des déclencheurs » à 25 %"
+  },
+  {
+   "t": 1793633607023,
    "membre": "Irénée Parfait",
    "txt": "a mis « Corriger la logique des déclencheurs » à 25 %"
   }
