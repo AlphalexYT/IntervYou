@@ -70,10 +70,10 @@
    "membre": "Salim",
    "heures": 8,
    "fichiers": [],
-   "avancement": 25,
+   "avancement": 50,
    "bloquee": false,
    "cree": 1793626639371,
-   "maj": 1793633953338
+   "maj": 1793634962987
   },
   {
    "id": "x2gvird2gg5",
@@ -832,6 +832,11 @@
    "t": 1793634561405,
    "membre": "Salim",
    "txt": "a mis à jour les réglages du sprint"
+  },
+  {
+   "t": 1793634962987,
+   "membre": "Salim",
+   "txt": "a mis « Gérer la transcription des réponses de l'étudiant dans le parcours étudiant » à 50 %"
   }
  ],
  "presences": [],
@@ -849,9 +854,9 @@
   },
   "2026-11-02": {
    "total": 78,
-   "reste": 67.5,
+   "reste": 65.5,
    "pct": {
-    "Salim": 13,
+    "Salim": 25,
     "Irénée Parfait": 8,
     "Grégory": 13,
     "Alexandre": 75,
