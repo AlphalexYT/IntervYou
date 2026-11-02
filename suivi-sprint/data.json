@@ -963,6 +963,11 @@
    "t": 1793637228011,
    "membre": "Patrick",
    "txt": "a travaillé 2 h 01"
+  },
+  {
+   "t": 1793637240103,
+   "membre": "Salim",
+   "txt": "a travaillé 1 h 14"
   }
  ],
  "presences": [],
@@ -1059,7 +1064,7 @@
    "id": "q1jmpdjo4g7",
    "membre": "Salim",
    "debut": 1793632818823,
-   "fin": null,
+   "fin": 1793637258823,
    "note": "",
    "tache": ""
   }
