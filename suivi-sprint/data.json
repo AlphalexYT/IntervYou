@@ -751,6 +751,11 @@
    "t": 1793632875045,
    "membre": "Salim",
    "txt": "a mis à jour les réglages du sprint"
+  },
+  {
+   "t": 1793633117531,
+   "membre": "Grégory",
+   "txt": "a rempli sa mêlée"
   }
  ],
  "presences": [],
@@ -852,6 +857,16 @@
    "tache": ""
   }
  ],
- "melees": [],
+ "melees": [
+  {
+   "id": "hx06g2uui7v",
+   "membre": "Grégory",
+   "date": "2026-11-02",
+   "hier": "j'ai achevé mes anciennes taches",
+   "auj": "terminer ma tache",
+   "obs": "",
+   "t": 1793633116603
+  }
+ ],
  "retro": []
 }
