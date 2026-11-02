@@ -118,6 +118,17 @@
    "bloquee": false,
    "cree": 1793626883309,
    "maj": 1793626883309
+  },
+  {
+   "id": "jh3dtsobbi9",
+   "titre": "Activer les déclencheurs",
+   "membre": "Salim",
+   "heures": 3,
+   "fichiers": [],
+   "avancement": 0,
+   "bloquee": false,
+   "cree": 1793627183176,
+   "maj": 1793627183176
   }
  ],
  "fichiers": [
@@ -448,6 +459,11 @@
    "t": 1793626989522,
    "membre": "Alexandre",
    "txt": "a mis à jour les réglages du sprint"
+  },
+  {
+   "t": 1793627183176,
+   "membre": "Salim",
+   "txt": "a ajouté « Activer les déclencheurs » (3 h) pour Salim"
   }
  ],
  "presences": [],
@@ -464,8 +480,8 @@
    }
   },
   "2026-11-02": {
-   "total": 24,
-   "reste": 21.8,
+   "total": 27,
+   "reste": 24.8,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
