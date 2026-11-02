@@ -52,6 +52,17 @@
    "bloquee": false,
    "cree": 1793626164212,
    "maj": 1793626164212
+  },
+  {
+   "id": "gi8g4uuy9d0",
+   "titre": "Gérer l'enrégistrement de la vidéo dans le parcours étudiant",
+   "membre": "Patrick",
+   "heures": 3,
+   "fichiers": [],
+   "avancement": 0,
+   "bloquee": false,
+   "cree": 1793626573855,
+   "maj": 1793626573855
   }
  ],
  "fichiers": [
@@ -342,6 +353,11 @@
    "t": 1793626164212,
    "membre": "Salim",
    "txt": "a ajouté « Corriger l'affichage des interviewers » (3 h) pour Alexandre"
+  },
+  {
+   "t": 1793626573855,
+   "membre": "Salim",
+   "txt": "a ajouté « Gérer l'enrégistrement de la vidéo dans le parcours étudiant » (3 h) pour Patrick"
   }
  ],
  "presences": [],
@@ -358,8 +374,8 @@
    }
   },
   "2026-11-02": {
-   "total": 6,
-   "reste": 6,
+   "total": 9,
+   "reste": 9,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
