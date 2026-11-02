@@ -95,7 +95,7 @@
    "heures": 8,
    "fichiers": [],
    "avancement": 50,
-   "bloquee": false,
+   "bloquee": true,
    "cree": 1793626799984,
    "maj": 1793635830544
   },
@@ -913,6 +913,11 @@
    "t": 1793637046906,
    "membre": "Alexandre",
    "txt": "est bloqué sur « Gérer l'enrégistrement de la vidéo dans le parcours étudiant »"
+  },
+  {
+   "t": 1793637048231,
+   "membre": "Alexandre",
+   "txt": "est bloqué sur « Ajouter la section À propos dans les parcours »"
   }
  ],
  "presences": [],
