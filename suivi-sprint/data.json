@@ -24,7 +24,7 @@
   },
   {
    "nom": "Patrick",
-   "github": ""
+   "github": "tchigui"
   }
  ],
  "taches": [
@@ -299,6 +299,11 @@
   },
   {
    "t": 1793625566364,
+   "membre": "Salim",
+   "txt": "a mis à jour les réglages du sprint"
+  },
+  {
+   "t": 1793625613785,
    "membre": "Salim",
    "txt": "a mis à jour les réglages du sprint"
   }
