@@ -20,7 +20,7 @@
   },
   {
    "nom": "Alexandre",
-   "github": ""
+   "github": "ALphalexYT"
   },
   {
    "nom": "Patrick",
@@ -443,6 +443,11 @@
    "t": 1793626917297,
    "membre": "Alexandre",
    "txt": "a mis « Corriger l'affichage des interviewers » à 75 %"
+  },
+  {
+   "t": 1793626989522,
+   "membre": "Alexandre",
+   "txt": "a mis à jour les réglages du sprint"
   }
  ],
  "presences": [],
