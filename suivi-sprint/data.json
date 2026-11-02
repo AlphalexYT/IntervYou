@@ -112,12 +112,12 @@
    "id": "k6aqzmi4wbd",
    "titre": "Corriger la logique des déclencheurs",
    "membre": "Irénée Parfait",
-   "heures": 3,
+   "heures": 8,
    "fichiers": [],
    "avancement": 0,
    "bloquee": false,
    "cree": 1793626883309,
-   "maj": 1793626883309
+   "maj": 1793628509136
   },
   {
    "id": "jh3dtsobbi9",
@@ -562,6 +562,11 @@
    "t": 1793628490919,
    "membre": "Salim",
    "txt": "a modifié « Corriger l'apparition des caméras »"
+  },
+  {
+   "t": 1793628509136,
+   "membre": "Salim",
+   "txt": "a modifié « Corriger la logique des déclencheurs »"
   }
  ],
  "presences": [],
@@ -578,8 +583,8 @@
    }
   },
   "2026-11-02": {
-   "total": 66,
-   "reste": 63,
+   "total": 71,
+   "reste": 68,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
