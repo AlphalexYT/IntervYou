@@ -134,12 +134,12 @@
    "id": "ewjpcvwdedy",
    "titre": "Modification de la logique du parcours enseignant",
    "membre": "Irénée Parfait",
-   "heures": 3,
+   "heures": 8,
    "fichiers": [],
    "avancement": 0,
    "bloquee": false,
    "cree": 1793627280225,
-   "maj": 1793628516947
+   "maj": 1793628527730
   },
   {
    "id": "ytex3eteb49",
@@ -577,6 +577,11 @@
    "t": 1793628516947,
    "membre": "Salim",
    "txt": "a mis « Modification de la logique du parcours enseignant » à 0 %"
+  },
+  {
+   "t": 1793628527730,
+   "membre": "Salim",
+   "txt": "a modifié « Modification de la logique du parcours enseignant »"
   }
  ],
  "presences": [],
@@ -593,8 +598,8 @@
    }
   },
   "2026-11-02": {
-   "total": 71,
-   "reste": 68,
+   "total": 76,
+   "reste": 73,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
