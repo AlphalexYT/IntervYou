@@ -1,14 +1,14 @@
 {
  "sprint": {
   "nom": "Sprint 4",
-  "debut": "",
-  "fin": "",
+  "debut": "2026-11-02",
+  "fin": "2026-11-12",
   "objectif": ""
  },
  "membres": [
   {
    "nom": "Salim",
-   "github": "sam0169"
+   "github": ""
   },
   {
    "nom": "Irénée Parfait",
@@ -16,11 +16,11 @@
   },
   {
    "nom": "Grégory",
-   "github": "aalangreg"
+   "github": ""
   },
   {
    "nom": "Alexandre",
-   "github": "AlphalexYT"
+   "github": ""
   },
   {
    "nom": "Patrick",
@@ -290,6 +290,11 @@
   {
    "t": 1793625433476,
    "membre": "Alexandre",
+   "txt": "a mis à jour les réglages du sprint"
+  },
+  {
+   "t": 1793625549520,
+   "membre": "Irénée Parfait",
    "txt": "a mis à jour les réglages du sprint"
   }
  ],
