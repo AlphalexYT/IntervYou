@@ -68,12 +68,12 @@
    "id": "01l6r51znyg",
    "titre": "Gérer la transcription des réponses de l'étudiant dans le parcours étudiant",
    "membre": "Salim",
-   "heures": 3,
+   "heures": 8,
    "fichiers": [],
    "avancement": 0,
    "bloquee": false,
    "cree": 1793626639371,
-   "maj": 1793628293544
+   "maj": 1793628405460
   },
   {
    "id": "x2gvird2gg5",
@@ -527,6 +527,11 @@
    "t": 1793628293544,
    "membre": "Salim",
    "txt": "a modifié « Gérer la transcription des réponses de l'étudiant dans le parcours étudiant »"
+  },
+  {
+   "t": 1793628405460,
+   "membre": "Salim",
+   "txt": "a modifié « Gérer la transcription des réponses de l'étudiant dans le parcours étudiant »"
   }
  ],
  "presences": [],
@@ -543,8 +548,8 @@
    }
   },
   "2026-11-02": {
-   "total": 36,
-   "reste": 33,
+   "total": 41,
+   "reste": 38,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
