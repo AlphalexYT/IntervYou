@@ -49,7 +49,7 @@
    "heures": 3,
    "fichiers": [],
    "avancement": 100,
-   "bloquee": false,
+   "bloquee": true,
    "cree": 1793626164212,
    "maj": 1793627772278
   },
@@ -918,6 +918,11 @@
    "t": 1793637048231,
    "membre": "Alexandre",
    "txt": "est bloqué sur « Ajouter la section À propos dans les parcours »"
+  },
+  {
+   "t": 1793637049489,
+   "membre": "Alexandre",
+   "txt": "est bloqué sur « Corriger l'affichage des interviewers »"
   }
  ],
  "presences": [],
