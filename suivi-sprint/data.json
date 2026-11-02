@@ -1,14 +1,14 @@
 {
  "sprint": {
   "nom": "Sprint 4",
-  "debut": "2026-11-02",
-  "fin": "2026-11-12",
-  "objectif": "corriger les bugs et les erreurs dans le code"
+  "debut": "",
+  "fin": "",
+  "objectif": ""
  },
  "membres": [
   {
    "nom": "Salim",
-   "github": "sam0169"
+   "github": ""
   },
   {
    "nom": "Irénée Parfait",
@@ -686,6 +686,11 @@
   {
    "t": 1793630868749,
    "membre": "Salim",
+   "txt": "a mis à jour les réglages du sprint"
+  },
+  {
+   "t": 1793631031638,
+   "membre": "Alexandre",
    "txt": "a mis à jour les réglages du sprint"
   }
  ],
