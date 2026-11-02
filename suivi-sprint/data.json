@@ -616,6 +616,11 @@
    "t": 1793630101549,
    "membre": "Grégory",
    "txt": "a mis « Ajouter la section À propos dans les parcours » à 25 %"
+  },
+  {
+   "t": 1793630103971,
+   "membre": "Alexandre",
+   "txt": "a travaillé 2 min sur « Ajouter une troisième pièce » : j'ai navigué dans l'interface"
   }
  ],
  "presences": [],
@@ -680,9 +685,9 @@
    "id": "dbi7krzzi8v",
    "membre": "Alexandre",
    "debut": 1793629990687,
-   "fin": null,
-   "note": "",
-   "tache": ""
+   "fin": 1793630110687,
+   "note": "j'ai navigué dans l'interface",
+   "tache": "7nd6hvoya4n"
   }
  ],
  "melees": [],
