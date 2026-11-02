@@ -63,6 +63,17 @@
    "bloquee": false,
    "cree": 1793626573855,
    "maj": 1793626573855
+  },
+  {
+   "id": "01l6r51znyg",
+   "titre": "Gérer la transcription des réponses de l'étudiant dans le parcours étudiant",
+   "membre": "Salim",
+   "heures": 3,
+   "fichiers": [],
+   "avancement": 0,
+   "bloquee": false,
+   "cree": 1793626639371,
+   "maj": 1793626639371
   }
  ],
  "fichiers": [
@@ -358,6 +369,11 @@
    "t": 1793626573855,
    "membre": "Salim",
    "txt": "a ajouté « Gérer l'enrégistrement de la vidéo dans le parcours étudiant » (3 h) pour Patrick"
+  },
+  {
+   "t": 1793626639371,
+   "membre": "Salim",
+   "txt": "a ajouté « Gérer la transcription des réponses de l'étudiant dans le parcours étudiant » (3 h) pour Salim"
   }
  ],
  "presences": [],
@@ -374,8 +390,8 @@
    }
   },
   "2026-11-02": {
-   "total": 9,
-   "reste": 9,
+   "total": 12,
+   "reste": 12,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
