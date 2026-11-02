@@ -116,10 +116,10 @@
    "membre": "Irénée Parfait",
    "heures": 8,
    "fichiers": [],
-   "avancement": 75,
+   "avancement": 50,
    "bloquee": false,
    "cree": 1793626883309,
-   "maj": 1793636661000
+   "maj": 1793636679227
   },
   {
    "id": "jh3dtsobbi9",
@@ -888,6 +888,11 @@
    "t": 1793636661000,
    "membre": "Irénée Parfait",
    "txt": "a mis « Corriger la logique des déclencheurs » à 75 %"
+  },
+  {
+   "t": 1793636679227,
+   "membre": "Irénée Parfait",
+   "txt": "a mis « Corriger la logique des déclencheurs » à 50 %"
   }
  ],
  "presences": [],
@@ -905,10 +910,10 @@
   },
   "2026-11-02": {
    "total": 78,
-   "reste": 53.5,
+   "reste": 55.5,
    "pct": {
     "Salim": 38,
-    "Irénée Parfait": 25,
+    "Irénée Parfait": 17,
     "Grégory": 25,
     "Alexandre": 75,
     "Patrick": 25
