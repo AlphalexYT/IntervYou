@@ -1171,6 +1171,11 @@
    "t": 1793652588411,
    "membre": "Salim",
    "txt": "a travaillé 1 h 36 sur « Gérer la transcription des réponses de l'étudiant dans le parcours étudiant »"
+  },
+  {
+   "t": 1793731138225,
+   "membre": "Patrick",
+   "txt": "a travaillé 10 h 00"
   }
  ],
  "presences": [],
@@ -1187,6 +1192,17 @@
    }
   },
   "2026-11-02": {
+   "total": 78,
+   "reste": 44.5,
+   "pct": {
+    "Salim": 38,
+    "Irénée Parfait": 31,
+    "Grégory": 25,
+    "Alexandre": 100,
+    "Patrick": 63
+   }
+  },
+  "2026-11-03": {
    "total": 78,
    "reste": 44.5,
    "pct": {
@@ -1283,7 +1299,7 @@
    "id": "8qwtcltf3nx",
    "membre": "Patrick",
    "debut": 1793642475597,
-   "fin": null,
+   "fin": 1793678475597,
    "note": "",
    "tache": ""
   },
