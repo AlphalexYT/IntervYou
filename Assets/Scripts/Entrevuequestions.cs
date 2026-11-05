@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
@@ -34,6 +36,10 @@ public class EntrevueQuestions : MonoBehaviour
     private readonly Queue<QuestionJson> rebondsEnAttente = new Queue<QuestionJson>();
     private readonly HashSet<int> rebondsDejaProgrammes = new HashSet<int>();
     private int indexQuestion;
+    // Questions de suivi (destination d'un déclencheur) : jamais posées dans l'ordre normal
+    private readonly HashSet<int> idsRebond = new HashSet<int>();
+    private int nbPrincipales;
+    private int principalesPosees;
     private int numeroPresentation;
     private bool actif;
     private bool traitementReponse;
@@ -68,6 +74,7 @@ public class EntrevueQuestions : MonoBehaviour
 
         devoirActuel = devoir;
         indexQuestion = 0;
+        principalesPosees = 0;
         rebondsEnAttente.Clear();
         rebondsDejaProgrammes.Clear();
         questionActuelle = null;
@@ -130,6 +137,8 @@ public class EntrevueQuestions : MonoBehaviour
             AfficherEtat("No questionnaire to play. Choose an assignment in the Dashboard first.");
             yield break;
         }
+
+        RepererRebonds();
 
         AfficherEtat("Preparing the interview room...");
 
@@ -201,6 +210,25 @@ public class EntrevueQuestions : MonoBehaviour
         return candidats[UnityEngine.Random.Range(0, candidats.Count)];
     }
 
+    // Une question qui est la destination d'un déclencheur est une question de suivi :
+    // elle n'est posée QUE si le mot-clé a été dit.
+    private void RepererRebonds()
+    {
+        idsRebond.Clear();
+        foreach (QuestionJson q in questionnaireActuel.Questions)
+        {
+            if (q == null || q.Declencheurs == null) continue;
+            foreach (DeclencheurJson d in q.Declencheurs)
+                if (d != null && d.IdQuestionDestination > 0)
+                    idsRebond.Add(d.IdQuestionDestination);
+        }
+
+        nbPrincipales = 0;
+        foreach (QuestionJson q in questionnaireActuel.Questions)
+            if (q != null && !string.IsNullOrWhiteSpace(q.Texte) && !idsRebond.Contains(q.IdQuestion))
+                nbPrincipales++;
+    }
+
     // ---------------- Les questions ----------------
 
     private void ProchaineQuestion()
@@ -221,6 +249,12 @@ public class EntrevueQuestions : MonoBehaviour
             QuestionJson question = questions[indexQuestion++];
             if (question == null || string.IsNullOrWhiteSpace(question.Texte))
                 continue;
+
+            // Question de suivi : on la saute, elle viendra seulement si un mot-clé la déclenche
+            if (idsRebond.Contains(question.IdQuestion))
+                continue;
+
+            principalesPosees++;
 
             // Un nouvel intervieweur au hasard pour chaque question normale
             intervieweur = controleur != null ? controleur.ChooseRandomInterviewer() : null;
@@ -245,7 +279,7 @@ public class EntrevueQuestions : MonoBehaviour
             EstSuivi = estRebond,
             Reponse = ""
         });
-        int total = questionnaireActuel.Questions.Count;
+        int total = nbPrincipales;
 
         if (labelQuestion != null)
             labelQuestion.text = question.Texte;
@@ -254,9 +288,9 @@ public class EntrevueQuestions : MonoBehaviour
         if (labelStatut != null)
             labelStatut.text = "Listen to the question...";
         if (labelProgression != null)
-            labelProgression.text = (estRebond ? "Follow-up question  -  " : "Question ") + indexQuestion + "/" + total;
+            labelProgression.text = (estRebond ? "Follow-up question  -  " : "Question ") + principalesPosees + "/" + total;
         if (barreProgression != null && total > 0)
-            barreProgression.style.width = Length.Percent(Mathf.Clamp01((float)indexQuestion / total) * 100f);
+            barreProgression.style.width = Length.Percent(Mathf.Clamp01((float)principalesPosees / total) * 100f);
         if (boutonTerminer != null)
             boutonTerminer.SetEnabled(false);
 
@@ -380,12 +414,13 @@ public class EntrevueQuestions : MonoBehaviour
             if (declencheur == null || string.IsNullOrWhiteSpace(declencheur.MotCle)) continue;
 
             // Pour l'export : on note chaque mot-cle trouve (meme sans question de suivi)
-            if (reponse.IndexOf(declencheur.MotCle.Trim(), System.StringComparison.OrdinalIgnoreCase) >= 0)
+            bool trouve = MotCle.Trouve(reponse, declencheur.MotCle);
+            if (trouve)
                 NoterDeclencheur(questionActuelle.IdQuestion, declencheur);
             if (declencheur.IdQuestionDestination <= 0) continue;
 
-            // Le mot-clé est-il dans la réponse ? (sans tenir compte des majuscules)
-            if (reponse.IndexOf(declencheur.MotCle.Trim(), System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+            // Le mot-clé est-il dans la réponse ?
+            if (!trouve) continue;
 
             // Une même question de rebond n'est posée qu'une fois
             if (!rebondsDejaProgrammes.Add(declencheur.IdQuestionDestination)) continue;
@@ -537,5 +572,81 @@ public class EntrevueQuestions : MonoBehaviour
         panneau.Add(boutonTerminer);
 
         avant.parent.Insert(avant.parent.IndexOf(avant), panneau);
+    }
+
+    // ---------------- Recherche d'un mot-clé dans la réponse ----------------
+    // Compare des MOTS entiers (avant : "yes" était trouvé dans "yesterday", "art" dans "start").
+    // Tolérant : majuscules, accents ("Irénée" = "Irenee"), ponctuation, pluriels
+    // ("strength" trouve "strengths") et petites erreurs de la transcription ("comunication").
+    // Un mot-clé de plusieurs mots ("team work") doit être dit dans le même ordre.
+    private static class MotCle
+    {
+        public static bool Trouve(string reponse, string motCle)
+        {
+            string[] mots = Mots(reponse);
+            string[] cle = Mots(motCle);
+            if (mots.Length == 0 || cle.Length == 0)
+                return false;
+
+            for (int i = 0; i + cle.Length <= mots.Length; i++)
+            {
+                bool tous = true;
+                for (int k = 0; k < cle.Length && tous; k++)
+                    tous = Pareil(mots[i + k], cle[k]);
+                if (tous)
+                    return true;
+            }
+            return false;
+        }
+
+        private static bool Pareil(string mot, string cle)
+        {
+            if (mot == cle)
+                return true;
+
+            // pluriels et formes proches : strength -> strengths, communicate -> communicates
+            if (cle.Length >= 4 && mot.StartsWith(cle) && mot.Length - cle.Length <= 3)
+                return true;
+
+            // petites erreurs de transcription, seulement pour les mots assez longs
+            int permis = cle.Length >= 8 ? 2 : cle.Length >= 5 ? 1 : 0;
+            return permis > 0 && Math.Abs(mot.Length - cle.Length) <= permis && Distance(mot, cle) <= permis;
+        }
+
+        private static string[] Mots(string texte)
+        {
+            if (string.IsNullOrEmpty(texte))
+                return new string[0];
+
+            string d = texte.ToLowerInvariant().Normalize(NormalizationForm.FormD);
+            var sb = new StringBuilder(d.Length);
+            foreach (char c in d)
+            {
+                if (CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark)
+                    continue;                                  // enlève les accents
+                sb.Append(char.IsLetterOrDigit(c) || c == '\'' ? c : ' ');
+            }
+            return sb.ToString().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        }
+
+        // nombre de lettres à changer pour passer d'un mot à l'autre
+        private static int Distance(string a, string b)
+        {
+            var prec = new int[b.Length + 1];
+            var cour = new int[b.Length + 1];
+            for (int j = 0; j <= b.Length; j++)
+                prec[j] = j;
+            for (int i = 1; i <= a.Length; i++)
+            {
+                cour[0] = i;
+                for (int j = 1; j <= b.Length; j++)
+                {
+                    int cout = a[i - 1] == b[j - 1] ? 0 : 1;
+                    cour[j] = Math.Min(Math.Min(cour[j - 1] + 1, prec[j] + 1), prec[j - 1] + cout);
+                }
+                var t = prec; prec = cour; cour = t;
+            }
+            return prec[b.Length];
+        }
     }
 }
