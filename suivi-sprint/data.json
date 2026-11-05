@@ -161,7 +161,7 @@
    "heures": 8,
    "fichiers": [],
    "avancement": 0,
-   "bloquee": false,
+   "bloquee": true,
    "cree": 1793633650826,
    "maj": 1793633650826
   },
@@ -1224,6 +1224,11 @@
    "t": 1793885418931,
    "membre": "Salim",
    "txt": "a mis « Ajouter la section À propos dans les parcours » à 100 %"
+  },
+  {
+   "t": 1793885431934,
+   "membre": "Salim",
+   "txt": "est bloqué sur « Ajouter le bouton quitter pour sortir de l’app »"
   }
  ],
  "presences": [
