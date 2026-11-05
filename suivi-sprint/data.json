@@ -1378,6 +1378,11 @@
    "t": 1793905737384,
    "membre": "Irénée Parfait",
    "txt": "a mis « Corriger la logique des déclencheurs » à 50 %"
+  },
+  {
+   "t": 1793910596559,
+   "membre": "Salim",
+   "txt": "a travaillé 6 h 56"
   }
  ],
  "presences": [
@@ -1591,7 +1596,7 @@
    "id": "v5440h873mo",
    "membre": "Salim",
    "debut": 1793885646624,
-   "fin": null,
+   "fin": 1793910606624,
    "note": "",
    "tache": ""
   },
