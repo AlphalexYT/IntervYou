@@ -223,7 +223,8 @@
    "membre": "Alexandre",
    "tache": "7nd6hvoya4n",
    "depuis": 1793646766369,
-   "pousse": false
+   "pousse": true,
+   "libere": 1793885983616
   }
  ],
  "activite": [
@@ -1281,6 +1282,11 @@
    "t": 1793885981253,
    "membre": "Alexandre",
    "txt": "a poussé Assets/Scenes/Prototype.unity (fichier libre)"
+  },
+  {
+   "t": 1793885983616,
+   "membre": "Alexandre",
+   "txt": "a poussé Assets/Scripts/S_Controler.cs (fichier libre)"
   }
  ],
  "presences": [
