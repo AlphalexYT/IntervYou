@@ -49,10 +49,10 @@
    "membre": "Alexandre",
    "heures": 3,
    "fichiers": [],
-   "avancement": 100,
+   "avancement": 75,
    "bloquee": false,
    "cree": 1793626164212,
-   "maj": 1793646578589
+   "maj": 1793885976207
   },
   {
    "id": "gi8g4uuy9d0",
@@ -1270,6 +1270,11 @@
    "t": 1793885972421,
    "membre": "Alexandre",
    "txt": "a mis « Intégrer la troisième scène au script controleur » à 100 %"
+  },
+  {
+   "t": 1793885976207,
+   "membre": "Alexandre",
+   "txt": "a mis « Corriger l'affichage des interviewers » à 75 %"
   }
  ],
  "presences": [
@@ -1330,12 +1335,12 @@
   },
   "2026-11-05": {
    "total": 79,
-   "reste": 40.5,
+   "reste": 41.3,
    "pct": {
     "Salim": 38,
     "Irénée Parfait": 31,
     "Grégory": 50,
-    "Alexandre": 100,
+    "Alexandre": 89,
     "Patrick": 63
    }
   }
