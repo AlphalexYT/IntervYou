@@ -1368,6 +1368,11 @@
    "t": 1793901656677,
    "membre": "Salim",
    "txt": "a mis « Ajouter le bouton quitter pour sortir de l’app » à 25 %"
+  },
+  {
+   "t": 1793902759918,
+   "membre": "Irénée Parfait",
+   "txt": "signale Salim : En retard (arrivée vers 13 h 00) (jeu. 5 nov.)"
   }
  ],
  "presences": [
@@ -1390,6 +1395,16 @@
    "raison": "",
    "par": "Salim",
    "t": 1793884487684
+  },
+  {
+   "id": "9ag9hrmduy6",
+   "membre": "Salim",
+   "date": "2026-11-05",
+   "statut": "retard",
+   "heure": "13:00",
+   "raison": "",
+   "par": "Irénée Parfait",
+   "t": 1793902758126
   }
  ],
  "historique": {
