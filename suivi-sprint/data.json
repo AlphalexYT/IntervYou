@@ -1245,6 +1245,11 @@
    "t": 1793885605399,
    "membre": "Salim",
    "txt": "a mis à jour les réglages du sprint"
+  },
+  {
+   "t": 1793885646624,
+   "membre": "Salim",
+   "txt": "commence à travailler sur le projet"
   }
  ],
  "presences": [
@@ -1440,6 +1445,14 @@
    "id": "tujwjqo653r",
    "membre": "Irénée Parfait",
    "debut": 1793885601879,
+   "fin": null,
+   "note": "",
+   "tache": ""
+  },
+  {
+   "id": "v5440h873mo",
+   "membre": "Salim",
+   "debut": 1793885646624,
    "fin": null,
    "note": "",
    "tache": ""
