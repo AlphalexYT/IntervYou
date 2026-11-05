@@ -1181,6 +1181,11 @@
    "t": 1793884372246,
    "membre": "Salim",
    "txt": "signale Irénée Parfait : En retard (arrivée vers 08 h 12) (jeu. 5 nov.)"
+  },
+  {
+   "t": 1793884488664,
+   "membre": "Salim",
+   "txt": "signale Patrick : En retard (arrivée vers 08 h 14) (jeu. 5 nov.)"
   }
  ],
  "presences": [
@@ -1193,6 +1198,16 @@
    "raison": "",
    "par": "Salim",
    "t": 1793884371202
+  },
+  {
+   "id": "187geuyi9dw",
+   "membre": "Patrick",
+   "date": "2026-11-05",
+   "statut": "retard",
+   "heure": "08:14",
+   "raison": "",
+   "par": "Salim",
+   "t": 1793884487684
   }
  ],
  "historique": {
