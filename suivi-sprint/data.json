@@ -173,13 +173,11 @@
    "titre": "Intégrer la troisième scène au script controleur",
    "membre": "Alexandre",
    "heures": 1,
-   "fichiers": [
-    "Assets/Scripts/Controler.cs"
-   ],
+   "fichiers": [],
    "avancement": 100,
    "bloquee": false,
    "cree": 1793885356248,
-   "maj": 1793885972421
+   "maj": 1793886378497
   }
  ],
  "fichiers": [
@@ -1322,6 +1320,11 @@
    "t": 1793886363298,
    "membre": "Alexandre",
    "txt": "modifie Assets/Scenes/Prototype.unity"
+  },
+  {
+   "t": 1793886378497,
+   "membre": "Alexandre",
+   "txt": "a modifié « Intégrer la troisième scène au script controleur »"
   }
  ],
  "presences": [
