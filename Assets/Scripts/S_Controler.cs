@@ -56,8 +56,8 @@ public class S_Controler : MonoBehaviour
     /// </summary>
     void ParamsSalles()
     {
-        // Initialisation du nombre de salles (2)
-        salleInt = new SalleInterview[2];
+        // Initialisation du nombre de salles (3)
+        salleInt = new SalleInterview[3];
 
         // La première salle peut avoir 3 intervieweurs maximum
         salleInt[0].max_intervs = 3;
@@ -83,6 +83,19 @@ public class S_Controler : MonoBehaviour
         // Initiatilation des positions des interviewers
         salleInt[1].pos_interv[0] = new Vector3(86.308f, 0.507f, 56.537f);
         salleInt[1].pos_interv[1] = new Vector3(86.308f, 0.507f, 57.849f);
+
+        // La troisième salle peut avoir 3 intervieweurs maximum
+        salleInt[2].max_intervs = 3;
+        // Initialisation du nombre de positions, égal au nombre d'intervieweurs maximum
+        salleInt[2].pos_interv = new Vector3[salleInt[2].max_intervs];
+        // Référence à la caméra de la troisième salle d'entrevue
+        salleInt[2].cameraITV = GameObject.Find("Cam_Planning").GetComponent<Camera>();
+        // Référence à la caméra de la troisième salle d'attente
+        salleInt[2].cameraAtt = GameObject.Find("Cam_AttPlan").GetComponent<Camera>();
+        // Initialisation des positions des intervieweurs
+        salleInt[2].pos_interv[0] = new Vector3(99.057f, 23f, 42.416f);
+        salleInt[2].pos_interv[1] = new Vector3(100.532f, 23f, 42.387f);
+        salleInt[2].pos_interv[2] = new Vector3(97.557f, 23f, 42.434f);
     }
 
     /// <summary>
