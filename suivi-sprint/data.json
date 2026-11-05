@@ -229,7 +229,8 @@
    "membre": "Alexandre",
    "tache": "g5ze49lphb5",
    "depuis": 1793886363298,
-   "pousse": false
+   "pousse": true,
+   "libere": 1793892834740
   }
  ],
  "activite": [
@@ -1342,6 +1343,11 @@
    "t": 1793892816532,
    "membre": "Alexandre",
    "txt": "a mis « Corriger l'affichage des interviewers » à 100 %"
+  },
+  {
+   "t": 1793892834740,
+   "membre": "Alexandre",
+   "txt": "a poussé Assets/Scenes/Prototype.unity (fichier libre)"
   }
  ],
  "presences": [
