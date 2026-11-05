@@ -1302,6 +1302,11 @@
    "t": 1793886288831,
    "membre": "Alexandre",
    "txt": "a travaillé 28 min sur « Intégrer la troisième scène au script controleur »"
+  },
+  {
+   "t": 1793886291926,
+   "membre": "Alexandre",
+   "txt": "commence à travailler sur le projet"
   }
  ],
  "presences": [
@@ -1505,6 +1510,14 @@
    "id": "v5440h873mo",
    "membre": "Salim",
    "debut": 1793885646624,
+   "fin": null,
+   "note": "",
+   "tache": ""
+  },
+  {
+   "id": "pum84dykxjq",
+   "membre": "Alexandre",
+   "debut": 1793886291926,
    "fin": null,
    "note": "",
    "tache": ""
