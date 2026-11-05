@@ -1196,6 +1196,11 @@
    "t": 1793884579351,
    "membre": "Alexandre",
    "txt": "a mis « Ajouter une troisième pièce » à 75 %"
+  },
+  {
+   "t": 1793885225147,
+   "membre": "Patrick",
+   "txt": "commence à travailler sur le projet"
   }
  ],
  "presences": [
@@ -1375,6 +1380,14 @@
    "id": "eaa0f17k0us",
    "membre": "Alexandre",
    "debut": 1793884569940,
+   "fin": null,
+   "note": "",
+   "tache": ""
+  },
+  {
+   "id": "sfls6ejy2ez",
+   "membre": "Patrick",
+   "debut": 1793885225147,
    "fin": null,
    "note": "",
    "tache": ""
