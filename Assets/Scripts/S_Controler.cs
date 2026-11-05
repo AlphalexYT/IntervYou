@@ -7,8 +7,8 @@ using UnityEngine;
 
 public class S_Controler : MonoBehaviour
 {
-    delegate void InitInterview();
-    InitInterview initInterview;
+    public delegate void InitInterview();
+    public InitInterview initInterview;
 
     // Les références aux interviewers sont définies dans l'éditeur
     [SerializeField]
@@ -59,7 +59,7 @@ public class S_Controler : MonoBehaviour
     /// <summary>
     /// Initialisation des paramètres des salles d'entrevue selon le vecteur salleInt de la construction SalleInterview
     /// </summary>
-    void InitRooms()
+    public void InitRooms()
     {
         // Initialisation du nombre de salles (3)
         salleInt = new SalleInterview[3];
