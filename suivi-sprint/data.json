@@ -94,10 +94,10 @@
    "membre": "Grégory",
    "heures": 8,
    "fichiers": [],
-   "avancement": 50,
+   "avancement": 100,
    "bloquee": false,
    "cree": 1793626799984,
-   "maj": 1793648830100
+   "maj": 1793885418931
   },
   {
    "id": "8c7fs1f49p0",
@@ -1219,6 +1219,11 @@
    "t": 1793885356248,
    "membre": "Alexandre",
    "txt": "a ajouté « Intégrer la troisième scène au script controleur » (1 h) pour Alexandre"
+  },
+  {
+   "t": 1793885418931,
+   "membre": "Salim",
+   "txt": "a mis « Ajouter la section À propos dans les parcours » à 100 %"
   }
  ],
  "presences": [
@@ -1279,11 +1284,11 @@
   },
   "2026-11-05": {
    "total": 79,
-   "reste": 46.3,
+   "reste": 42.3,
    "pct": {
     "Salim": 38,
     "Irénée Parfait": 31,
-    "Grégory": 25,
+    "Grégory": 50,
     "Alexandre": 75,
     "Patrick": 63
    }
