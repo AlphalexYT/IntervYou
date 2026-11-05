@@ -48,7 +48,9 @@
    "titre": "Corriger l'affichage des interviewers",
    "membre": "Alexandre",
    "heures": 3,
-   "fichiers": [],
+   "fichiers": [
+    "Assets/Scenes/Prototype.unity"
+   ],
    "avancement": 75,
    "bloquee": false,
    "cree": 1793626164212,
@@ -225,6 +227,14 @@
    "depuis": 1793646766369,
    "pousse": true,
    "libere": 1793885983616
+  },
+  {
+   "id": "j7xem84mgma",
+   "chemin": "Assets/Scenes/Prototype.unity",
+   "membre": "Alexandre",
+   "tache": "g5ze49lphb5",
+   "depuis": 1793886363298,
+   "pousse": false
   }
  ],
  "activite": [
@@ -1307,6 +1317,11 @@
    "t": 1793886291926,
    "membre": "Alexandre",
    "txt": "commence à travailler sur le projet"
+  },
+  {
+   "t": 1793886363298,
+   "membre": "Alexandre",
+   "txt": "modifie Assets/Scenes/Prototype.unity"
   }
  ],
  "presences": [
