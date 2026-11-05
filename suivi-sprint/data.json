@@ -94,10 +94,10 @@
    "membre": "Grégory",
    "heures": 8,
    "fichiers": [],
-   "avancement": 100,
+   "avancement": 25,
    "bloquee": false,
    "cree": 1793626799984,
-   "maj": 1793885418931
+   "maj": 1793901652759
   },
   {
    "id": "8c7fs1f49p0",
@@ -1358,6 +1358,11 @@
    "t": 1793901647357,
    "membre": "Salim",
    "txt": "est débloqué sur « Ajouter le bouton quitter pour sortir de l’app »"
+  },
+  {
+   "t": 1793901652759,
+   "membre": "Salim",
+   "txt": "a mis « Ajouter la section À propos dans les parcours » à 25 %"
   }
  ],
  "presences": [
@@ -1418,11 +1423,11 @@
   },
   "2026-11-05": {
    "total": 79,
-   "reste": 30,
+   "reste": 36,
    "pct": {
     "Salim": 38,
     "Irénée Parfait": 58,
-    "Grégory": 50,
+    "Grégory": 13,
     "Alexandre": 100,
     "Patrick": 88
    }
