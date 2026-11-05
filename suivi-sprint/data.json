@@ -150,10 +150,10 @@
    "membre": "Irénée Parfait",
    "heures": 5,
    "fichiers": [],
-   "avancement": 0,
+   "avancement": 50,
    "bloquee": false,
    "cree": 1793627322344,
-   "maj": 1793628537750
+   "maj": 1793886227672
   },
   {
    "id": "33a6cza5xgi",
@@ -1287,6 +1287,11 @@
    "t": 1793885983616,
    "membre": "Alexandre",
    "txt": "a poussé Assets/Scripts/S_Controler.cs (fichier libre)"
+  },
+  {
+   "t": 1793886227672,
+   "membre": "Irénée Parfait",
+   "txt": "a mis « Numéroter les questionnaires, triggers,....... » à 50 %"
   }
  ],
  "presences": [
@@ -1347,10 +1352,10 @@
   },
   "2026-11-05": {
    "total": 79,
-   "reste": 41.3,
+   "reste": 38.8,
    "pct": {
     "Salim": 38,
-    "Irénée Parfait": 31,
+    "Irénée Parfait": 42,
     "Grégory": 50,
     "Alexandre": 89,
     "Patrick": 63
