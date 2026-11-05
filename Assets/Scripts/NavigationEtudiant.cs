@@ -188,6 +188,9 @@ public class NavigationEtudiant : MonoBehaviour
                 // "Stop & export" -> page Export du jeu (sinon : ancienne fenêtre "Enregistrer sous")
                 if (ecranExport != null && ecranExport.GetComponent<ExportController>() != null)
                     entrevue.DemandeExport = AllerAExport;
+
+                // Vérification échouée -> "Back to waiting room"
+                entrevue.RetourSalleAttente = AllerALaSalleAttente;
             }
             else
                 boutonQuitter.clicked += AllerAuTableauBord;

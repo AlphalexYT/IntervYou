@@ -51,6 +51,12 @@ public class IntegrationScene3D : MonoBehaviour
     // Partage entre les instances : evite de charger Prototype 2 fois
     private static bool chargementEnCours = false;
 
+    // Camera actuellement affichee dans le cadre (null tant qu'elle n'est pas prete) : lue par la verification
+    public Camera CameraAffichee { get; private set; }
+
+    // true = on force un nouveau tirage de salle meme en mode Entrevue (bouton "Retry")
+    private bool forcerTirage;
+
     public void Demarrer()
     {
         if (renderTexture == null)
@@ -59,8 +65,34 @@ public class IntegrationScene3D : MonoBehaviour
             return;
         }
 
+        CameraAffichee = null;
         StopAllCoroutines();
         StartCoroutine(Sequence());
+    }
+
+    // Retire une nouvelle salle + intervieweurs et reaffiche la camera (utilise par "Retry")
+    public void NouveauTirage()
+    {
+        forcerTirage = true;
+        Demarrer();
+    }
+
+    // Intervieweurs presents selon S_Controler (lu par la verification avant l'entrevue)
+    public static GameObject[] IntervieweursPresents()
+    {
+        var presents = new System.Collections.Generic.List<GameObject>();
+        S_Controler controleur = FindAnyObjectByType<S_Controler>();
+        if (controleur == null || champIntervs == null) return presents.ToArray();
+
+        if (champIntervs.GetValue(controleur) is GameObject[] intervs)
+        {
+            foreach (GameObject g in intervs)
+            {
+                if (g != null && !presents.Contains(g))
+                    presents.Add(g);
+            }
+        }
+        return presents.ToArray();
     }
 
     public void Arreter()
@@ -103,8 +135,9 @@ public class IntegrationScene3D : MonoBehaviour
         if (controleur != null)
         {
             // Nouvelle salle + nouveaux intervieweurs a chaque arrivee en salle d'attente
-            if (mode == ModeEcran.SalleAttente || !EntrevuePreparee(controleur))
+            if (mode == ModeEcran.SalleAttente || forcerTirage || !EntrevuePreparee(controleur))
                 TirerSalle(controleur);
+            forcerTirage = false;
 
             int salle = LireNumSalle(controleur);
             if (salles != null && salle >= 0 && salle < salles.Length)
@@ -231,6 +264,7 @@ public class IntegrationScene3D : MonoBehaviour
 
         PlacerEcouteurPrincipal(cam);
 
+        CameraAffichee = cam;
         Debug.Log("[3D] " + name + " affiche " + cam.name + " (salle " + NomSalle + ")");
     }
 
