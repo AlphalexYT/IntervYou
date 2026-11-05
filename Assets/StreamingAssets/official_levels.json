@@ -1,0 +1,22 @@
+{
+    "levels": [
+        {
+            "order": 1,
+            "name": "Beginner ESL",
+            "description": "Cégep de La Pocatière ESL proficiency level for beginner learners.",
+            "legacyNames": [ "Level 1" ]
+        },
+        {
+            "order": 2,
+            "name": "Intermediate ESL",
+            "description": "Cégep de La Pocatière ESL proficiency level for intermediate learners.",
+            "legacyNames": [ "Level 2" ]
+        },
+        {
+            "order": 3,
+            "name": "Advanced ESL",
+            "description": "Cégep de La Pocatière ESL proficiency level for advanced learners.",
+            "legacyNames": [ "Level 3" ]
+        }
+    ]
+}

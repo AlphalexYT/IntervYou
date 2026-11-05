@@ -10,6 +10,7 @@ public class QuestionnaireController : MonoBehaviour
     private QuestionnaireService questionnaireService;
     private NavigationController navigationController;
     private QuestionController questionController;
+    private QuestionFlowController questionFlowController;
     private S_Niveau currentLevel;
 
     public void Initialize(VisualElement root, NavigationController nav, QuestionController questionCtrl)
@@ -34,6 +35,11 @@ public class QuestionnaireController : MonoBehaviour
         }
 
         questionController?.SetQuestionnaireController(this);
+        questionFlowController = new QuestionFlowController(
+            root,
+            navigationController,
+            onBack: () => LoadQuestionnaires(currentLevel),
+            onOpenClassicEditor: (level, questionnaire) => OpenClassicEditor(questionnaire));
     }
 
     public void LoadQuestionnaires(S_Niveau level)
@@ -162,8 +168,24 @@ public class QuestionnaireController : MonoBehaviour
             "Delete");
     }
 
+    // Opening a questionnaire now shows the interview-flow editor (read-only in step 2A).
     private void OpenQuestionnaire(S_Questionnaire questionnaire)
     {
+        if (questionFlowController != null)
+        {
+            questionFlowController.Open(currentLevel, questionnaire);
+            return;
+        }
+
+        OpenClassicEditor(questionnaire);
+    }
+
+    // Previous questions/triggers pages, kept unchanged until editing exists in the flow editor.
+    private void OpenClassicEditor(S_Questionnaire questionnaire)
+    {
+        if (questionnaire == null || currentLevel == null)
+            return;
+
         navigationController?.ShowQuestions(currentLevel.Nom, questionnaire.Titre);
         questionController?.LoadQuestions(questionnaire.IdQuestionnaire, currentLevel, questionnaire.Titre);
     }

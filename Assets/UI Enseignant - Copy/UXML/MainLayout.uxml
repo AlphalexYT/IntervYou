@@ -17,6 +17,7 @@
     <ui:Template name="AccountTemplate" src="AccountView.uxml" />
     <ui:Template name="EvaluationWorkspaceTemplate" src="EvaluationsView.uxml" />
     <ui:Template name="GlossaryTemplate" src="GlossaryView.uxml" />
+    <ui:Template name="QuestionFlowTemplate" src="QuestionFlowView.uxml" />
 
     <ui:VisualElement name="root">
         <ui:VisualElement name="login-container" >
@@ -108,6 +109,10 @@
 
                     <ui:VisualElement name="questions-page" class="page-view">
                         <ui:Instance template="QuestionsTemplate" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="question-flow-page" class="page-view">
+                        <ui:Instance template="QuestionFlowTemplate" />
                     </ui:VisualElement>
 
                     <ui:VisualElement name="glossary-page" class="page-view">
