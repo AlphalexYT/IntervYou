@@ -3,7 +3,8 @@
   "nom": "Sprint 4",
   "debut": "2026-11-02",
   "fin": "2026-11-12",
-  "objectif": "Corrigé les erreurs et les bugs"
+  "objectif": "Corrigé les erreurs et les bugs",
+  "sm": "Irénée Parfait"
  },
  "membres": [
   {
@@ -1239,6 +1240,11 @@
    "t": 1793885601879,
    "membre": "Irénée Parfait",
    "txt": "commence à travailler sur le projet"
+  },
+  {
+   "t": 1793885605399,
+   "membre": "Salim",
+   "txt": "a mis à jour les réglages du sprint"
   }
  ],
  "presences": [
