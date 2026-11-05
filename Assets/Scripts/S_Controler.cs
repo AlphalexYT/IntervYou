@@ -144,7 +144,7 @@ public class S_Controler : MonoBehaviour
             // ...et si on est dans la deuxiéme salle...
             if (numSalle == 1)
                 // On effectue une rotation du transform de cet intervieweur
-                intervs[i].transform.rotation = new Quaternion(0, 90, 0, 0);
+                intervs[i].transform.eulerAngles = new Vector3(0, 90, 0);
         }
         // On active la caméra de la salle d'entrevue
         salleInt[numSalle].cameraITV.enabled = true;
