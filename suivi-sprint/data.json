@@ -1327,6 +1327,11 @@
    "t": 1793886384305,
    "membre": "Alexandre",
    "txt": "a modifié « Ajouter une troisième pièce »"
+  },
+  {
+   "t": 1793886909636,
+   "membre": "Alexandre",
+   "txt": "a travaillé 10 min sur « Corriger l'affichage des interviewers »"
   }
  ],
  "presences": [
@@ -1538,9 +1543,9 @@
    "id": "pum84dykxjq",
    "membre": "Alexandre",
    "debut": 1793886291926,
-   "fin": null,
+   "fin": 1793886891926,
    "note": "",
-   "tache": ""
+   "tache": "g5ze49lphb5"
   }
  ],
  "melees": [
