@@ -34,14 +34,11 @@
    "titre": "Ajouter une troisième pièce",
    "membre": "Alexandre",
    "heures": 3,
-   "fichiers": [
-    "Assets/Scenes/Prototype.unity",
-    "Assets/Scripts/S_Controler.cs"
-   ],
+   "fichiers": [],
    "avancement": 100,
    "bloquee": false,
    "cree": 1793624894871,
-   "maj": 1793885964666
+   "maj": 1793886384305
   },
   {
    "id": "g5ze49lphb5",
@@ -1325,6 +1322,11 @@
    "t": 1793886378497,
    "membre": "Alexandre",
    "txt": "a modifié « Intégrer la troisième scène au script controleur »"
+  },
+  {
+   "t": 1793886384305,
+   "membre": "Alexandre",
+   "txt": "a modifié « Ajouter une troisième pièce »"
   }
  ],
  "presences": [
