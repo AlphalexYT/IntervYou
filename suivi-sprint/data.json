@@ -48,10 +48,10 @@
    "fichiers": [
     "Assets/Scenes/Prototype.unity"
    ],
-   "avancement": 75,
+   "avancement": 100,
    "bloquee": false,
    "cree": 1793626164212,
-   "maj": 1793885976207
+   "maj": 1793892816532
   },
   {
    "id": "gi8g4uuy9d0",
@@ -1337,6 +1337,11 @@
    "t": 1793889660968,
    "membre": "Patrick",
    "txt": "a mis « Gérer l'enrégistrement de la vidéo dans le parcours étudiant » à 75 %"
+  },
+  {
+   "t": 1793892816532,
+   "membre": "Alexandre",
+   "txt": "a mis « Corriger l'affichage des interviewers » à 100 %"
   }
  ],
  "presences": [
@@ -1397,12 +1402,12 @@
   },
   "2026-11-05": {
    "total": 79,
-   "reste": 30.8,
+   "reste": 30,
    "pct": {
     "Salim": 38,
     "Irénée Parfait": 58,
     "Grégory": 50,
-    "Alexandre": 89,
+    "Alexandre": 100,
     "Patrick": 88
    }
   }
