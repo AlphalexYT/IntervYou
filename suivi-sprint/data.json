@@ -59,10 +59,10 @@
    "membre": "Patrick",
    "heures": 8,
    "fichiers": [],
-   "avancement": 25,
+   "avancement": 75,
    "bloquee": false,
    "cree": 1793626573855,
-   "maj": 1793642483583
+   "maj": 1793889660968
   },
   {
    "id": "01l6r51znyg",
@@ -1332,6 +1332,11 @@
    "t": 1793886909636,
    "membre": "Alexandre",
    "txt": "a travaillé 10 min sur « Corriger l'affichage des interviewers »"
+  },
+  {
+   "t": 1793889660968,
+   "membre": "Patrick",
+   "txt": "a mis « Gérer l'enrégistrement de la vidéo dans le parcours étudiant » à 75 %"
   }
  ],
  "presences": [
@@ -1392,13 +1397,13 @@
   },
   "2026-11-05": {
    "total": 79,
-   "reste": 34.8,
+   "reste": 30.8,
    "pct": {
     "Salim": 38,
     "Irénée Parfait": 58,
     "Grégory": 50,
     "Alexandre": 89,
-    "Patrick": 63
+    "Patrick": 88
    }
   }
  },
