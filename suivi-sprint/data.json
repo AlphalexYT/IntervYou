@@ -174,10 +174,10 @@
    "fichiers": [
     "Assets/Scripts/Controler.cs"
    ],
-   "avancement": 0,
+   "avancement": 100,
    "bloquee": false,
    "cree": 1793885356248,
-   "maj": 1793885356248
+   "maj": 1793885955325
   }
  ],
  "fichiers": [
@@ -1250,6 +1250,11 @@
    "t": 1793885646624,
    "membre": "Salim",
    "txt": "commence à travailler sur le projet"
+  },
+  {
+   "t": 1793885955325,
+   "membre": "Alexandre",
+   "txt": "a mis « Intégrer la troisième scène au script controleur » à 100 %"
   }
  ],
  "presences": [
@@ -1310,12 +1315,12 @@
   },
   "2026-11-05": {
    "total": 79,
-   "reste": 42.3,
+   "reste": 41.3,
    "pct": {
     "Salim": 38,
     "Irénée Parfait": 31,
     "Grégory": 50,
-    "Alexandre": 75,
+    "Alexandre": 89,
     "Patrick": 63
    }
   }
