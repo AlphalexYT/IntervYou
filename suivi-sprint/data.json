@@ -161,7 +161,7 @@
    "heures": 8,
    "fichiers": [],
    "avancement": 0,
-   "bloquee": true,
+   "bloquee": false,
    "cree": 1793633650826,
    "maj": 1793633650826
   },
@@ -1353,6 +1353,11 @@
    "t": 1793896536609,
    "membre": "Irénée Parfait",
    "txt": "a mis à jour les réglages du sprint"
+  },
+  {
+   "t": 1793901647357,
+   "membre": "Salim",
+   "txt": "est débloqué sur « Ajouter le bouton quitter pour sortir de l’app »"
   }
  ],
  "presences": [
