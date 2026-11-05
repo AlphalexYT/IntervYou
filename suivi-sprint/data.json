@@ -116,10 +116,10 @@
    "membre": "Irénée Parfait",
    "heures": 8,
    "fichiers": [],
-   "avancement": 75,
+   "avancement": 50,
    "bloquee": false,
    "cree": 1793626883309,
-   "maj": 1793648815732
+   "maj": 1793905737384
   },
   {
    "id": "jh3dtsobbi9",
@@ -1373,6 +1373,11 @@
    "t": 1793902759918,
    "membre": "Irénée Parfait",
    "txt": "signale Salim : En retard (arrivée vers 13 h 00) (jeu. 5 nov.)"
+  },
+  {
+   "t": 1793905737384,
+   "membre": "Irénée Parfait",
+   "txt": "a mis « Corriger la logique des déclencheurs » à 50 %"
   }
  ],
  "presences": [
@@ -1443,10 +1448,10 @@
   },
   "2026-11-05": {
    "total": 79,
-   "reste": 34,
+   "reste": 36,
    "pct": {
     "Salim": 38,
-    "Irénée Parfait": 58,
+    "Irénée Parfait": 50,
     "Grégory": 25,
     "Alexandre": 100,
     "Patrick": 88
