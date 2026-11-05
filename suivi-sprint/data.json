@@ -1186,6 +1186,11 @@
    "t": 1793884488664,
    "membre": "Salim",
    "txt": "signale Patrick : En retard (arrivée vers 08 h 14) (jeu. 5 nov.)"
+  },
+  {
+   "t": 1793884569940,
+   "membre": "Alexandre",
+   "txt": "commence à travailler sur le projet"
   }
  ],
  "presences": [
@@ -1360,6 +1365,14 @@
    "fin": 1793652573974,
    "note": "",
    "tache": "01l6r51znyg"
+  },
+  {
+   "id": "eaa0f17k0us",
+   "membre": "Alexandre",
+   "debut": 1793884569940,
+   "fin": null,
+   "note": "",
+   "tache": ""
   }
  ],
  "melees": [
