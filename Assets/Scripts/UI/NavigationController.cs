@@ -24,6 +24,8 @@ public class NavigationController : MonoBehaviour
     private VisualElement evalStudentsPage;
     private VisualElement evalWorkspacePage;
     private VisualElement glossaryPage;
+    private VisualElement questionFlowPage;
+    private VisualElement pageIdentification;
     private VisualElement overlayContainer;
 
     private Label pageTitle;
@@ -94,12 +96,14 @@ public class NavigationController : MonoBehaviour
         evalStudentsPage = root.Q<VisualElement>("eval-students-page");
         evalWorkspacePage = root.Q<VisualElement>("eval-workspace-page");
         glossaryPage = root.Q<VisualElement>("glossary-page");
+        questionFlowPage = root.Q<VisualElement>("question-flow-page");
+        pageIdentification = root.Q<VisualElement>(className: "page-identification");
 
         contentPages = new[]
         {
             dashboardPage, levelsPage, questionnairePage, questionsPage, triggersPage,
             importSubmissionsPage, accountPage, exportExamPage, evalLevelsPage,
-            evalStudentsPage, evalWorkspacePage, glossaryPage
+            evalStudentsPage, evalWorkspacePage, glossaryPage, questionFlowPage
         };
 
         pageTitle = root.Q<Label>("page-title");
@@ -349,6 +353,22 @@ public class NavigationController : MonoBehaviour
             "Teacher Workspace", levelName, "Current proficiency level.");
     }
 
+    public void ShowQuestionFlow(string levelName, string questionnaireTitle)
+    {
+        currentLevelName = levelName;
+        currentQuestionnaireTitle = questionnaireTitle;
+        currentQuestionIndexPath = null;
+        ShowPage(questionFlowPage, levelsBtn,
+            "Dashboard > Levels > " + (string.IsNullOrWhiteSpace(levelName) ? "Level" : levelName) + " > Questionnaires",
+            "Interview flow",
+            "Questions, triggers and follow-up questions of this questionnaire.",
+            "Teacher Workspace", levelName, "Current proficiency level.");
+
+        // The flow editor has its own compact title bar: hide the section title block to free vertical space.
+        if (pageIdentification != null)
+            pageIdentification.style.display = DisplayStyle.None;
+    }
+
     public void ShowQuestions(string levelName, string questionnaireTitle)
     {
         currentLevelName = levelName;
@@ -521,6 +541,8 @@ public class NavigationController : MonoBehaviour
 
         SetAllPagesHidden();
         page.style.display = DisplayStyle.Flex;
+        if (pageIdentification != null)
+            pageIdentification.style.display = DisplayStyle.Flex;
         if (sectionBreadcrumbLabel != null)
             sectionBreadcrumbLabel.style.display = DisplayStyle.Flex;
         if (sectionBreadcrumbLinks != null)
