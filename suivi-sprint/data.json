@@ -1297,6 +1297,11 @@
    "t": 1793886233202,
    "membre": "Irénée Parfait",
    "txt": "a mis « Modification de la logique du parcours enseignant » à 50 %"
+  },
+  {
+   "t": 1793886288831,
+   "membre": "Alexandre",
+   "txt": "a travaillé 28 min sur « Intégrer la troisième scène au script controleur »"
   }
  ],
  "presences": [
@@ -1476,9 +1481,9 @@
    "id": "eaa0f17k0us",
    "membre": "Alexandre",
    "debut": 1793884569940,
-   "fin": null,
+   "fin": 1793886249940,
    "note": "",
-   "tache": ""
+   "tache": "lwq1kr50v2q"
   },
   {
    "id": "sfls6ejy2ez",
