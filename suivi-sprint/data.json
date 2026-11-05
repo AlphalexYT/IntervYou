@@ -1383,6 +1383,11 @@
    "t": 1793910596559,
    "membre": "Salim",
    "txt": "a travaillé 6 h 56"
+  },
+  {
+   "t": 1793910763601,
+   "membre": "Irénée Parfait",
+   "txt": "a travaillé 6 h 59 sur « Corriger la logique des déclencheurs »"
   }
  ],
  "presences": [
@@ -1588,9 +1593,9 @@
    "id": "tujwjqo653r",
    "membre": "Irénée Parfait",
    "debut": 1793885601879,
-   "fin": null,
+   "fin": 1793910741879,
    "note": "",
-   "tache": ""
+   "tache": "k6aqzmi4wbd"
   },
   {
    "id": "v5440h873mo",
