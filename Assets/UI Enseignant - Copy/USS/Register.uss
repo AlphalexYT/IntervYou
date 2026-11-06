@@ -222,3 +222,10 @@
 #register-box #back-to-credits-register-btn:active {
     color: #FFFFFF;
 }
+/* Teacher access code hint (sign-up is reserved to teachers) */
+#register-box .register-access-hint {
+    margin: -2px 0 8px 2px;
+    font-size: 12px;
+    color: #CBD5E1;
+    white-space: normal;
+}

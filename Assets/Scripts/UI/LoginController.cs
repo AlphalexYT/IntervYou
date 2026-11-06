@@ -34,6 +34,7 @@ public class LoginController : MonoBehaviour
     private EvaluationController evaluationController;
     private EvaluationWorkspaceController evaluationWorkspaceController;
     private bool isSigningIn;
+    private PasswordResetPanel passwordResetPanel;
 
     private void OnEnable()
     {
@@ -114,6 +115,7 @@ public class LoginController : MonoBehaviour
 
         authService = new AuthService();
         levelService = new LevelService();
+        passwordResetPanel = new PasswordResetPanel(root, () => SetLoginError(string.Empty));
 
         BindSubmitKey(emailField);
         BindSubmitKey(passwordField);

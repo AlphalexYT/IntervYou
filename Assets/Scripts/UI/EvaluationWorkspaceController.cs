@@ -36,6 +36,10 @@ public class EvaluationWorkspaceController : MonoBehaviour
     private Button backToStudentsBtn;
     private Button playVideoBtn;
     private Button pauseVideoBtn;
+    private Button theaterBtn;
+    private Label videoTimeLabel;
+    private VisualElement gridElement;
+    private bool theaterMode;
     private NavigationController navigationController;
     private DashboardController dashboardController;
     private EvaluationController evaluationController;
@@ -110,6 +114,11 @@ public class EvaluationWorkspaceController : MonoBehaviour
         videoPlaceholder = scope.Q<Label>("eval-video-placeholder");
         playVideoBtn = scope.Q<Button>("eval-video-play");
         pauseVideoBtn = scope.Q<Button>("eval-video-pause");
+        theaterBtn = scope.Q<Button>("eval-video-theater");
+        videoTimeLabel = scope.Q<Label>("eval-video-time");
+        gridElement = scope.Q<VisualElement>("eval-grid");
+        if (theaterBtn != null)
+            theaterBtn.clicked += ToggleTheaterMode;
         if (rubricContainer == null || studentNameLabel == null)
             Debug.LogError("[EVALUATION UI] The grading workspace UXML is incomplete (eval-rubric or lbl-workspace-student-name missing).");
 
@@ -686,14 +695,30 @@ public class EvaluationWorkspaceController : MonoBehaviour
 
     private void UpdateVideoProgress()
     {
-        if (videoProgressBar == null)
-            return;
-        if (videoPlayer == null || !videoPlayer.isPrepared || videoPlayer.length <= 0d)
+        bool ready = videoPlayer != null && videoPlayer.isPrepared && videoPlayer.length > 0d;
+        if (videoProgressBar != null)
+            videoProgressBar.value = ready ? Mathf.Clamp01((float)(videoPlayer.time / videoPlayer.length)) * 100f : 0f;
+        if (videoTimeLabel != null)
         {
-            videoProgressBar.value = 0f;
-            return;
+            string text = ready ? FormatTime(videoPlayer.time) + " / " + FormatTime(videoPlayer.length) : "0:00 / 0:00";
+            if (videoTimeLabel.text != text)
+                videoTimeLabel.text = text;
         }
-        videoProgressBar.value = Mathf.Clamp01((float)(videoPlayer.time / videoPlayer.length)) * 100f;
+    }
+
+    private static string FormatTime(double seconds)
+    {
+        int total = Mathf.Max(0, Mathf.FloorToInt((float)seconds));
+        return (total / 60) + ":" + (total % 60).ToString("00", CultureInfo.InvariantCulture);
+    }
+
+    // "Large video": the video takes the full width above the grid; "Side by side" goes back.
+    private void ToggleTheaterMode()
+    {
+        theaterMode = !theaterMode;
+        gridElement?.EnableInClassList("eg-grid--theater", theaterMode);
+        if (theaterBtn != null)
+            theaterBtn.text = theaterMode ? "Side by side" : "Large video";
     }
 
     private void CreateVideoPlayer()
@@ -813,6 +838,8 @@ public class EvaluationWorkspaceController : MonoBehaviour
             playVideoBtn.clicked -= HandlePlayVideo;
         if (pauseVideoBtn != null)
             pauseVideoBtn.clicked -= HandlePauseVideo;
+        if (theaterBtn != null)
+            theaterBtn.clicked -= ToggleTheaterMode;
         navigationController?.RemoveLeaveGuard(GuardNavigation);
     }
 

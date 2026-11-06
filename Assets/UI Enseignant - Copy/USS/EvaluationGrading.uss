@@ -431,3 +431,43 @@
     border-radius: 3px;
     background-color: #9AA6B8;
 }
+
+/* ---------- Larger video: about half of the width, and a full-width "Large video" mode ---------- */
+#dashboard-view #content #eval-workspace-page .eg-side {
+    width: auto;
+    flex-basis: 46%;
+    flex-grow: 0;
+    flex-shrink: 0;
+}
+#dashboard-view #content #eval-workspace-page .eg-grid--theater {
+    flex-direction: column;
+    align-items: center;
+}
+#dashboard-view #content #eval-workspace-page .eg-grid--theater .eg-side {
+    width: 100%;
+    max-width: 1180px;
+    flex-basis: auto;
+    margin-right: 0;
+    margin-bottom: 16px;
+}
+#dashboard-view #content #eval-workspace-page .eg-grid--theater .eg-main {
+    width: 100%;
+}
+#dashboard-view #content #eval-workspace-page .eg-side .eval-video-controls-bar {
+    align-items: center;
+}
+#dashboard-view #content #eval-workspace-page .eg-video-time {
+    flex-grow: 1;
+    margin-left: 12px;
+    font-size: 14px;
+    color: #14213D;
+    -unity-text-align: middle-left;
+}
+#dashboard-view #content #eval-workspace-page .eg-side .eval-video-controls-bar .eg-video-theater {
+    width: auto;
+    min-width: 0;
+    height: 34px;
+    padding: 0 14px;
+    margin: 0 0 0 10px;
+    font-size: 14px;
+}

@@ -307,7 +307,11 @@ public class NavigationController : MonoBehaviour
     {
         ShowPage(importSubmissionsPage, importSubmissionsBtn,
             "Dashboard > Import submissions", "Import Student Submissions",
-            "Select or drag and drop the Microsoft Teams assignment folders to process candidate ZIP files.");
+            "Choose the Teams assignment folder, review the submissions, then import them.");
+        // The import card shows its own step titles: hide the section title block to free vertical space.
+        if (pageIdentification != null)
+            pageIdentification.style.display = DisplayStyle.None;
+        GetComponent<ImportSubmissionsController>()?.OnPageShown();
     }
 
     public void ShowEvaluationsPage()

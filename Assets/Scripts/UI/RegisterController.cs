@@ -16,6 +16,7 @@ public class RegisterController : MonoBehaviour
     private TextField emailField;
     private TextField passwordField;
     private TextField confirmPasswordField;
+    private TextField accessCodeField;
     private Label errorLabel;
     private Button registerButton;
     private VisualElement registerView;
@@ -40,6 +41,7 @@ public class RegisterController : MonoBehaviour
         emailField = root.Q<TextField>("reg-email-field");
         passwordField = root.Q<TextField>("reg-password-field");
         confirmPasswordField = root.Q<TextField>("reg-confirm-field");
+        accessCodeField = root.Q<TextField>("reg-access-code-field");
         errorLabel = root.Q<Label>("reg-error-label");
         registerButton = root.Q<Button>("register-action-button");
         registerView = root.Q<VisualElement>("register-view");
@@ -59,6 +61,7 @@ public class RegisterController : MonoBehaviour
         BindSubmitKey(emailField);
         BindSubmitKey(passwordField);
         BindSubmitKey(confirmPasswordField);
+        BindSubmitKey(accessCodeField);
         SetError(string.Empty);
     }
 
@@ -126,6 +129,26 @@ public class RegisterController : MonoBehaviour
             SetError("Passwords do not match.");
             confirmPasswordField.Focus();
             return;
+        }
+
+        // Only teachers may create an account: the school's access code is required (checked against its hash).
+        string accessCode = accessCodeField != null ? accessCodeField.value ?? string.Empty : string.Empty;
+        switch (TeacherAccessCode.Verify(accessCode))
+        {
+            case TeacherAccessCode.Result.NotConfigured:
+                SetError("Teacher sign-up is not set up on this computer. Ask your school's Interv_You administrator.");
+                return;
+            case TeacherAccessCode.Result.Locked:
+                SetError("Too many wrong access codes. Try again in " + TeacherAccessCode.LockSecondsLeft + " seconds.");
+                accessCodeField?.SetValueWithoutNotify(string.Empty);
+                return;
+            case TeacherAccessCode.Result.Invalid:
+                SetError(string.IsNullOrWhiteSpace(accessCode)
+                    ? "Enter the teacher access code provided by your school."
+                    : "This teacher access code is not valid.");
+                accessCodeField?.SetValueWithoutNotify(string.Empty);
+                accessCodeField?.Focus();
+                return;
         }
 
         if (loginController == null || navigationController == null || string.IsNullOrEmpty(connectionString))
@@ -209,6 +232,7 @@ public class RegisterController : MonoBehaviour
             if (registerView != null)
                 registerView.style.display = DisplayStyle.None;
             ClearForm();
+            ShowNewRecoveryKey(teacherId);
         }
         catch (SqliteException exception)
         {
@@ -235,6 +259,25 @@ public class RegisterController : MonoBehaviour
                 registerButton.SetEnabled(true);
             }
         }
+    }
+
+    // The account already exists at this point: if the key cannot be created, sign-up still succeeds
+    // and the teacher can create one later in My account.
+    private void ShowNewRecoveryKey(int teacherId)
+    {
+        string key;
+        try
+        {
+            key = new TeacherRecoveryService().CreateKey(teacherId);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError("[REGISTER] Recovery key could not be created: " + exception.Message);
+            return;
+        }
+        RecoveryKeyDialog.Show(rootVisualElement, key,
+            "Your account is ready. If you ever forget your password, this recovery key lets you set a new one without e-mail.",
+            null);
     }
 
     private void FocusFirstEmptyField(string firstName, string lastName, string email, string password, string confirmPassword)
@@ -264,6 +307,7 @@ public class RegisterController : MonoBehaviour
         if (emailField != null) emailField.value = string.Empty;
         if (passwordField != null) passwordField.value = string.Empty;
         if (confirmPasswordField != null) confirmPasswordField.value = string.Empty;
+        if (accessCodeField != null) accessCodeField.value = string.Empty;
         SetError(string.Empty);
     }
 }

@@ -257,3 +257,53 @@
 #account-security-card .btn-update-password:disabled {
     opacity: 0.62;
 }
+
+/* ==========================================================================
+   The account page scrolls (the security card now also holds the recovery
+   key), fields keep their height, and toasts stay visible outside the scroll.
+   ========================================================================== */
+#account-page > TemplateContainer {
+    flex-grow: 1;
+    min-height: 0;
+}
+#account-page #account-page-shell {
+    position: relative;
+    flex-grow: 1;
+    min-height: 0;
+}
+#account-page #account-page-shell #account-scroll {
+    flex-grow: 1;
+    min-height: 0;
+}
+#account-page #account-scroll .unity-scroller--vertical {
+    width: 8px;
+    border-width: 0;
+    background-color: transparent;
+}
+#account-page #account-scroll .unity-scroller__low-button,
+#account-page #account-scroll .unity-scroller__high-button {
+    display: none;
+}
+#account-page #account-scroll .unity-base-slider__tracker {
+    border-width: 0;
+    background-color: transparent;
+}
+#account-page #account-scroll .unity-base-slider__dragger {
+    width: 6px;
+    border-width: 0;
+    border-radius: 3px;
+    background-color: rgba(100, 116, 139, 0.45);
+}
+#account-page #account-page-container #profile-card > *,
+#account-page #account-page-container #account-security-card > *,
+#account-page #account-page-container .account-password-group,
+#account-page #account-page-container .account-password-group > *,
+#account-page #account-page-container .profile-info-group,
+#account-page #account-page-container .profile-info-group > *,
+#account-page #account-page-container .account-recovery-section > * {
+    flex-shrink: 0;
+}
+#account-page #account-page-container #account-security-card .account-recovery-error {
+    display: none;
+    white-space: normal;
+}

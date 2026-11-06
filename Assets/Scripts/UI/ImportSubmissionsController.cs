@@ -1,520 +1,716 @@
 ﻿using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UIElements;
 using SFB;
 
+/// <summary>
+/// Import of student submissions in three steps:
+///   1. Choose the Teams assignment folder (sub-folders included).
+///   2. Review: every ZIP is analysed without writing anything (student, level, questionnaire, status).
+///      The teacher keeps or skips files, decides whether an already imported (ungraded) submission is replaced,
+///      and picks, per level, the group of students who have no group yet.
+///   3. Import with progress, then a clear summary (counts and the reason for every file not imported).
+/// The rules stay in EvaluationService (no questionnaire created automatically, graded submissions never replaced).
+/// </summary>
 public class ImportSubmissionsController : MonoBehaviour
 {
-    private sealed class DuplicateConfirmationRequest
-    {
-        public DuplicateSubmissionInfo Info;
-        public readonly TaskCompletionSource<bool> Completion = new TaskCompletionSource<bool>();
-    }
+    private enum Stage { Choose, Scanning, Review, Importing, Done }
 
-    private Button browseFolderBtn;
-    private VisualElement uploadDropzone;
-    private Button bulkImportBtn;
-    private Label selectedFolderLabel;
-    private Label detectedCountLabel;
-    private Label importStatusLabel;
     private VisualElement rootVisualElement;
-    private VisualElement overlayContainer;
-    private VisualElement loginContainer;
-    private VisualElement dashboardView;
+    private VisualElement stepsBar;
+    private VisualElement body;
+    private VisualElement foot;
+    private ScrollView scroll;
 
     private EvaluationService evaluationService;
-    private Task<ImportBatchResult> pendingImportTask;
-    private readonly ConcurrentQueue<DuplicateConfirmationRequest> duplicateConfirmationQueue =
-        new ConcurrentQueue<DuplicateConfirmationRequest>();
-    private DuplicateConfirmationRequest activeDuplicateConfirmation;
+    private StudentGroupService groupService;
+    private Stage stage = Stage.Choose;
     private string selectedFolder;
-    private readonly List<string> selectedZipFiles = new List<string>();
-    private string defaultImportButtonText;
-    private bool isImporting;
-    private bool isSelectingFolder;
-    private volatile bool canPresentDuplicateConfirmation;
-    private DisplayStyle previousLoginDisplay;
-    private DisplayStyle previousDashboardDisplay;
+    private string errorMessage;
+    private List<ImportCandidate> candidates = new List<ImportCandidate>();
+    private readonly Dictionary<int, int> groupByLevel = new Dictionary<int, int>();
+    private readonly Dictionary<int, List<StudentGroup>> groupsByLevel = new Dictionary<int, List<StudentGroup>>();
+    private int creatingGroupForLevel;                 // level whose "New group" form is open (0 = none)
+    private string newGroupError;
+    private Task<List<ImportCandidate>> scanTask;
+    private Task<ImportBatchResult> importTask;
+    private ImportBatchResult lastResult;
+    private int progressDone;
+    private int progressTotal;
+    private int renderedProgress = -1;
+    private Stage renderedStage = (Stage)(-1);
 
-    private void OnEnable()
+    /// <summary>Chooses the folder (default: the system folder picker). Returns null when cancelled.</summary>
+    internal Func<string> ChooseFolder = () =>
     {
-        canPresentDuplicateConfirmation = overlayContainer != null;
-        RegisterCallbacks();
-    }
+        string start = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+        string[] paths = StandaloneFileBrowser.OpenFolderPanel("Select the Teams assignment folder", Directory.Exists(start) ? start : string.Empty, false);
+        return paths != null && paths.Length > 0 && !string.IsNullOrWhiteSpace(paths[0]) ? paths[0] : null;
+    };
 
     public void Initialize(VisualElement root)
     {
         if (root == null || rootVisualElement == root)
             return;
-
-        UnregisterCallbacks();
         rootVisualElement = root;
         evaluationService = new EvaluationService();
-        overlayContainer = root.Q<VisualElement>("overlay-container");
-        loginContainer = root.Q<VisualElement>("login-container");
-        dashboardView = root.Q<VisualElement>("dashboard-view");
-        canPresentDuplicateConfirmation = overlayContainer != null;
+        groupService = new StudentGroupService();
 
-        uploadDropzone = root.Q<VisualElement>("upload-box");
-        browseFolderBtn = root.Q<Button>("browse-folder-button");
-        bulkImportBtn = root.Q<Button>("bulk-import-button");
-        selectedFolderLabel = root.Q<Label>("selected-folder-label");
-        detectedCountLabel = root.Q<Label>("detected-count-label");
-        importStatusLabel = root.Q<Label>("import-status-label");
-        defaultImportButtonText = bulkImportBtn != null ? bulkImportBtn.text : "Import submissions";
-
-        RegisterCallbacks();
-
-
-        ResetInterface();
+        VisualElement page = root.Q<VisualElement>("import-submissions-page");
+        VisualElement scope = page ?? root;
+        TemplateContainer template = page?.Q<TemplateContainer>();
+        if (template != null)
+        {
+            template.style.flexGrow = 1;
+            template.style.minHeight = 0;
+        }
+        stepsBar = scope.Q<VisualElement>("imp-steps");
+        body = scope.Q<VisualElement>("imp-body");
+        foot = scope.Q<VisualElement>("imp-foot");
+        scroll = scope.Q<ScrollView>("imp-scroll");
+        if (body == null)
+            Debug.LogError("[IMPORT UI] The import view is incomplete (imp-body missing).");
+        ResetToChoose();
     }
 
-    private void OnDisable()
+    /// <summary>Called when the Import page is opened: a finished import starts over at step 1.</summary>
+    public void OnPageShown()
     {
-        canPresentDuplicateConfirmation = false;
-        UnregisterCallbacks();
-        CancelDuplicateConfirmations();
+        if (stage == Stage.Done)
+            ResetToChoose();
     }
 
-    private void RegisterCallbacks()
+    /// <summary>Back to the first step.</summary>
+    public void ResetToChoose()
     {
-        // Make registration safe if Unity invokes OnEnable and Initialize in close succession.
-        UnregisterCallbacks();
-
-        if (bulkImportBtn != null)
-            bulkImportBtn.clicked += HandleBulkImport;
-
-        if (uploadDropzone == null)
+        if (stage == Stage.Scanning || stage == Stage.Importing)
             return;
-
-        // The drop zone is the single click route for folder selection. Register in trickle-down
-        // so the event is handled once even when a child button stops bubbling.
-        uploadDropzone.RegisterCallback<ClickEvent>(HandleDropzoneClick, TrickleDown.TrickleDown);
-        uploadDropzone.RegisterCallback<DragEnterEvent>(HandleDropzoneDragEnter);
-        uploadDropzone.RegisterCallback<DragLeaveEvent>(HandleDropzoneDragLeave);
-        uploadDropzone.RegisterCallback<DragPerformEvent>(HandleDropzoneDragPerform);
-    }
-    private void UnregisterCallbacks()
-    {
-        if (bulkImportBtn != null)
-            bulkImportBtn.clicked -= HandleBulkImport;
-
-        if (uploadDropzone == null)
-            return;
-
-        uploadDropzone.UnregisterCallback<ClickEvent>(HandleDropzoneClick, TrickleDown.TrickleDown);
-        uploadDropzone.UnregisterCallback<DragEnterEvent>(HandleDropzoneDragEnter);
-        uploadDropzone.UnregisterCallback<DragLeaveEvent>(HandleDropzoneDragLeave);
-        uploadDropzone.UnregisterCallback<DragPerformEvent>(HandleDropzoneDragPerform);
-    }
-    private void HandleDropzoneClick(ClickEvent evt)
-    {
-        VisualElement target = evt.target as VisualElement;
-        if (target == null || IsWithin(target, bulkImportBtn))
-            return;
-
-        HandleBrowseFolder();
-    }
-    private static bool IsWithin(VisualElement target, VisualElement ancestor)
-    {
-        if (ancestor == null)
-            return false;
-
-        for (VisualElement current = target; current != null; current = current.parent)
-        {
-            if (current == ancestor)
-                return true;
-        }
-
-        return false;
-    }
-
-    private void HandleDropzoneDragEnter(DragEnterEvent evt)
-    {
-        if (uploadDropzone != null)
-            uploadDropzone.AddToClassList("drag-over");
-    }
-
-    private void HandleDropzoneDragLeave(DragLeaveEvent evt)
-    {
-        if (uploadDropzone != null)
-            uploadDropzone.RemoveFromClassList("drag-over");
-    }
-
-    private void HandleDropzoneDragPerform(DragPerformEvent evt)
-    {
-        if (uploadDropzone != null)
-            uploadDropzone.RemoveFromClassList("drag-over");
-    }
-
-    private void HandleBrowseFolder()
-    {
-        if (isImporting || isSelectingFolder)
-            return;
-
-        isSelectingFolder = true;
-        if (browseFolderBtn != null)
-            browseFolderBtn.SetEnabled(false);
-
-        try
-        {
-            string defaultPath = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-                "Downloads");
-            if (!Directory.Exists(defaultPath))
-                defaultPath = string.Empty;
-
-            Debug.Log("[IMPORT UI] Opening the folder picker.");
-            string[] paths = StandaloneFileBrowser.OpenFolderPanel(
-                "Select the Teams assignment folder",
-                defaultPath,
-                false);
-
-            if (paths == null || paths.Length == 0 || string.IsNullOrWhiteSpace(paths[0]))
-            {
-                SetImportStatus("Folder selection cancelled.");
-                return;
-            }
-
-            selectedFolder = paths[0];
-            if (selectedFolderLabel != null)
-                selectedFolderLabel.text = $"Selected folder: {selectedFolder}";
-
-            selectedZipFiles.Clear();
-            selectedZipFiles.AddRange(
-                Directory.GetFiles(selectedFolder, "*.zip", SearchOption.TopDirectoryOnly));
-
-            if (detectedCountLabel != null)
-                detectedCountLabel.text = $"{selectedZipFiles.Count} ZIP files detected.";
-            SetImportStatus(selectedZipFiles.Count > 0
-                ? "Scan complete. Submissions are ready to import."
-                : "No ZIP files were found in this folder.",
-                selectedZipFiles.Count > 0 ? "status-success" : null);
-
-            if (bulkImportBtn != null)
-            {
-                bulkImportBtn.style.display = selectedZipFiles.Count > 0
-                    ? DisplayStyle.Flex
-                    : DisplayStyle.None;
-                bulkImportBtn.SetEnabled(selectedZipFiles.Count > 0);
-                bulkImportBtn.text = defaultImportButtonText;
-            }
-        }
-        catch (Exception exception)
-        {
-            Debug.LogError("Detailed Import Exception: " + exception.ToString());
-            SetImportStatus("Could not read the selected folder: " + exception.Message, "status-error");
-            selectedZipFiles.Clear();
-            if (bulkImportBtn != null)
-                bulkImportBtn.style.display = DisplayStyle.None;
-        }
-        finally
-        {
-            isSelectingFolder = false;
-            if (browseFolderBtn != null)
-                browseFolderBtn.SetEnabled(!isImporting);
-        }
-    }
-    private void HandleBulkImport()
-    {
-        if (isImporting || evaluationService == null ||
-            selectedZipFiles.Count == 0 || string.IsNullOrWhiteSpace(selectedFolder))
-            return;
-
-        isImporting = true;
-        SetImportBusy(true);
-        SetImportStatus(
-            $"Import in progress. Reading submissions and registering new students ({selectedZipFiles.Count} ZIP file(s))...",
-            "status-loading");
-
-        int teacherId = TeacherSession.CurrentTeacherId;
-        if (teacherId <= 0) { isImporting = false; SetImportBusy(false); SetImportStatus("Sign in again before importing submissions.", "status-error"); return; }
-        string[] filesToImport = selectedZipFiles.ToArray();
-        try
-        {
-            pendingImportTask = Task.Run(() =>
-                evaluationService.ImportStudentZips(filesToImport, teacherId, RequestDuplicateConfirmation));
-        }
-        catch (Exception exception)
-        {
-            Debug.LogError("Detailed Import Exception: " + exception.ToString());
-            isImporting = false;
-            SetImportBusy(false);
-            SetImportStatus("The import could not be started: " + exception.Message, "status-error");
-        }
+        stage = Stage.Choose;
+        selectedFolder = null;
+        errorMessage = null;
+        candidates = new List<ImportCandidate>();
+        groupByLevel.Clear();
+        creatingGroupForLevel = 0;
+        newGroupError = null;
+        lastResult = null;
+        Render();
     }
 
     private void Update()
     {
-        PresentNextDuplicateConfirmation();
-
-        if (pendingImportTask == null || !pendingImportTask.IsCompleted)
-            return;
-
-        Task<ImportBatchResult> completedTask = pendingImportTask;
-        pendingImportTask = null;
-        CompleteImport(completedTask);
-    }
-
-    private bool RequestDuplicateConfirmation(DuplicateSubmissionInfo info)
-    {
-        if (!canPresentDuplicateConfirmation)
-            throw new InvalidOperationException("The global overlay container is unavailable for duplicate confirmation.");
-
-        DuplicateConfirmationRequest request = new DuplicateConfirmationRequest { Info = info };
-        duplicateConfirmationQueue.Enqueue(request);
-        if (!canPresentDuplicateConfirmation)
-            request.Completion.TrySetResult(false);
-
-        return request.Completion.Task.GetAwaiter().GetResult();
-    }
-
-    private void PresentNextDuplicateConfirmation()
-    {
-        if (activeDuplicateConfirmation != null)
-            return;
-
-        DuplicateConfirmationRequest request;
-        while (duplicateConfirmationQueue.TryDequeue(out request))
+        if (scanTask != null && scanTask.IsCompleted)
         {
-            if (request == null || request.Completion.Task.IsCompleted)
-                continue;
-
-            if (overlayContainer == null)
+            Task<List<ImportCandidate>> done = scanTask;
+            scanTask = null;
+            if (done.IsFaulted || done.Result == null)
             {
-                request.Completion.TrySetException(
-                    new InvalidOperationException("The global overlay container is missing from MainLayout."));
-                continue;
+                Exception error = done.Exception?.GetBaseException();
+                Debug.LogError("[IMPORT] Scan failed: " + error);
+                errorMessage = "The folder could not be read: " + (error != null ? error.Message : "unknown error") + ".";
+                stage = Stage.Choose;
             }
+            else
+            {
+                candidates = done.Result;
+                LoadGroups();
+                stage = Stage.Review;
+            }
+            Render();
+        }
 
-            activeDuplicateConfirmation = request;
-            ShowDuplicateConfirmation(request);
-            return;
+        if (importTask != null)
+        {
+            if (importTask.IsCompleted)
+            {
+                Task<ImportBatchResult> done = importTask;
+                importTask = null;
+                if (done.IsFaulted || done.Result == null)
+                {
+                    Exception error = done.Exception?.GetBaseException();
+                    Debug.LogError("[IMPORT] Import failed: " + error);
+                    lastResult = new ImportBatchResult();
+                    lastResult.Failures.Add(new ImportFileIssue { FilePath = selectedFolder, Exception = error ?? new Exception("Unknown error.") });
+                }
+                else
+                {
+                    lastResult = done.Result;
+                    LogIssues(lastResult);
+                }
+                stage = Stage.Done;
+                GetComponent<DashboardController>()?.RefreshDashboardStats();
+                Render();
+            }
+            else if (Volatile.Read(ref progressDone) != renderedProgress)
+            {
+                Render();
+            }
         }
     }
 
-    private void ShowDuplicateConfirmation(DuplicateConfirmationRequest request)
+    // ---------------- Actions ----------------
+
+    private void ChooseAndScan()
     {
-        ModalWindowFactory.CloseActive();
-        previousLoginDisplay = loginContainer != null ? loginContainer.resolvedStyle.display : DisplayStyle.None;
-        previousDashboardDisplay = dashboardView != null ? dashboardView.resolvedStyle.display : DisplayStyle.None;
-        if (loginContainer != null)
-            loginContainer.style.display = DisplayStyle.None;
-        if (dashboardView != null)
-            dashboardView.style.display = DisplayStyle.None;
-
-        overlayContainer.Clear();
-        overlayContainer.style.display = DisplayStyle.Flex;
-
-        VisualElement backdrop = new VisualElement();
-        backdrop.AddToClassList("modal-backdrop");
-        backdrop.focusable = true;
-
-        VisualElement modal = new VisualElement();
-        modal.AddToClassList("modal-box");
-        modal.AddToClassList("duplicate-confirmation-modal");
-        backdrop.Add(modal);
-
-        VisualElement header = new VisualElement();
-        header.AddToClassList("modal-header");
-        Label title = new Label("Duplicate Submission Detected");
-        title.AddToClassList("modal-title");
-        title.AddToClassList("duplicate-modal-title");
-        header.Add(title);
-        modal.Add(header);
-
-        string studentName = string.IsNullOrWhiteSpace(request.Info.StudentName)
-            ? "This student"
-            : request.Info.StudentName;
-        string levelName = string.IsNullOrWhiteSpace(request.Info.LevelName)
-            ? "the selected proficiency level"
-            : request.Info.LevelName;
-        Label message = new Label(
-            "A pending submission for " + studentName + " already exists in this proficiency level (" +
-            levelName + "). Do you want to replace the existing file and overwrite its data?");
-        message.AddToClassList("duplicate-modal-message");
-        modal.Add(message);
-
-        VisualElement footer = new VisualElement();
-        footer.AddToClassList("modal-footer");
-        footer.AddToClassList("duplicate-modal-footer");
-
-        Button cancelButton = new Button { text = "Cancel" };
-        cancelButton.AddToClassList("modal-btn");
-        cancelButton.AddToClassList("btn-modal-cancel");
-        cancelButton.AddToClassList("duplicate-modal-cancel");
-        cancelButton.clicked += () => ResolveDuplicateConfirmation(false);
-
-        Button replaceButton = new Button { text = "Replace File" };
-        replaceButton.AddToClassList("modal-btn");
-        replaceButton.AddToClassList("btn-modal-submit");
-        replaceButton.AddToClassList("duplicate-modal-replace");
-        replaceButton.clicked += () => ResolveDuplicateConfirmation(true);
-
-        footer.Add(cancelButton);
-        footer.Add(replaceButton);
-        modal.Add(footer);
-        overlayContainer.Add(backdrop);
-        backdrop.Focus();
-        cancelButton.RegisterCallback<KeyDownEvent>(evt =>
+        if (stage == Stage.Scanning || stage == Stage.Importing)
+            return;
+        string folder;
+        try
         {
-            if (evt.keyCode != KeyCode.Escape)
-                return;
-            ResolveDuplicateConfirmation(false);
-            evt.StopPropagation();
-        });
-        cancelButton.Focus();
-    }
-
-    private void ResolveDuplicateConfirmation(bool replace)
-    {
-        DuplicateConfirmationRequest request = activeDuplicateConfirmation;
-        activeDuplicateConfirmation = null;
-
-        if (overlayContainer != null)
-        {
-            overlayContainer.Clear();
-            overlayContainer.style.display = DisplayStyle.None;
+            folder = ChooseFolder?.Invoke();
         }
-        if (loginContainer != null)
-            loginContainer.style.display = previousLoginDisplay;
-        if (dashboardView != null)
-            dashboardView.style.display = previousDashboardDisplay;
-
-        if (request != null)
-            request.Completion.TrySetResult(replace);
-    }
-
-    private void CancelDuplicateConfirmations()
-    {
-        if (activeDuplicateConfirmation != null)
-            ResolveDuplicateConfirmation(false);
-
-        DuplicateConfirmationRequest request;
-        while (duplicateConfirmationQueue.TryDequeue(out request))
+        catch (Exception exception)
         {
-            if (request != null)
-                request.Completion.TrySetResult(false);
+            Debug.LogError("[IMPORT] Folder picker failed: " + exception);
+            errorMessage = "The folder picker could not be opened.";
+            Render();
+            return;
         }
-    }
+        if (string.IsNullOrWhiteSpace(folder))
+            return;
 
-    private void CompleteImport(Task<ImportBatchResult> importTask)
-    {
-        isImporting = false;
-        SetImportBusy(false);
-
-        if (importTask.IsFaulted)
+        int teacherId = TeacherSession.CurrentTeacherId;
+        if (teacherId <= 0)
         {
-            Exception exception = importTask.Exception ?? new Exception("Unknown import error.");
-            Exception userFacingException = exception.GetBaseException();
-            Debug.LogError("Detailed Import Exception: " + exception.ToString());
-            SetImportStatus("Import failed: " + userFacingException.Message, "status-error");
+            errorMessage = "Sign in again before importing submissions.";
+            Render();
             return;
         }
 
-        if (importTask.IsCanceled)
+        selectedFolder = folder;
+        errorMessage = null;
+        stage = Stage.Scanning;
+        Render();
+        EvaluationService service = evaluationService;
+        scanTask = Task.Run(() => service.ScanFolder(folder, teacherId));
+    }
+
+    private void StartImport()
+    {
+        int count = CountWillBeImported();
+        if (stage != Stage.Review || count == 0)
+            return;
+        int teacherId = TeacherSession.CurrentTeacherId;
+        if (teacherId <= 0)
         {
-            SetImportStatus("Import cancelled.");
+            errorMessage = "Sign in again before importing submissions.";
+            Render();
             return;
         }
 
-        ImportBatchResult result = importTask.Result;
-        if (result == null)
+        stage = Stage.Importing;
+        progressDone = 0;
+        progressTotal = count;
+        renderedProgress = -1;
+        Render();
+        List<ImportCandidate> work = new List<ImportCandidate>(candidates);
+        Dictionary<int, int> groups = new Dictionary<int, int>(groupByLevel);
+        EvaluationService service = evaluationService;
+        importTask = Task.Run(() => service.ImportCandidates(work, teacherId, groups,
+            (done, total) => Volatile.Write(ref progressDone, done)));
+    }
+
+    private void LoadGroups()
+    {
+        groupsByLevel.Clear();
+        groupByLevel.Clear();
+        foreach (ImportCandidate candidate in candidates)
         {
-            Exception exception = new InvalidOperationException("The import service returned no result.");
-            Debug.LogError("Detailed Import Exception: " + exception.ToString());
-            SetImportStatus("Import failed: no result was returned by the import service.", "status-error");
+            if (candidate.Status == ImportCandidateStatus.Error || candidate.LevelId <= 0 || groupsByLevel.ContainsKey(candidate.LevelId))
+                continue;
+            try
+            {
+                groupsByLevel[candidate.LevelId] = groupService.GetGroups(candidate.LevelId);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("[IMPORT] Groups unavailable for level " + candidate.LevelId + ": " + exception.Message);
+                groupsByLevel[candidate.LevelId] = new List<StudentGroup>();
+            }
+        }
+    }
+
+    // ---------------- Rendering ----------------
+
+    private void Render()
+    {
+        if (body == null)
             return;
+        RenderSteps();
+        body.Clear();
+        foot?.Clear();
+        if (foot != null)
+            foot.style.display = DisplayStyle.None;
+
+        // Back to the top only when the step changes (not when a row is ticked).
+        if (stage != renderedStage && scroll != null)
+            scroll.scrollOffset = Vector2.zero;
+        renderedStage = stage;
+
+        switch (stage)
+        {
+            case Stage.Choose: RenderChoose(); break;
+            case Stage.Scanning: RenderScanning(); break;
+            case Stage.Review: RenderReview(); break;
+            case Stage.Importing: RenderImporting(); break;
+            case Stage.Done: RenderDone(); break;
+        }
+    }
+
+    private void RenderSteps()
+    {
+        if (stepsBar == null)
+            return;
+        stepsBar.Clear();
+        string[] names = { "Choose", "Review", "Import" };
+        int current = stage == Stage.Choose || stage == Stage.Scanning ? 0 : stage == Stage.Review ? 1 : 2;
+        bool finished = stage == Stage.Done;
+        for (int i = 0; i < names.Length; i++)
+        {
+            bool done = i < current || (finished && i == current);
+            VisualElement step = new VisualElement();
+            step.AddToClassList("imp-step");
+            if (done) step.AddToClassList("imp-step--done");
+            else if (i == current) step.AddToClassList("imp-step--on");
+            Label number = new Label(done ? "✓" : (i + 1).ToString());
+            number.AddToClassList("imp-step-num");
+            step.Add(number);
+            Label label = new Label(names[i]);
+            label.AddToClassList("imp-step-label");
+            step.Add(label);
+            stepsBar.Add(step);
+        }
+    }
+
+    private void RenderChoose()
+    {
+        AddTitle("Choose the Teams assignment folder");
+        AddHint("Interv_You looks for the students' ZIP files in the folder and its sub-folders. Nothing is imported until you confirm.");
+        VisualElement drop = new VisualElement();
+        drop.AddToClassList("imp-drop");
+        Label title = new Label("Teams assignment folder");
+        title.AddToClassList("imp-drop-title");
+        drop.Add(title);
+        Label text = new Label("One ZIP per student, as exported by Interv_You (student information + interview video).");
+        text.AddToClassList("imp-drop-text");
+        drop.Add(text);
+        drop.Add(Btn("Choose a folder", "imp-choose", true, ChooseAndScan));
+        body.Add(drop);
+        if (!string.IsNullOrEmpty(errorMessage))
+        {
+            Label error = new Label(errorMessage) { name = "imp-error" };
+            error.AddToClassList("imp-status-error");
+            body.Add(error);
+        }
+    }
+
+    private void RenderScanning()
+    {
+        AddTitle("Reading the folder…");
+        AddHint(selectedFolder);
+    }
+
+    private void RenderReview()
+    {
+        int willImport = CountWillBeImported();
+        int newStudents = 0, skipped = 0, errors = 0;
+        foreach (ImportCandidate candidate in candidates)
+        {
+            if (candidate.Status == ImportCandidateStatus.Error) errors++;
+            else if (!candidate.WillBeImported) skipped++;
+            else if (candidate.IsNewStudent) newStudents++;
         }
 
+        AddTitle("Review before importing");
+        AddHint(selectedFolder + "  ·  " + candidates.Count + (candidates.Count == 1 ? " file found" : " files found") +
+                ". Check the list, then import.");
+
+        if (candidates.Count == 0)
+        {
+            Label none = new Label("No ZIP file was found in this folder or its sub-folders.") { name = "imp-empty" };
+            none.AddToClassList("imp-status-error");
+            body.Add(none);
+        }
+        else
+        {
+            VisualElement tiles = new VisualElement();
+            tiles.AddToClassList("imp-tiles");
+            tiles.Add(Tile(willImport.ToString(), "Will be imported", "imp-tile--ok", "imp-count-import"));
+            tiles.Add(Tile(newStudents.ToString(), "New students", null, "imp-count-new"));
+            tiles.Add(Tile(skipped.ToString(), "Skipped", "imp-tile--warn", "imp-count-skip"));
+            tiles.Add(Tile(errors.ToString(), "Can't be imported", "imp-tile--err", "imp-count-error"));
+            body.Add(tiles);
+            RenderGroupChoices();
+            RenderTable();
+        }
+
+        foot.style.display = DisplayStyle.Flex;
+        foot.Add(Btn("Choose another folder", "imp-back", false, ResetToChoose));
+        Button import = Btn("Import " + willImport + (willImport == 1 ? " submission" : " submissions"), "imp-import", willImport > 0, StartImport);
+        if (willImport == 0)
+            import.AddToClassList("imp-btn--off");
+        foot.Add(import);
+    }
+
+    private void RenderGroupChoices()
+    {
+        List<int> levels = new List<int>();
+        foreach (ImportCandidate candidate in candidates)
+            if (candidate.Status != ImportCandidateStatus.Error && candidate.LevelId > 0 && !levels.Contains(candidate.LevelId))
+                levels.Add(candidate.LevelId);
+        if (levels.Count == 0)
+            return;
+
+        Label title = new Label("Group for students without a group");
+        title.AddToClassList("imp-section-title");
+        body.Add(title);
+        foreach (int levelId in levels)
+        {
+            ImportCandidate sample = candidates.Find(c => c.LevelId == levelId);
+            List<StudentGroup> groups = groupsByLevel.TryGetValue(levelId, out List<StudentGroup> found) ? found : new List<StudentGroup>();
+            VisualElement row = new VisualElement();
+            row.AddToClassList("imp-level");
+            Label name = new Label(sample.LevelName);
+            name.AddToClassList("imp-level-name");
+            row.Add(name);
+            int level = levelId;
+            if (creatingGroupForLevel == levelId)
+            {
+                // Inline form: the group is created only when the teacher clicks "Create group".
+                TextField field = new TextField { name = "imp-new-group-field-" + levelId, maxLength = StudentGroupService.MaxNameLength };
+                field.AddToClassList("imp-input");
+                field.textEdition.placeholder = "Group 1 – Monday";
+                row.Add(field);
+                row.Add(Btn("Create group", "imp-new-group-create-" + levelId, true, () => CreateGroupForLevel(level, field.value)));
+                row.Add(Btn("Cancel", "imp-new-group-cancel-" + levelId, false, () =>
+                {
+                    creatingGroupForLevel = 0;
+                    newGroupError = null;
+                    Render();
+                }));
+                if (!string.IsNullOrEmpty(newGroupError))
+                {
+                    Label error = new Label(newGroupError) { name = "imp-new-group-error" };
+                    error.AddToClassList("imp-level-error");
+                    row.Add(error);
+                }
+                field.schedule.Execute(() => field.Focus()).ExecuteLater(30);
+            }
+            else if (groups.Count == 0)
+            {
+                Label none = new Label("No group in this level yet.");
+                none.AddToClassList("imp-level-text");
+                row.Add(none);
+                row.Add(Btn("+ New group", "imp-new-group-" + levelId, false, () =>
+                {
+                    creatingGroupForLevel = level;
+                    newGroupError = null;
+                    Render();
+                }));
+            }
+            else
+            {
+                Label text = new Label("Put them in");
+                text.AddToClassList("imp-level-text");
+                row.Add(text);
+                List<string> choices = new List<string> { "No group" };
+                int index = 0;
+                for (int i = 0; i < groups.Count; i++)
+                {
+                    choices.Add(groups[i].Name);
+                    if (groupByLevel.TryGetValue(levelId, out int chosen) && chosen == groups[i].Id)
+                        index = i + 1;
+                }
+                DropdownField dropdown = new DropdownField(choices, index) { name = "imp-group-level-" + levelId };
+                dropdown.AddToClassList("imp-dropdown");
+                dropdown.RegisterValueChangedCallback(evt =>
+                {
+                    if (dropdown.index <= 0) groupByLevel.Remove(level);
+                    else groupByLevel[level] = groups[dropdown.index - 1].Id;
+                });
+                row.Add(dropdown);
+                row.Add(Btn("+ New group", "imp-new-group-" + levelId, false, () =>
+                {
+                    creatingGroupForLevel = level;
+                    newGroupError = null;
+                    Render();
+                }));
+                Label keep = new Label("Students who already have a group keep it.");
+                keep.AddToClassList("imp-level-text");
+                row.Add(keep);
+            }
+            body.Add(row);
+        }
+    }
+
+    // Creates the group right away (explicit teacher action) and selects it for this level.
+    private void CreateGroupForLevel(int levelId, string name)
+    {
+        GroupEditResult result = groupService.CreateGroup(levelId, name);
+        if (!result.Success)
+        {
+            newGroupError = result.Error;
+            Render();
+            return;
+        }
+        try
+        {
+            groupsByLevel[levelId] = groupService.GetGroups(levelId);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning("[IMPORT] Groups unavailable for level " + levelId + ": " + exception.Message);
+        }
+        groupByLevel[levelId] = result.GroupId;
+        creatingGroupForLevel = 0;
+        newGroupError = null;
+        Render();
+    }
+
+    private void RenderTable()
+    {
+        VisualElement table = new VisualElement();
+        table.AddToClassList("imp-table");
+        VisualElement head = new VisualElement();
+        head.AddToClassList("imp-row");
+        head.AddToClassList("imp-row--head");
+        head.Add(HeadCell("", "imp-col-check"));
+        head.Add(HeadCell("Student", "imp-col-student"));
+        head.Add(HeadCell("Level · questionnaire", "imp-col-level"));
+        head.Add(HeadCell("Submitted", "imp-col-date"));
+        head.Add(HeadCell("Status", "imp-col-status"));
+        table.Add(head);
+
+        for (int i = 0; i < candidates.Count; i++)
+        {
+            ImportCandidate candidate = candidates[i];
+            VisualElement row = new VisualElement { name = "imp-row-" + i };
+            row.AddToClassList("imp-row");
+
+            VisualElement check = new VisualElement();
+            check.AddToClassList("imp-col-check");
+            if (candidate.Status != ImportCandidateStatus.Error)
+            {
+                Toggle include = new Toggle { name = "imp-include-" + i, value = candidate.Include };
+                include.AddToClassList("imp-toggle");
+                include.RegisterValueChangedCallback(evt => { candidate.Include = evt.newValue; Render(); });
+                check.Add(include);
+            }
+            row.Add(check);
+
+            VisualElement student = new VisualElement();
+            student.AddToClassList("imp-col-student");
+            if (!string.IsNullOrEmpty(candidate.Email))
+            {
+                student.Add(Cell(string.IsNullOrEmpty(candidate.FullName) ? candidate.Email : candidate.FullName, true));
+                student.Add(Sub(candidate.Email + (string.IsNullOrEmpty(candidate.CurrentGroupName) ? string.Empty : "  ·  " + candidate.CurrentGroupName)));
+            }
+            else
+            {
+                student.Add(Cell(candidate.DisplayName, false));
+            }
+            row.Add(student);
+
+            VisualElement level = new VisualElement();
+            level.AddToClassList("imp-col-level");
+            if (!string.IsNullOrEmpty(candidate.LevelName))
+            {
+                level.Add(Cell(candidate.LevelName, false));
+                level.Add(Sub(candidate.QuestionnaireTitle));
+            }
+            else
+            {
+                level.Add(Cell("—", false));
+            }
+            row.Add(level);
+
+            VisualElement date = new VisualElement();
+            date.AddToClassList("imp-col-date");
+            date.Add(Cell(string.IsNullOrWhiteSpace(candidate.SubmittedAt) ? "—" : candidate.SubmittedAt, false));
+            row.Add(date);
+
+            VisualElement status = new VisualElement();
+            status.AddToClassList("imp-col-status");
+            StatusOf(candidate, out string text, out string kind);
+            Label pill = new Label(text) { name = "imp-status-" + i };
+            pill.AddToClassList("imp-pill");
+            pill.AddToClassList(kind);
+            status.Add(pill);
+            if (candidate.Status == ImportCandidateStatus.Error)
+                status.Add(Sub(candidate.Error));
+            if (candidate.Status == ImportCandidateStatus.PendingDuplicate && candidate.Include)
+            {
+                Toggle replace = new Toggle("Replace the ungraded submission already imported") { name = "imp-replace-" + i, value = candidate.ReplacePending };
+                replace.AddToClassList("imp-toggle");
+                replace.AddToClassList("imp-replace");
+                replace.RegisterValueChangedCallback(evt => { candidate.ReplacePending = evt.newValue; Render(); });
+                status.Add(replace);
+            }
+            if (candidate.HasGradedSubmission && candidate.Status != ImportCandidateStatus.Error)
+                status.Add(Sub("This student already has a graded submission. It stays as it is."));
+            row.Add(status);
+            table.Add(row);
+        }
+        body.Add(table);
+    }
+
+    private static void StatusOf(ImportCandidate candidate, out string text, out string kind)
+    {
+        if (candidate.Status == ImportCandidateStatus.Error) { text = "Can't be imported"; kind = "imp-pill--err"; return; }
+        if (!candidate.Include) { text = "Skipped"; kind = "imp-pill--info"; return; }
+        if (candidate.Status == ImportCandidateStatus.PendingDuplicate)
+        {
+            text = candidate.ReplacePending ? "Replaces the ungraded submission" : "Skipped (already imported)";
+            kind = candidate.ReplacePending ? "imp-pill--warn" : "imp-pill--info";
+            return;
+        }
+        text = candidate.HasGradedSubmission ? "New submission" : candidate.IsNewStudent ? "Ready · new student" : "Ready";
+        kind = "imp-pill--ok";
+    }
+
+    private void RenderImporting()
+    {
+        int done = Volatile.Read(ref progressDone);
+        renderedProgress = done;
+        AddTitle("Importing…");
+        AddHint("Copying the videos and saving the submissions. Keep the app open.");
+        VisualElement bar = new VisualElement();
+        bar.AddToClassList("imp-progress");
+        VisualElement fill = new VisualElement();
+        fill.AddToClassList("imp-progress-fill");
+        fill.style.width = Length.Percent(progressTotal > 0 ? 100f * done / progressTotal : 0f);
+        bar.Add(fill);
+        body.Add(bar);
+        AddHint(done + " of " + progressTotal);
+    }
+
+    private void RenderDone()
+    {
+        ImportBatchResult result = lastResult ?? new ImportBatchResult();
+        List<string> problems = new List<string>();
+        foreach (ImportCandidate candidate in candidates)
+            if (candidate.Status == ImportCandidateStatus.Error)
+                problems.Add(candidate.DisplayName + " — " + candidate.Error);
         foreach (ImportFileIssue issue in result.Failures)
+            problems.Add((string.IsNullOrEmpty(issue.FilePath) ? "Import" : Path.GetFileName(issue.FilePath)) + " — " +
+                         (issue.Exception != null ? issue.Exception.Message : "Unknown error."));
+
+        AddTitle(result.Failures.Count == 0 ? "Import complete" : "Import finished with problems");
+        AddHint(selectedFolder);
+        VisualElement tiles = new VisualElement();
+        tiles.AddToClassList("imp-tiles");
+        tiles.Add(Tile(result.ImportedCount.ToString(), "Submissions imported", "imp-tile--ok", "imp-done-imported"));
+        tiles.Add(Tile(result.CreatedStudentsCount.ToString(), "New students registered", null, "imp-done-new"));
+        tiles.Add(Tile(result.GroupAssignedCount.ToString(), "Placed in a group", null, "imp-done-grouped"));
+        tiles.Add(Tile(result.ReplacedSubmissionCount.ToString(), "Ungraded replaced", "imp-tile--warn", "imp-done-replaced"));
+        tiles.Add(Tile(result.SkippedDuplicateCount.ToString(), "Skipped", "imp-tile--warn", "imp-done-skipped"));
+        tiles.Add(Tile(problems.Count.ToString(), "Not imported", "imp-tile--err", "imp-done-errors"));
+        body.Add(tiles);
+
+        if (problems.Count > 0)
         {
-            if (issue == null || issue.Exception == null)
-                continue;
-            Debug.LogError("Detailed Import Exception: " + issue.Exception.ToString() +
-                Environment.NewLine + "ZIP: " + issue.FilePath);
+            VisualElement box = new VisualElement { name = "imp-problems" };
+            box.AddToClassList("imp-errors");
+            Label title = new Label("Not imported");
+            title.AddToClassList("imp-errors-title");
+            box.Add(title);
+            foreach (string problem in problems)
+            {
+                Label line = new Label(problem);
+                line.AddToClassList("imp-error-line");
+                box.Add(line);
+            }
+            body.Add(box);
         }
 
+        foot.style.display = DisplayStyle.Flex;
+        foot.Add(Btn("Import another folder", "imp-again", false, ResetToChoose));
+        foot.Add(Btn("Go to Evaluations", "imp-to-evaluations", true, () => GetComponent<NavigationController>()?.ShowEvaluationsPage()));
+    }
+
+    // ---------------- Helpers ----------------
+
+    private int CountWillBeImported()
+    {
+        int count = 0;
+        foreach (ImportCandidate candidate in candidates)
+            if (candidate.WillBeImported)
+                count++;
+        return count;
+    }
+
+    private void AddTitle(string text)
+    {
+        Label label = new Label(text) { name = "imp-title" };
+        label.AddToClassList("imp-title");
+        body.Add(label);
+    }
+
+    private void AddHint(string text)
+    {
+        Label label = new Label(text ?? string.Empty);
+        label.AddToClassList("imp-hint");
+        body.Add(label);
+    }
+
+    private static VisualElement Tile(string value, string caption, string kind, string name)
+    {
+        VisualElement tile = new VisualElement { name = name };
+        tile.AddToClassList("imp-tile");
+        if (!string.IsNullOrEmpty(kind))
+            tile.AddToClassList(kind);
+        Label number = new Label(value);
+        number.AddToClassList("imp-tile-value");
+        tile.Add(number);
+        Label label = new Label(caption);
+        label.AddToClassList("imp-tile-label");
+        tile.Add(label);
+        return tile;
+    }
+
+    private static Label HeadCell(string text, string column)
+    {
+        Label label = new Label(text);
+        label.AddToClassList("imp-head-text");
+        label.AddToClassList(column);
+        return label;
+    }
+
+    private static Label Cell(string text, bool strong)
+    {
+        Label label = new Label(text ?? string.Empty);
+        label.AddToClassList("imp-cell");
+        if (strong)
+            label.AddToClassList("imp-cell--strong");
+        return label;
+    }
+
+    private static Label Sub(string text)
+    {
+        Label label = new Label(text ?? string.Empty);
+        label.AddToClassList("imp-sub");
+        return label;
+    }
+
+    private static Button Btn(string text, string name, bool primary, Action onClick)
+    {
+        Button button = new Button(onClick) { text = text, name = name };
+        button.AddToClassList("imp-btn");
+        if (primary)
+            button.AddToClassList("imp-btn--primary");
+        return button;
+    }
+
+    private static void LogIssues(ImportBatchResult result)
+    {
+        foreach (ImportFileIssue issue in result.Failures)
+            if (issue?.Exception != null)
+                Debug.LogError("[IMPORT] " + issue.FilePath + ": " + issue.Exception);
         foreach (ImportFileIssue warning in result.Warnings)
-        {
-            if (warning == null || warning.Exception == null)
-                continue;
-            Debug.LogWarning("[IMPORT CLEANUP WARNING] " + warning.Exception.ToString() +
-                Environment.NewLine + "ZIP: " + warning.FilePath);
-        }
-
-        CompleteImportResult(result);
-    }
-
-    private void CompleteImportResult(ImportBatchResult result)
-    {
-        int failedCount = result.Failures.Count;
-        if (failedCount == 0)
-        {
-            SetImportStatus("Import complete. " + result.ImportedCount + " of " + result.AttemptedCount +
-                " submission(s) added. " + result.CreatedStudentsCount + " new student(s) registered; " +
-                result.ReplacedSubmissionCount + " pending submission(s) replaced; " +
-                result.SkippedDuplicateCount + " duplicate(s) skipped.", "status-success");
-            if (bulkImportBtn != null)
-                bulkImportBtn.style.display = DisplayStyle.None;
-            return;
-        }
-
-        ImportFileIssue firstFailure = result.Failures[0];
-        string fileName = string.IsNullOrWhiteSpace(firstFailure.FilePath)
-            ? "A ZIP file"
-            : Path.GetFileName(firstFailure.FilePath);
-        string error = firstFailure.Exception != null ? firstFailure.Exception.Message : "Unknown error.";
-        string message = result.ImportedCount > 0
-            ? "Imported " + result.ImportedCount + " of " + result.AttemptedCount + " ZIP files. " + failedCount +
-              " failed; " + result.CreatedStudentsCount + " new student(s) registered; " +
-              result.ReplacedSubmissionCount + " replaced; " + result.SkippedDuplicateCount +
-              " duplicate(s) skipped. " + fileName + ": " + error
-            : "Import failed for all " + result.AttemptedCount + " ZIP file(s). " +
-              result.SkippedDuplicateCount + " duplicate(s) skipped. " + fileName + ": " + error;
-        SetImportStatus(message, "status-error");
-    }
-
-    private void SetImportBusy(bool busy)
-    {
-        if (browseFolderBtn != null)
-            browseFolderBtn.SetEnabled(!busy);
-        if (bulkImportBtn != null)
-        {
-            bulkImportBtn.SetEnabled(!busy);
-            bulkImportBtn.text = busy ? "Importing..." : defaultImportButtonText;
-            bulkImportBtn.EnableInClassList("is-loading", busy);
-        }
-    }
-
-    private void SetImportStatus(string message, string stateClass = null)
-    {
-        if (importStatusLabel == null)
-            return;
-
-        importStatusLabel.text = message ?? string.Empty;
-        importStatusLabel.EnableInClassList("status-loading", stateClass == "status-loading");
-        importStatusLabel.EnableInClassList("status-success", stateClass == "status-success");
-        importStatusLabel.EnableInClassList("status-error", stateClass == "status-error");
-    }
-
-    private void ResetInterface()
-    {
-        selectedFolder = string.Empty;
-        selectedZipFiles.Clear();
-        if (selectedFolderLabel != null)
-            selectedFolderLabel.text = "No folder selected";
-        if (detectedCountLabel != null)
-            detectedCountLabel.text = "0 ZIP files detected.";
-        SetImportStatus("Choose a folder to scan for ZIP files.");
-        if (bulkImportBtn != null)
-        {
-            bulkImportBtn.style.display = DisplayStyle.None;
-            bulkImportBtn.SetEnabled(false);
-        }
+            if (warning?.Exception != null)
+                Debug.LogWarning("[IMPORT] " + warning.FilePath + ": " + warning.Exception.Message);
     }
 }

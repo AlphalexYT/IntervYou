@@ -1,0 +1,262 @@
+/* ==========================================================================
+   TEACHER SIGN-IN / SIGN-UP FORMS: fields keep their full height (they were
+   squeezed and clipped when the card was taller than the screen), text is
+   vertically centred, and the page scrolls on short screens instead.
+   Attached by LoginView.uxml and RegisterView.uxml; two-id selectors so these
+   rules win over Login.uss / Register.uss.
+   ========================================================================== */
+
+/* The page scrolls; the card is centred and never shrinks. */
+#login-view .auth-scroll,
+#register-view .auth-scroll {
+    flex-grow: 1;
+    width: 100%;
+    min-height: 0;
+}
+#login-view .auth-scroll .unity-scroll-view__content-container,
+#register-view .auth-scroll .unity-scroll-view__content-container {
+    align-items: center;
+    justify-content: center;
+    min-height: 100%;
+    padding: 20px 0;
+}
+#login-view .auth-scroll .unity-scroller--vertical,
+#register-view .auth-scroll .unity-scroller--vertical {
+    width: 8px;
+    border-width: 0;
+    background-color: transparent;
+}
+#login-view .auth-scroll .unity-scroller__low-button,
+#login-view .auth-scroll .unity-scroller__high-button,
+#register-view .auth-scroll .unity-scroller__low-button,
+#register-view .auth-scroll .unity-scroller__high-button {
+    display: none;
+}
+#login-view .auth-scroll .unity-base-slider__tracker,
+#register-view .auth-scroll .unity-base-slider__tracker {
+    border-width: 0;
+    background-color: transparent;
+}
+#login-view .auth-scroll .unity-base-slider__dragger,
+#register-view .auth-scroll .unity-base-slider__dragger {
+    width: 6px;
+    border-width: 0;
+    border-radius: 3px;
+    background-color: rgba(148, 163, 184, 0.55);
+}
+#login-view #login-box,
+#register-view #register-box {
+    flex-shrink: 0;
+    width: 440px;
+    max-width: 92%;
+}
+#register-view #register-box {
+    width: 520px;
+}
+#login-view #login-box > *,
+#register-view #register-box > *,
+#register-view #register-box .register-form > * {
+    flex-shrink: 0;
+}
+
+/* Fields: fixed height, never squeezed, text centred vertically. */
+#login-view #login-box .champ,
+#register-view #register-box .register-input {
+    flex-shrink: 0;
+    height: auto;
+    min-height: 0;
+}
+#login-view #login-box .champ {
+    margin-bottom: 14px;
+}
+#register-view #register-box .register-input {
+    margin-bottom: 12px;
+}
+#login-view #login-box .champ > .unity-base-text-field__input,
+#register-view #register-box .register-input > .unity-base-text-field__input {
+    flex-grow: 0;
+    flex-shrink: 0;
+    height: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 15px;
+    -unity-text-align: middle-left;
+    border-width: 1px;
+    border-radius: 9px;
+}
+#login-view #login-box .champ > .unity-base-text-field__input > *,
+#register-view #register-box .register-input > .unity-base-text-field__input > * {
+    -unity-text-align: middle-left;
+}
+#login-view #login-box .champ:focus > .unity-base-text-field__input,
+#register-view #register-box .register-input:focus > .unity-base-text-field__input {
+    border-width: 2px;
+    padding: 0 13px;
+}
+#register-view #register-box .register-input > .unity-base-text-field__label {
+    min-width: 0;
+    margin: 0 0 5px 0;
+    font-size: 13px;
+    color: #CBD5E1;
+}
+#login-view #login-box .field-label {
+    margin-bottom: 5px;
+    font-size: 13px;
+    color: #CBD5E1;
+}
+
+/* Sign-up: first / last name and password / confirmation side by side. */
+#register-view #register-box .register-row {
+    flex-direction: row;
+    flex-shrink: 0;
+    width: 100%;
+}
+#register-view #register-box .register-half {
+    flex-grow: 1;
+    flex-basis: 0;
+    width: auto;
+    min-width: 0;
+    margin-right: 12px;
+}
+#register-view #register-box .register-half--last {
+    margin-right: 0;
+}
+
+/* The scroll area covers the whole screen (no lighter band around the card). */
+#login-view .auth-scroll,
+#register-view .auth-scroll {
+    align-self: stretch;
+    height: 100%;
+    background-color: transparent;
+}
+#login-view .auth-scroll .unity-scroll-view__content-viewport,
+#register-view .auth-scroll .unity-scroll-view__content-viewport,
+#login-view .auth-scroll .unity-scroll-view__content-container,
+#register-view .auth-scroll .unity-scroll-view__content-container {
+    background-color: transparent;
+}
+
+/* Readable subtitle under the logo. */
+#login-view #login-box .auth-heading {
+    color: #E2E8F0;
+}
+
+/* The background image covers the whole screen, not only the area behind the card. */
+#login-view > TemplateContainer,
+#register-view > TemplateContainer {
+    flex-grow: 1;
+    align-self: stretch;
+    width: 100%;
+    height: 100%;
+}
+#login-view .nuit.ecran-connexion,
+#register-view .nuit.ecran-connexion {
+    flex-grow: 1;
+    align-self: stretch;
+    width: 100%;
+    height: 100%;
+}
+
+/* ==========================================================================
+   FORGOT PASSWORD (link under the password field + reset card)
+   ========================================================================== */
+#login-view #login-box .auth-forgot-link {
+    align-self: flex-end;
+    flex-shrink: 0;
+    height: 26px;
+    margin: -8px 0 10px 0;
+    padding: 0 4px;
+    font-size: 13px;
+    color: #7DD3FC;
+    background-color: transparent;
+    border-width: 0;
+}
+#login-view #login-box .auth-forgot-link:hover {
+    color: #FFFFFF;
+}
+#login-view #reset-box {
+    flex-shrink: 0;
+    width: 460px;
+    max-width: 92%;
+}
+#login-view #reset-box > * {
+    flex-shrink: 0;
+}
+#login-view #reset-box .reset-title {
+    margin-bottom: 6px;
+    font-size: 20px;
+    color: #FFFFFF;
+}
+#login-view #reset-box .reset-intro,
+#login-view #reset-box .reset-hint {
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: #CBD5E1;
+    white-space: normal;
+}
+#login-view #reset-box .reset-hint {
+    margin-top: -8px;
+    font-size: 12px;
+}
+#login-view #reset-box .field-label {
+    margin-bottom: 5px;
+    font-size: 13px;
+    color: #CBD5E1;
+}
+#login-view #reset-box .champ {
+    flex-shrink: 0;
+    height: auto;
+    min-height: 0;
+    margin-bottom: 14px;
+}
+#login-view #reset-box .champ > .unity-base-text-field__input {
+    flex-grow: 0;
+    flex-shrink: 0;
+    height: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 15px;
+    -unity-text-align: middle-left;
+    border-width: 1px;
+    border-radius: 9px;
+}
+#login-view #reset-box .champ:focus > .unity-base-text-field__input {
+    border-width: 2px;
+    padding: 0 13px;
+}
+
+/* Method switch: recovery key / school access code */
+#login-view #reset-box .reset-method {
+    flex-direction: row;
+    flex-shrink: 0;
+    margin-bottom: 14px;
+    padding: 3px;
+    border-width: 1px;
+    border-radius: 10px;
+    border-color: rgba(56, 189, 248, 0.35);
+    background-color: rgba(11, 19, 43, 0.9);
+}
+#login-view #reset-box .reset-method-option {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 36px;
+    margin: 0;
+    padding: 0 8px;
+    font-size: 13px;
+    white-space: normal;
+    color: #CBD5E1;
+    background-color: transparent;
+    border-width: 0;
+    border-radius: 8px;
+}
+#login-view #reset-box .reset-method-option:hover {
+    color: #FFFFFF;
+}
+#login-view #reset-box .reset-method-option--active {
+    color: #FFFFFF;
+    background-color: #0EA5E9;
+    -unity-font-style: bold;
+}
+#login-view #reset-box .reset-error {
+    white-space: normal;
+}

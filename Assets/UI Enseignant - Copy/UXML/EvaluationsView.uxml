@@ -27,7 +27,7 @@
 
             <ui:Label name="eval-previous-banner" class="eg-banner" />
 
-            <ui:VisualElement class="eg-grid">
+            <ui:VisualElement name="eval-grid" class="eg-grid">
                 <ui:VisualElement class="eg-card eg-side">
                     <ui:VisualElement name="video-section" class="eval-video-panel eg-video">
                         <ui:VisualElement name="eval-video-screen" class="eval-video-screen-wide">
@@ -37,6 +37,8 @@
                         <ui:VisualElement class="eval-video-controls eval-video-controls-bar">
                             <ui:Button text="▶" name="eval-video-play" tooltip="Play recording" class="secondary-button video-control-button" />
                             <ui:Button text="Ⅱ" name="eval-video-pause" tooltip="Pause recording" class="secondary-button video-control-button" />
+                            <ui:Label text="0:00 / 0:00" name="eval-video-time" class="eg-video-time" />
+                            <ui:Button text="Large video" name="eval-video-theater" tooltip="Show the video across the full width" class="eg-btn eg-video-theater" />
                         </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:Label text="Keywords detected" class="eg-side-title" />
