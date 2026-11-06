@@ -8,8 +8,8 @@ using UnityEngine.Windows.Speech;
 
 public class S_Controler2 : MonoBehaviour
 {
-    [SerializeField] private GameObject[] interviewers;
-    [SerializeField] private InterviewerGender[] interviewerGenders = new InterviewerGender[5];
+    // Plus de liste d'intervieweurs ici : S_Controler (Alexandre) choisit qui est présent,
+    // et chaque personnage porte son genre avec le composant IntervieweurVoix.
 
     private DictationRecognizer dictationRecog;
     // S_Controler est le SEUL script qui tire la salle et place les intervieweurs.
@@ -162,23 +162,19 @@ public class S_Controler2 : MonoBehaviour
         {
             if (interviewer == null) continue;
 
-            int interviewerIndex = Array.IndexOf(interviewers, interviewer);
-            if (interviewerIndex < 0 && interviewers != null)
-                interviewerIndex = Array.FindIndex(interviewers, g => g != null && g.name == interviewer.name);
-            InterviewerGender gender = interviewerIndex >= 0
-                && interviewerGenders != null
-                && interviewerIndex < interviewerGenders.Length
-                    ? interviewerGenders[interviewerIndex]
-                    : InterviewerGender.Unassigned;
+            // Le genre est écrit sur le personnage lui-même (composant IntervieweurVoix)
+            IntervieweurVoix fiche = interviewer.GetComponent<IntervieweurVoix>();
+            InterviewerGender gender = fiche != null ? fiche.Genre : InterviewerGender.Unassigned;
 
             if (gender == InterviewerGender.Female)
                 interviewerVoices[interviewer] = InterviewerVoiceProfile.Amy;
-            else if (gender == InterviewerGender.Male)
-                interviewerVoices[interviewer] = InterviewerVoiceProfile.Ryan;
             else
-                Debug.LogError(
-                    $"[TTS] Genre non configuré pour l'intervieweur '{interviewer.name}' (index {interviewerIndex}). " +
-                    "Configurez interviewers / interviewerGenders de S_Controler2 dans l'inspecteur.");
+            {
+                // Pas de genre : on donne quand même une voix pour que la question soit lue
+                interviewerVoices[interviewer] = InterviewerVoiceProfile.Ryan;
+                if (gender != InterviewerGender.Male)
+                    Debug.LogWarning($"[TTS] '{interviewer.name}' n'a pas de genre : ajoutez-lui le composant IntervieweurVoix. Voix d'homme par défaut.");
+            }
         }
     }
 
