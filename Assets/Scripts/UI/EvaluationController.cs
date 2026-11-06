@@ -17,6 +17,7 @@ public class EvaluationController : MonoBehaviour
     private sealed class SubmissionRow
     {
         public int Id;
+        public int StudentId;          // 0 when the submission is not linked to a student account
         public string Name;
         public string Email;
         public bool IsGraded;
@@ -26,6 +27,7 @@ public class EvaluationController : MonoBehaviour
 
     private sealed class RegisteredStudent
     {
+        public int Id;
         public string Name;
         public string Email;
     }
@@ -51,6 +53,25 @@ public class EvaluationController : MonoBehaviour
     private StudentTab activeTab = StudentTab.Pending;
     private readonly List<SubmissionRow> currentSubmissions = new List<SubmissionRow>();
 
+    // Student groups of the selected level (teacher-defined; interviews stay shared by the level).
+    private const int AllGroups = 0;
+    private const int NoGroup = -1;
+    private StudentGroupService groupService;
+    private VisualElement groupChips;
+    private VisualElement groupsPanel;
+    private VisualElement bulkBar;
+    private Label groupsMessage;
+    private Button manageGroupsBtn;
+    private List<StudentGroup> groups = new List<StudentGroup>();
+    private Dictionary<int, int> memberships = new Dictionary<int, int>();
+    private readonly HashSet<int> selectedStudents = new HashSet<int>();
+    private List<RegisteredStudent> rosterCache = new List<RegisteredStudent>();
+    private int groupFilter = AllGroups;
+    private bool groupsPanelOpen;
+    private int renamingGroupId;
+    private int confirmDeleteGroupId;
+    private string groupsPanelError;
+
     public void Initialize(VisualElement root, NavigationController nav)
     {
         if (root == null || rootVisualElement == root)
@@ -63,6 +84,7 @@ public class EvaluationController : MonoBehaviour
         workspaceController = GetComponent<EvaluationWorkspaceController>();
         levelService = new LevelService();
         evaluationService = new EvaluationService();
+        groupService = new StudentGroupService();
         connectionString = $"Data Source={Path.Combine(Application.persistentDataPath, "InterviewSimulator.db")}";
 
         evalLevelsGrid = root.Q<VisualElement>("eval-levels-grid");
@@ -74,6 +96,12 @@ public class EvaluationController : MonoBehaviour
         pendingTabBtn = root.Q<Button>("eval-tab-pending");
         gradedTabBtn = root.Q<Button>("eval-tab-graded");
         registeredTabBtn = root.Q<Button>("eval-tab-roster");
+        groupChips = root.Q<VisualElement>("eval-group-chips");
+        groupsPanel = root.Q<VisualElement>("eval-groups-panel");
+        bulkBar = root.Q<VisualElement>("eval-bulk-bar");
+        groupsMessage = root.Q<Label>("eval-groups-message");
+        manageGroupsBtn = root.Q<Button>("eval-manage-groups-button");
+        BindTab(manageGroupsBtn, ToggleGroupsPanel);
         tableHeaders = new[]
         {
             root.Q<Label>("eval-header-candidate"),
@@ -182,8 +210,15 @@ public class EvaluationController : MonoBehaviour
         selectedLevelId = level.IdNiveau;
         selectedLevelName = level.Nom;
         navigationController?.ShowEvaluationStudentsList(selectedLevelName);
+        groupFilter = AllGroups;
+        groupsPanelOpen = false;
+        renamingGroupId = 0;
+        confirmDeleteGroupId = 0;
+        selectedStudents.Clear();
+        ShowGroupsMessage(null, false);
         currentSubmissions.Clear();
         currentSubmissions.AddRange(LoadSubmissionsForLevel(selectedLevelId));
+        LoadGroups();
         ShowTab(StudentTab.Pending);
     }
 
@@ -192,7 +227,9 @@ public class EvaluationController : MonoBehaviour
         List<SubmissionRow> rows = new List<SubmissionRow>();
         const string sql = @"
             SELECT idEvaluation, prenomEtudiant, nomEtudiant, courrielEtudiant,
-                   estCorrige, dateSoumission, noteAjustee
+                   estCorrige, dateSoumission, noteAjustee,
+                   COALESCE(idEtudiant, (SELECT x.idEtudiant FROM Etudiant x
+                                         WHERE lower(x.courriel) = lower(EvaluationEtudiant.courrielEtudiant)))
             FROM EvaluationEtudiant
             WHERE idNiveau = @levelId AND idEnseignant = @teacher
             ORDER BY dateSoumission DESC, nomEtudiant COLLATE NOCASE, prenomEtudiant COLLATE NOCASE;";
@@ -215,6 +252,7 @@ public class EvaluationController : MonoBehaviour
                             rows.Add(new SubmissionRow
                             {
                                 Id = reader.GetInt32(0),
+                                StudentId = reader.IsDBNull(7) ? 0 : Convert.ToInt32(reader.GetValue(7)),
                                 Name = $"{ReadText(reader, 1)} {ReadText(reader, 2)}".Trim(),
                                 Email = ReadText(reader, 3, "—"),
                                 IsGraded = isGraded,
@@ -269,33 +307,44 @@ public class EvaluationController : MonoBehaviour
         if (tableHeaderRow != null)
             tableHeaderRow.style.display = DisplayStyle.None;
 
-        int pendingCount = currentSubmissions.FindAll(row => !row.IsGraded).Count;
-        int gradedCount = currentSubmissions.Count - pendingCount;
+        rosterCache = LoadRegisteredStudents();
+        List<SubmissionRow> inGroup = currentSubmissions.FindAll(row => PassesGroupFilter(row.StudentId));
+        List<RegisteredStudent> rosterInGroup = rosterCache.FindAll(student => PassesGroupFilter(student.Id));
+        int pendingCount = inGroup.FindAll(row => !row.IsGraded).Count;
+        int gradedCount = inGroup.Count - pendingCount;
         if (pendingTabBtn != null)
             pendingTabBtn.text = $"To grade ({pendingCount})";
         if (gradedTabBtn != null)
             gradedTabBtn.text = $"Graded ({gradedCount})";
+        if (registeredTabBtn != null)
+            registeredTabBtn.text = $"Students ({rosterInGroup.Count})";
 
+        RenderGroupChips();
+        RenderGroupsPanel();
         SetTableHeaders(tab);
         if (isRoster)
         {
-            List<RegisteredStudent> students = LoadRegisteredStudents();
-            if (students.Count == 0)
+            selectedStudents.IntersectWith(rosterInGroup.ConvertAll(student => student.Id));
+            RenderBulkBar();
+            if (rosterInGroup.Count == 0)
             {
                 SetTableHasRows(false);
                 evalStudentsGrid.Add(UIEmptyStateFactory.Create(
-                    "No students registered yet",
-                    "Student accounts will appear here after they register."));
+                    groupFilter == AllGroups ? "No students registered yet" : "No student in this group",
+                    groupFilter == AllGroups
+                        ? "Student accounts will appear here after they register."
+                        : "Assign students to this group from \u201CAll students\u201D."));
                 return;
             }
 
             SetTableHasRows(true);
-            foreach (RegisteredStudent student in students)
+            foreach (RegisteredStudent student in rosterInGroup)
                 evalStudentsGrid.Add(CreateRegisteredStudentRow(student));
             return;
         }
 
-        List<SubmissionRow> visibleRows = currentSubmissions.FindAll(row =>
+        RenderBulkBar();
+        List<SubmissionRow> visibleRows = inGroup.FindAll(row =>
             tab == StudentTab.Pending ? !row.IsGraded : row.IsGraded);
 
         if (visibleRows.Count == 0)
@@ -363,6 +412,7 @@ public class EvaluationController : MonoBehaviour
         row.AddToClassList("table-row");
         row.Add(CreateCell(submission.Name, "eval-column-candidate"));
         row.Add(CreateCell(submission.Email, "eval-column-email"));
+        row.Add(CreateGroupCell(submission.StudentId));
 
         Label status = new Label(submission.IsGraded ? "Graded" : "To grade");
         status.AddToClassList("eval-column-status");
@@ -384,8 +434,32 @@ public class EvaluationController : MonoBehaviour
         row.AddToClassList("eval-student-data-row");
         row.AddToClassList("eval-roster-row");
         row.AddToClassList("table-row");
+        row.name = "eval-roster-row-" + student.Id;
+
+        VisualElement selectCell = new VisualElement();
+        selectCell.AddToClassList("eval-column-select");
+        Toggle select = new Toggle { name = "eval-select-" + student.Id, value = selectedStudents.Contains(student.Id) };
+        select.AddToClassList("egr-select");
+        int studentId = student.Id;
+        select.RegisterValueChangedCallback(evt =>
+        {
+            if (evt.newValue) selectedStudents.Add(studentId); else selectedStudents.Remove(studentId);
+            RenderBulkBar();
+        });
+        selectCell.Add(select);
+        row.Add(selectCell);
+
         row.Add(CreateCell(student.Name, "eval-column-candidate"));
         row.Add(CreateCell(student.Email, "eval-column-email"));
+
+        VisualElement groupCell = new VisualElement();
+        groupCell.AddToClassList("eval-column-group");
+        DropdownField groupChoice = GroupDropdown("eval-group-of-" + student.Id, GroupOf(student.Id));
+        groupChoice.RegisterValueChangedCallback(evt =>
+            AssignStudents(new List<int> { studentId }, GroupIdFromChoice(groupChoice.index)));
+        groupCell.Add(groupChoice);
+        row.Add(groupCell);
+
         Label status = new Label("Registered");
         status.AddToClassList("eval-column-status");
         status.AddToClassList("eval-status-pill");
@@ -404,7 +478,7 @@ public class EvaluationController : MonoBehaviour
     private List<RegisteredStudent> LoadRegisteredStudents()
     {
         List<RegisteredStudent> students = new List<RegisteredStudent>();
-        const string sql = "SELECT prenom, nom, courriel FROM Etudiant WHERE idEnseignant=@teacher AND idNiveau_Actuel=@level ORDER BY nom COLLATE NOCASE, prenom COLLATE NOCASE;";
+        const string sql = "SELECT prenom, nom, courriel, idEtudiant FROM Etudiant WHERE idEnseignant=@teacher AND idNiveau_Actuel=@level ORDER BY nom COLLATE NOCASE, prenom COLLATE NOCASE;";
 
         try
         {
@@ -420,6 +494,7 @@ public class EvaluationController : MonoBehaviour
                         {
                             students.Add(new RegisteredStudent
                             {
+                                Id = Convert.ToInt32(reader.GetValue(3)),
                                 Name = $"{ReadText(reader, 0)} {ReadText(reader, 1)}".Trim(),
                                 Email = ReadText(reader, 2, "—")
                             });
@@ -470,6 +545,296 @@ public class EvaluationController : MonoBehaviour
             gradedTabBtn.clicked -= ShowGradedTab;
         if (registeredTabBtn != null)
             registeredTabBtn.clicked -= ShowRegisteredTab;
+        if (manageGroupsBtn != null)
+            manageGroupsBtn.clicked -= ToggleGroupsPanel;
+    }
+
+    // ---------------- Student groups ----------------
+
+    private void LoadGroups()
+    {
+        try
+        {
+            groups = groupService.GetGroups(selectedLevelId);
+            memberships = groupService.GetMemberships(selectedLevelId);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError("[EVALUATION UI] Could not load student groups: " + exception.Message);
+            groups = new List<StudentGroup>();
+            memberships = new Dictionary<int, int>();
+        }
+        if (groupFilter > 0 && groups.Find(group => group.Id == groupFilter) == null)
+            groupFilter = AllGroups;
+    }
+
+    private int GroupOf(int studentId) =>
+        studentId > 0 && memberships.TryGetValue(studentId, out int groupId) ? groupId : 0;
+
+    private bool PassesGroupFilter(int studentId)
+    {
+        if (groupFilter == AllGroups)
+            return true;
+        int groupId = GroupOf(studentId);
+        return groupFilter == NoGroup ? groupId == 0 : groupId == groupFilter;
+    }
+
+    private void SetGroupFilter(int filter)
+    {
+        groupFilter = filter;
+        selectedStudents.Clear();
+        ShowGroupsMessage(null, false);
+        ShowTab(activeTab);
+    }
+
+    // Students known in this level: registered here, or with a submission here.
+    private List<int> KnownStudentIds(out int unlinkedSubmissions)
+    {
+        HashSet<int> ids = new HashSet<int>();
+        foreach (RegisteredStudent student in rosterCache)
+            ids.Add(student.Id);
+        unlinkedSubmissions = 0;
+        foreach (SubmissionRow row in currentSubmissions)
+        {
+            if (row.StudentId > 0)
+                ids.Add(row.StudentId);
+            else
+                unlinkedSubmissions++;
+        }
+        return new List<int>(ids);
+    }
+
+    private void RenderGroupChips()
+    {
+        if (groupChips == null)
+            return;
+        groupChips.Clear();
+        List<int> known = KnownStudentIds(out int unlinked);
+        groupChips.Add(GroupChip("All students (" + (known.Count + unlinked) + ")", AllGroups, "eval-group-chip-all"));
+        foreach (StudentGroup group in groups)
+        {
+            int groupId = group.Id;
+            groupChips.Add(GroupChip(group.Name + " (" + known.FindAll(id => GroupOf(id) == groupId).Count + ")", groupId, "eval-group-chip-" + groupId));
+        }
+        int withoutGroup = known.FindAll(id => GroupOf(id) == 0).Count + unlinked;
+        if (groups.Count > 0 && withoutGroup > 0)
+            groupChips.Add(GroupChip("No group (" + withoutGroup + ")", NoGroup, "eval-group-chip-none"));
+    }
+
+    private Button GroupChip(string text, int filter, string name)
+    {
+        Button chip = new Button(() => SetGroupFilter(filter)) { text = text, name = name };
+        chip.AddToClassList("egr-chip");
+        if (groupFilter == filter)
+            chip.AddToClassList("egr-chip--on");
+        return chip;
+    }
+
+    private VisualElement CreateGroupCell(int studentId)
+    {
+        VisualElement cell = new VisualElement();
+        cell.AddToClassList("eval-column-group");
+        int groupId = GroupOf(studentId);
+        StudentGroup group = groups.Find(candidate => candidate.Id == groupId);
+        Label pill = new Label(group != null ? group.Name : "No group");
+        pill.AddToClassList("egr-group-pill");
+        if (group == null)
+            pill.AddToClassList("egr-group-pill--none");
+        cell.Add(pill);
+        return cell;
+    }
+
+    // Dropdown choices: "No group" then the groups in order.
+    private DropdownField GroupDropdown(string name, int selectedGroupId)
+    {
+        List<string> choices = new List<string> { "No group" };
+        int index = 0;
+        for (int i = 0; i < groups.Count; i++)
+        {
+            choices.Add(groups[i].Name);
+            if (groups[i].Id == selectedGroupId)
+                index = i + 1;
+        }
+        DropdownField dropdown = new DropdownField(choices, index) { name = name };
+        dropdown.AddToClassList("egr-dropdown");
+        return dropdown;
+    }
+
+    private int GroupIdFromChoice(int index) => index <= 0 || index > groups.Count ? 0 : groups[index - 1].Id;
+
+    private void AssignStudents(List<int> studentIds, int groupId)
+    {
+        GroupEditResult result = groupService.AssignStudents(selectedLevelId, studentIds, groupId);
+        if (!result.Success)
+        {
+            ShowGroupsMessage(result.Error, true);
+            ShowTab(activeTab);
+            return;
+        }
+        selectedStudents.Clear();
+        LoadGroups();
+        StudentGroup target = groups.Find(group => group.Id == groupId);
+        ShowGroupsMessage((studentIds.Count == 1 ? "1 student" : studentIds.Count + " students") + " moved to “" +
+                          (target != null ? target.Name : "No group") + "”.", false);
+        ShowTab(activeTab);
+    }
+
+    private void RenderBulkBar()
+    {
+        if (bulkBar == null)
+            return;
+        bulkBar.Clear();
+        bool show = activeTab == StudentTab.Registered && selectedStudents.Count > 0;
+        bulkBar.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+        if (!show)
+            return;
+        Label label = new Label(selectedStudents.Count + " selected · Move to");
+        label.AddToClassList("egr-bulk-label");
+        bulkBar.Add(label);
+        DropdownField target = GroupDropdown("eval-bulk-group", 0);
+        bulkBar.Add(target);
+        bulkBar.Add(GroupButton("Apply", "eval-bulk-apply", "egr-btn--primary",
+            () => AssignStudents(new List<int>(selectedStudents), GroupIdFromChoice(target.index))));
+        bulkBar.Add(GroupButton("Cancel", "eval-bulk-cancel", null, () =>
+        {
+            selectedStudents.Clear();
+            ShowTab(activeTab);
+        }));
+    }
+
+    private void ToggleGroupsPanel()
+    {
+        groupsPanelOpen = !groupsPanelOpen;
+        renamingGroupId = 0;
+        confirmDeleteGroupId = 0;
+        groupsPanelError = null;
+        RenderGroupsPanel();
+    }
+
+    private void RenderGroupsPanel()
+    {
+        if (groupsPanel == null)
+            return;
+        groupsPanel.Clear();
+        groupsPanel.style.display = groupsPanelOpen ? DisplayStyle.Flex : DisplayStyle.None;
+        if (!groupsPanelOpen)
+            return;
+        // Shown over the page (dialog) so the student list keeps its space.
+        groupsPanel.BringToFront();
+
+        VisualElement card = new VisualElement { name = "eval-groups-card" };
+        card.AddToClassList("egr-panel-card");
+        groupsPanel.Add(card);
+        VisualElement head = new VisualElement();
+        head.AddToClassList("egr-panel-head");
+        Label title = new Label("Groups of " + selectedLevelName);
+        title.AddToClassList("egr-panel-title");
+        head.Add(title);
+        head.Add(GroupButton("Done", "eval-groups-done", "egr-btn--primary", ToggleGroupsPanel));
+        card.Add(head);
+        ScrollView list = new ScrollView(ScrollViewMode.Vertical);
+        list.AddToClassList("egr-panel-list");
+        card.Add(list);
+        Label hint = new Label("Interview questions are shared by the whole level. Groups only organize students for grading. " +
+                               "Deleting a group never deletes results: its students move to “No group”.");
+        hint.AddToClassList("egr-panel-hint");
+        list.Add(hint);
+
+        foreach (StudentGroup group in groups)
+        {
+            int groupId = group.Id;
+            if (confirmDeleteGroupId == groupId)
+            {
+                VisualElement confirm = new VisualElement { name = "eval-group-confirm-" + groupId };
+                confirm.AddToClassList("egr-confirm");
+                Label text = new Label("Delete “" + group.Name + "”? Its " + group.MemberCount +
+                                       (group.MemberCount == 1 ? " student" : " students") + " will move to “No group”. Their results are kept.");
+                text.AddToClassList("egr-confirm-text");
+                confirm.Add(text);
+                confirm.Add(GroupButton("Cancel", "eval-group-cancel-" + groupId, null, () => { confirmDeleteGroupId = 0; RenderGroupsPanel(); }));
+                confirm.Add(GroupButton("Delete group", "eval-group-confirm-delete-" + groupId, "egr-btn--danger", () =>
+                {
+                    GroupEditResult result = groupService.DeleteGroup(groupId);
+                    confirmDeleteGroupId = 0;
+                    AfterGroupChange(result, "Group deleted. Its students now have no group; no result was deleted.");
+                }));
+                list.Add(confirm);
+                continue;
+            }
+
+            VisualElement row = new VisualElement { name = "eval-group-row-" + groupId };
+            row.AddToClassList("egr-group-row");
+            if (renamingGroupId == groupId)
+            {
+                TextField input = new TextField { name = "eval-group-rename-field", value = group.Name, maxLength = StudentGroupService.MaxNameLength };
+                input.AddToClassList("egr-input");
+                row.Add(input);
+                row.Add(GroupButton("Cancel", "eval-group-rename-cancel", null, () => { renamingGroupId = 0; groupsPanelError = null; RenderGroupsPanel(); }));
+                row.Add(GroupButton("Save", "eval-group-rename-save", "egr-btn--primary", () =>
+                {
+                    GroupEditResult result = groupService.RenameGroup(groupId, input.value);
+                    if (result.Success)
+                        renamingGroupId = 0;
+                    AfterGroupChange(result, "Group renamed.");
+                }));
+            }
+            else
+            {
+                Label name = new Label(group.Name);
+                name.AddToClassList("egr-group-name");
+                row.Add(name);
+                Label count = new Label(group.MemberCount + (group.MemberCount == 1 ? " student" : " students"));
+                count.AddToClassList("egr-group-count");
+                row.Add(count);
+                row.Add(GroupButton("Rename", "eval-group-rename-" + groupId, null, () => { renamingGroupId = groupId; confirmDeleteGroupId = 0; RenderGroupsPanel(); }));
+                row.Add(GroupButton("Delete", "eval-group-delete-" + groupId, "egr-btn--danger", () => { confirmDeleteGroupId = groupId; renamingGroupId = 0; RenderGroupsPanel(); }));
+            }
+            list.Add(row);
+        }
+
+        VisualElement add = new VisualElement();
+        add.AddToClassList("egr-group-row");
+        TextField newName = new TextField { name = "eval-group-new-field", maxLength = StudentGroupService.MaxNameLength };
+        newName.textEdition.placeholder = "Group 1 – Monday";
+        newName.AddToClassList("egr-input");
+        add.Add(newName);
+        add.Add(GroupButton("Add group", "eval-group-add", "egr-btn--primary", () =>
+            AfterGroupChange(groupService.CreateGroup(selectedLevelId, newName.value), "Group added. Assign students in the Students tab.")));
+        list.Add(add);
+
+        if (!string.IsNullOrEmpty(groupsPanelError))
+        {
+            Label error = new Label(groupsPanelError) { name = "eval-group-error" };
+            error.AddToClassList("egr-error");
+            list.Add(error);
+        }
+    }
+
+    private void AfterGroupChange(GroupEditResult result, string successMessage)
+    {
+        groupsPanelError = result.Success ? null : result.Error;
+        if (result.Success)
+            ShowGroupsMessage(successMessage, false);
+        LoadGroups();
+        ShowTab(activeTab);
+    }
+
+    private static Button GroupButton(string text, string name, string extraClass, Action onClick)
+    {
+        Button button = new Button(onClick) { text = text, name = name };
+        button.AddToClassList("egr-btn");
+        if (!string.IsNullOrEmpty(extraClass))
+            button.AddToClassList(extraClass);
+        return button;
+    }
+
+    private void ShowGroupsMessage(string message, bool isError)
+    {
+        if (groupsMessage == null)
+            return;
+        groupsMessage.text = message ?? string.Empty;
+        groupsMessage.style.display = string.IsNullOrEmpty(message) ? DisplayStyle.None : DisplayStyle.Flex;
+        groupsMessage.EnableInClassList("egr-message--error", isError);
     }
 
     private void ClearDynamicRows()

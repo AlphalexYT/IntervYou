@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -38,8 +39,7 @@ public class QuestionnaireController : MonoBehaviour
         questionFlowController = new QuestionFlowController(
             root,
             navigationController,
-            onBack: () => LoadQuestionnaires(currentLevel),
-            onOpenClassicEditor: (level, questionnaire) => OpenClassicEditor(questionnaire));
+            onBack: () => LoadQuestionnaires(currentLevel));
     }
 
     public void LoadQuestionnaires(S_Niveau level)
@@ -155,39 +155,57 @@ public class QuestionnaireController : MonoBehaviour
     }
     private void ConfirmDeleteQuestionnaire(S_Questionnaire questionnaire)
     {
-        ModalWindowFactory.OpenForm(
+        // Student results are never deleted: a questionnaire with submissions cannot be deleted
+        // (the service enforces the same rule).
+        int submissions = 0;
+        try
+        {
+            submissions = questionnaireService.CountStudentSubmissions(questionnaire.IdQuestionnaire);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning("[QUESTIONNAIRE UI] Could not count submissions: " + exception.Message);
+        }
+
+        if (submissions > 0)
+        {
+            ModalWindowFactory.OpenForm(
+                rootVisualElement,
+                // Short title: the shared modal shows the title on one line.
+                $"Can't delete: {submissions} student submission{(submissions == 1 ? " uses" : "s use")} it",
+                new List<string>(),
+                null,
+                results => { },
+                "OK");
+            return;
+        }
+
+        ModalWindowFactory.OpenFormWithResult(
             rootVisualElement,
             $"Delete '{questionnaire.Titre}'?",
             new List<string>(),
             null,
             results =>
             {
-                questionnaireService.DeleteQuestionnaire(questionnaire.IdQuestionnaire);
+                string error = questionnaireService.TryDeleteQuestionnaire(questionnaire.IdQuestionnaire);
+                if (error != null)
+                    return error;
                 LoadQuestionnaires(currentLevel);
+                return null;
             },
             "Delete");
     }
 
-    // Opening a questionnaire now shows the interview-flow editor (read-only in step 2A).
+    // Opening a questionnaire shows its workspace (questions, triggers and follow-up questions).
     private void OpenQuestionnaire(S_Questionnaire questionnaire)
     {
-        if (questionFlowController != null)
+        if (questionFlowController == null)
         {
-            questionFlowController.Open(currentLevel, questionnaire);
+            Debug.LogError("[QUESTIONNAIRES] The questionnaire workspace is not available.");
             return;
         }
 
-        OpenClassicEditor(questionnaire);
-    }
-
-    // Previous questions/triggers pages, kept unchanged until editing exists in the flow editor.
-    private void OpenClassicEditor(S_Questionnaire questionnaire)
-    {
-        if (questionnaire == null || currentLevel == null)
-            return;
-
-        navigationController?.ShowQuestions(currentLevel.Nom, questionnaire.Titre);
-        questionController?.LoadQuestions(questionnaire.IdQuestionnaire, currentLevel, questionnaire.Titre);
+        questionFlowController.Open(currentLevel, questionnaire);
     }
 
     private void BackToLevels()

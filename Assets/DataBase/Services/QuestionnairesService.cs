@@ -173,6 +173,56 @@ public class QuestionnaireService
             }
         }
     }
+    // Counts the student results linked to a questionnaire (submissions, attempts, answers, detected keywords,
+    // per-criterion grades). A questionnaire with results is never deleted: those results are history.
+    public const string ResultsSql = @"
+        SELECT
+          (SELECT COUNT(*) FROM EvaluationEtudiant e WHERE e.idQuestionnaire = @id)
+        + (SELECT COUNT(*) FROM Tentative t WHERE t.idQuestionnaire = @id)
+        + (SELECT COUNT(*) FROM ReponseTentative r JOIN Question q ON q.idQuestion = r.idQuestion WHERE q.idQuestionnaire = @id)
+        + (SELECT COUNT(*) FROM TriggersDeclenchesEtudiant d JOIN Question q ON q.idQuestion = d.idQuestion WHERE q.idQuestionnaire = @id);";
+
+    /// <summary>Number of student submissions linked to the questionnaire (shown to the teacher).</summary>
+    public int CountStudentSubmissions(int questionnaireId)
+    {
+        using (SqliteConnection connection = new SqliteConnection(connectionString))
+        {
+            connection.OpenWithForeignKeys();
+            using (SqliteCommand command = connection.CreateCommand())
+            {
+                command.CommandText = @"SELECT
+                    (SELECT COUNT(*) FROM EvaluationEtudiant WHERE idQuestionnaire = @id)
+                  + (SELECT COUNT(*) FROM Tentative WHERE idQuestionnaire = @id);";
+                command.Parameters.AddWithValue("@id", questionnaireId);
+                return Convert.ToInt32(command.ExecuteScalar());
+            }
+        }
+    }
+
+    /// <summary>
+    /// Deletes the questionnaire only when no student result is linked to it.
+    /// Returns null on success, otherwise the reason (nothing is deleted).
+    /// </summary>
+    public string TryDeleteQuestionnaire(int questionnaireId)
+    {
+        int submissions;
+        try
+        {
+            submissions = CountStudentSubmissions(questionnaireId);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning("[QUESTIONNAIRE] Could not check student results: " + exception.Message);
+            return "This questionnaire could not be checked. Nothing was deleted.";
+        }
+        if (submissions > 0)
+            return submissions + (submissions == 1 ? " student submission is" : " student submissions are") +
+                   " linked to this questionnaire. It can't be deleted, so those results are kept.";
+        return DeleteQuestionnaire(questionnaireId)
+            ? null
+            : "This questionnaire can't be deleted because student results are linked to it. Nothing was deleted.";
+    }
+
     public bool DeleteQuestionnaire(int questionnaireId)
     {
         int teacherId = TeacherSession.CurrentTeacherId;
@@ -203,6 +253,20 @@ public class QuestionnaireService
                         if (ownershipCheck.ExecuteScalar() == null)
                         {
                             transaction.Rollback();
+                            return false;
+                        }
+                    }
+
+                    // Business rule enforced here, not only in the screen: never delete student results.
+                    using (SqliteCommand results = connection.CreateCommand())
+                    {
+                        results.Transaction = transaction;
+                        results.CommandText = ResultsSql;
+                        results.Parameters.AddWithValue("@id", questionnaireId);
+                        if (Convert.ToInt64(results.ExecuteScalar()) > 0)
+                        {
+                            transaction.Rollback();
+                            Debug.LogWarning("[QUESTIONNAIRE] Deletion of questionnaire " + questionnaireId + " refused: student results are linked to it.");
                             return false;
                         }
                     }

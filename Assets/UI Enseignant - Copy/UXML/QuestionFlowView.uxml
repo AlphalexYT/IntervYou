@@ -1,58 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-    <!-- Attached here (not imported by MainLayout.uss) so these rules come after MainLayout's own
-         "#content Label" color rule in the cascade. -->
     <ui:Style src="../USS/QuestionFlow.uss" />
     <ui:VisualElement name="qf-root" class="qf-root">
-        <ui:VisualElement name="qf-toolbar" class="qf-toolbar">
-            <ui:VisualElement class="qf-toolbar-title-group">
-                <ui:VisualElement class="qf-crumbs">
-                    <ui:Button text="← Questionnaires" name="qf-back-button" class="qf-crumb-button" />
-                    <ui:Label text="/" class="qf-crumb-separator" />
-                    <ui:Label text="" name="qf-level-name" class="qf-crumb-current" />
-                </ui:VisualElement>
-                <ui:VisualElement class="qf-title-row">
-                    <ui:Label text="Questionnaire" name="qf-questionnaire-title" class="qf-title" />
-                    <ui:Label text="" name="qf-summary" class="qf-summary" />
-                </ui:VisualElement>
+        <ui:ScrollView name="qf-scroll" class="qf-scroll" horizontal-scroller-visibility="Hidden">
+            <ui:VisualElement name="qf-card" class="qf-card">
+                <ui:VisualElement name="qf-crumbs" class="qf-crumbs" />
+                <ui:VisualElement name="qf-screen" class="qf-screen" />
             </ui:VisualElement>
-            <ui:VisualElement class="qf-toolbar-actions">
-                <ui:Button text="Classic editor" name="qf-classic-button" tooltip="Open the previous questions and triggers pages" class="qf-btn qf-btn--secondary" />
-                <ui:Button text="Preview" name="qf-preview-button" class="qf-btn qf-btn--secondary" />
-                <ui:Button text="+ Add main question" name="qf-add-main-button" class="qf-btn qf-btn--primary" />
-            </ui:VisualElement>
-        </ui:VisualElement>
-
-        <ui:VisualElement name="qf-body" class="qf-body">
-            <ui:VisualElement name="qf-tree-panel" class="qf-panel qf-tree-panel">
-                <ui:VisualElement class="qf-panel-header">
-                    <ui:Label text="Interview flow" class="qf-panel-title" />
-                    <ui:VisualElement class="qf-panel-header-spacer" />
-                    <ui:Button text="Expand all" name="qf-expand-all" class="qf-link-button" />
-                    <ui:Button text="Collapse all" name="qf-collapse-all" class="qf-link-button" />
-                </ui:VisualElement>
-                <ui:Label name="qf-issue-banner" class="qf-issue-banner" />
-                <ui:ScrollView name="qf-tree-scroll" class="qf-scroll qf-tree-scroll" horizontal-scroller-visibility="Hidden">
-                    <ui:VisualElement name="qf-tree" class="qf-tree" />
-                </ui:ScrollView>
-                <ui:VisualElement class="qf-legend">
-                    <ui:Label text="Q1" class="qf-badge qf-legend-badge qf-legend--main" />
-                    <ui:Label text="Main question" class="qf-legend-text" />
-                    <ui:VisualElement class="qf-trigger-dot qf-legend-dot" />
-                    <ui:Label text="Trigger (keyword)" class="qf-legend-text" />
-                    <ui:Label text="Q1.1.A" class="qf-badge qf-legend-badge qf-legend--followup" />
-                    <ui:Label text="Follow-up question" class="qf-legend-text" />
-                </ui:VisualElement>
-            </ui:VisualElement>
-
-            <ui:VisualElement name="qf-inspector-panel" class="qf-panel qf-inspector-panel">
-                <ui:VisualElement class="qf-panel-header">
-                    <ui:Label text="Details" class="qf-panel-title" />
-                </ui:VisualElement>
-                <ui:ScrollView name="qf-inspector-scroll" class="qf-scroll qf-inspector-scroll" horizontal-scroller-visibility="Hidden">
-                    <ui:VisualElement name="qf-inspector" class="qf-inspector" />
-                </ui:ScrollView>
-            </ui:VisualElement>
-        </ui:VisualElement>
+        </ui:ScrollView>
+        <ui:VisualElement name="qf-dialog-layer" class="qf-dialog-layer" />
     </ui:VisualElement>
 </ui:UXML>
