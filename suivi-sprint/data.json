@@ -1388,6 +1388,11 @@
    "t": 1793910763601,
    "membre": "Irénée Parfait",
    "txt": "a travaillé 6 h 59 sur « Corriger la logique des déclencheurs »"
+  },
+  {
+   "t": 1793971602775,
+   "membre": "Patrick",
+   "txt": "a travaillé 10 h 00"
   }
  ],
  "presences": [
@@ -1457,6 +1462,17 @@
    }
   },
   "2026-11-05": {
+   "total": 79,
+   "reste": 36,
+   "pct": {
+    "Salim": 38,
+    "Irénée Parfait": 50,
+    "Grégory": 25,
+    "Alexandre": 100,
+    "Patrick": 88
+   }
+  },
+  "2026-11-06": {
    "total": 79,
    "reste": 36,
    "pct": {
@@ -1585,7 +1601,7 @@
    "id": "sfls6ejy2ez",
    "membre": "Patrick",
    "debut": 1793885225147,
-   "fin": null,
+   "fin": 1793921225147,
    "note": "",
    "tache": ""
   },
