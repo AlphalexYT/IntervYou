@@ -50,6 +50,7 @@ public class LoginController : MonoBehaviour
             return;
 
         rootVisualElement = root;
+        ResponsiveLayout.Attach(root);
 
         navigationController = GetComponent<NavigationController>();
         triggerController = GetComponent<TriggerController>();

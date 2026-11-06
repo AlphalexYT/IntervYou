@@ -1,0 +1,196 @@
+/* ==========================================================================
+   TEACHER UI: RESPONSIVE LAYOUT AND FINISHING TOUCHES
+   Attached last by MainLayout.uxml. The size classes rl-compact / rl-narrow / rl-wide
+   are set on the UI root by ResponsiveLayout.cs (UI Toolkit has no media queries).
+   Selectors start with #root so they win over the older sheets.
+   ========================================================================== */
+
+/* ---------- Sidebar ---------- */
+
+/* Buttons kept Unity's default 1 px border: its rounded corners showed as small marks next to each item. */
+#root #dashboard-view #sidebar .sidebar-item,
+#root #dashboard-view #sidebar #logout-button {
+    border-top-width: 0;
+    border-right-width: 0;
+    border-bottom-width: 0;
+}
+/* Logo and "TEACHER SPACE" never shrink into each other. */
+#root #dashboard-view #sidebar #sidebar-title,
+#root #dashboard-view #sidebar .sidebar-sous-titre {
+    flex-shrink: 0;
+}
+
+/* ---------- Header banner ---------- */
+
+/* Header items stay on one line: the welcome card no longer drops under the title. */
+#root #dashboard-view #content #page-header {
+    flex-wrap: nowrap;
+}
+#root #dashboard-view #content #page-header #header-titles {
+    min-width: 0;
+    flex-basis: 0;
+}
+#root #dashboard-view #content #page-header #teacher-info {
+    flex-shrink: 0;
+    min-width: 0;
+}
+/* "+ Add Questionnaire" was the same blue as the banner and looked like plain text. */
+#root #dashboard-view #content #page-header #header-action-button {
+    flex-shrink: 0;
+    height: 40px;
+    margin: 0 20px 0 12px;
+    padding: 0 18px;
+    color: #1C376B;
+    background-color: #FFFFFF;
+    border-width: 0;
+    border-radius: 8px;
+    -unity-font-style: bold;
+    font-size: 14px;
+}
+#root #dashboard-view #content #page-header #header-action-button:hover {
+    background-color: #E8EEF8;
+}
+
+/* ---------- Scroll bars: slim, no grey arrow boxes ---------- */
+
+#root #dashboard-view #content .unity-scroller--vertical {
+    width: 8px;
+    border-width: 0;
+    background-color: transparent;
+}
+#root #dashboard-view #content .unity-scroller--vertical .unity-scroller__low-button,
+#root #dashboard-view #content .unity-scroller--vertical .unity-scroller__high-button {
+    display: none;
+}
+#root #dashboard-view #content .unity-scroller--vertical .unity-base-slider__tracker {
+    border-width: 0;
+    background-color: transparent;
+}
+#root #dashboard-view #content .unity-scroller--vertical .unity-base-slider__dragger {
+    width: 6px;
+    left: 1px;
+    border-width: 0;
+    border-radius: 3px;
+    background-color: rgba(100, 116, 139, 0.45);
+}
+#root #dashboard-view #content .unity-scroller--vertical .unity-base-slider__dragger:hover {
+    background-color: rgba(71, 85, 105, 0.7);
+}
+
+/* ---------- Tables and grading: long texts end with "…" or wrap ---------- */
+
+#root #dashboard-view #content .eval-column-email {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+#root #dashboard-view #content .eg-section-title {
+    flex-shrink: 1;
+    min-width: 0;
+    white-space: normal;
+}
+
+/* ---------- Glossary: list and form side by side, form scrolls on short screens ---------- */
+
+#root #dashboard-view #content #glossary-page-container {
+    flex-wrap: nowrap;
+    flex-grow: 1;
+    min-height: 0;
+}
+#root #dashboard-view #content #glossary-page-container .glossary-panel {
+    min-width: 0;
+    min-height: 0;
+}
+#root #dashboard-view #content #glossary-page-container .glossary-list-panel {
+    flex-basis: 0;
+    flex-grow: 3;
+}
+#root #dashboard-view #content #glossary-page-container #glossary-form-container {
+    flex-basis: 0;
+    flex-grow: 2;
+}
+
+/* ==========================================================================
+   rl-compact: short screens (e.g. 1280 x 720, 1366 x 768, laptops at 125 %)
+   ========================================================================== */
+
+.rl-compact #root #dashboard-view #sidebar {
+    padding-top: 16px;
+    padding-bottom: 12px;
+}
+.rl-compact #root #dashboard-view #sidebar .brand-name-regular,
+.rl-compact #root #dashboard-view #sidebar .brand-name-accent {
+    font-size: 22px;
+}
+.rl-compact #root #dashboard-view #sidebar .sidebar-sous-titre {
+    margin-bottom: 12px;
+}
+.rl-compact #root #dashboard-view #sidebar .sidebar-item,
+.rl-compact #root #dashboard-view #sidebar #logout-button {
+    min-height: 36px;
+    margin-bottom: 2px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+
+.rl-compact #root #dashboard-view #content {
+    padding-top: 14px;
+    padding-bottom: 14px;
+}
+.rl-compact #root #dashboard-view #content #page-header {
+    min-height: 0;
+    padding: 12px 22px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+}
+.rl-compact #root #dashboard-view #content #page-header #page-title {
+    font-size: 22px;
+}
+.rl-compact #root #dashboard-view #content #page-header #breadcrumb-label {
+    display: none;
+}
+.rl-compact #root #dashboard-view #content #page-header #page-subtitle {
+    margin-top: 2px;
+    font-size: 13px;
+}
+.rl-compact #root #dashboard-view #content #page-header #teacher-info {
+    padding: 8px 16px;
+    border-radius: 10px;
+}
+.rl-compact #root #dashboard-view #content #page-header #teacher-email {
+    display: none;
+}
+.rl-compact #root #dashboard-view #content #page-header #header-action-button {
+    height: 34px;
+}
+
+.rl-compact #root #dashboard-view #content .page-identification {
+    margin-bottom: 8px;
+}
+.rl-compact #root #dashboard-view #content .page-identification #section-title {
+    font-size: 22px;
+}
+.rl-compact #root #dashboard-view #content .page-identification #section-subtitle {
+    margin-top: 2px;
+    font-size: 13px;
+}
+
+.rl-compact #root #dashboard-view #content #glossary-page-container .glossary-panel {
+    padding: 16px;
+}
+.rl-compact #root #dashboard-view #content #glossary-page-container .glossary-definition-field .unity-base-text-field__input {
+    min-height: 80px;
+    height: 80px;
+}
+
+/* ==========================================================================
+   rl-wide: 2K / 4K screens — keep a readable width, centred.
+   ========================================================================== */
+
+.rl-wide #root #dashboard-view #content #page-header,
+.rl-wide #root #dashboard-view #content .page-identification,
+.rl-wide #root #dashboard-view #content .main-content {
+    max-width: 1760px;
+    align-self: center;
+    width: 100%;
+}

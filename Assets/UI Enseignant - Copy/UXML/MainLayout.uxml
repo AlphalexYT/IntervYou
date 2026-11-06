@@ -6,6 +6,8 @@
 
     <ui:Style src="../USS/MainLayout.uss" />
     <ui:Style src="../USS/EvaluationGroups.uss" />
+    <!-- Responsive.uss: small / large screen adaptations (classes set by ResponsiveLayout.cs). Keep it last. -->
+    <ui:Style src="../USS/Responsive.uss" />
 
     <ui:Template name="RegisterTemplate" src="RegisterView.uxml" />
     <ui:Template name="LoginTemplate" src="LoginView.uxml" />
