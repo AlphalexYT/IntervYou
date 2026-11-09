@@ -15,6 +15,17 @@ public class TentativeAffichee
     public string VideoPath;
 }
 
+// Résumé d'une tentative pour le zip envoyé à l'enseignant (sans la vidéo)
+public class TentativeResume
+{
+    public int Id;
+    public string DateTentative;
+    public int DureeSecondes;
+    public int NbMotsCles;
+    public int PointsMotsCles;
+    public bool EstRemise;
+}
+
 // Enregistre et lit les tentatives (table Tentative) + renomme les vidéos.
 public class TentativeService
 {
@@ -24,12 +35,15 @@ public class TentativeService
     {
         string chemin = Path.Combine(Application.persistentDataPath, "InterviewSimulator.db");
         connectionString = "Data Source=" + chemin;
-        AjouterColonneNomDevoir();
+        AjouterColonne("nomDevoir", "TEXT");
+        AjouterColonne("nbMotsCles", "INTEGER DEFAULT 0");
+        AjouterColonne("pointsMotsCles", "INTEGER DEFAULT 0");
+        AjouterColonne("estRemise", "INTEGER DEFAULT 0");
     }
 
-    // Ajoute la colonne "nomDevoir" (nom du fichier du devoir) si elle n'existe pas encore.
-    // Les anciennes tentatives gardent le nom du questionnaire de la base.
-    private void AjouterColonneNomDevoir()
+    // Ajoute une colonne à la table Tentative si elle n'existe pas encore (anciennes bases).
+    // nomDevoir : nom du fichier du devoir. Les anciennes tentatives gardent le nom du questionnaire de la base.
+    private void AjouterColonne(string nomColonne, string type)
     {
         try
         {
@@ -38,17 +52,18 @@ public class TentativeService
                 connection.Open();
 
                 var verif = connection.CreateCommand();
-                verif.CommandText = "SELECT COUNT(*) FROM pragma_table_info('Tentative') WHERE name = 'nomDevoir';";
+                verif.CommandText = "SELECT COUNT(*) FROM pragma_table_info('Tentative') WHERE name = @nom;";
+                verif.Parameters.AddWithValue("@nom", nomColonne);
                 if ((long)verif.ExecuteScalar() > 0) return;
 
                 var ajout = connection.CreateCommand();
-                ajout.CommandText = "ALTER TABLE Tentative ADD COLUMN nomDevoir TEXT;";
+                ajout.CommandText = "ALTER TABLE Tentative ADD COLUMN " + nomColonne + " " + type + ";";
                 ajout.ExecuteNonQuery();
             }
         }
         catch (Exception e)
         {
-            Debug.LogWarning("[TENTATIVE] Colonne nomDevoir impossible à ajouter : " + e.Message);
+            Debug.LogWarning("[TENTATIVE] Colonne " + nomColonne + " impossible à ajouter : " + e.Message);
         }
     }
 
@@ -58,8 +73,15 @@ public class TentativeService
         return Enregistrer(idEtudiant, idQuestionnaire, dureeSecondes, videoPath, null);
     }
 
-    // Crée une tentative. Retourne son id (0 si ça n'a pas marché).
+    // Version sans mots-clés : toujours utilisable
     public int Enregistrer(int idEtudiant, int idQuestionnaire, int dureeSecondes, string videoPath, string nomDevoir)
+    {
+        return Enregistrer(idEtudiant, idQuestionnaire, dureeSecondes, videoPath, nomDevoir, 0, 0);
+    }
+
+    // Crée une tentative. Retourne son id (0 si ça n'a pas marché).
+    public int Enregistrer(int idEtudiant, int idQuestionnaire, int dureeSecondes, string videoPath, string nomDevoir,
+        int nbMotsCles, int pointsMotsCles)
     {
         try
         {
@@ -69,14 +91,17 @@ public class TentativeService
 
                 var command = connection.CreateCommand();
                 command.CommandText = @"
-                    INSERT INTO Tentative (idEtudiant, idQuestionnaire, dateTentative, dureeSecondes, videoPath, nomDevoir)
-                    VALUES (@etudiant, @questionnaire, @date, @duree, @video, @devoir);";
+                    INSERT INTO Tentative (idEtudiant, idQuestionnaire, dateTentative, dureeSecondes, videoPath, nomDevoir,
+                                           nbMotsCles, pointsMotsCles, estRemise)
+                    VALUES (@etudiant, @questionnaire, @date, @duree, @video, @devoir, @nbMots, @points, 0);";
                 command.Parameters.AddWithValue("@etudiant", idEtudiant);
                 command.Parameters.AddWithValue("@questionnaire", idQuestionnaire);
                 command.Parameters.AddWithValue("@date", DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
                 command.Parameters.AddWithValue("@duree", dureeSecondes);
                 command.Parameters.AddWithValue("@video", string.IsNullOrEmpty(videoPath) ? (object)DBNull.Value : videoPath);
                 command.Parameters.AddWithValue("@devoir", string.IsNullOrEmpty(nomDevoir) ? (object)DBNull.Value : nomDevoir);
+                command.Parameters.AddWithValue("@nbMots", nbMotsCles);
+                command.Parameters.AddWithValue("@points", pointsMotsCles);
                 command.ExecuteNonQuery();
 
                 var idCmd = connection.CreateCommand();
@@ -89,6 +114,78 @@ public class TentativeService
             Debug.LogWarning("[TENTATIVE] Impossible d'enregistrer : " + e.Message);
             return 0;
         }
+    }
+
+    // Marque la tentative comme remise (zip envoyé à l'enseignant)
+    public void MarquerRemise(int idTentative)
+    {
+        if (idTentative <= 0) return;
+
+        try
+        {
+            using (var connection = new SqliteConnection(connectionString))
+            {
+                connection.Open();
+
+                var command = connection.CreateCommand();
+                command.CommandText = "UPDATE Tentative SET estRemise = 1 WHERE idTentative = @id;";
+                command.Parameters.AddWithValue("@id", idTentative);
+                command.ExecuteNonQuery();
+            }
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[TENTATIVE] Impossible de marquer la remise : " + e.Message);
+        }
+    }
+
+    // Toutes les tentatives d'un étudiant pour UN devoir (la plus ancienne en premier), sans les vidéos
+    public List<TentativeResume> ListerPourDevoir(int idEtudiant, string nomDevoir)
+    {
+        var resultats = new List<TentativeResume>();
+        if (string.IsNullOrEmpty(nomDevoir)) return resultats;
+
+        try
+        {
+            using (var connection = new SqliteConnection(connectionString))
+            {
+                connection.Open();
+
+                var command = connection.CreateCommand();
+                command.CommandText = @"
+                    SELECT idTentative, dateTentative, dureeSecondes, nbMotsCles, pointsMotsCles, estRemise
+                    FROM Tentative
+                    WHERE idEtudiant = @id AND nomDevoir = @devoir
+                    ORDER BY idTentative ASC;";
+                command.Parameters.AddWithValue("@id", idEtudiant);
+                command.Parameters.AddWithValue("@devoir", nomDevoir);
+
+                using (var lecteur = command.ExecuteReader())
+                {
+                    while (lecteur.Read())
+                    {
+                        string date = lecteur.IsDBNull(1) ? "" : lecteur.GetString(1);
+                        if (date.Length > 16) date = date.Substring(0, 16);   // format yyyy-MM-dd HH:mm
+
+                        resultats.Add(new TentativeResume
+                        {
+                            Id = lecteur.GetInt32(0),
+                            DateTentative = date,
+                            DureeSecondes = lecteur.IsDBNull(2) ? 0 : lecteur.GetInt32(2),
+                            NbMotsCles = lecteur.IsDBNull(3) ? 0 : lecteur.GetInt32(3),
+                            PointsMotsCles = lecteur.IsDBNull(4) ? 0 : lecteur.GetInt32(4),
+                            EstRemise = !lecteur.IsDBNull(5) && lecteur.GetInt32(5) != 0
+                        });
+                    }
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[TENTATIVE] Impossible de lire les tentatives du devoir : " + e.Message);
+        }
+
+        return resultats;
     }
 
     // Quand la vidéo est enfin prête, on l'ajoute à la tentative

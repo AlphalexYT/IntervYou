@@ -38,6 +38,22 @@ public class ExportController : MonoBehaviour
         public string NameQuestionnaire;
         public string DateSession;
         public List<S_TriggerLog> TriggersDetectes = new List<S_TriggerLog>();
+
+        // Ajouts (format 1) : l'import de l'enseignant ignore les champs qu'il ne connaît pas
+        public int DureeSecondes;
+        public int FormatVersion = 1;
+        public List<TentativeJson> Tentatives = new List<TentativeJson>();
+    }
+
+    // Une tentative de pratique pour le même devoir (sans la vidéo)
+    [Serializable]
+    private class TentativeJson
+    {
+        public string DateTentative;
+        public int DureeSecondes;
+        public int NbMotsCles;
+        public int PointsMotsCles;
+        public bool EstRemise;
     }
 
     [Serializable]
@@ -77,6 +93,8 @@ public class ExportController : MonoBehaviour
     private readonly List<EntrevueQuestions.QuestionPosee> questionsPosees = new List<EntrevueQuestions.QuestionPosee>();
     private readonly List<S_TriggerLog> motsCles = new List<S_TriggerLog>();
     private List<MotGlossaireJson> glossaire = new List<MotGlossaireJson>();
+    private int idTentative;                                               // tentative remise (0 = inconnue)
+    private List<TentativeResume> tentatives = new List<TentativeResume>();
 
     private Task<string> exportEnCours;   // "" = réussi, sinon message d'erreur
     private string cheminZip = "";
@@ -98,7 +116,7 @@ public class ExportController : MonoBehaviour
         entrevue = controleur;
         cheminVideo = controleur != null ? controleur.CheminVideo : "";
         dureeSecondes = controleur != null ? Mathf.RoundToInt(controleur.DureeSecondes) : 0;
-        dateSession = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+        dateSession = DateTime.Now.ToString("yyyy-MM-dd HH:mm");   // format attendu par l'import de l'enseignant
 
         devoir = TableauBordController.DevoirSelectionne;
         questionnaire = questions != null ? questions.QuestionnaireActuel : null;
@@ -114,6 +132,12 @@ public class ExportController : MonoBehaviour
             motsCles.AddRange(questions.DeclencheursDetectes);
         }
         glossaire = TableauBordController.GlossaireDe(devoir);
+
+        // Tentatives de pratique pour ce devoir (la tentative de cette entrevue vient d'être enregistrée)
+        idTentative = controleur != null ? controleur.IdTentativeActuelle : 0;
+        tentatives = SessionEtudiant.EstConnecte && devoir != null
+            ? new TentativeService().ListerPourDevoir(SessionEtudiant.Id, devoir.NomDevoir)
+            : new List<TentativeResume>();
 
         cheminZip = "";
         BrancherBoutons();
@@ -263,6 +287,7 @@ public class ExportController : MonoBehaviour
         if (string.IsNullOrEmpty(erreur))
         {
             if (entrevue != null) entrevue.MarquerExportee();
+            if (idTentative > 0) new TentativeService().MarquerRemise(idTentative);
             if (boutonDossier != null) boutonDossier.style.display = DisplayStyle.Flex;
             Message("Export done! Send this file to your teacher (Teams, email...):\n" + cheminZip, couleurOk);
             Debug.Log("[EXPORT] Zip créé : " + cheminZip);
@@ -331,7 +356,53 @@ public class ExportController : MonoBehaviour
             DateSession = dateSession
         };
         info.TriggersDetectes.AddRange(motsCles);
+        info.DureeSecondes = dureeSecondes;
+        info.Tentatives.AddRange(CreerTentatives());
         return info;
+    }
+
+    // Résumé des tentatives du même devoir : seule celle de cette entrevue est "remise"
+    private List<TentativeJson> CreerTentatives()
+    {
+        var liste = new List<TentativeJson>();
+        bool remiseTrouvee = false;
+
+        foreach (TentativeResume t in tentatives)
+        {
+            bool remise = idTentative > 0 && t.Id == idTentative;
+            if (remise) remiseTrouvee = true;
+
+            liste.Add(new TentativeJson
+            {
+                DateTentative = t.DateTentative,
+                DureeSecondes = remise ? dureeSecondes : t.DureeSecondes,
+                NbMotsCles = remise ? motsCles.Count : t.NbMotsCles,
+                PointsMotsCles = remise ? PointsMotsCles() : t.PointsMotsCles,
+                EstRemise = remise
+            });
+        }
+
+        // La tentative remise n'est pas dans la base (ex. pas connecté) : on l'ajoute quand même
+        if (!remiseTrouvee)
+        {
+            liste.Add(new TentativeJson
+            {
+                DateTentative = dateSession,
+                DureeSecondes = dureeSecondes,
+                NbMotsCles = motsCles.Count,
+                PointsMotsCles = PointsMotsCles(),
+                EstRemise = true
+            });
+        }
+        return liste;
+    }
+
+    private int PointsMotsCles()
+    {
+        int total = 0;
+        foreach (S_TriggerLog m in motsCles)
+            if (m != null) total += m.Points;
+        return total;
     }
 
     private QuestionsJson CreerQuestions()
@@ -359,6 +430,7 @@ public class ExportController : MonoBehaviour
         sb.AppendLine("Questionnaire : " + (questionnaire != null ? questionnaire.Titre : "-"));
         sb.AppendLine("Date          : " + dateSession);
         sb.AppendLine("Duration      : " + (dureeSecondes / 60).ToString("00") + ":" + (dureeSecondes % 60).ToString("00"));
+        sb.AppendLine("Attempts      : " + Mathf.Max(1, CreerTentatives().Count) + " (practice + submitted)");
         sb.AppendLine();
 
         sb.AppendLine("QUESTIONS ASKED");

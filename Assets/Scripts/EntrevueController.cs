@@ -80,6 +80,9 @@ public class EntrevueController : MonoBehaviour
     // Appelée par ExportController quand le zip est créé
     public void MarquerExportee() { videoExportee = true; }
 
+    // Id de la tentative de cette entrevue dans la base (0 = pas encore enregistrée) : lu par la page Export
+    public int IdTentativeActuelle { get; private set; }
+
     // Fenêtre de confirmation
     private VisualElement popup;
 
@@ -139,6 +142,7 @@ public class EntrevueController : MonoBehaviour
         erreurAffichee = false;
         exportApresSauvegarde = false;
         videoExportee = false;
+        IdTentativeActuelle = 0;
 
         DemarrerWebcam();
         DemarrerMicro();
@@ -552,7 +556,22 @@ public class EntrevueController : MonoBehaviour
         DevoirImporte devoir = TableauBordController.DevoirSelectionne;
         string nomDevoir = devoir != null ? devoir.NomDevoir : null;
 
-        tentativeService.Enregistrer(SessionEtudiant.Id, idQuestionnaire, Mathf.RoundToInt(tempsEcoule), "", nomDevoir);
+        // Mots-clés détectés pendant cette entrevue (résumé envoyé à l'enseignant, sans la vidéo)
+        int nbMotsCles = 0;
+        int pointsMotsCles = 0;
+        EntrevueQuestions questions = GetComponent<EntrevueQuestions>();
+        if (questions != null)
+        {
+            foreach (S_TriggerLog mot in questions.DeclencheursDetectes)
+            {
+                if (mot == null) continue;
+                nbMotsCles++;
+                pointsMotsCles += mot.Points;
+            }
+        }
+
+        IdTentativeActuelle = tentativeService.Enregistrer(SessionEtudiant.Id, idQuestionnaire, Mathf.RoundToInt(tempsEcoule), "",
+            nomDevoir, nbMotsCles, pointsMotsCles);
     }
 
     // ---------------- Webcam et micro ----------------
