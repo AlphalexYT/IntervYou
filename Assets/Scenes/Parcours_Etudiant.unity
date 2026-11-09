@@ -832,6 +832,9 @@ MonoBehaviour:
   - Nom: Bureau
     CameraAttente: Cam_AttBure
     CameraEntrevue: Cam_Bureau
+  - Nom: Planning
+    CameraAttente: Cam_AttPlan
+    CameraEntrevue: Cam_Planning
 --- !u!1 &969157709
 GameObject:
   m_ObjectHideFlags: 0
@@ -1033,6 +1036,8 @@ MonoBehaviour:
   hauteurVideo: 720
   imagesParSeconde: 24
   inverserImageEcran: 0
+  delaiVerification: 10
+  delaiAvantQuestions: 6
 --- !u!114 &1621623984
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1056,6 +1061,9 @@ MonoBehaviour:
   - Nom: Bureau
     CameraAttente: Cam_AttBure
     CameraEntrevue: Cam_Bureau
+  - Nom: Planning
+    CameraAttente: Cam_AttPlan
+    CameraEntrevue: Cam_Planning
 --- !u!114 &1621623985
 MonoBehaviour:
   m_ObjectHideFlags: 0

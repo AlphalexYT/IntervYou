@@ -41,7 +41,8 @@ public class IntegrationScene3D : MonoBehaviour
     [SerializeField] private SalleConfig[] salles = new SalleConfig[]
     {
         new SalleConfig("Conference", "Cam_AttConf", "Cam_Conference"),
-        new SalleConfig("Bureau",     "Cam_AttBure", "Cam_Bureau")
+        new SalleConfig("Bureau",     "Cam_AttBure", "Cam_Bureau"),
+        new SalleConfig("Planning",   "Cam_AttPlan", "Cam_Planning")
     };
 
     // Salle affichee (lue par d'autres ecrans si besoin)
@@ -140,7 +141,17 @@ public class IntegrationScene3D : MonoBehaviour
             forcerTirage = false;
 
             int salle = LireNumSalle(controleur);
-            if (salles != null && salle >= 0 && salle < salles.Length)
+
+            // Les cameras viennent directement de S_Controler (salleInt) : toute nouvelle salle marche toute seule
+            Camera camSalle = LireCameraSalle(salle, mode == ModeEcran.SalleAttente);
+            if (camSalle != null)
+            {
+                IndexSalle = salle;
+                Camera camEntrevue = LireCameraSalle(salle, false);
+                NomSalle = camEntrevue != null ? camEntrevue.name.Replace("Cam_", "") : camSalle.name;
+                cam = camSalle;
+            }
+            else if (salles != null && salle >= 0 && salle < salles.Length)
             {
                 IndexSalle = salle;
                 NomSalle = salles[salle].Nom;
@@ -175,6 +186,24 @@ public class IntegrationScene3D : MonoBehaviour
         "numSalle", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
     private static readonly System.Reflection.FieldInfo champIntervs = typeof(S_Controler).GetField(
         "intervs", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+
+    // salleInt est un tableau statique prive de structs SalleInterview (cameraITV, cameraAtt)
+    private static readonly System.Reflection.FieldInfo champSalles = typeof(S_Controler).GetField(
+        "salleInt", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+
+    // Camera de la salle tiree par S_Controler (attente = Cam_Att..., sinon camera d'entrevue)
+    private static Camera LireCameraSalle(int salle, bool attente)
+    {
+        if (champSalles == null) return null;
+        if (!(champSalles.GetValue(null) is System.Array tableau)) return null;
+        if (salle < 0 || salle >= tableau.Length) return null;
+
+        object infosSalle = tableau.GetValue(salle);
+        if (infosSalle == null) return null;
+
+        System.Reflection.FieldInfo champCam = infosSalle.GetType().GetField(attente ? "cameraAtt" : "cameraITV");
+        return champCam != null ? champCam.GetValue(infosSalle) as Camera : null;
+    }
 
     private static int LireNumSalle(S_Controler controleur)
     {
