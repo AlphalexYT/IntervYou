@@ -67,6 +67,9 @@
                     <ui:Button name="account-button" class="sidebar-item">
                         <ui:Label text="My account" class="sidebar-item-label" />
                     </ui:Button>
+                    <ui:Button name="help-button" class="sidebar-item">
+                        <ui:Label text="Help" class="sidebar-item-label" />
+                    </ui:Button>
                 </ui:VisualElement>
                 <ui:VisualElement name="sidebar-spacer" />
                 <ui:Button name="logout-button" class="sidebar-item sidebar-item-logout">
@@ -133,6 +136,9 @@
                     <ui:VisualElement name="account-page" class="page-view">
                         <ui:Instance template="AccountTemplate" />
                     </ui:VisualElement>
+
+                    <!-- Help page: tutorials and FAQ, built by HelpCenter.cs from StreamingAssets/Help. -->
+                    <ui:VisualElement name="help-page" class="page-view" />
 
                     <ui:VisualElement name="export-exam-page" class="page-view">
                         <ui:ScrollView class="export-levels-scroll">

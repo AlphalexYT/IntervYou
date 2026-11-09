@@ -24,6 +24,8 @@ public class NavigationController : MonoBehaviour
     private VisualElement evalStudentsPage;
     private VisualElement evalWorkspacePage;
     private VisualElement glossaryPage;
+    private VisualElement helpPage;
+    private HelpCenter helpCenter;
     private VisualElement questionFlowPage;
     private VisualElement pageIdentification;
     private VisualElement overlayContainer;
@@ -48,6 +50,7 @@ public class NavigationController : MonoBehaviour
     private Button evaluationsBtn;
     private Button accountBtn;
     private Button glossaryBtn;
+    private Button helpBtn;
     private Button logoutBtn;
 
     private Action headerAction;
@@ -96,6 +99,8 @@ public class NavigationController : MonoBehaviour
         evalStudentsPage = root.Q<VisualElement>("eval-students-page");
         evalWorkspacePage = root.Q<VisualElement>("eval-workspace-page");
         glossaryPage = root.Q<VisualElement>("glossary-page");
+        helpPage = root.Q<VisualElement>("help-page");
+        helpCenter = new HelpCenter(root);
         questionFlowPage = root.Q<VisualElement>("question-flow-page");
         pageIdentification = root.Q<VisualElement>(className: "page-identification");
 
@@ -103,7 +108,7 @@ public class NavigationController : MonoBehaviour
         {
             dashboardPage, levelsPage, questionnairePage, questionsPage, triggersPage,
             importSubmissionsPage, accountPage, exportExamPage, evalLevelsPage,
-            evalStudentsPage, evalWorkspacePage, glossaryPage, questionFlowPage
+            evalStudentsPage, evalWorkspacePage, glossaryPage, questionFlowPage, helpPage
         };
 
         pageTitle = root.Q<Label>("page-title");
@@ -126,6 +131,7 @@ public class NavigationController : MonoBehaviour
         exportExamBtn = root.Q<Button>("export-exam-button");
         evaluationsBtn = root.Q<Button>("evaluations-button");
         accountBtn = root.Q<Button>("account-button");
+        helpBtn = root.Q<Button>("help-button");
         logoutBtn = root.Q<Button>("logout-button");
 
         pageHeaderController = new PageHeaderController(breadcrumbLabel, pageTitle, pageSubtitle);
@@ -152,6 +158,7 @@ public class NavigationController : MonoBehaviour
         BindButton(exportExamBtn, ShowExportExamPage);
         BindButton(evaluationsBtn, ShowEvaluationsPage);
         BindButton(accountBtn, ShowAccountPage);
+        BindButton(helpBtn, ShowHelpPage);
 
         if (overlayContainer == null)
             Debug.LogError("[NAV] UXML: 'overlay-container' is missing; modal dialogs cannot be displayed.");
@@ -376,6 +383,14 @@ public class NavigationController : MonoBehaviour
         }
 
         accountController.RefreshProfileData();
+    }
+
+    public void ShowHelpPage()
+    {
+        ShowPage(helpPage, helpBtn,
+            "Dashboard > Help", "Help",
+            "Video tutorials and answers to frequent questions.");
+        helpCenter?.OnShown();
     }
 
     public void ShowGlossaryPage()
@@ -661,6 +676,7 @@ public class NavigationController : MonoBehaviour
         accountBtn?.RemoveFromClassList("sidebar-item-active");
         exportExamBtn?.RemoveFromClassList("sidebar-item-active");
         glossaryBtn?.RemoveFromClassList("sidebar-item-active");
+        helpBtn?.RemoveFromClassList("sidebar-item-active");
         activeButton?.AddToClassList("sidebar-item-active");
     }
 
@@ -668,6 +684,10 @@ public class NavigationController : MonoBehaviour
     {
         if (contentPages == null)
             return;
+
+        // Leaving the Help page stops its video.
+        if (helpPage != null && helpPage.style.display == DisplayStyle.Flex)
+            helpCenter?.OnHidden();
 
         foreach (VisualElement page in contentPages)
         {
