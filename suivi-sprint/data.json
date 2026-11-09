@@ -149,10 +149,10 @@
    "membre": "Irénée Parfait",
    "heures": 5,
    "fichiers": [],
-   "avancement": 50,
+   "avancement": 75,
    "bloquee": false,
    "cree": 1793627322344,
-   "maj": 1793886227672
+   "maj": 1794230504293
   },
   {
    "id": "33a6cza5xgi",
@@ -1418,6 +1418,11 @@
    "t": 1794230502553,
    "membre": "Irénée Parfait",
    "txt": "a mis « Modification de la logique du parcours enseignant » à 75 %"
+  },
+  {
+   "t": 1794230504293,
+   "membre": "Irénée Parfait",
+   "txt": "a mis « Numéroter les questionnaires, triggers,....... » à 75 %"
   }
  ],
  "presences": [
@@ -1510,10 +1515,10 @@
   },
   "2026-11-09": {
    "total": 79,
-   "reste": 31.3,
+   "reste": 30,
    "pct": {
     "Salim": 38,
-    "Irénée Parfait": 70,
+    "Irénée Parfait": 75,
     "Grégory": 25,
     "Alexandre": 100,
     "Patrick": 88
