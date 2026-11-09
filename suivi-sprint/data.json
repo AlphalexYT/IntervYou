@@ -127,10 +127,10 @@
    "membre": "Salim",
    "heures": 8,
    "fichiers": [],
-   "avancement": 0,
+   "avancement": 75,
    "bloquee": false,
    "cree": 1793627183176,
-   "maj": 1793628416091
+   "maj": 1794232310782
   },
   {
    "id": "ewjpcvwdedy",
@@ -1451,6 +1451,11 @@
    "t": 1794231525870,
    "membre": "Patrick",
    "txt": "commence à travailler sur le projet"
+  },
+  {
+   "t": 1794232310782,
+   "membre": "Salim",
+   "txt": "a mis « Activer les déclencheurs » à 75 %"
   }
  ],
  "presences": [
@@ -1543,9 +1548,9 @@
   },
   "2026-11-09": {
    "total": 82,
-   "reste": 33,
+   "reste": 27,
    "pct": {
-    "Salim": 38,
+    "Salim": 75,
     "Irénée Parfait": 75,
     "Grégory": 25,
     "Alexandre": 70,
