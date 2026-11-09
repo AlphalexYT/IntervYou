@@ -543,7 +543,8 @@ public class ImportSubmissionsController : MonoBehaviour
                 status.Add(Sub(candidate.Error));
             if (candidate.Status == ImportCandidateStatus.PendingDuplicate && candidate.Include)
             {
-                Toggle replace = new Toggle("Replace the ungraded submission already imported") { name = "imp-replace-" + i, value = candidate.ReplacePending };
+                // Box first, then the text (Toggle.text), so the box is never pushed against the right edge.
+                Toggle replace = new Toggle { name = "imp-replace-" + i, text = "Replace the ungraded submission already imported", value = candidate.ReplacePending };
                 replace.AddToClassList("imp-toggle");
                 replace.AddToClassList("imp-replace");
                 replace.RegisterValueChangedCallback(evt => { candidate.ReplacePending = evt.newValue; Render(); });

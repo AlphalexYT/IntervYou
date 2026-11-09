@@ -1,5 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
     <Style src="../USS/CreditsLayout.uss" />
+    <!-- CreditsAbout.uss: "About" / "Quit" buttons and the About window. -->
+    <Style src="../USS/CreditsAbout.uss" />
     <ui:VisualElement name="root" class="root">
         <ui:VisualElement name="fond" class="fond" picking-mode="Ignore" />
 
@@ -58,6 +60,12 @@
             </ui:VisualElement>
 
             <ui:Label name="pied" text="A Lykos Innovation project" class="pied" picking-mode="Ignore" />
+
+            <!-- About / Quit (S_Credits + CreditsAboutPanel) -->
+            <ui:VisualElement name="credits-actions" class="credits-actions">
+                <ui:Button name="btn-about" text="About" class="credits-action" />
+                <ui:Button name="btn-quit" text="Quit" class="credits-action credits-action--quit" />
+            </ui:VisualElement>
         </ui:VisualElement>
 
         <!-- 3. Transition après le choix -->

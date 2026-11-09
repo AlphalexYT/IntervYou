@@ -301,3 +301,223 @@
 .rl-compact #root #dashboard-view #content #eval-students-page .egr-groups-bar {
     margin: 0 0 8px 0;
 }
+
+/* Exam export: result shown in the level card after "Export (.zip)". */
+#root #dashboard-view #content #export-exam-page .export-status {
+    flex-direction: column;
+    align-items: flex-start;
+    margin: 12px 0 4px 0;
+    padding: 10px 12px;
+    border-width: 1px;
+    border-radius: 8px;
+}
+#root #dashboard-view #content #export-exam-page .export-status--ok {
+    background-color: #F0FDF4;
+    border-color: #BBF7D0;
+}
+#root #dashboard-view #content #export-exam-page .export-status--error {
+    background-color: #FEF2F2;
+    border-color: #FECACA;
+}
+#root #dashboard-view #content #export-exam-page .export-status-text {
+    white-space: normal;
+    font-size: 13px;
+    color: #166534;
+}
+#root #dashboard-view #content #export-exam-page .export-status--error .export-status-text {
+    color: #991B1B;
+}
+#root #dashboard-view #content #export-exam-page .export-status-open {
+    margin: 8px 0 0 0;
+    height: 30px;
+    padding: 0 12px;
+    font-size: 13px;
+    color: #2F5FA7;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #C7D0E0;
+    border-radius: 6px;
+}
+#root #dashboard-view #content #export-exam-page .export-status-open:hover {
+    background-color: #EEF2F9;
+}
+
+/* ==========================================================================
+   Dashboard key figures and "Waiting for grading" list
+   ========================================================================== */
+#root #dashboard-view #content #dashboard-scroll {
+    flex-grow: 1;
+    min-height: 0;
+}
+#root #dashboard-view #content #dashboard-scroll .unity-scroll-view__content-container {
+    padding-right: 10px;
+}
+#root #dashboard-view #content .stats-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+}
+#root #dashboard-view #content .kpi-card {
+    flex-basis: 200px;
+    min-width: 180px;
+    flex-shrink: 0;
+}
+#root #dashboard-view #content .kpi-card .stat-value {
+    margin-top: 6px;
+    font-size: 30px;
+}
+#root #dashboard-view #content .stat-card-purple {
+    border-top-color: #7C5CC4;
+}
+#root #dashboard-view #content .kpi-hint {
+    margin-top: 4px;
+    font-size: 12px;
+    color: #6B7280;
+    white-space: normal;
+}
+#root #dashboard-view #content .kpi-card--link {
+    cursor: link;
+}
+#root #dashboard-view #content .kpi-card--link:hover {
+    border-color: #F0A030;
+    background-color: #FFFBF3;
+}
+#root #dashboard-view #content .kpi-progress {
+    height: 6px;
+    margin-top: 8px;
+    border-radius: 3px;
+    background-color: #E5EAF2;
+    overflow: hidden;
+}
+#root #dashboard-view #content .kpi-progress-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 3px;
+    background-color: #2F5FA7;
+}
+#root #dashboard-view #content .kpi-recent {
+    flex-shrink: 0;
+    margin: 4px 16px 20px 0;
+    padding: 6px 0;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #E3E8F0;
+    border-radius: 12px;
+}
+#root #dashboard-view #content .kpi-recent-head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 18px;
+}
+#root #dashboard-view #content .kpi-recent-title {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: #1C376B;
+}
+#root #dashboard-view #content .kpi-recent-all {
+    height: 30px;
+    margin: 0;
+    padding: 0 12px;
+    font-size: 13px;
+    color: #2F5FA7;
+    background-color: transparent;
+    border-width: 1px;
+    border-color: #C7D0E0;
+    border-radius: 6px;
+}
+#root #dashboard-view #content .kpi-recent-all:hover {
+    background-color: #EEF2F9;
+}
+#root #dashboard-view #content .kpi-recent-row {
+    flex-direction: row;
+    align-items: center;
+    height: auto;
+    min-height: 44px;
+    margin: 0;
+    padding: 8px 18px;
+    background-color: transparent;
+    border-width: 0;
+    border-top-width: 1px;
+    border-top-color: #EEF1F6;
+    border-radius: 0;
+    -unity-text-align: middle-left;
+}
+#root #dashboard-view #content .kpi-recent-row:hover {
+    background-color: #F5F8FD;
+}
+#root #dashboard-view #content .kpi-recent-name {
+    width: 26%;
+    flex-shrink: 0;
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: #14213D;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#root #dashboard-view #content .kpi-recent-context {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    padding-right: 12px;
+    font-size: 13px;
+    color: #55627A;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#root #dashboard-view #content .kpi-recent-date {
+    width: 96px;
+    flex-shrink: 0;
+    font-size: 13px;
+    color: #55627A;
+}
+#root #dashboard-view #content .kpi-recent-action {
+    flex-shrink: 0;
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: #2F5FA7;
+}
+.rl-compact #root #dashboard-view #content .kpi-card .stat-value {
+    font-size: 24px;
+}
+.rl-compact #root #dashboard-view #content .kpi-card {
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+/* ==========================================================================
+   Page transitions: short fade + slight rise (NavigationController.PlayEntrance)
+   ========================================================================== */
+#root #dashboard-view,
+#root #login-view {
+    transition-property: opacity, translate;
+    transition-duration: 0.26s;
+    transition-timing-function: ease-out-cubic;
+}
+#root #dashboard-view.nav-enter-app,
+#root #login-view.nav-enter-app {
+    opacity: 0;
+    translate: 0 12px;
+}
+#root #dashboard-view #content .page-view {
+    transition-property: opacity, translate;
+    transition-duration: 0.16s;
+    transition-timing-function: ease-out;
+}
+#root #dashboard-view #content .page-view.nav-enter-page {
+    opacity: 0;
+    translate: 0 6px;
+}
+
+/* Dashboard tiles stay on one row down to small laptops (they wrapped one tile alone at 1280 x 720). */
+#root #dashboard-view #content .stats-row .kpi-card {
+    flex-basis: 0;
+    flex-grow: 1;
+    min-width: 150px;
+    max-width: none;
+    margin-right: 12px;
+}
+.rl-compact #root #dashboard-view #content .stats-row .kpi-card {
+    padding-left: 14px;
+    padding-right: 14px;
+}

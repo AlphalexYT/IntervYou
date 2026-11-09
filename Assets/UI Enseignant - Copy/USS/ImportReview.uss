@@ -296,6 +296,31 @@
 }
 #dashboard-view #content #import-submissions-page .imp-replace {
     margin-top: 6px;
+    flex-direction: row;
+    align-items: flex-start;
+}
+/* Box on the left, text wraps next to it (nothing hidden under the scroll bar). */
+#dashboard-view #content #import-submissions-page .imp-replace .unity-toggle__input {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    align-items: flex-start;
+}
+#dashboard-view #content #import-submissions-page .imp-replace .unity-toggle__checkmark {
+    flex-shrink: 0;
+    margin: 1px 8px 0 0;
+}
+#dashboard-view #content #import-submissions-page .imp-replace .unity-toggle__text {
+    flex-shrink: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 13px;
+    color: #14213D;
+    white-space: normal;
+}
+/* Room for the slim scroll bar on the right of the review table. */
+#dashboard-view #content #import-submissions-page .imp-row {
+    padding-right: 20px;
 }
 
 /* Progress and results */

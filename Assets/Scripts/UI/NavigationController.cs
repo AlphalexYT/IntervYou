@@ -237,7 +237,10 @@ public class NavigationController : MonoBehaviour
         if (loginContainer != null)
             loginContainer.style.display = DisplayStyle.Flex;
         if (loginView != null)
+        {
             loginView.style.display = DisplayStyle.Flex;
+            PlayEntrance(loginView, "nav-enter-app");
+        }
         if (registerView != null)
             registerView.style.display = DisplayStyle.None;
 
@@ -293,6 +296,7 @@ public class NavigationController : MonoBehaviour
         ShowPage(dashboardPage, dashboardBtn,
             "Dashboard", "Dashboard",
             "Your teaching workspace at a glance.");
+        GetComponent<DashboardController>()?.RefreshDashboardStats();
     }
 
     public void ShowLevelsPage()
@@ -554,6 +558,28 @@ public class NavigationController : MonoBehaviour
             breadcrumb += " > " + questionText.Trim();
         return breadcrumb + " > Triggers";
     }
+    // The element is first laid out in the class state (transparent, slightly lower); the class is removed only
+    // after that first layout, so the USS transition (Responsive.uss) animates it to its normal state.
+    // A fallback removes the class anyway, so an element can never stay invisible.
+    private static void PlayEntrance(VisualElement element, string className)
+    {
+        if (element == null)
+            return;
+        element.AddToClassList(className);
+        EventCallback<GeometryChangedEvent> onLaidOut = null;
+        onLaidOut = _ =>
+        {
+            element.UnregisterCallback(onLaidOut);
+            element.schedule.Execute(() => element.RemoveFromClassList(className));
+        };
+        element.RegisterCallback(onLaidOut);
+        element.schedule.Execute(() =>
+        {
+            element.UnregisterCallback(onLaidOut);
+            element.RemoveFromClassList(className);
+        }).StartingIn(350);
+    }
+
     private void ShowPage(
         VisualElement page,
         Button activeSidebarButton,
@@ -570,6 +596,10 @@ public class NavigationController : MonoBehaviour
             return;
         }
 
+        // Entering the workspace (after sign-in or sign-up) or switching page: short entrance animation.
+        bool enteringWorkspace = dashboardView != null && dashboardView.resolvedStyle.display == DisplayStyle.None;
+        bool pageAlreadyShown = page.resolvedStyle.display == DisplayStyle.Flex && !enteringWorkspace;
+
         if (loginContainer != null)
             loginContainer.style.display = DisplayStyle.None;
         if (loginView != null)
@@ -581,6 +611,10 @@ public class NavigationController : MonoBehaviour
 
         SetAllPagesHidden();
         page.style.display = DisplayStyle.Flex;
+        if (enteringWorkspace)
+            PlayEntrance(dashboardView, "nav-enter-app");
+        else if (!pageAlreadyShown)
+            PlayEntrance(page, "nav-enter-page");
         if (pageIdentification != null)
             pageIdentification.style.display = DisplayStyle.Flex;
         if (sectionBreadcrumbLabel != null)

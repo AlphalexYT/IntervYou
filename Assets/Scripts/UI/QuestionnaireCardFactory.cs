@@ -21,7 +21,7 @@ public static class QuestionnaireCardFactory
         string titleText = questionnaire == null || string.IsNullOrWhiteSpace(questionnaire.Titre)
             ? "Untitled questionnaire"
             : questionnaire.Titre;
-        Label title = new Label("Questionnaire " + displayIndex + " : " + titleText);
+        Label title = new Label("Questionnaire " + displayIndex + ": " + titleText);
         title.AddToClassList("questionnaire-title");
         infoSection.Add(title);
 
