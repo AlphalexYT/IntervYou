@@ -1441,6 +1441,11 @@
    "t": 1794230571705,
    "membre": "Alexandre",
    "txt": "a ajouté « Réduire le nombre d'assets inutilisés pour alléger le peojet » (3 h) pour Alexandre"
+  },
+  {
+   "t": 1794230794332,
+   "membre": "Salim",
+   "txt": "commence à travailler sur le projet"
   }
  ],
  "presences": [
@@ -1700,6 +1705,14 @@
    "id": "vcfbizki4as",
    "membre": "Irénée Parfait",
    "debut": 1794230481988,
+   "fin": null,
+   "note": "",
+   "tache": ""
+  },
+  {
+   "id": "3col6r5otb0",
+   "membre": "Salim",
+   "debut": 1794230794332,
    "fin": null,
    "note": "",
    "tache": ""
