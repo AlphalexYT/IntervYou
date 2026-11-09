@@ -5,6 +5,9 @@
     xsi:noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd">
 
     <ui:Style src="../USS/MainLayout.uss" />
+    <ui:Style src="../USS/EvaluationGroups.uss" />
+    <!-- Responsive.uss: small / large screen adaptations (classes set by ResponsiveLayout.cs). Keep it last. -->
+    <ui:Style src="../USS/Responsive.uss" />
 
     <ui:Template name="RegisterTemplate" src="RegisterView.uxml" />
     <ui:Template name="LoginTemplate" src="LoginView.uxml" />
@@ -17,6 +20,7 @@
     <ui:Template name="AccountTemplate" src="AccountView.uxml" />
     <ui:Template name="EvaluationWorkspaceTemplate" src="EvaluationsView.uxml" />
     <ui:Template name="GlossaryTemplate" src="GlossaryView.uxml" />
+    <ui:Template name="QuestionFlowTemplate" src="QuestionFlowView.uxml" />
 
     <ui:VisualElement name="root">
         <ui:VisualElement name="login-container" >
@@ -110,6 +114,10 @@
                         <ui:Instance template="QuestionsTemplate" />
                     </ui:VisualElement>
 
+                    <ui:VisualElement name="question-flow-page" class="page-view">
+                        <ui:Instance template="QuestionFlowTemplate" />
+                    </ui:VisualElement>
+
                     <ui:VisualElement name="glossary-page" class="page-view">
                         <ui:Instance template="GlossaryTemplate" />
                     </ui:VisualElement>
@@ -143,15 +151,24 @@
                     <ui:VisualElement name="eval-students-page" class="page-view">
                         <ui:Button text="← Back to levels" name="back-to-eval-levels-button" class="back-button" />
                         <ui:Label text="Choose a view to review submissions or browse registered students." class="eval-page-description" />
+                        <ui:VisualElement name="eval-groups-bar" class="egr-groups-bar">
+                            <ui:VisualElement name="eval-group-chips" class="egr-chips" />
+                            <ui:Button name="eval-manage-groups-button" text="Manage groups" class="egr-btn" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="eval-groups-panel" class="egr-panel" />
                         <ui:VisualElement name="eval-tabs-bar" class="eval-tabs-bar">
                             <ui:Button name="eval-tab-pending" text="To grade" class="eval-tab is-active" />
                             <ui:Button name="eval-tab-graded" text="Graded" class="eval-tab" />
-                            <ui:Button name="eval-tab-roster" text="Registered students" class="eval-tab" />
+                            <ui:Button name="eval-tab-roster" text="Students" class="eval-tab" />
                         </ui:VisualElement>
+                        <ui:Label name="eval-groups-message" class="egr-message" />
+                        <ui:VisualElement name="eval-bulk-bar" class="egr-bulk" />
                         <ui:VisualElement name="eval-students-table" class="eval-students-table">
                             <ui:VisualElement name="eval-students-table-header" class="eval-student-row eval-student-table-header table-row">
+                                <ui:Label name="eval-header-select" text="" class="eval-column-select" />
                                 <ui:Label name="eval-header-candidate" text="Candidate" class="eval-column-candidate" />
                                 <ui:Label name="eval-header-email" text="Email" class="eval-column-email" />
+                                <ui:Label name="eval-header-group" text="Group" class="eval-column-group" />
                                 <ui:Label name="eval-header-status" text="Status" class="eval-column-status" />
                                 <ui:Label name="eval-header-date" text="Submitted" class="eval-column-date" />
                                 <ui:Label name="eval-header-score" text="Score" class="eval-column-score" style="display: none;" />

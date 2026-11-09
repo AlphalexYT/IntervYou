@@ -27,6 +27,7 @@ public sealed class ImportBatchResult
     public int CreatedStudentsCount;
     public int ReplacedSubmissionCount;
     public int SkippedDuplicateCount;
+    public int GroupAssignedCount;
     public readonly List<ImportFileIssue> Failures = new List<ImportFileIssue>();
     public readonly List<ImportFileIssue> Warnings = new List<ImportFileIssue>();
 }
@@ -46,6 +47,35 @@ public class S_StudentMetadata
     public List<S_TriggerLog> TriggersDetectes;
 }
 [Serializable] public class S_TriggerLog { public int IdQuestion; public string MotCle; public int Points; }
+
+public enum ImportCandidateStatus { Ready, PendingDuplicate, Error }
+
+/// <summary>One ZIP found in the chosen folder, analysed without writing anything (import review step).</summary>
+public sealed class ImportCandidate
+{
+    public string ZipPath;
+    public string DisplayName;              // path relative to the chosen folder
+    public string FirstName;
+    public string LastName;
+    public string Email;
+    public int LevelId;
+    public string LevelName;
+    public string QuestionnaireTitle;
+    public string SubmittedAt;
+    public bool IsNewStudent;
+    public string CurrentGroupName;          // group of the student in this level, if any
+    public bool HasGradedSubmission;         // a graded submission exists: it is kept, the new one is added
+    public ImportCandidateStatus Status;
+    public string Error;
+
+    // Teacher decisions (review step).
+    public bool Include = true;
+    public bool ReplacePending;              // only for PendingDuplicate: replace the ungraded submission
+
+    public string FullName => ((FirstName ?? string.Empty) + " " + (LastName ?? string.Empty)).Trim();
+    public bool WillBeImported => Include && Status != ImportCandidateStatus.Error &&
+                                  (Status != ImportCandidateStatus.PendingDuplicate || ReplacePending);
+}
 
 public class EvaluationService
 {
@@ -80,111 +110,120 @@ public class EvaluationService
         }
 
         foreach (string zipPath in zipPaths)
+            ImportOne(zipPath, teacherId, confirmDuplicate, 0, result);
+        return result;
+    }
+
+    // Imports one ZIP (same rules as before). confirmDuplicate decides whether a pending (ungraded)
+    // submission of the same student in the same level is replaced; graded submissions are never replaced.
+    // groupIdForUngrouped > 0 puts the student in that group when they have no group in the level yet.
+    private void ImportOne(string zipPath, int teacherId, Func<DuplicateSubmissionInfo, bool> confirmDuplicate,
+        int groupIdForUngrouped, ImportBatchResult result)
+    {
+        string temp = null;
+        string savedVideo = null;
+        bool studentCreated = false;
+        int replacedCount = 0;
+        List<string> legacyVideosToDelete = new List<string>();
+        string displayPath = GetDisplayPath(zipPath);
+        try
         {
-            string temp = null;
-            string savedVideo = null;
-            bool studentCreated = false;
-            int replacedCount = 0;
-            List<string> legacyVideosToDelete = new List<string>();
-            string displayPath = GetDisplayPath(zipPath);
-            try
+            if (string.IsNullOrWhiteSpace(zipPath) || !File.Exists(zipPath))
+                throw new FileNotFoundException("The ZIP file could not be found.", zipPath);
+            temp = Path.Combine(temporaryCacheDir, "Submission_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(temp);
+            ZipFile.ExtractToDirectory(zipPath, temp);
+            S_StudentMetadata metadata = ReadStudentMetadata(temp);
+            string sourceVideo = FindRecordingFile(temp);
+            if (metadata == null || string.IsNullOrWhiteSpace(metadata.Courriel) || metadata.IdNiveau <= 0 || metadata.IdQuestionnaire <= 0)
+                throw new InvalidDataException("Submission metadata must include a student email and positive level and questionnaire IDs.");
+
+            DuplicateSubmissionInfo duplicate = FindPendingDuplicate(teacherId, metadata);
+            if (duplicate != null)
             {
-                if (string.IsNullOrWhiteSpace(zipPath) || !File.Exists(zipPath))
-                    throw new FileNotFoundException("The ZIP file could not be found.", zipPath);
-                temp = Path.Combine(temporaryCacheDir, "Submission_" + Guid.NewGuid().ToString("N"));
-                Directory.CreateDirectory(temp);
-                ZipFile.ExtractToDirectory(zipPath, temp);
-                S_StudentMetadata metadata = ReadStudentMetadata(temp);
-                string sourceVideo = FindRecordingFile(temp);
-                if (metadata == null || string.IsNullOrWhiteSpace(metadata.Courriel) || metadata.IdNiveau <= 0 || metadata.IdQuestionnaire <= 0)
-                    throw new InvalidDataException("Submission metadata must include a student email and positive level and questionnaire IDs.");
-
-                DuplicateSubmissionInfo duplicate = FindPendingDuplicate(teacherId, metadata);
-                if (duplicate != null)
+                if (confirmDuplicate == null)
+                    throw new InvalidOperationException("A duplicate submission needs a teacher confirmation, but no confirmation handler is available.");
+                if (!confirmDuplicate(duplicate))
                 {
-                    if (confirmDuplicate == null)
-                        throw new InvalidOperationException("A duplicate submission needs a teacher confirmation, but no confirmation handler is available.");
-                    if (!confirmDuplicate(duplicate))
-                    {
-                        result.SkippedDuplicateCount++;
-                        continue;
-                    }
+                    result.SkippedDuplicateCount++;
+                    return;
                 }
+            }
 
-                savedVideo = Path.Combine(videoStorageDir, Guid.NewGuid().ToString("N") + ".mp4");
-                File.Copy(sourceVideo, savedVideo, false);
-                using (SqliteConnection connection = new SqliteConnection(connectionString))
+            savedVideo = Path.Combine(videoStorageDir, Guid.NewGuid().ToString("N") + ".mp4");
+            File.Copy(sourceVideo, savedVideo, false);
+            using (SqliteConnection connection = new SqliteConnection(connectionString))
+            {
+                connection.OpenWithForeignKeys();
+                using (SqliteTransaction tx = connection.BeginTransaction())
                 {
-                    connection.OpenWithForeignKeys();
-                    using (SqliteTransaction tx = connection.BeginTransaction())
+                    int levelId;
+                    int questionnaireId;
+                    EnsureTeacherAssignment(connection, tx, teacherId, metadata, out levelId, out questionnaireId);
+                    if (duplicate != null)
                     {
-                        int levelId;
-                        int questionnaireId;
-                        EnsureTeacherAssignment(connection, tx, teacherId, metadata, out levelId, out questionnaireId);
-                        if (duplicate != null)
+                        if (duplicate.LevelId != levelId)
+                            throw new InvalidOperationException("The target level changed while waiting for duplicate confirmation. Import the file again.");
+                        legacyVideosToDelete = DeletePendingDuplicates(
+                            connection, tx, teacherId, levelId, metadata.Courriel, out replacedCount);
+                    }
+                    int studentId = UpsertStudent(connection, tx, teacherId, levelId, metadata, out studentCreated);
+                    if (groupIdForUngrouped > 0 && AssignGroupIfNone(connection, tx, teacherId, levelId, studentId, groupIdForUngrouped))
+                        result.GroupAssignedCount++;
+                    int evaluationId;
+                    using (SqliteCommand insert = connection.CreateCommand())
+                    {
+                        insert.Transaction = tx;
+                        insert.CommandText = @"INSERT INTO EvaluationEtudiant(nomEtudiant, prenomEtudiant, courrielEtudiant, idNiveau, idQuestionnaire,
+                            cheminVideo, dateSoumission, idEnseignant, idEtudiant)
+                            VALUES(@last, @first, @email, @level, @quiz, @video, @date, @teacher, @student);
+                            SELECT last_insert_rowid();";
+                        insert.Parameters.AddWithValue("@last", metadata.Nom ?? string.Empty); insert.Parameters.AddWithValue("@first", metadata.Prenom ?? string.Empty);
+                        insert.Parameters.AddWithValue("@email", metadata.Courriel.Trim()); insert.Parameters.AddWithValue("@level", levelId);
+                        insert.Parameters.AddWithValue("@quiz", questionnaireId); insert.Parameters.AddWithValue("@video", savedVideo);
+                        insert.Parameters.AddWithValue("@date", string.IsNullOrWhiteSpace(metadata.DateSession) ? (object)DBNull.Value : metadata.DateSession); insert.Parameters.AddWithValue("@teacher", teacherId);
+                        insert.Parameters.AddWithValue("@student", studentId); evaluationId = Convert.ToInt32(insert.ExecuteScalar());
+                    }
+                    if (metadata.TriggersDetectes != null)
+                    {
+                        foreach (S_TriggerLog trigger in metadata.TriggersDetectes)
                         {
-                            if (duplicate.LevelId != levelId)
-                                throw new InvalidOperationException("The target level changed while waiting for duplicate confirmation. Import the file again.");
-                            legacyVideosToDelete = DeletePendingDuplicates(
-                                connection, tx, teacherId, levelId, metadata.Courriel, out replacedCount);
-                        }
-                        int studentId = UpsertStudent(connection, tx, teacherId, levelId, metadata, out studentCreated);
-                        int evaluationId;
-                        using (SqliteCommand insert = connection.CreateCommand())
-                        {
-                            insert.Transaction = tx;
-                            insert.CommandText = @"INSERT INTO EvaluationEtudiant(nomEtudiant, prenomEtudiant, courrielEtudiant, idNiveau, idQuestionnaire,
-                                cheminVideo, dateSoumission, idEnseignant, idEtudiant)
-                                VALUES(@last, @first, @email, @level, @quiz, @video, @date, @teacher, @student);
-                                SELECT last_insert_rowid();";
-                            insert.Parameters.AddWithValue("@last", metadata.Nom ?? string.Empty); insert.Parameters.AddWithValue("@first", metadata.Prenom ?? string.Empty);
-                            insert.Parameters.AddWithValue("@email", metadata.Courriel.Trim()); insert.Parameters.AddWithValue("@level", levelId);
-                            insert.Parameters.AddWithValue("@quiz", questionnaireId); insert.Parameters.AddWithValue("@video", savedVideo);
-                            insert.Parameters.AddWithValue("@date", string.IsNullOrWhiteSpace(metadata.DateSession) ? (object)DBNull.Value : metadata.DateSession); insert.Parameters.AddWithValue("@teacher", teacherId);
-                            insert.Parameters.AddWithValue("@student", studentId); evaluationId = Convert.ToInt32(insert.ExecuteScalar());
-                        }
-                        if (metadata.TriggersDetectes != null)
-                        {
-                            foreach (S_TriggerLog trigger in metadata.TriggersDetectes)
+                            if (trigger == null || trigger.IdQuestion <= 0) continue;
+                            using (SqliteCommand validateQuestion = connection.CreateCommand())
                             {
-                                if (trigger == null || trigger.IdQuestion <= 0) continue;
-                                using (SqliteCommand validateQuestion = connection.CreateCommand())
-                                {
-                                    validateQuestion.Transaction = tx;
-                                    validateQuestion.CommandText = @"SELECT COUNT(*) FROM Question q JOIN Questionnaire quiz ON quiz.idQuestionnaire=q.idQuestionnaire
-                                        JOIN Niveau n ON n.idNiveau=quiz.idNiveau WHERE q.idQuestion=@question AND quiz.idQuestionnaire=@quiz AND n.idEnseignant=@teacher;";
-                                    validateQuestion.Parameters.AddWithValue("@question", trigger.IdQuestion); validateQuestion.Parameters.AddWithValue("@quiz", questionnaireId);
-                                    validateQuestion.Parameters.AddWithValue("@teacher", teacherId);
-                                    if (Convert.ToInt32(validateQuestion.ExecuteScalar()) == 0) continue;
-                                }
-                                using (SqliteCommand triggerInsert = connection.CreateCommand())
-                                {
-                                    triggerInsert.Transaction = tx;
-                                    triggerInsert.CommandText = "INSERT INTO TriggersDeclenchesEtudiant(idEvaluation, idQuestion, motCleDetecte, pointsGagnes) VALUES(@eval, @question, @keyword, @points);";
-                                    triggerInsert.Parameters.AddWithValue("@eval", evaluationId); triggerInsert.Parameters.AddWithValue("@question", trigger.IdQuestion);
-                                    triggerInsert.Parameters.AddWithValue("@keyword", trigger.MotCle ?? string.Empty); triggerInsert.Parameters.AddWithValue("@points", trigger.Points);
-                                    triggerInsert.ExecuteNonQuery();
-                                }
+                                validateQuestion.Transaction = tx;
+                                validateQuestion.CommandText = @"SELECT COUNT(*) FROM Question q JOIN Questionnaire quiz ON quiz.idQuestionnaire=q.idQuestionnaire
+                                    JOIN Niveau n ON n.idNiveau=quiz.idNiveau WHERE q.idQuestion=@question AND quiz.idQuestionnaire=@quiz AND n.idEnseignant=@teacher;";
+                                validateQuestion.Parameters.AddWithValue("@question", trigger.IdQuestion); validateQuestion.Parameters.AddWithValue("@quiz", questionnaireId);
+                                validateQuestion.Parameters.AddWithValue("@teacher", teacherId);
+                                if (Convert.ToInt32(validateQuestion.ExecuteScalar()) == 0) continue;
+                            }
+                            using (SqliteCommand triggerInsert = connection.CreateCommand())
+                            {
+                                triggerInsert.Transaction = tx;
+                                triggerInsert.CommandText = "INSERT INTO TriggersDeclenchesEtudiant(idEvaluation, idQuestion, motCleDetecte, pointsGagnes) VALUES(@eval, @question, @keyword, @points);";
+                                triggerInsert.Parameters.AddWithValue("@eval", evaluationId); triggerInsert.Parameters.AddWithValue("@question", trigger.IdQuestion);
+                                triggerInsert.Parameters.AddWithValue("@keyword", trigger.MotCle ?? string.Empty); triggerInsert.Parameters.AddWithValue("@points", trigger.Points);
+                                triggerInsert.ExecuteNonQuery();
                             }
                         }
-                        tx.Commit();
                     }
+                    tx.Commit();
                 }
-                result.ImportedCount++;
-                if (studentCreated) result.CreatedStudentsCount++;
-                result.ReplacedSubmissionCount += replacedCount;
-                savedVideo = null;
-                foreach (string legacyVideoPath in legacyVideosToDelete)
-                    TryDeleteLegacyVideo(legacyVideoPath, displayPath, result);
             }
-            catch (Exception ex)
-            {
-                result.Failures.Add(new ImportFileIssue { FilePath = displayPath, Exception = ex });
-                TryDeleteFile(savedVideo, displayPath, result);
-            }
-            finally { TryDeleteDirectory(temp, displayPath, result); }
+            result.ImportedCount++;
+            if (studentCreated) result.CreatedStudentsCount++;
+            result.ReplacedSubmissionCount += replacedCount;
+            savedVideo = null;
+            foreach (string legacyVideoPath in legacyVideosToDelete)
+                TryDeleteLegacyVideo(legacyVideoPath, displayPath, result);
         }
-        return result;
+        catch (Exception ex)
+        {
+            result.Failures.Add(new ImportFileIssue { FilePath = displayPath, Exception = ex });
+            TryDeleteFile(savedVideo, displayPath, result);
+        }
+        finally { TryDeleteDirectory(temp, displayPath, result); }
     }
 
     private DuplicateSubmissionInfo FindPendingDuplicate(int teacherId, S_StudentMetadata metadata)
@@ -830,6 +869,342 @@ public class EvaluationService
         try { Directory.Delete(path, true); }
         catch (Exception ex) { result.Warnings.Add(new ImportFileIssue { FilePath = zipPath, Exception = new IOException("Temporary ZIP extraction files could not be fully removed.", ex) }); }
     }
+
+    // ---------------- Review-then-import (scan writes nothing) ----------------
+
+    /// <summary>
+    /// Lists the ZIP files of the folder and its sub-folders and analyses each one without writing anything:
+    /// student, level, questionnaire, existing submissions and group. The checks reuse the import rules inside
+    /// a transaction that is always rolled back.
+    /// </summary>
+    public List<ImportCandidate> ScanFolder(string folder, int teacherId)
+    {
+        if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder))
+            throw new DirectoryNotFoundException("The selected folder could not be found.");
+
+        List<string> zips = new List<string>();
+        foreach (string path in Directory.GetFiles(folder, "*.zip", SearchOption.AllDirectories))
+        {
+            if (Path.GetFileName(path).StartsWith("._", StringComparison.Ordinal) ||
+                path.IndexOf(Path.DirectorySeparatorChar + "__MACOSX" + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) >= 0)
+                continue;
+            zips.Add(path);
+        }
+        zips.Sort(StringComparer.OrdinalIgnoreCase);
+
+        List<ImportCandidate> candidates = new List<ImportCandidate>();
+        Dictionary<string, string> seen = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (string zip in zips)
+        {
+            ImportCandidate candidate = ScanOne(zip, folder, teacherId);
+            if (candidate.Status != ImportCandidateStatus.Error)
+            {
+                string key = candidate.Email.Trim() + "|" + candidate.LevelId;
+                if (seen.TryGetValue(key, out string firstFile))
+                {
+                    candidate.Status = ImportCandidateStatus.Error;
+                    candidate.Include = false;
+                    candidate.Error = "This student already has a file in this folder (" + firstFile + "). Only one submission per student is imported.";
+                }
+                else
+                {
+                    seen[key] = candidate.DisplayName;
+                }
+            }
+            candidates.Add(candidate);
+        }
+        return candidates;
+    }
+
+    private ImportCandidate ScanOne(string zipPath, string root, int teacherId)
+    {
+        ImportCandidate candidate = new ImportCandidate { ZipPath = zipPath, DisplayName = RelativeName(root, zipPath) };
+        try
+        {
+            if (teacherId <= 0)
+                throw new InvalidOperationException("Sign in again before importing submissions.");
+
+            S_StudentMetadata metadata;
+            using (ZipArchive archive = ZipFile.OpenRead(zipPath))
+            {
+                metadata = ReadStudentMetadata(archive);
+                CheckRecordingEntry(archive);
+            }
+            candidate.FirstName = (metadata.Prenom ?? string.Empty).Trim();
+            candidate.LastName = (metadata.Nom ?? string.Empty).Trim();
+            candidate.Email = metadata.Courriel.Trim();
+            candidate.SubmittedAt = metadata.DateSession;
+            candidate.QuestionnaireTitle = metadata.NameQuestionnaire;
+
+            using (SqliteConnection connection = new SqliteConnection(connectionString))
+            {
+                connection.OpenWithForeignKeys();
+                using (SqliteTransaction tx = connection.BeginTransaction())
+                {
+                    try
+                    {
+                        EnsureTeacherAssignment(connection, tx, teacherId, metadata, out int levelId, out int questionnaireId);
+                        candidate.LevelId = levelId;
+                        candidate.LevelName = ScalarText(connection, tx, "SELECT nom FROM Niveau WHERE idNiveau=@a;", levelId, 0);
+                        candidate.QuestionnaireTitle = ScalarText(connection, tx, "SELECT titre FROM Questionnaire WHERE idQuestionnaire=@a;", questionnaireId, 0);
+
+                        using (SqliteCommand find = connection.CreateCommand())
+                        {
+                            find.Transaction = tx;
+                            find.CommandText = "SELECT idEtudiant, idEnseignant FROM Etudiant WHERE lower(courriel)=lower(@email) ORDER BY idEtudiant LIMIT 2;";
+                            find.Parameters.AddWithValue("@email", candidate.Email);
+                            using (SqliteDataReader reader = find.ExecuteReader())
+                            {
+                                if (!reader.Read())
+                                {
+                                    candidate.IsNewStudent = true;
+                                }
+                                else
+                                {
+                                    int studentId = reader.GetInt32(0);
+                                    int owner = reader.IsDBNull(1) ? 0 : reader.GetInt32(1);
+                                    if (reader.Read())
+                                        throw new InvalidDataException("Several student records use the e-mail " + candidate.Email + ". Resolve the duplicate records before importing.");
+                                    if (owner != 0 && owner != teacherId)
+                                        throw new InvalidDataException("This student e-mail belongs to another teacher workspace and cannot be imported here.");
+                                    candidate.CurrentGroupName = CurrentGroupName(connection, tx, teacherId, levelId, studentId);
+                                }
+                            }
+                        }
+
+                        candidate.HasGradedSubmission = CountSubmissions(connection, tx, teacherId, levelId, candidate.Email, true) > 0;
+                        candidate.Status = CountSubmissions(connection, tx, teacherId, levelId, candidate.Email, false) > 0
+                            ? ImportCandidateStatus.PendingDuplicate
+                            : ImportCandidateStatus.Ready;
+                    }
+                    finally
+                    {
+                        tx.Rollback(); // the scan never writes
+                    }
+                }
+            }
+        }
+        catch (Exception exception)
+        {
+            candidate.Status = ImportCandidateStatus.Error;
+            candidate.Include = false;
+            candidate.Error = FriendlyImportError(exception);
+        }
+        return candidate;
+    }
+
+    /// <summary>
+    /// Imports the reviewed files the teacher kept. Pending (ungraded) submissions are replaced only where the
+    /// teacher chose so; graded submissions are never replaced. groupByLevel gives, per level, the group for
+    /// students who have no group in that level yet (students who already have one keep it).
+    /// </summary>
+    public ImportBatchResult ImportCandidates(IList<ImportCandidate> candidates, int teacherId,
+        IDictionary<int, int> groupByLevel, Action<int, int> onProgress)
+    {
+        ImportBatchResult result = new ImportBatchResult();
+        if (candidates == null)
+            return result;
+        if (teacherId <= 0)
+        {
+            result.Failures.Add(new ImportFileIssue { Exception = new InvalidOperationException("Sign in again before importing submissions.") });
+            return result;
+        }
+
+        List<ImportCandidate> work = new List<ImportCandidate>();
+        foreach (ImportCandidate candidate in candidates)
+        {
+            if (candidate == null)
+                continue;
+            if (candidate.WillBeImported)
+                work.Add(candidate);
+            else if (candidate.Status != ImportCandidateStatus.Error)
+                result.SkippedDuplicateCount++;
+        }
+
+        result.AttemptedCount = work.Count;
+        for (int i = 0; i < work.Count; i++)
+        {
+            ImportCandidate candidate = work[i];
+            int groupId = groupByLevel != null && groupByLevel.TryGetValue(candidate.LevelId, out int chosen) ? chosen : 0;
+            bool replace = candidate.ReplacePending;
+            ImportOne(candidate.ZipPath, teacherId, info => replace, groupId, result);
+            onProgress?.Invoke(i + 1, work.Count);
+        }
+        return result;
+    }
+
+    private static bool AssignGroupIfNone(SqliteConnection connection, SqliteTransaction tx, int teacherId,
+        int levelId, int studentId, int groupId)
+    {
+        StudentGroupService.EnsureSchema(connection, tx);
+        using (SqliteCommand owned = connection.CreateCommand())
+        {
+            owned.Transaction = tx;
+            owned.CommandText = "SELECT 1 FROM Groupe WHERE idGroupe=@group AND idNiveau=@level AND idEnseignant=@teacher;";
+            owned.Parameters.AddWithValue("@group", groupId);
+            owned.Parameters.AddWithValue("@level", levelId);
+            owned.Parameters.AddWithValue("@teacher", teacherId);
+            if (owned.ExecuteScalar() == null)
+                return false;
+        }
+        using (SqliteCommand existing = connection.CreateCommand())
+        {
+            existing.Transaction = tx;
+            existing.CommandText = @"SELECT 1 FROM MembreGroupe m JOIN Groupe g ON g.idGroupe = m.idGroupe
+                WHERE m.idEtudiant=@student AND g.idNiveau=@level AND g.idEnseignant=@teacher;";
+            existing.Parameters.AddWithValue("@student", studentId);
+            existing.Parameters.AddWithValue("@level", levelId);
+            existing.Parameters.AddWithValue("@teacher", teacherId);
+            if (existing.ExecuteScalar() != null)
+                return false; // the student keeps the group the teacher already chose
+        }
+        using (SqliteCommand insert = connection.CreateCommand())
+        {
+            insert.Transaction = tx;
+            insert.CommandText = "INSERT INTO MembreGroupe(idGroupe, idEtudiant) VALUES(@group, @student);";
+            insert.Parameters.AddWithValue("@group", groupId);
+            insert.Parameters.AddWithValue("@student", studentId);
+            insert.ExecuteNonQuery();
+        }
+        return true;
+    }
+
+    private static string CurrentGroupName(SqliteConnection connection, SqliteTransaction tx, int teacherId, int levelId, int studentId)
+    {
+        using (SqliteCommand probe = connection.CreateCommand())
+        {
+            probe.Transaction = tx;
+            probe.CommandText = "SELECT 1 FROM sqlite_master WHERE type='table' AND name='MembreGroupe';";
+            if (probe.ExecuteScalar() == null)
+                return null;
+        }
+        using (SqliteCommand command = connection.CreateCommand())
+        {
+            command.Transaction = tx;
+            command.CommandText = @"SELECT g.nom FROM MembreGroupe m JOIN Groupe g ON g.idGroupe = m.idGroupe
+                WHERE m.idEtudiant=@student AND g.idNiveau=@level AND g.idEnseignant=@teacher LIMIT 1;";
+            command.Parameters.AddWithValue("@student", studentId);
+            command.Parameters.AddWithValue("@level", levelId);
+            command.Parameters.AddWithValue("@teacher", teacherId);
+            object value = command.ExecuteScalar();
+            return value == null || value == DBNull.Value ? null : Convert.ToString(value);
+        }
+    }
+
+    private static int CountSubmissions(SqliteConnection connection, SqliteTransaction tx, int teacherId, int levelId, string email, bool graded)
+    {
+        using (SqliteCommand command = connection.CreateCommand())
+        {
+            command.Transaction = tx;
+            command.CommandText = @"SELECT COUNT(*) FROM EvaluationEtudiant
+                WHERE lower(trim(COALESCE(courrielEtudiant,'')))=lower(@email) AND idNiveau=@level
+                  AND idEnseignant=@teacher AND estCorrige=@graded;";
+            command.Parameters.AddWithValue("@email", email.Trim());
+            command.Parameters.AddWithValue("@level", levelId);
+            command.Parameters.AddWithValue("@teacher", teacherId);
+            command.Parameters.AddWithValue("@graded", graded ? 1 : 0);
+            return Convert.ToInt32(command.ExecuteScalar());
+        }
+    }
+
+    private static string ScalarText(SqliteConnection connection, SqliteTransaction tx, string sql, int a, int b)
+    {
+        using (SqliteCommand command = connection.CreateCommand())
+        {
+            command.Transaction = tx;
+            command.CommandText = sql;
+            command.Parameters.AddWithValue("@a", a);
+            object value = command.ExecuteScalar();
+            return value == null || value == DBNull.Value ? string.Empty : Convert.ToString(value);
+        }
+    }
+
+    // Same rules as ReadStudentMetadata(string), applied to the archive entries without extracting the video.
+    private static S_StudentMetadata ReadStudentMetadata(ZipArchive archive)
+    {
+        List<ZipArchiveEntry> candidates = new List<ZipArchiveEntry>();
+        foreach (ZipArchiveEntry entry in archive.Entries)
+        {
+            if (!string.Equals(Path.GetExtension(entry.Name), ".json", StringComparison.OrdinalIgnoreCase))
+                continue;
+            if (entry.Name.StartsWith("._", StringComparison.Ordinal) ||
+                entry.FullName.IndexOf("__MACOSX/", StringComparison.OrdinalIgnoreCase) >= 0)
+                continue;
+            candidates.Add(entry);
+        }
+        candidates.Sort((left, right) =>
+        {
+            bool leftPreferred = string.Equals(left.Name, "student_info.json", StringComparison.OrdinalIgnoreCase);
+            bool rightPreferred = string.Equals(right.Name, "student_info.json", StringComparison.OrdinalIgnoreCase);
+            if (leftPreferred == rightPreferred) return string.Compare(left.FullName, right.FullName, StringComparison.OrdinalIgnoreCase);
+            return leftPreferred ? -1 : 1;
+        });
+        if (candidates.Count == 0)
+            throw new InvalidDataException("Not an Interv_You submission: the ZIP has no student information file.");
+
+        foreach (ZipArchiveEntry entry in candidates)
+        {
+            try
+            {
+                string json;
+                using (StreamReader reader = new StreamReader(entry.Open()))
+                    json = reader.ReadToEnd();
+                S_StudentMetadata metadata = JsonUtility.FromJson<S_StudentMetadata>(json);
+                if (metadata != null && !string.IsNullOrWhiteSpace(metadata.Courriel) && metadata.IdNiveau > 0 && metadata.IdQuestionnaire > 0)
+                    return metadata;
+            }
+            catch (Exception)
+            {
+                // try the next JSON file
+            }
+        }
+        throw new InvalidDataException("The student information file is incomplete (e-mail, level or questionnaire missing).");
+    }
+
+    private static void CheckRecordingEntry(ZipArchive archive)
+    {
+        int count = 0;
+        bool named = false;
+        foreach (ZipArchiveEntry entry in archive.Entries)
+        {
+            if (!string.Equals(Path.GetExtension(entry.Name), ".mp4", StringComparison.OrdinalIgnoreCase) ||
+                entry.Name.StartsWith("._", StringComparison.Ordinal) ||
+                entry.FullName.IndexOf("__MACOSX/", StringComparison.OrdinalIgnoreCase) >= 0)
+                continue;
+            count++;
+            if (string.Equals(entry.Name, "student_recording.mp4", StringComparison.OrdinalIgnoreCase))
+                named = true;
+        }
+        if (count == 0)
+            throw new InvalidDataException("The ZIP has no interview video (student_recording.mp4).");
+        if (count > 1 && !named)
+            throw new InvalidDataException("The ZIP has several videos and none is named student_recording.mp4.");
+    }
+
+    private static string FriendlyImportError(Exception exception)
+    {
+        Exception error = exception is AggregateException aggregate ? aggregate.GetBaseException() : exception;
+        string message = error.Message ?? "Unknown error.";
+        if (message.IndexOf("Central Directory", StringComparison.OrdinalIgnoreCase) >= 0 ||
+            message.IndexOf("Number of entries", StringComparison.OrdinalIgnoreCase) >= 0)
+            return "This file is not a valid ZIP archive.";
+        return message;
+    }
+
+    private static string RelativeName(string root, string path)
+    {
+        try
+        {
+            string fullRoot = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            string fullPath = Path.GetFullPath(path);
+            return fullPath.StartsWith(fullRoot, StringComparison.OrdinalIgnoreCase) ? fullPath.Substring(fullRoot.Length) : Path.GetFileName(path);
+        }
+        catch (Exception)
+        {
+            return Path.GetFileName(path);
+        }
+    }
+
 
     public Dictionary<int, EvaluationSubmissionCounts> GetSubmissionCountsByLevel()
     {

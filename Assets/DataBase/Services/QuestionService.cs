@@ -244,6 +244,20 @@ public class QuestionService
                             return false;
                     }
 
+                    // Never delete student results: refuse when answers or detected keywords reference these questions.
+                    using (SqliteCommand results = connection.CreateCommand())
+                    {
+                        results.Transaction = transaction;
+                        results.CommandText = @"SELECT
+                              (SELECT COUNT(*) FROM ReponseTentative WHERE idQuestion IN (SELECT idQuestion FROM _QuestionDeleteTree))
+                            + (SELECT COUNT(*) FROM TriggersDeclenchesEtudiant WHERE idQuestion IN (SELECT idQuestion FROM _QuestionDeleteTree));";
+                        if (System.Convert.ToInt64(results.ExecuteScalar()) > 0)
+                        {
+                            UnityEngine.Debug.LogWarning("[QUESTION] Deletion refused: student results reference this question.");
+                            return false;
+                        }
+                    }
+
                     ExecuteTreeDelete(connection, transaction, @"
                         DELETE FROM MotDeclencheur
                         WHERE idDeclencheur IN (

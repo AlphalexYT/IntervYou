@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="../USS/QuestionFlow.uss" />
+    <ui:VisualElement name="qf-root" class="qf-root">
+        <ui:ScrollView name="qf-scroll" class="qf-scroll" horizontal-scroller-visibility="Hidden">
+            <ui:VisualElement name="qf-card" class="qf-card">
+                <ui:VisualElement name="qf-crumbs" class="qf-crumbs" />
+                <ui:VisualElement name="qf-screen" class="qf-screen" />
+            </ui:VisualElement>
+        </ui:ScrollView>
+        <ui:VisualElement name="qf-dialog-layer" class="qf-dialog-layer" />
+    </ui:VisualElement>
+</ui:UXML>

@@ -38,7 +38,8 @@ public class IntegrationScene3D : MonoBehaviour
     public RenderTexture renderTexture;
 
     // Secours seulement (si S_Controler est introuvable). Meme ordre que S_Controler.
-    [SerializeField] private SalleConfig[] salles = new SalleConfig[]
+    [SerializeField]
+    private SalleConfig[] salles = new SalleConfig[]
     {
         new SalleConfig("Conference", "Cam_AttConf", "Cam_Conference"),
         new SalleConfig("Bureau",     "Cam_AttBure", "Cam_Bureau"),
@@ -60,6 +61,8 @@ public class IntegrationScene3D : MonoBehaviour
 
     public void Demarrer()
     {
+        AjouterSalleManquante();
+
         if (renderTexture == null)
         {
             Debug.LogWarning("[3D] ERREUR : renderTexture n'est pas assignee sur " + name);
@@ -226,12 +229,20 @@ public class IntegrationScene3D : MonoBehaviour
     {
         try
         {
-            controleur.InitEntrevue();
+            // Nouveau tirage : salles + intervieweurs (delegate initInterview d'Alexandre)
+            if (controleur.initInterview != null)
+                controleur.initInterview();
+            else
+            {
+                // Start() de S_Controler pas encore passe : on appelle les 2 etapes nous-memes
+                controleur.InitRooms();
+                controleur.InitInterviewers();
+            }
         }
         catch (System.Exception e)
         {
             // S_Controler peut planter apres avoir choisi la salle (ex. 1 seul intervieweur) : on affiche quand meme
-            Debug.LogWarning("[3D] S_Controler.InitEntrevue a leve une erreur (salle quand meme tiree) : " + e.Message);
+            Debug.LogWarning("[3D] S_Controler.initInterview a leve une erreur (salle quand meme tiree) : " + e.Message);
         }
 
         S_Controler2 voix = FindAnyObjectByType<S_Controler2>();
@@ -252,6 +263,25 @@ public class IntegrationScene3D : MonoBehaviour
 
         GameObject obj = TrouverMemeInactif(nomCamera);
         return obj != null ? obj.GetComponent<Camera>() : null;
+    }
+
+    // S_Controler a 3 salles (Conference, Bureau, Planning). La liste "salles" de l'inspecteur
+    // n'en avait que 2 : quand la salle Planning etait tiree, on montrait la camera d'une autre salle
+    // (vide) -> les intervieweurs semblaient avoir disparu. On ajoute Planning si elle manque.
+    private void AjouterSalleManquante()
+    {
+        if (salles == null)
+            salles = new SalleConfig[0];
+        foreach (SalleConfig s in salles)
+            if (s != null && s.CameraEntrevue == "Cam_Planning")
+                return;
+
+        var liste = new System.Collections.Generic.List<SalleConfig>(salles);
+        while (liste.Count < 2)
+            liste.Add(liste.Count == 0 ? new SalleConfig("Conference", "Cam_AttConf", "Cam_Conference")
+                                       : new SalleConfig("Bureau", "Cam_AttBure", "Cam_Bureau"));
+        liste.Insert(2, new SalleConfig("Planning", "Cam_AttPlan", "Cam_Planning"));
+        salles = liste.ToArray();
     }
 
     // ---------------- Affichage ----------------

@@ -24,6 +24,8 @@ public class NavigationController : MonoBehaviour
     private VisualElement evalStudentsPage;
     private VisualElement evalWorkspacePage;
     private VisualElement glossaryPage;
+    private VisualElement questionFlowPage;
+    private VisualElement pageIdentification;
     private VisualElement overlayContainer;
 
     private Label pageTitle;
@@ -94,12 +96,14 @@ public class NavigationController : MonoBehaviour
         evalStudentsPage = root.Q<VisualElement>("eval-students-page");
         evalWorkspacePage = root.Q<VisualElement>("eval-workspace-page");
         glossaryPage = root.Q<VisualElement>("glossary-page");
+        questionFlowPage = root.Q<VisualElement>("question-flow-page");
+        pageIdentification = root.Q<VisualElement>(className: "page-identification");
 
         contentPages = new[]
         {
             dashboardPage, levelsPage, questionnairePage, questionsPage, triggersPage,
             importSubmissionsPage, accountPage, exportExamPage, evalLevelsPage,
-            evalStudentsPage, evalWorkspacePage, glossaryPage
+            evalStudentsPage, evalWorkspacePage, glossaryPage, questionFlowPage
         };
 
         pageTitle = root.Q<Label>("page-title");
@@ -153,13 +157,45 @@ public class NavigationController : MonoBehaviour
             Debug.LogError("[NAV] UXML: 'overlay-container' is missing; modal dialogs cannot be displayed.");
     }
 
-    private static void BindButton(Button button, Action action)
+    // Guards installed by pages with unsaved changes (questionnaire workspace, grading workspace).
+    // A guard returns true when it takes over the navigation (for example to ask Save / Discard / Stay)
+    // and calls the given action itself once the user decides to leave.
+    private readonly List<Func<Action, bool>> leaveGuards = new List<Func<Action, bool>>();
+
+    public void AddLeaveGuard(Func<Action, bool> guard)
+    {
+        if (guard != null && !leaveGuards.Contains(guard))
+            leaveGuards.Add(guard);
+    }
+
+    public void RemoveLeaveGuard(Func<Action, bool> guard)
+    {
+        leaveGuards.Remove(guard);
+    }
+
+    private readonly Dictionary<Button, Action> sidebarHandlers = new Dictionary<Button, Action>();
+
+    private void BindButton(Button button, Action action)
     {
         if (button == null)
             return;
 
-        button.clicked -= action;
-        button.clicked += action;
+        if (sidebarHandlers.TryGetValue(button, out Action previous))
+            button.clicked -= previous;
+
+        Action guarded = () => RunWithLeaveGuard(action);
+        sidebarHandlers[button] = guarded;
+        button.clicked += guarded;
+    }
+
+    private void RunWithLeaveGuard(Action action)
+    {
+        if (action == null)
+            return;
+        foreach (Func<Action, bool> guard in leaveGuards.ToArray())
+            if (guard(action))
+                return;
+        action();
     }
 
     private void HandleGoToLogin(ClickEvent evt)
@@ -271,7 +307,11 @@ public class NavigationController : MonoBehaviour
     {
         ShowPage(importSubmissionsPage, importSubmissionsBtn,
             "Dashboard > Import submissions", "Import Student Submissions",
-            "Select or drag and drop the Microsoft Teams assignment folders to process candidate ZIP files.");
+            "Choose the Teams assignment folder, review the submissions, then import them.");
+        // The import card shows its own step titles: hide the section title block to free vertical space.
+        if (pageIdentification != null)
+            pageIdentification.style.display = DisplayStyle.None;
+        GetComponent<ImportSubmissionsController>()?.OnPageShown();
     }
 
     public void ShowEvaluationsPage()
@@ -307,6 +347,10 @@ public class NavigationController : MonoBehaviour
             "Submissions", studentName,
             "Review the recorded interview and submit feedback.",
             "Teacher Workspace > Evaluations", selectedLevel, "Current proficiency level.");
+
+        // The grading screen has its own header (student, total): hide the section title block to free vertical space.
+        if (pageIdentification != null)
+            pageIdentification.style.display = DisplayStyle.None;
     }
 
     public void ShowAccountPage()
@@ -347,6 +391,22 @@ public class NavigationController : MonoBehaviour
             "Dashboard > Levels", "Questionnaires",
             "Manage and view questionnaires for this language proficiency level.",
             "Teacher Workspace", levelName, "Current proficiency level.");
+    }
+
+    public void ShowQuestionFlow(string levelName, string questionnaireTitle)
+    {
+        currentLevelName = levelName;
+        currentQuestionnaireTitle = questionnaireTitle;
+        currentQuestionIndexPath = null;
+        ShowPage(questionFlowPage, levelsBtn,
+            "Dashboard > Levels > " + (string.IsNullOrWhiteSpace(levelName) ? "Level" : levelName) + " > Questionnaires",
+            "Interview flow",
+            "Questions, triggers and follow-up questions of this questionnaire.",
+            "Teacher Workspace", levelName, "Current proficiency level.");
+
+        // The flow editor has its own compact title bar: hide the section title block to free vertical space.
+        if (pageIdentification != null)
+            pageIdentification.style.display = DisplayStyle.None;
     }
 
     public void ShowQuestions(string levelName, string questionnaireTitle)
@@ -521,6 +581,8 @@ public class NavigationController : MonoBehaviour
 
         SetAllPagesHidden();
         page.style.display = DisplayStyle.Flex;
+        if (pageIdentification != null)
+            pageIdentification.style.display = DisplayStyle.Flex;
         if (sectionBreadcrumbLabel != null)
             sectionBreadcrumbLabel.style.display = DisplayStyle.Flex;
         if (sectionBreadcrumbLinks != null)

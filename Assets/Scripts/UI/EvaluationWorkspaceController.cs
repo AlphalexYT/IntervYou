@@ -1,108 +1,74 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System.Threading.Tasks;
-using Microsoft.Data.Sqlite;
 using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEngine.Video;
 
+/// <summary>
+/// Grading screen of one submission: video and detected keywords on the left, the evaluation grid on the right
+/// (score 1-5 per criterion with the grid's descriptor, optional comment per criterion), feedback
+/// ("What went well" / "What to improve"), teacher observations, Save and Export PDF.
+/// The grid comes from StreamingAssets/evaluation_rubric.json; saving goes through EvaluationGradingService,
+/// which validates the grading and computes the total. Leaving with unsaved changes asks Save / Discard / Stay.
+/// </summary>
 public class EvaluationWorkspaceController : MonoBehaviour
 {
-    private const int OfficialRubricVersion = 2;
-
-    [Serializable]
-    private sealed class GradingDetails
-    {
-        public int rubricVersion;
-        public bool rubricProvided;
-        public string feedback;
-        public int languageUse;
-        public int professionalismInterviewSkills;
-        public int contentOfAnswers;
-        public int starTechnique;
-        public int overallCommunication;
-        public bool completeStarAnswer;
-        public bool askedFollowUpQuestion;
-        public bool usedProfessionalVocabulary;
-        public bool demonstratedActiveListening;
-        public bool avoidedReadingNotes;
-        public bool maintainedEnglishThroughout;
-        public string legacyGradingDetails;
-    }
-
-    private readonly string[] rubricSliderNames =
-    {
-        "eval-rubric-language-use-slider",
-        "eval-rubric-professionalism-slider",
-        "eval-rubric-content-slider",
-        "eval-rubric-star-slider",
-        "eval-rubric-overall-communication-slider"
-    };
-
-    private readonly string[] rubricInputNames =
-    {
-        "eval-rubric-language-use-input",
-        "eval-rubric-professionalism-input",
-        "eval-rubric-content-input",
-        "eval-rubric-star-input",
-        "eval-rubric-overall-communication-input"
-    };
-
-    private readonly string[] observationNames =
-    {
-        "eval-observation-star-answer",
-        "eval-observation-follow-up",
-        "eval-observation-vocabulary",
-        "eval-observation-active-listening",
-        "eval-observation-no-notes",
-        "eval-observation-english"
-    };
-
-    private readonly int[] rubricMaximums = { 25, 25, 20, 20, 10 };
-
     private Label studentNameLabel;
+    private Label metaLabel;
     private Label videoPlaceholder;
-    private Label gradeHintLabel;
-    private Label totalScoreDisplayLabel;
-    private Label scoringGuideFeedbackLabel;
-    private Label saveStatusLabel;
+    private Label totalLabel;
+    private Label bandLabel;
+    private Label previousBanner;
+    private Label statusLabel;
     private VisualElement triggersContainer;
+    private VisualElement rubricContainer;
+    private VisualElement observationsContainer;
+    private VisualElement dialogLayer;
     private VisualElement videoScreen;
     private ProgressBar videoProgressBar;
     private EventCallback<GeometryChangedEvent> videoScreenGeometryCallback;
-    private TextField gradeField;
-    private TextField commentField;
+    private TextField wentWellField;
+    private TextField toImproveField;
     private Button saveBtn;
+    private Button exportBtn;
     private Button backToStudentsBtn;
     private Button playVideoBtn;
     private Button pauseVideoBtn;
-    private SliderInt[] rubricSliders;
-    private IntegerField[] rubricInputs;
-    private Toggle[] observationToggles;
-    private EventCallback<ChangeEvent<int>>[] rubricSliderCallbacks;
-    private EventCallback<ChangeEvent<int>>[] rubricInputCallbacks;
-    private EventCallback<ChangeEvent<bool>>[] observationCallbacks;
-    private EventCallback<ChangeEvent<string>> commentValueCallback;
+    private Button theaterBtn;
+    private Label videoTimeLabel;
+    private VisualElement gridElement;
+    private bool theaterMode;
     private NavigationController navigationController;
     private DashboardController dashboardController;
     private EvaluationController evaluationController;
 
-    private string connectionString;
-    private string legacyGradingDetails;
-    private string saveButtonLabel;
+    // Created in Initialize: Unity does not allow Application.persistentDataPath in a MonoBehaviour constructor.
+    private EvaluationGradingService gradingService;
+    private EvaluationRubric rubric;
+    private string rubricError;
+    private GradingSubmission submission;
+
+    // Current (not yet saved) grading.
+    private readonly Dictionary<string, int> scores = new Dictionary<string, int>();
+    private readonly Dictionary<string, string> comments = new Dictionary<string, string>();
+    private readonly HashSet<string> openComments = new HashSet<string>();
+    private readonly HashSet<string> collapsedSections = new HashSet<string>();
+    private readonly Dictionary<string, Toggle> observationToggles = new Dictionary<string, Toggle>();
+    private bool isDirty;
+    private bool isLoading;
+
+    /// <summary>Chooses where the PDF is written (default: the system "Save as" dialog). Returns null when cancelled.</summary>
+    internal Func<string, string> ChooseExportPath = suggestedName =>
+        SFB.StandaloneFileBrowser.SaveFilePanel("Export the evaluation as PDF",
+            Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), suggestedName, "pdf");
 
     private int currentEvaluationId;
-    private double persistedLegacyGrade;
     private VisualElement rootVisualElement;
     private GameObject videoPlayerObject;
     private VideoPlayer videoPlayer;
     private RenderTexture videoTexture;
-    private bool isSaving;
-    private bool isSyncingControls;
-    private bool hasRubricScoreData;
-
-    private bool isDestroyed;
 
     public void Initialize(VisualElement root)
     {
@@ -115,84 +81,602 @@ public class EvaluationWorkspaceController : MonoBehaviour
         navigationController = GetComponent<NavigationController>();
         dashboardController = GetComponent<DashboardController>();
         evaluationController = GetComponent<EvaluationController>();
-        string dbPath = Path.Combine(Application.persistentDataPath, "InterviewSimulator.db");
-        connectionString = $"Data Source={dbPath}";
+        gradingService = new EvaluationGradingService();
 
-        studentNameLabel = root.Q<Label>("lbl-workspace-student-name");
-        if (studentNameLabel == null)
-            Debug.LogError("[EVALUATION UI] UXML element 'lbl-workspace-student-name' was not found.");
-        triggersContainer = root.Q<VisualElement>("eval-detected-triggers");
-        videoScreen = root.Q<VisualElement>("eval-video-screen");
-        videoProgressBar = root.Q<ProgressBar>("eval-video-progress");
-        videoPlaceholder = root.Q<Label>("eval-video-placeholder");
+        VisualElement page = root.Q<VisualElement>("eval-workspace-page");
+        VisualElement scope = page ?? root;
+        TemplateContainer template = page?.Q<TemplateContainer>();
+        if (template != null)
+        {
+            // The dialog layer is positioned over the whole page.
+            template.style.flexGrow = 1;
+            template.style.minHeight = 0;
+            template.style.position = Position.Relative;
+        }
+
+        studentNameLabel = scope.Q<Label>("lbl-workspace-student-name");
+        metaLabel = scope.Q<Label>("eval-meta");
+        triggersContainer = scope.Q<VisualElement>("eval-detected-triggers");
+        rubricContainer = scope.Q<VisualElement>("eval-rubric");
+        observationsContainer = scope.Q<VisualElement>("eval-observations");
+        dialogLayer = scope.Q<VisualElement>("eval-dialog-layer");
+        totalLabel = scope.Q<Label>("eval-total-score-display");
+        bandLabel = scope.Q<Label>("lbl-scoring-guide-feedback");
+        previousBanner = scope.Q<Label>("eval-previous-banner");
+        statusLabel = scope.Q<Label>("eval-save-status");
+        wentWellField = scope.Q<TextField>("eval-went-well-field");
+        toImproveField = scope.Q<TextField>("eval-to-improve-field");
+        saveBtn = scope.Q<Button>("eval-save-button");
+        exportBtn = scope.Q<Button>("eval-export-button");
+        backToStudentsBtn = scope.Q<Button>("back-to-eval-students-button");
+        videoScreen = scope.Q<VisualElement>("eval-video-screen");
+        videoProgressBar = scope.Q<ProgressBar>("eval-video-progress");
+        videoPlaceholder = scope.Q<Label>("eval-video-placeholder");
+        playVideoBtn = scope.Q<Button>("eval-video-play");
+        pauseVideoBtn = scope.Q<Button>("eval-video-pause");
+        theaterBtn = scope.Q<Button>("eval-video-theater");
+        videoTimeLabel = scope.Q<Label>("eval-video-time");
+        gridElement = scope.Q<VisualElement>("eval-grid");
+        if (theaterBtn != null)
+            theaterBtn.clicked += ToggleTheaterMode;
+        if (rubricContainer == null || studentNameLabel == null)
+            Debug.LogError("[EVALUATION UI] The grading workspace UXML is incomplete (eval-rubric or lbl-workspace-student-name missing).");
+
         if (videoScreen != null)
         {
             videoScreenGeometryCallback = _ => UpdateVideoScreenAspectRatio();
             videoScreen.RegisterCallback(videoScreenGeometryCallback);
-            UpdateVideoScreenAspectRatio();
         }
         if (videoProgressBar != null)
             videoProgressBar.value = 0f;
-        gradeField = root.Q<TextField>("eval-grade-field");
-        commentField = root.Q<TextField>("eval-comment-field");
-        gradeHintLabel = root.Q<Label>("eval-grade-hint");
-        totalScoreDisplayLabel = root.Q<Label>("eval-total-score-display");
-        scoringGuideFeedbackLabel = root.Q<Label>("lbl-scoring-guide-feedback");
-        saveStatusLabel = root.Q<Label>("eval-save-status");
-        saveBtn = root.Q<Button>("eval-save-button");
-        backToStudentsBtn = root.Q<Button>("back-to-eval-students-button");
-        if (backToStudentsBtn == null)
-        {
-            Debug.LogError("[WORKSPACE QA] CRITICAL: Back button element was NOT found in the UXML hierarchy. Expected name: back-to-eval-students-button.");
-        }
-        else
-        {
-            backToStudentsBtn.pickingMode = PickingMode.Position;
-            Debug.Log("[WORKSPACE QA] Success: Back button found. Wiring click event handler.");
-        }
-        playVideoBtn = root.Q<Button>("eval-video-play");
-        pauseVideoBtn = root.Q<Button>("eval-video-pause");
-        saveButtonLabel = saveBtn != null ? saveBtn.text : "Save evaluation";
 
-        CacheAndBindRubricControls(root);
-        if (gradeField != null)
-            gradeField.isReadOnly = true;
-        if (commentField != null)
+        if (!EvaluationRubricCatalog.TryLoad(out rubric, out rubricError))
         {
-            commentValueCallback = _ =>
-            {
-                if (!isSyncingControls)
-                    MarkUnsavedChanges();
-            };
-            commentField.RegisterValueChangedCallback(commentValueCallback);
+            rubric = null;
+            Debug.LogError("[EVALUATION] " + rubricError);
         }
+
+        BuildObservations();
+        wentWellField?.RegisterValueChangedCallback(OnFeedbackChanged);
+        toImproveField?.RegisterValueChangedCallback(OnFeedbackChanged);
+        if (wentWellField != null)
+            wentWellField.textEdition.placeholder = "Clear answers with good examples.";
+        if (toImproveField != null)
+            toImproveField.textEdition.placeholder = "Use the STAR structure and finish with the result.";
 
         if (saveBtn != null)
-        {
-            saveBtn.clicked -= HandleSaveEvaluation;
             saveBtn.clicked += HandleSaveEvaluation;
-        }
+        if (exportBtn != null)
+            exportBtn.clicked += HandleExportPdf;
         if (backToStudentsBtn != null)
-        {
-            backToStudentsBtn.clicked -= HandleBackToStudents;
             backToStudentsBtn.clicked += HandleBackToStudents;
-            Debug.Log("[WORKSPACE QA] Back button click handler registered.");
-        }
         if (playVideoBtn != null)
         {
-            playVideoBtn.clicked -= HandlePlayVideo;
             playVideoBtn.clicked += HandlePlayVideo;
             playVideoBtn.SetEnabled(false);
         }
         if (pauseVideoBtn != null)
         {
-            pauseVideoBtn.clicked -= HandlePauseVideo;
             pauseVideoBtn.clicked += HandlePauseVideo;
             pauseVideoBtn.SetEnabled(false);
         }
 
+        navigationController?.AddLeaveGuard(GuardNavigation);
         CreateVideoPlayer();
     }
+
+    // ---------------- Loading a submission ----------------
+
+    public void InitializeWorkspaceForSubmission(int idEvaluation)
+    {
+        InitializeWorkspaceForSubmission(idEvaluation, null);
+    }
+
+    public void InitializeWorkspaceForSubmission(int idEvaluation, string candidateName)
+    {
+        currentEvaluationId = idEvaluation;
+        submission = null;
+        isLoading = true;
+        scores.Clear();
+        comments.Clear();
+        openComments.Clear();
+        collapsedSections.Clear();
+        SetStatus(string.Empty, null);
+        HideDialog();
+        triggersContainer?.Clear();
+        StopCurrentVideo("Loading interview recording…");
+        SetText(studentNameLabel, string.IsNullOrWhiteSpace(candidateName) ? "—" : candidateName.Trim());
+        SetText(metaLabel, string.Empty);
+
+        try
+        {
+            submission = rubric != null && gradingService != null ? gradingService.Load(idEvaluation, rubric) : null;
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError("[EVALUATION] Could not load submission #" + idEvaluation + ": " + exception.Message);
+        }
+
+        if (submission == null)
+        {
+            isLoading = false;
+            RenderRubric();
+            SetStatus(rubric == null ? "The evaluation grid could not be loaded. Grading is unavailable." : "This submission could not be loaded.", false);
+            StopCurrentVideo("Recording unavailable");
+            return;
+        }
+
+        SetText(studentNameLabel, string.IsNullOrWhiteSpace(submission.FullName) ? candidateName : submission.FullName);
+        List<string> meta = new List<string>();
+        if (!string.IsNullOrWhiteSpace(submission.QuestionnaireTitle)) meta.Add(submission.QuestionnaireTitle);
+        if (!string.IsNullOrWhiteSpace(submission.LevelName)) meta.Add(submission.LevelName);
+        if (!string.IsNullOrWhiteSpace(submission.GroupName)) meta.Add(submission.GroupName);
+        if (!string.IsNullOrWhiteSpace(submission.SubmittedAt)) meta.Add("submitted " + submission.SubmittedAt);
+        SetText(metaLabel, string.Join("  ·  ", meta));
+
+        ApplyRecord(submission.Record);
+        RenderKeywords();
+        ConfigureVideo(submission.VideoPath);
+        isLoading = false;
+        isDirty = false;
+        RenderRubric();
+        if (submission.Record != null)
+            SetStatus("Saved evaluation loaded (graded " + submission.Record.gradedAt + ").", true);
+    }
+
+    private void ApplyRecord(SubmissionGradingRecord record)
+    {
+        scores.Clear();
+        comments.Clear();
+        if (record != null)
+        {
+            foreach (CriterionGradingRecord grade in record.criteria)
+            {
+                if (grade == null || string.IsNullOrEmpty(grade.id))
+                    continue;
+                scores[grade.id] = grade.score;
+                if (!string.IsNullOrEmpty(grade.comment))
+                    comments[grade.id] = grade.comment;
+            }
+        }
+        wentWellField?.SetValueWithoutNotify(record?.wentWell ?? string.Empty);
+        toImproveField?.SetValueWithoutNotify(record?.toImprove ?? string.Empty);
+        foreach (KeyValuePair<string, Toggle> pair in observationToggles)
+            pair.Value.SetValueWithoutNotify(record != null && record.observations.Contains(pair.Key));
+
+        if (previousBanner != null)
+        {
+            bool previous = submission != null && submission.HasPreviousGrading && record == null;
+            previousBanner.text = previous
+                ? "This submission was graded with the previous 5-category grid (" + FormatScore(submission.PersistedGrade) +
+                  " / 100). That grading is kept. Score the " + rubric.CriterionCount + " criteria to grade it with the current grid."
+                : string.Empty;
+            previousBanner.style.display = previous ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+    }
+
+    private void RenderKeywords()
+    {
+        if (triggersContainer == null)
+            return;
+        triggersContainer.Clear();
+        if (submission.Keywords.Count == 0)
+        {
+            Label empty = new Label("No keyword was detected for this submission.");
+            empty.AddToClassList("eg-keywords-empty");
+            triggersContainer.Add(empty);
+            return;
+        }
+        foreach (KeyValuePair<string, int> keyword in submission.Keywords)
+        {
+            Label chip = new Label(keyword.Key + "  +" + keyword.Value);
+            chip.AddToClassList("eg-keyword");
+            triggersContainer.Add(chip);
+        }
+    }
+
+    // ---------------- Grid ----------------
+
+    private void RenderRubric()
+    {
+        if (rubricContainer == null)
+            return;
+        rubricContainer.Clear();
+
+        if (rubric == null)
+        {
+            Label error = new Label("The evaluation grid could not be loaded: " + rubricError);
+            error.AddToClassList("eg-empty");
+            rubricContainer.Add(error);
+            UpdateTotal();
+            return;
+        }
+
+        for (int s = 0; s < rubric.sections.Count; s++)
+        {
+            EvaluationRubric.Section section = rubric.sections[s];
+            bool collapsed = collapsedSections.Contains(section.id);
+            VisualElement sectionElement = new VisualElement { name = "eg-section-" + section.id };
+            sectionElement.AddToClassList("eg-section");
+            if (s == 0)
+                sectionElement.AddToClassList("eg-section--first");
+
+            VisualElement head = new VisualElement { name = "eg-section-head-" + section.id };
+            head.AddToClassList("eg-section-head");
+            Label arrow = new Label(collapsed ? "▸" : "▾");
+            arrow.AddToClassList("eg-arrow");
+            head.Add(arrow);
+            Label title = new Label((s + 1) + ". " + section.title);
+            title.AddToClassList("eg-section-title");
+            head.Add(title);
+            Label subtotal = new Label(SectionTotal(section) + " / " + rubric.SectionMax(section)) { name = "eg-section-total-" + section.id };
+            subtotal.AddToClassList("eg-section-total");
+            head.Add(subtotal);
+            string sectionId = section.id;
+            head.RegisterCallback<ClickEvent>(evt =>
+            {
+                if (!collapsedSections.Remove(sectionId))
+                    collapsedSections.Add(sectionId);
+                RenderRubric();
+            });
+            sectionElement.Add(head);
+
+            if (!collapsed)
+                foreach (EvaluationRubric.Criterion criterion in section.criteria)
+                    sectionElement.Add(BuildCriterion(criterion));
+            rubricContainer.Add(sectionElement);
+        }
+        UpdateTotal();
+    }
+
+    private VisualElement BuildCriterion(EvaluationRubric.Criterion criterion)
+    {
+        VisualElement element = new VisualElement { name = "eg-criterion-" + criterion.id };
+        element.AddToClassList("eg-criterion");
+
+        VisualElement row = new VisualElement();
+        row.AddToClassList("eg-criterion-row");
+        Label name = new Label(criterion.name);
+        name.AddToClassList("eg-criterion-name");
+        row.Add(name);
+
+        bool hasScore = scores.TryGetValue(criterion.id, out int current);
+        VisualElement buttons = new VisualElement();
+        buttons.AddToClassList("eg-scores");
+        for (int score = rubric.maxScore; score >= rubric.minScore; score--)
+        {
+            int value = score;
+            Button button = new Button(() => SetScore(criterion.id, value))
+            {
+                text = value.ToString(CultureInfo.InvariantCulture),
+                name = "eg-score-" + criterion.id + "-" + value,
+                tooltip = rubric.LevelLabel(value) + ": " + rubric.LevelDescriptor(criterion, value)
+            };
+            button.AddToClassList("eg-score");
+            if (hasScore && current == value)
+                button.AddToClassList("eg-score--on");
+            buttons.Add(button);
+        }
+        row.Add(buttons);
+        element.Add(row);
+
+        Label description = new Label(hasScore
+            ? "<b>" + rubric.LevelLabel(current) + "</b> — " + rubric.LevelDescriptor(criterion, current)
+            : "Choose a score from " + rubric.maxScore + " (excellent) to " + rubric.minScore + ".");
+        description.enableRichText = true;
+        description.AddToClassList("eg-desc");
+        element.Add(description);
+
+        string criterionId = criterion.id;
+        if (openComments.Contains(criterionId) || comments.ContainsKey(criterionId))
+        {
+            TextField comment = new TextField { multiline = true, name = "eg-comment-" + criterionId, maxLength = EvaluationGradingService.MaxCriterionCommentLength };
+            comment.AddToClassList("eg-input");
+            comment.AddToClassList("eg-input--multiline");
+            comment.AddToClassList("eg-input--comment");
+            comment.textEdition.placeholder = "Comment on this criterion (optional)";
+            comment.SetValueWithoutNotify(comments.TryGetValue(criterionId, out string text) ? text : string.Empty);
+            comment.RegisterValueChangedCallback(evt =>
+            {
+                if (string.IsNullOrEmpty(evt.newValue))
+                    comments.Remove(criterionId);
+                else
+                    comments[criterionId] = evt.newValue;
+                MarkDirty();
+            });
+            element.Add(comment);
+        }
+        else
+        {
+            Button add = new Button(() =>
+            {
+                openComments.Add(criterionId);
+                RenderRubric();
+                TextField field = rubricContainer.Q<TextField>("eg-comment-" + criterionId);
+                field?.schedule.Execute(() => field.Focus()).ExecuteLater(30);
+            })
+            { text = "+ Add a comment", name = "eg-add-comment-" + criterionId };
+            add.AddToClassList("eg-add-comment");
+            element.Add(add);
+        }
+        return element;
+    }
+
+    private void SetScore(string criterionId, int value)
+    {
+        if (submission == null)
+            return;
+        scores[criterionId] = value;
+        MarkDirty();
+        RenderRubric();
+    }
+
+    private int SectionTotal(EvaluationRubric.Section section)
+    {
+        int total = 0;
+        foreach (EvaluationRubric.Criterion criterion in section.criteria)
+            if (scores.TryGetValue(criterion.id, out int score))
+                total += score;
+        return total;
+    }
+
+    private void UpdateTotal()
+    {
+        if (rubric == null)
+        {
+            SetText(totalLabel, "—");
+            SetText(bandLabel, string.Empty);
+            return;
+        }
+
+        int total = 0;
+        foreach (int score in scores.Values)
+            total += score;
+        int scored = scores.Count;
+
+        if (scored == 0 && submission != null && submission.HasPreviousGrading && submission.Record == null)
+        {
+            SetText(totalLabel, FormatScore(submission.PersistedGrade) + " / 100");
+            SetText(bandLabel, "Previous grading (5 categories)");
+            return;
+        }
+
+        SetText(totalLabel, total + " / " + rubric.MaxTotal);
+        if (scored == 0)
+            SetText(bandLabel, "Not graded yet");
+        else if (scored < rubric.CriterionCount)
+            SetText(bandLabel, scored + " of " + rubric.CriterionCount + " criteria scored");
+        else
+            SetText(bandLabel, rubric.GuideText(total));
+    }
+
+    private void BuildObservations()
+    {
+        observationToggles.Clear();
+        if (observationsContainer == null)
+            return;
+        observationsContainer.Clear();
+        if (rubric == null)
+            return;
+        foreach (EvaluationRubric.Observation observation in rubric.observations)
+        {
+            Toggle toggle = new Toggle(observation.text) { name = "eg-observation-" + observation.id };
+            toggle.AddToClassList("eg-observation");
+            toggle.RegisterValueChangedCallback(_ => MarkDirty());
+            observationsContainer.Add(toggle);
+            observationToggles[observation.id] = toggle;
+        }
+    }
+
+    private void OnFeedbackChanged(ChangeEvent<string> evt) => MarkDirty();
+
+    private void MarkDirty()
+    {
+        if (isLoading || submission == null)
+            return;
+        isDirty = true;
+        SetStatus("Unsaved changes", null);
+    }
+
+    // ---------------- Save / export ----------------
+
+    private void HandleSaveEvaluation() => Save();
+
+    private bool Save()
+    {
+        if (submission == null || rubric == null || gradingService == null)
+            return false;
+
+        List<string> observed = new List<string>();
+        foreach (KeyValuePair<string, Toggle> pair in observationToggles)
+            if (pair.Value.value)
+                observed.Add(pair.Key);
+
+        GradingSaveResult result = gradingService.Save(currentEvaluationId, rubric, scores, comments,
+            wentWellField?.value, toImproveField?.value, observed);
+        if (!result.Success)
+        {
+            SetStatus(result.Error, false);
+            return false;
+        }
+
+        // Reload what was saved so the screen and the PDF always show the stored evaluation.
+        GradingSubmission saved = gradingService.Load(currentEvaluationId, rubric);
+        if (saved != null)
+        {
+            submission = saved;
+            isLoading = true;
+            ApplyRecord(submission.Record);
+            isLoading = false;
+        }
+        isDirty = false;
+        RenderRubric();
+        SetStatus("Evaluation saved · " + result.Total + " / " + rubric.MaxTotal, true);
+        dashboardController?.RefreshDashboardStats();
+        return true;
+    }
+
+    private void HandleExportPdf()
+    {
+        if (submission == null || rubric == null)
+            return;
+        if (submission.Record == null)
+        {
+            SetStatus("Save a complete evaluation before exporting.", false);
+            return;
+        }
+        if (isDirty)
+        {
+            SetStatus("Save your changes before exporting, so the PDF matches the saved evaluation.", false);
+            return;
+        }
+
+        string path;
+        try
+        {
+            path = ChooseExportPath?.Invoke(EvaluationPdfReport.SuggestedFileName(submission));
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError("[EVALUATION] Could not open the save dialog: " + exception.Message);
+            SetStatus("The save dialog could not be opened.", false);
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            SetStatus("Export cancelled.", null);
+            return;
+        }
+        if (!path.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+            path += ".pdf";
+
+        try
+        {
+            File.WriteAllBytes(path, EvaluationPdfReport.Build(submission, rubric, submission.Record));
+            SetStatus("PDF saved: " + path, true);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError("[EVALUATION] Could not write the PDF: " + exception.Message);
+            SetStatus("The PDF could not be saved there. Choose another folder.", false);
+        }
+    }
+
+    // ---------------- Leaving with unsaved changes ----------------
+
+    private bool IsVisible
+    {
+        get
+        {
+            VisualElement page = rootVisualElement?.Q<VisualElement>("eval-workspace-page");
+            return page != null && page.panel != null && page.resolvedStyle.display == DisplayStyle.Flex;
+        }
+    }
+
+    private bool GuardNavigation(Action proceed)
+    {
+        if (!isDirty || !IsVisible)
+            return false;
+        ShowUnsavedDialog(proceed);
+        return true;
+    }
+
+    private void HandleBackToStudents()
+    {
+        if (isDirty)
+        {
+            ShowUnsavedDialog(LeaveToStudents);
+            return;
+        }
+        LeaveToStudents();
+    }
+
+    private void LeaveToStudents()
+    {
+        if (navigationController == null)
+        {
+            Debug.LogError("[EVALUATION] Cannot return to candidates because NavigationController is unavailable.");
+            return;
+        }
+        StopCurrentVideo("Select a candidate to continue.");
+        navigationController.ShowEvaluationStudentsList(navigationController.CurrentEvaluationLevelName);
+        evaluationController?.RefreshCurrentLevel();
+    }
+
+    private void ShowUnsavedDialog(Action proceed)
+    {
+        if (dialogLayer == null)
+        {
+            proceed?.Invoke();
+            return;
+        }
+        dialogLayer.Clear();
+        VisualElement dialog = new VisualElement { name = "eg-dialog" };
+        dialog.AddToClassList("eg-dialog");
+        Label title = new Label("Unsaved changes");
+        title.AddToClassList("eg-dialog-title");
+        dialog.Add(title);
+        Label text = new Label("This evaluation has changes that are not saved yet.");
+        text.AddToClassList("eg-dialog-text");
+        dialog.Add(text);
+        VisualElement actions = new VisualElement();
+        actions.AddToClassList("eg-dialog-actions");
+        actions.Add(DialogButton("Stay", "eg-dialog-stay", false, HideDialog));
+        actions.Add(DialogButton("Discard", "eg-dialog-discard", false, () =>
+        {
+            HideDialog();
+            isDirty = false;
+            proceed?.Invoke();
+        }));
+        actions.Add(DialogButton("Save", "eg-dialog-save", true, () =>
+        {
+            HideDialog();
+            if (Save())
+                proceed?.Invoke();
+        }));
+        dialog.Add(actions);
+        dialogLayer.Add(dialog);
+        dialogLayer.style.display = DisplayStyle.Flex;
+        dialogLayer.BringToFront();
+    }
+
+    private static Button DialogButton(string text, string name, bool primary, Action onClick)
+    {
+        Button button = new Button(onClick) { text = text, name = name };
+        button.AddToClassList("eg-btn");
+        if (primary)
+            button.AddToClassList("eg-btn--primary");
+        return button;
+    }
+
+    private void HideDialog()
+    {
+        if (dialogLayer == null)
+            return;
+        dialogLayer.Clear();
+        dialogLayer.style.display = DisplayStyle.None;
+    }
+
+    // ---------------- Small helpers ----------------
+
+    private void SetStatus(string message, bool? success)
+    {
+        if (statusLabel == null)
+            return;
+        statusLabel.text = message ?? string.Empty;
+        statusLabel.EnableInClassList("eg-status--ok", success == true);
+        statusLabel.EnableInClassList("eg-status--error", success == false);
+    }
+
+    private static void SetText(Label label, string text)
+    {
+        if (label != null)
+            label.text = text ?? string.Empty;
+    }
+
+    private static string FormatScore(double score) => score.ToString("0.#", CultureInfo.InvariantCulture);
+
+    // ---------------- Video (unchanged behaviour) ----------------
 
     private void Update()
     {
@@ -203,85 +687,38 @@ public class EvaluationWorkspaceController : MonoBehaviour
     {
         if (videoScreen == null)
             return;
-
         float width = videoScreen.contentRect.width;
         if (width <= 0f || float.IsNaN(width) || float.IsInfinity(width))
             return;
-
         videoScreen.style.height = width * 9f / 16f;
     }
 
     private void UpdateVideoProgress()
     {
-        if (videoProgressBar == null)
-            return;
-
-        if (videoPlayer == null || !videoPlayer.isPrepared || videoPlayer.length <= 0d)
+        bool ready = videoPlayer != null && videoPlayer.isPrepared && videoPlayer.length > 0d;
+        if (videoProgressBar != null)
+            videoProgressBar.value = ready ? Mathf.Clamp01((float)(videoPlayer.time / videoPlayer.length)) * 100f : 0f;
+        if (videoTimeLabel != null)
         {
-            videoProgressBar.value = 0f;
-            return;
+            string text = ready ? FormatTime(videoPlayer.time) + " / " + FormatTime(videoPlayer.length) : "0:00 / 0:00";
+            if (videoTimeLabel.text != text)
+                videoTimeLabel.text = text;
         }
-
-        float progress = Mathf.Clamp01((float)(videoPlayer.time / videoPlayer.length)) * 100f;
-        videoProgressBar.value = progress;
     }
 
-    private void CacheAndBindRubricControls(VisualElement root)
+    private static string FormatTime(double seconds)
     {
-        rubricSliders = new SliderInt[rubricSliderNames.Length];
-        rubricInputs = new IntegerField[rubricInputNames.Length];
-        observationToggles = new Toggle[observationNames.Length];
-        rubricSliderCallbacks = new EventCallback<ChangeEvent<int>>[rubricSliderNames.Length];
-        rubricInputCallbacks = new EventCallback<ChangeEvent<int>>[rubricInputNames.Length];
-        observationCallbacks = new EventCallback<ChangeEvent<bool>>[observationNames.Length];
+        int total = Mathf.Max(0, Mathf.FloorToInt((float)seconds));
+        return (total / 60) + ":" + (total % 60).ToString("00", CultureInfo.InvariantCulture);
+    }
 
-        for (int i = 0; i < rubricSliderNames.Length; i++)
-        {
-            int index = i;
-            rubricSliders[i] = root.Q<SliderInt>(rubricSliderNames[i]);
-            rubricInputs[i] = root.Q<IntegerField>(rubricInputNames[i]);
-
-            if (rubricSliders[i] != null)
-            {
-                rubricSliders[i].lowValue = 0;
-                rubricSliders[i].highValue = rubricMaximums[i];
-                rubricSliderCallbacks[i] = evt =>
-                {
-                    if (isSyncingControls)
-                        return;
-                    SetRubricValue(index, evt.newValue);
-                    MarkRubricChanged();
-                };
-                rubricSliders[i].RegisterValueChangedCallback(rubricSliderCallbacks[i]);
-            }
-
-            if (rubricInputs[i] != null)
-            {
-                rubricInputCallbacks[i] = evt =>
-                {
-                    if (isSyncingControls)
-                        return;
-                    SetRubricValue(index, evt.newValue);
-                    MarkRubricChanged();
-                };
-                rubricInputs[i].RegisterValueChangedCallback(rubricInputCallbacks[i]);
-            }
-        }
-
-        for (int i = 0; i < observationNames.Length; i++)
-        {
-            observationToggles[i] = root.Q<Toggle>(observationNames[i]);
-            if (observationToggles[i] != null)
-            {
-                observationCallbacks[i] = _ =>
-                {
-                    if (isSyncingControls)
-                        return;
-                    MarkUnsavedChanges();
-                };
-                observationToggles[i].RegisterValueChangedCallback(observationCallbacks[i]);
-            }
-        }
+    // "Large video": the video takes the full width above the grid; "Side by side" goes back.
+    private void ToggleTheaterMode()
+    {
+        theaterMode = !theaterMode;
+        gridElement?.EnableInClassList("eg-grid--theater", theaterMode);
+        if (theaterBtn != null)
+            theaterBtn.text = theaterMode ? "Side by side" : "Large video";
     }
 
     private void CreateVideoPlayer()
@@ -310,375 +747,6 @@ public class EvaluationWorkspaceController : MonoBehaviour
         videoPlayer.errorReceived += HandleVideoError;
     }
 
-    public void InitializeWorkspaceForSubmission(int idEvaluation)
-    {
-        InitializeWorkspaceForSubmission(idEvaluation, null);
-    }
-
-    public void InitializeWorkspaceForSubmission(int idEvaluation, string candidateName)
-    {
-        currentEvaluationId = idEvaluation;
-
-        persistedLegacyGrade = 0;
-        hasRubricScoreData = false;
-        legacyGradingDetails = null;
-
-        if (triggersContainer != null)
-            triggersContainer.Clear();
-        SetCandidateName(candidateName);
-        SetCommentValue(string.Empty);
-        if (saveBtn != null)
-            saveBtn.text = saveButtonLabel;
-        SetSaveStatus(string.Empty, null);
-        SetGradeHint(string.Empty);
-        SetRubricControlsEnabled(true);
-        SyncRubricControls(new int[rubricMaximums.Length]);
-        SyncObservationControls(new bool[observationNames.Length]);
-        SetTotalScore(0);
-        StopCurrentVideo("Loading interview recording…");
-
-        if (string.IsNullOrWhiteSpace(connectionString))
-            return;
-
-        try
-        {
-            using (SqliteConnection connection = new SqliteConnection(connectionString))
-            {
-                connection.OpenWithForeignKeys();
-                EnsureGradingDetailsColumn(connection);
-
-                const string evaluationSql = @"
-                    SELECT nomEtudiant, prenomEtudiant, noteAjustee,
-                           commentaireEnseignant, gradingDetails, cheminVideo
-                    FROM EvaluationEtudiant
-                    WHERE idEvaluation = @id AND idEnseignant = @teacher;";
-
-                using (SqliteCommand command = connection.CreateCommand())
-                {
-                    command.CommandText = evaluationSql;
-                    command.Parameters.AddWithValue("@id", idEvaluation);
-                    command.Parameters.AddWithValue("@teacher", TeacherSession.CurrentTeacherId);
-                    using (SqliteDataReader reader = command.ExecuteReader())
-                    {
-                        if (reader.Read())
-                        {
-                            string databaseName = $"{ReadText(reader, 1)} {ReadText(reader, 0)}".Trim();
-                            SetCandidateName(string.IsNullOrWhiteSpace(databaseName) ? candidateName : databaseName);
-                            persistedLegacyGrade = reader.IsDBNull(2)
-                                ? 0
-                                : Convert.ToDouble(reader.GetValue(2), CultureInfo.InvariantCulture);
-                            SetCommentValue(ReadText(reader, 3));
-                            LoadGradingDetails(ReadText(reader, 4));
-                            ConfigureVideo(ReadText(reader, 5));
-                        }
-                        else
-                        {
-                            SetSaveStatus("This submission could not be found.", false);
-                            StopCurrentVideo("Recording unavailable");
-                        }
-                    }
-                }
-
-                LoadDetectedTriggers(connection, idEvaluation);
-            }
-        }
-        catch (Exception exception)
-        {
-            Debug.LogError($"[EVALUATION] Could not load submission #{idEvaluation}: {exception.Message}");
-            SetSaveStatus("The submission could not be loaded. Please try again.", false);
-            StopCurrentVideo("Recording unavailable");
-        }
-    }
-
-    private void SetCandidateName(string candidateName)
-    {
-        if (studentNameLabel == null)
-        {
-            Debug.LogError("[EVALUATION UI] UXML element 'lbl-workspace-student-name' was not found.");
-            return;
-        }
-
-        string displayName = string.IsNullOrWhiteSpace(candidateName)
-            ? "Unknown candidate"
-            : candidateName.Trim();
-        studentNameLabel.text = $"Candidate: {displayName}";
-    }
-
-    private static string ReadText(SqliteDataReader reader, int ordinal)
-    {
-        return reader.IsDBNull(ordinal) ? string.Empty : Convert.ToString(reader.GetValue(ordinal));
-    }
-
-    private void EnsureGradingDetailsColumn(SqliteConnection connection)
-    {
-        bool hasColumn = false;
-        using (SqliteCommand command = connection.CreateCommand())
-        {
-            command.CommandText = "PRAGMA table_info(EvaluationEtudiant);";
-            using (SqliteDataReader reader = command.ExecuteReader())
-            {
-                while (reader.Read())
-                {
-                    if (string.Equals(ReadText(reader, 1), "gradingDetails", StringComparison.OrdinalIgnoreCase))
-                    {
-                        hasColumn = true;
-                        break;
-                    }
-                }
-            }
-        }
-
-        if (!hasColumn)
-        {
-            using (SqliteCommand command = connection.CreateCommand())
-            {
-                command.CommandText = "ALTER TABLE EvaluationEtudiant ADD COLUMN gradingDetails TEXT;";
-                command.ExecuteNonQuery();
-            }
-        }
-    }
-
-    private void LoadGradingDetails(string json)
-    {
-        legacyGradingDetails = null;
-        hasRubricScoreData = false;
-
-        if (string.IsNullOrWhiteSpace(json))
-        {
-            SyncRubricControls(new int[rubricMaximums.Length]);
-            SyncObservationControls(new bool[observationNames.Length]);
-            SetTotalScore(persistedLegacyGrade);
-            SetGradeHint(persistedLegacyGrade > 0
-                ? "This submission has an existing score without a saved rubric breakdown. The total will update as you complete the official rubric."
-                : "Scores update automatically as you complete the official rubric.");
-            return;
-        }
-
-        try
-        {
-            GradingDetails details = JsonUtility.FromJson<GradingDetails>(json);
-            if (details == null)
-                throw new FormatException("The saved grading details are empty.");
-
-            if (details.rubricVersion != OfficialRubricVersion)
-            {
-                // Keep historical rubric data intact, but never present its differently named scores as this rubric.
-                legacyGradingDetails = json;
-                SyncRubricControls(new int[rubricMaximums.Length]);
-                SyncObservationControls(new bool[observationNames.Length]);
-                SetTotalScore(persistedLegacyGrade);
-                SetGradeHint("Previously saved rubric details are preserved. Complete the official client rubric to update the score.");
-                return;
-            }
-
-            legacyGradingDetails = string.IsNullOrWhiteSpace(details.legacyGradingDetails)
-                ? null
-                : details.legacyGradingDetails;
-            hasRubricScoreData = details.rubricProvided;
-            if (commentField != null &&
-                string.IsNullOrWhiteSpace(commentField.value) &&
-                !string.IsNullOrWhiteSpace(details.feedback))
-            {
-                SetCommentValue(details.feedback);
-            }
-
-            SyncRubricControls(new[]
-            {
-                details.languageUse,
-                details.professionalismInterviewSkills,
-                details.contentOfAnswers,
-                details.starTechnique,
-                details.overallCommunication
-            });
-            SyncObservationControls(new[]
-            {
-                details.completeStarAnswer,
-                details.askedFollowUpQuestion,
-                details.usedProfessionalVocabulary,
-                details.demonstratedActiveListening,
-                details.avoidedReadingNotes,
-                details.maintainedEnglishThroughout
-            });
-
-            if (hasRubricScoreData)
-            {
-                UpdateTotalScore();
-                SetGradeHint("Official client rubric loaded. Adjust any category to recalculate the total.");
-            }
-            else
-            {
-                SetTotalScore(persistedLegacyGrade);
-                SetGradeHint("Existing score retained. Complete the official rubric to calculate a new total.");
-            }
-        }
-        catch (Exception exception)
-        {
-            Debug.LogWarning("[EVALUATION] Could not read grading details: " + exception.Message);
-            legacyGradingDetails = json;
-            hasRubricScoreData = false;
-            SyncRubricControls(new int[rubricMaximums.Length]);
-            SyncObservationControls(new bool[observationNames.Length]);
-            SetTotalScore(persistedLegacyGrade);
-            SetGradeHint("Saved rubric details are preserved. Complete the official client rubric to update the score.");
-        }
-    }
-    private void LoadDetectedTriggers(SqliteConnection connection, int idEvaluation)
-    {
-        if (triggersContainer == null)
-            return;
-
-        const string sql = @"SELECT t.motCleDetecte, t.pointsGagnes FROM TriggersDeclenchesEtudiant t WHERE t.idEvaluation = @id AND EXISTS (SELECT 1 FROM EvaluationEtudiant e WHERE e.idEvaluation = t.idEvaluation AND e.idEnseignant = @teacher);";
-        using (SqliteCommand command = connection.CreateCommand())
-        {
-            command.CommandText = sql;
-            command.Parameters.AddWithValue("@id", idEvaluation);
-                    command.Parameters.AddWithValue("@teacher", TeacherSession.CurrentTeacherId);
-            using (SqliteDataReader reader = command.ExecuteReader())
-            {
-                bool hasTriggers = false;
-                while (reader.Read())
-                {
-                    hasTriggers = true;
-                    Label badge = new Label($"✓ {ReadText(reader, 0)} (+{Convert.ToInt32(reader.GetValue(1))} pts)");
-                    badge.AddToClassList("eval-trigger-badge");
-                    triggersContainer.Add(badge);
-                }
-
-                if (!hasTriggers)
-                {
-                    Label emptyLabel = new Label("No criteria were detected for this submission.");
-                    emptyLabel.AddToClassList("eval-trigger-empty");
-                    triggersContainer.Add(emptyLabel);
-                }
-            }
-        }
-    }
-
-    private void SetRubricValue(int index, int value)
-    {
-        int boundedValue = Mathf.Clamp(value, 0, rubricMaximums[index]);
-        isSyncingControls = true;
-        if (rubricSliders[index] != null && rubricSliders[index].value != boundedValue)
-            rubricSliders[index].value = boundedValue;
-        if (rubricInputs[index] != null && rubricInputs[index].value != boundedValue)
-            rubricInputs[index].value = boundedValue;
-        isSyncingControls = false;
-    }
-
-    private void SyncRubricControls(int[] values)
-    {
-        isSyncingControls = true;
-        for (int i = 0; i < rubricMaximums.Length; i++)
-        {
-            int value = values != null && i < values.Length
-                ? Mathf.Clamp(values[i], 0, rubricMaximums[i])
-                : 0;
-            if (rubricSliders != null && rubricSliders[i] != null)
-                rubricSliders[i].value = value;
-            if (rubricInputs != null && rubricInputs[i] != null)
-                rubricInputs[i].value = value;
-        }
-        isSyncingControls = false;
-    }
-
-    private void SyncObservationControls(bool[] values)
-    {
-        isSyncingControls = true;
-        for (int i = 0; i < observationNames.Length; i++)
-        {
-            if (observationToggles != null && observationToggles[i] != null)
-                observationToggles[i].value = values != null && i < values.Length && values[i];
-        }
-        isSyncingControls = false;
-    }
-
-    private void MarkRubricChanged()
-    {
-        hasRubricScoreData = true;
-        UpdateTotalScore();
-        SetGradeHint("Total calculated from the five official rubric categories.");
-        MarkUnsavedChanges();
-    }
-
-    private void MarkUnsavedChanges()
-    {
-        SetSaveStatus(string.Empty, null);
-        if (saveBtn != null && !isSaving)
-            saveBtn.text = saveButtonLabel;
-    }
-
-    private void SetCommentValue(string value)
-    {
-        if (commentField == null)
-            return;
-
-        isSyncingControls = true;
-        commentField.value = value ?? string.Empty;
-        isSyncingControls = false;
-    }
-
-    private void UpdateTotalScore()
-    {
-        int total = 0;
-        if (rubricInputs != null)
-        {
-            for (int i = 0; i < rubricInputs.Length; i++)
-            {
-                if (rubricInputs[i] != null)
-                    total += Mathf.Clamp(rubricInputs[i].value, 0, rubricMaximums[i]);
-            }
-        }
-        SetTotalScore(total);
-    }
-
-    private void SetTotalScore(double score)
-    {
-        if (double.IsNaN(score) || double.IsInfinity(score))
-            score = 0;
-
-        score = Math.Max(0d, Math.Min(100d, score));
-        string scoreText = score.ToString("0.#", CultureInfo.InvariantCulture);
-        if (gradeField != null)
-            gradeField.value = scoreText;
-        if (totalScoreDisplayLabel != null)
-            totalScoreDisplayLabel.text = "TOTAL SCORE: " + scoreText + " / 100";
-
-        int scoreBandValue = (int)Math.Floor(score);
-        if (scoringGuideFeedbackLabel != null)
-        {
-            scoringGuideFeedbackLabel.text = GetScoringGuideFeedback(scoreBandValue);
-            scoringGuideFeedbackLabel.style.display = DisplayStyle.Flex;
-        }
-    }
-
-    private static string GetScoringGuideFeedback(int score)
-    {
-        if (score >= 90)
-            return "Outstanding interview performance; workplace-ready communication.";
-        if (score >= 80)
-            return "Strong performance with minor language or communication issues.";
-        if (score >= 70)
-            return "Competent performance; several areas for improvement.";
-        if (score >= 60)
-            return "Basic interview skills demonstrated; significant development needed.";
-        return "Limited ability to participate effectively in an interview.";
-    }
-    private void SetGradeHint(string message)
-    {
-        if (gradeHintLabel != null)
-            gradeHintLabel.text = message ?? string.Empty;
-    }
-
-    private void SetSaveStatus(string message, bool? success)
-    {
-        if (saveStatusLabel == null)
-            return;
-
-        saveStatusLabel.text = message ?? string.Empty;
-        saveStatusLabel.EnableInClassList("is-success", success == true);
-        saveStatusLabel.EnableInClassList("is-error", success == false);
-    }
-
     private void ConfigureVideo(string path)
     {
         if (videoPlayer == null || string.IsNullOrWhiteSpace(path) || !File.Exists(path))
@@ -696,10 +764,8 @@ public class EvaluationWorkspaceController : MonoBehaviour
             videoPlaceholder.style.display = DisplayStyle.Flex;
             videoPlaceholder.text = "Preparing interview recording…";
         }
-        if (playVideoBtn != null)
-            playVideoBtn.SetEnabled(false);
-        if (pauseVideoBtn != null)
-            pauseVideoBtn.SetEnabled(false);
+        playVideoBtn?.SetEnabled(false);
+        pauseVideoBtn?.SetEnabled(false);
         videoPlayer.Prepare();
     }
 
@@ -719,10 +785,8 @@ public class EvaluationWorkspaceController : MonoBehaviour
             videoPlaceholder.style.display = DisplayStyle.Flex;
             videoPlaceholder.text = message ?? string.Empty;
         }
-        if (playVideoBtn != null)
-            playVideoBtn.SetEnabled(false);
-        if (pauseVideoBtn != null)
-            pauseVideoBtn.SetEnabled(false);
+        playVideoBtn?.SetEnabled(false);
+        pauseVideoBtn?.SetEnabled(false);
     }
 
     private void HandleVideoPrepared(VideoPlayer source)
@@ -732,21 +796,17 @@ public class EvaluationWorkspaceController : MonoBehaviour
             videoPlaceholder.text = string.Empty;
             videoPlaceholder.style.display = DisplayStyle.None;
         }
-        if (playVideoBtn != null)
-            playVideoBtn.SetEnabled(true);
-        if (pauseVideoBtn != null)
-            pauseVideoBtn.SetEnabled(true);
+        playVideoBtn?.SetEnabled(true);
+        pauseVideoBtn?.SetEnabled(true);
     }
 
     private void HandleVideoError(VideoPlayer source, string message)
     {
-        Debug.LogWarning($"[EVALUATION VIDEO] Could not prepare recording: {message}");
+        Debug.LogWarning("[EVALUATION VIDEO] Could not prepare recording: " + message);
         if (videoPlaceholder != null)
             videoPlaceholder.text = "This recording could not be played.";
-        if (playVideoBtn != null)
-            playVideoBtn.SetEnabled(false);
-        if (pauseVideoBtn != null)
-            pauseVideoBtn.SetEnabled(false);
+        playVideoBtn?.SetEnabled(false);
+        pauseVideoBtn?.SetEnabled(false);
     }
 
     private void HandlePlayVideo()
@@ -761,229 +821,26 @@ public class EvaluationWorkspaceController : MonoBehaviour
             videoPlayer.Pause();
     }
 
-    private async void HandleSaveEvaluation()
-    {
-        if (isSaving || saveBtn == null || gradeField == null || commentField == null || currentEvaluationId <= 0)
-            return;
-
-        if (!double.TryParse(gradeField.value, NumberStyles.Number, CultureInfo.InvariantCulture, out double grade) ||
-            double.IsNaN(grade) || double.IsInfinity(grade) || grade < 0 || grade > 100)
-        {
-            SetSaveStatus("The total score must be between 0 and 100.", false);
-            return;
-        }
-
-        string comment = commentField.value ?? string.Empty;
-        string detailsJson = BuildGradingDetailsJson();
-        int evaluationId = currentEvaluationId;
-
-        isSaving = true;
-        SetGradingControlsEnabled(false);
-        saveBtn.text = "Saving…";
-        SetSaveStatus("Saving evaluation…", null);
-
-        bool saved = false;
-        string error = null;
-        try
-        {
-            saved = await Task.Run(() => PersistEvaluation(evaluationId, grade, comment, detailsJson, out error));
-        }
-        catch (Exception exception)
-        {
-            error = exception.Message;
-        }
-
-        if (isDestroyed)
-            return;
-
-        isSaving = false;
-        SetGradingControlsEnabled(true);
-        if (saved)
-        {
-            persistedLegacyGrade = grade;
-            saveBtn.text = "Evaluation saved";
-            SetSaveStatus("Evaluation saved successfully.", true);
-            dashboardController?.RefreshDashboardStats();
-        }
-        else
-        {
-            saveBtn.text = "Try again";
-            SetSaveStatus("Could not save this evaluation. Please try again.", false);
-            if (!string.IsNullOrWhiteSpace(error))
-                Debug.LogError($"[EVALUATION] Could not save submission #{evaluationId}: {error}");
-        }
-    }
-
-    private string BuildGradingDetailsJson()
-    {
-        GradingDetails details = new GradingDetails
-        {
-            rubricVersion = OfficialRubricVersion,
-            rubricProvided = hasRubricScoreData,
-            feedback = commentField != null ? commentField.value ?? string.Empty : string.Empty,
-            languageUse = GetRubricValue(0),
-            professionalismInterviewSkills = GetRubricValue(1),
-            contentOfAnswers = GetRubricValue(2),
-            starTechnique = GetRubricValue(3),
-            overallCommunication = GetRubricValue(4),
-            completeStarAnswer = GetObservationValue(0),
-            askedFollowUpQuestion = GetObservationValue(1),
-            usedProfessionalVocabulary = GetObservationValue(2),
-            demonstratedActiveListening = GetObservationValue(3),
-            avoidedReadingNotes = GetObservationValue(4),
-            maintainedEnglishThroughout = GetObservationValue(5),
-            legacyGradingDetails = legacyGradingDetails
-        };
-        return JsonUtility.ToJson(details);
-    }
-    private int GetRubricValue(int index)
-    {
-        return rubricInputs != null && rubricInputs[index] != null
-            ? Mathf.Clamp(rubricInputs[index].value, 0, rubricMaximums[index])
-            : 0;
-    }
-
-    private bool GetObservationValue(int index)
-    {
-        return observationToggles != null && observationToggles[index] != null && observationToggles[index].value;
-    }
-
-    private bool PersistEvaluation(int id, double grade, string comment, string details, out string error)
-    {
-        error = null;
-        try
-        {
-            using (SqliteConnection connection = new SqliteConnection(connectionString))
-            {
-                connection.OpenWithForeignKeys();
-                EnsureGradingDetailsColumn(connection);
-                const string sql = @"
-                    UPDATE EvaluationEtudiant
-                    SET noteAjustee = @note,
-                        commentaireEnseignant = @comment,
-                        gradingDetails = @details,
-                        estCorrige = 1
-                    WHERE idEvaluation = @id AND idEnseignant = @teacher;";
-
-                using (SqliteCommand command = connection.CreateCommand())
-                {
-                    command.CommandText = sql;
-                    command.Parameters.AddWithValue("@note", grade);
-                    command.Parameters.AddWithValue("@comment", comment ?? string.Empty);
-                    command.Parameters.AddWithValue("@details", (object)details ?? DBNull.Value);
-                    command.Parameters.AddWithValue("@id", id);
-                    command.Parameters.AddWithValue("@teacher", TeacherSession.CurrentTeacherId);
-                    return command.ExecuteNonQuery() > 0;
-                }
-            }
-        }
-        catch (Exception exception)
-        {
-            error = exception.Message;
-            return false;
-        }
-    }
-
-    private void SetGradingControlsEnabled(bool enabled)
-    {
-        SetRubricControlsEnabled(enabled);
-        if (commentField != null)
-            commentField.SetEnabled(enabled);
-        if (backToStudentsBtn != null)
-            backToStudentsBtn.SetEnabled(enabled);
-        if (saveBtn != null)
-            saveBtn.SetEnabled(enabled);
-    }
-
-    private void SetRubricControlsEnabled(bool enabled)
-    {
-        if (rubricSliders != null)
-        {
-            foreach (SliderInt slider in rubricSliders)
-            {
-                if (slider != null)
-                    slider.SetEnabled(enabled);
-            }
-        }
-        if (rubricInputs != null)
-        {
-            foreach (IntegerField input in rubricInputs)
-            {
-                if (input != null)
-                    input.SetEnabled(enabled);
-            }
-        }
-        if (observationToggles != null)
-        {
-            foreach (Toggle toggle in observationToggles)
-            {
-                if (toggle != null)
-                    toggle.SetEnabled(enabled);
-            }
-        }
-    }
-
-    private void HandleBackToStudents()
-    {
-        Debug.Log("[WORKSPACE QA] Back button physically CLICKED! Executing navigation exit path callback.");
-        if (navigationController == null)
-        {
-            Debug.LogError("[WORKSPACE QA] Cannot return to candidates because NavigationController is unavailable.");
-            return;
-        }
-
-        StopCurrentVideo("Select a candidate to continue.");
-        string levelName = navigationController.CurrentEvaluationLevelName;
-
-        // Always return to Screen 2, even if the level context is missing.
-        navigationController.ShowEvaluationStudentsList(levelName);
-        evaluationController?.RefreshCurrentLevel();
-        Debug.Log("[WORKSPACE QA] Workspace exit completed; submissions list refreshed.");
-    }
-
     private void UnbindUiCallbacks()
     {
-        if (rubricSliders != null && rubricSliderCallbacks != null)
-        {
-            for (int i = 0; i < rubricSliders.Length && i < rubricSliderCallbacks.Length; i++)
-            {
-                if (rubricSliders[i] != null && rubricSliderCallbacks[i] != null)
-                    rubricSliders[i].UnregisterValueChangedCallback(rubricSliderCallbacks[i]);
-            }
-        }
-
-        if (rubricInputs != null && rubricInputCallbacks != null)
-        {
-            for (int i = 0; i < rubricInputs.Length && i < rubricInputCallbacks.Length; i++)
-            {
-                if (rubricInputs[i] != null && rubricInputCallbacks[i] != null)
-                    rubricInputs[i].UnregisterValueChangedCallback(rubricInputCallbacks[i]);
-            }
-        }
-
-        if (observationToggles != null && observationCallbacks != null)
-        {
-            for (int i = 0; i < observationToggles.Length && i < observationCallbacks.Length; i++)
-            {
-                if (observationToggles[i] != null && observationCallbacks[i] != null)
-                    observationToggles[i].UnregisterValueChangedCallback(observationCallbacks[i]);
-            }
-        }
-
-        if (commentField != null && commentValueCallback != null)
-            commentField.UnregisterValueChangedCallback(commentValueCallback);
+        wentWellField?.UnregisterValueChangedCallback(OnFeedbackChanged);
+        toImproveField?.UnregisterValueChangedCallback(OnFeedbackChanged);
         if (videoScreen != null && videoScreenGeometryCallback != null)
             videoScreen.UnregisterCallback(videoScreenGeometryCallback);
         videoScreenGeometryCallback = null;
-
         if (saveBtn != null)
             saveBtn.clicked -= HandleSaveEvaluation;
+        if (exportBtn != null)
+            exportBtn.clicked -= HandleExportPdf;
         if (backToStudentsBtn != null)
             backToStudentsBtn.clicked -= HandleBackToStudents;
         if (playVideoBtn != null)
             playVideoBtn.clicked -= HandlePlayVideo;
         if (pauseVideoBtn != null)
             pauseVideoBtn.clicked -= HandlePauseVideo;
+        if (theaterBtn != null)
+            theaterBtn.clicked -= ToggleTheaterMode;
+        navigationController?.RemoveLeaveGuard(GuardNavigation);
     }
 
     private void DisposeVideoPlayer()
@@ -996,14 +853,12 @@ public class EvaluationWorkspaceController : MonoBehaviour
             videoPlayer.targetTexture = null;
             videoPlayer = null;
         }
-
         if (videoTexture != null)
         {
             videoTexture.Release();
             Destroy(videoTexture);
             videoTexture = null;
         }
-
         if (videoPlayerObject != null)
         {
             Destroy(videoPlayerObject);
@@ -1013,7 +868,6 @@ public class EvaluationWorkspaceController : MonoBehaviour
 
     private void OnDestroy()
     {
-        isDestroyed = true;
         UnbindUiCallbacks();
         DisposeVideoPlayer();
     }

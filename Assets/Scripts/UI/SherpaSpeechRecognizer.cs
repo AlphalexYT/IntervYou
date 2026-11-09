@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -8,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using SherpaOnnx;
 using UnityEngine;
+using Debug = UnityEngine.Debug;
 
 // Transcription de la voix de l'étudiant avec Sherpa-ONNX (hors ligne, en direct).
 // - Le modèle est chargé UNE fois, en arrière-plan.
@@ -21,6 +23,13 @@ using UnityEngine;
 //      apprend sa voix. Ensuite, chaque phrase est comparée à cette empreinte : si ce n'est pas
 //      la même personne (un autre élève qui parle derrière), le son est remplacé par du silence.
 //   3) Si le modèle de voix est absent, seuls les filtres 1 existent (comme avant).
+//
+// TEXTE FINAL AVEC WHISPER (multilingue, beaucoup plus précis) :
+//   - Pendant que l'étudiant parle, le petit modèle affiche un texte "en direct" (approximatif).
+//   - Au clic sur "Finish my answer", Whisper retranscrit toute la voix de l'étudiant (déjà isolée)
+//     et ce texte remplace le texte en direct : c'est lui qui sert aux déclencheurs et à l'export.
+//   - Whisper reconnaît la langue tout seul : du français est écrit en français.
+//   - Si Whisper est absent ou trop lent, on garde le texte en direct.
 public sealed class SherpaSpeechRecognizer : IDisposable
 {
     // Dossier du modèle dans Assets/StreamingAssets/SherpaOnnx/stt-models/
@@ -34,6 +43,14 @@ public sealed class SherpaSpeechRecognizer : IDisposable
     // Modèle d'empreinte vocale : Assets/StreamingAssets/SherpaOnnx/speaker-models/
     public const string SpeakerModelFolderName = "speaker-models";
     public const string SpeakerModelFile = "nemo_en_titanet_small.onnx";
+
+    // Whisper : Assets/StreamingAssets/SherpaOnnx/stt-models/sherpa-onnx-whisper-base/
+    // (le gros fichier du décodeur est coupé en morceaux .part1, .part2 pour passer sur GitHub :
+    //  il est recollé tout seul au 1er lancement dans le dossier des données du jeu)
+    public const string WhisperFolderName = "sherpa-onnx-whisper-base";
+    private const string WhisperEncoderFile = "base-encoder.int8.onnx";
+    private const string WhisperDecoderFile = "base-decoder.int8.onnx";
+    private const string WhisperTokensFile = "base-tokens.txt";
 
     public enum SpeakerState { Off, Learning, Ready }
 
@@ -55,6 +72,10 @@ public sealed class SherpaSpeechRecognizer : IDisposable
     private OnlineStream curStream;                   // flux audio en cours (renouvelé à chaque nouvelle phrase)
     private bool segmentSeen;
     private SpeakerEmbeddingExtractor extractor;
+    private OfflineRecognizer whisper;
+    private readonly object whisperLock = new object();
+    private readonly string whisperDirectory;
+    private readonly string whisperCacheDirectory;
     private Task loadTask;
     private BlockingCollection<Chunk> queue;
     private Thread worker;
@@ -90,6 +111,30 @@ public sealed class SherpaSpeechRecognizer : IDisposable
     // true = écrit dans la Console Unity les scores ("[STT/voix] score=0.52 -> étudiant").
     // Sert à régler les seuils ci-dessus. Mettre false quand tout marche bien.
     public bool LogSpeakerScores = true;
+
+    // DIAGNOSTIC : enregistre le son reçu pour chaque réponse dans un fichier .wav
+    // (dossier affiché dans la Console). Mettre false quand tout marche.
+    public bool SaveDebugAudio = true;
+
+    // ---- 3) Whisper (texte final)
+    // false = on garde seulement le texte en direct du petit modèle (comme avant).
+    public bool UseWhisper = true;
+    // "" = Whisper reconnaît la langue tout seul. "en" = force l'anglais, "fr" = force le français.
+    public string WhisperLanguage = "";
+    // Temps maximum d'attente du texte Whisper après "Finish my answer" (sinon texte en direct)
+    public float WhisperTimeoutSeconds = 30f;
+
+    // Son de l'étudiant gardé pour Whisper (seulement ce qui a passé les filtres)
+    private readonly List<float> wAudio = new List<float>();
+    private readonly List<int> wCuts = new List<int>();
+    private int wSilenceRun;
+    private long wSpeechSamples;
+    private bool wActive;           // Whisper était prêt au début de cette réponse
+    private string debugDir;
+    private readonly List<float> rawDebug = new List<float>();
+    private int rawRate;
+    private double rawSum;
+    private float rawPeak;
 
     // ---- Constantes internes
     private const int HangoverFrames = 18;           // ~0,36 s gardées ouvertes après la fin d'un mot
@@ -139,6 +184,7 @@ public sealed class SherpaSpeechRecognizer : IDisposable
 
     public string LoadError { get; private set; }
     public bool IsLoaded { get { return recognizer != null; } }
+    public bool IsWhisperReady { get { return whisper != null; } }
     public bool IsSessionRunning { get { return worker != null && worker.IsAlive; } }
 
     // Change à chaque nouveau texte (sert à ne publier que quand il y a du nouveau)
@@ -159,6 +205,9 @@ public sealed class SherpaSpeechRecognizer : IDisposable
     {
         // À appeler sur le thread principal (Unity)
         modelDirectory = GetModelDirectory();
+        debugDir = Path.Combine(Application.persistentDataPath, "stt-debug");
+        whisperDirectory = Path.Combine(Application.streamingAssetsPath, "SherpaOnnx", "stt-models", WhisperFolderName);
+        whisperCacheDirectory = Path.Combine(Application.persistentDataPath, "stt-models", WhisperFolderName);
         speakerModelPath = GetSpeakerModelPath();
     }
 
@@ -244,6 +293,7 @@ public sealed class SherpaSpeechRecognizer : IDisposable
         }
 
         LoadSpeakerModel();
+        LoadWhisper();
     }
 
     // Le modèle de voix est facultatif : s'il manque, tout marche comme avant (filtre de volume seulement).
@@ -277,6 +327,94 @@ public sealed class SherpaSpeechRecognizer : IDisposable
         }
     }
 
+    // ---------- Whisper : chargement ----------
+
+    private void LoadWhisper()
+    {
+        if (!UseWhisper)
+            return;
+
+        try
+        {
+            string encoder = Path.Combine(whisperDirectory, WhisperEncoderFile);
+            string tokens = Path.Combine(whisperDirectory, WhisperTokensFile);
+            string decoder = ResolveSplitFile(whisperDirectory, WhisperDecoderFile);
+
+            if (!File.Exists(encoder) || !File.Exists(tokens) || decoder == null)
+            {
+                Debug.LogWarning("[STT] Whisper introuvable dans " + whisperDirectory
+                    + " : on garde le texte en direct du petit modèle.");
+                return;
+            }
+
+            var config = new OfflineRecognizerConfig();
+            config.FeatConfig.SampleRate = 16000;
+            config.FeatConfig.FeatureDim = 80;
+            config.ModelConfig.Whisper.Encoder = encoder;
+            config.ModelConfig.Whisper.Decoder = decoder;
+            config.ModelConfig.Whisper.Language = WhisperLanguage ?? "";
+            config.ModelConfig.Whisper.Task = "transcribe";
+            config.ModelConfig.Whisper.TailPaddings = -1;
+            config.ModelConfig.Tokens = tokens;
+            config.ModelConfig.NumThreads = Math.Max(1, Math.Min(4, Environment.ProcessorCount / 2));
+            config.ModelConfig.Provider = "cpu";
+            config.ModelConfig.Debug = 0;
+            config.DecodingMethod = "greedy_search";
+            config.MaxActivePaths = 4;
+
+            var w = new OfflineRecognizer(config);
+            lock (whisperLock)
+                whisper = w;
+            Debug.Log("[STT] Whisper prêt (" + WhisperFolderName + ", " + config.ModelConfig.NumThreads + " threads).");
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[STT] Impossible de charger Whisper : " + ex.Message + " -> texte en direct seulement.");
+        }
+    }
+
+    // Le décodeur fait plus de 100 Mo (limite de GitHub) : il est rangé en morceaux .part1, .part2...
+    // On les recolle une seule fois dans le dossier des données du jeu (là où on a le droit d'écrire).
+    private string ResolveSplitFile(string dir, string name)
+    {
+        string whole = Path.Combine(dir, name);
+        if (File.Exists(whole))
+            return whole;
+
+        var parts = new List<string>();
+        for (int i = 1; ; i++)
+        {
+            string p = whole + ".part" + i;
+            if (!File.Exists(p))
+                break;
+            parts.Add(p);
+        }
+        if (parts.Count == 0)
+            return null;
+
+        long total = 0;
+        foreach (string p in parts)
+            total += new FileInfo(p).Length;
+
+        string target = Path.Combine(whisperCacheDirectory, name);
+        if (File.Exists(target) && new FileInfo(target).Length == total)
+            return target;
+
+        Directory.CreateDirectory(whisperCacheDirectory);
+        string tmp = target + ".tmp";
+        using (FileStream output = File.Create(tmp))
+        {
+            foreach (string p in parts)
+                using (FileStream input = File.OpenRead(p))
+                    input.CopyTo(output);
+        }
+        if (File.Exists(target))
+            File.Delete(target);
+        File.Move(tmp, target);
+        Debug.Log("[STT] Modèle Whisper recollé (" + parts.Count + " morceaux) dans " + target);
+        return target;
+    }
+
     // ---------- Une session = une réponse de l'étudiant ----------
 
     public void BeginSession()
@@ -294,6 +432,10 @@ public sealed class SherpaSpeechRecognizer : IDisposable
         Interlocked.Increment(ref version);
 
         ResetGateState();
+        rawDebug.Clear();
+        rawRate = 0;
+        rawSum = 0;
+        rawPeak = 0f;
 
         var newQueue = new BlockingCollection<Chunk>();
         var newFinished = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -329,6 +471,11 @@ public sealed class SherpaSpeechRecognizer : IDisposable
         enrollBuf.Clear();
         enrollTries = 0;
         clearRequested = false;
+        wActive = whisper != null && UseWhisper;
+        wAudio.Clear();
+        wCuts.Clear();
+        wSilenceRun = 0;
+        wSpeechSamples = 0;
     }
 
     private bool UseSpeakerFilter
@@ -373,9 +520,137 @@ public sealed class SherpaSpeechRecognizer : IDisposable
 
         Task timeout = Task.Delay(TimeSpan.FromSeconds(4));
         if (await Task.WhenAny(done.Task, timeout) != done.Task)
+        {
             Debug.LogWarning("[STT] La transcription n'a pas fini à temps : texte partiel renvoyé.");
+            return CurrentText;
+        }
+
+        // Texte final avec Whisper (sur la voix de l'étudiant gardée pendant la réponse)
+        if (wActive && whisper != null)
+        {
+            int rate = sr;
+            float[] audio = wAudio.ToArray();
+            int[] cuts = wCuts.ToArray();
+            long speech = wSpeechSamples;
+
+            if (speech < (long)(0.3f * rate))
+            {
+                SetFinalText(string.Empty);    // presque rien dit : pas de texte inventé
+            }
+            else
+            {
+                Task<string> job = Task.Run(() => TranscribeWithWhisper(audio, cuts, rate));
+                Task wait = Task.Delay(TimeSpan.FromSeconds(WhisperTimeoutSeconds));
+                if (await Task.WhenAny(job, wait) == job && job.Result != null)
+                    SetFinalText(job.Result);
+                else
+                    Debug.LogWarning("[STT] Whisper trop lent ou en erreur : on garde le texte en direct.");
+            }
+        }
 
         return CurrentText;
+    }
+
+    private void SetFinalText(string text)
+    {
+        lock (textLock)
+        {
+            committed.Clear();
+            committed.Append(text ?? string.Empty);
+            partial = string.Empty;
+        }
+        Interlocked.Increment(ref version);
+    }
+
+    // Retranscrit la réponse par morceaux de 28 s maximum (Whisper ne prend pas plus de 30 s d'un coup),
+    // en coupant de préférence dans un silence.
+    private string TranscribeWithWhisper(float[] audio, int[] cuts, int rate)
+    {
+        try
+        {
+            lock (whisperLock)
+            {
+                if (whisper == null)
+                    return null;
+
+                var watch = Stopwatch.StartNew();
+                int max = (int)(28f * rate);
+                var parts = new List<string>();
+                int start = 0;
+                while (start < audio.Length)
+                {
+                    int end = Math.Min(audio.Length, start + max);
+                    if (end < audio.Length)
+                    {
+                        int best = -1;
+                        foreach (int c in cuts)
+                            if (c > start + 2 * rate && c <= end)
+                                best = c;
+                        if (best > 0)
+                            end = best;
+                    }
+
+                    float[] piece = new float[end - start];
+                    Array.Copy(audio, start, piece, 0, piece.Length);
+                    start = end;
+
+                    if (!HasVoice(piece, rate))
+                        continue;
+
+                    using (OfflineStream s = whisper.CreateStream())
+                    {
+                        s.AcceptWaveform(rate, piece);
+                        whisper.Decode(s);
+                        string t = CleanWhisperText(s.Result.Text);
+                        if (t.Length > 0)
+                            parts.Add(t);
+                    }
+                }
+
+                string result = string.Join(" ", parts).Trim();
+                Debug.Log("[STT] Whisper : " + (audio.Length / (float)rate).ToString("0.0") + " s de voix retranscrites en "
+                    + (watch.ElapsedMilliseconds / 1000f).ToString("0.0") + " s -> \"" + result + "\"");
+                return result;
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[STT] Erreur Whisper : " + ex.Message);
+            return null;
+        }
+    }
+
+    private static bool HasVoice(float[] samples, int rate)
+    {
+        int loud = 0;
+        foreach (float v in samples)
+            if (v > 0.01f || v < -0.01f)
+                loud++;
+        return loud > rate / 5;
+    }
+
+    // Whisper invente parfois une phrase "toute faite" sur un bruit : on la retire.
+    private static readonly string[] WhisperHallucinations =
+    {
+        "thank you", "thanks for watching", "thank you for watching", "thank you very much", "you", "bye",
+        "merci", "merci d'avoir regardé", "merci de votre attention",
+        "sous-titres réalisés par la communauté d'amara.org", "sous-titrage st' 501", "sous-titrage société radio-canada"
+    };
+
+    private static string CleanWhisperText(string raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw))
+            return string.Empty;
+
+        // [Music], (applause), *rires*... : pas des paroles
+        string s = Regex.Replace(raw, @"\[[^\]]*\]|\([^)]*\)|\*[^*]*\*", " ");
+        s = Regex.Replace(s, @"\s+", " ").Trim();
+
+        string bare = Regex.Replace(s.ToLowerInvariant(), @"[.!?,…\s]+$", "").Trim();
+        foreach (string h in WhisperHallucinations)
+            if (bare == h)
+                return string.Empty;
+        return s;
     }
 
     public string CurrentText
@@ -403,6 +678,7 @@ public sealed class SherpaSpeechRecognizer : IDisposable
             {
                 if (chunk.Finish)
                 {
+                    ReportDebug();
                     if (inSegment)
                         EndSegment();
                     DeliverOutput();
@@ -476,10 +752,63 @@ public sealed class SherpaSpeechRecognizer : IDisposable
         outBuf.AddRange(new float[(int)(0.5f * sr)]);
     }
 
+    // Résumé dans la Console + fichier .wav du son reçu (pour comprendre une mauvaise transcription)
+    private void ReportDebug()
+    {
+        try
+        {
+            long n = (long)(clock);
+            if (rawRate <= 0 || n <= 0)
+            {
+                Debug.LogWarning("[STT] Aucun son reçu du micro pendant cette réponse.");
+                return;
+            }
+            float rms = (float)Math.Sqrt(rawSum / n);
+            string niveau = rms < 0.003f ? "TRÈS FAIBLE (micro coupé ou trop loin ?)" : rms < 0.01f ? "faible" : rms > 0.2f ? "très fort (saturé ?)" : "correct";
+            Debug.Log("[STT] Son reçu : " + (n / (float)rawRate).ToString("0.0") + " s à " + rawRate + " Hz, volume moyen "
+                + rms.ToString("0.000") + " (" + niveau + "), max " + rawPeak.ToString("0.00"));
+
+            if (!SaveDebugAudio || rawDebug.Count == 0)
+                return;
+            Directory.CreateDirectory(debugDir);
+            string file = Path.Combine(debugDir, "reponse_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".wav");
+            WriteWav(file, rawDebug, rawRate);
+            Debug.Log("[STT] Son de la réponse enregistré ici (à envoyer pour diagnostic) : " + file);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[STT] Impossible d'enregistrer le son de diagnostic : " + ex.Message);
+        }
+    }
+
+    private static void WriteWav(string path, List<float> samples, int rate)
+    {
+        using (var w = new BinaryWriter(File.Create(path)))
+        {
+            int bytes = samples.Count * 2;
+            w.Write(Encoding.ASCII.GetBytes("RIFF")); w.Write(36 + bytes); w.Write(Encoding.ASCII.GetBytes("WAVE"));
+            w.Write(Encoding.ASCII.GetBytes("fmt ")); w.Write(16); w.Write((short)1); w.Write((short)1);
+            w.Write(rate); w.Write(rate * 2); w.Write((short)2); w.Write((short)16);
+            w.Write(Encoding.ASCII.GetBytes("data")); w.Write(bytes);
+            foreach (float v in samples)
+                w.Write((short)(Math.Max(-1f, Math.Min(1f, v)) * 32767));
+        }
+    }
+
     // ---------- Filtres (par tranches de 20 ms) ----------
 
     private void ProcessSamples(float[] samples, int sampleRate)
     {
+        rawRate = sampleRate;
+        foreach (float v in samples)
+        {
+            rawSum += (double)v * v;
+            float a = Math.Abs(v);
+            if (a > rawPeak) rawPeak = a;
+        }
+        if (SaveDebugAudio && rawDebug.Count < sampleRate * 180)   // 3 minutes max
+            rawDebug.AddRange(samples);
+
         if (sampleRate != sr)
         {
             sr = sampleRate;
@@ -487,6 +816,10 @@ public sealed class SherpaSpeechRecognizer : IDisposable
             zeroFrame = new float[frameSize];
             pend = new float[0];
             preRoll.Clear();
+            wAudio.Clear();
+            wCuts.Clear();
+            wSilenceRun = 0;
+            wSpeechSamples = 0;
         }
 
         float[] all;
@@ -552,6 +885,7 @@ public sealed class SherpaSpeechRecognizer : IDisposable
                 EndSegment();
             // du silence (et pas "rien") pour que la détection de fin de phrase continue de fonctionner
             outBuf.AddRange(zeroFrame);
+            WhisperSilence(zeroFrame.Length);
         }
 
         preRoll.Enqueue(frame);
@@ -590,7 +924,10 @@ public sealed class SherpaSpeechRecognizer : IDisposable
             hist.AddRange(pre);
             histTotal += pre.Length;
             if (accepted)
+            {
                 outBuf.AddRange(pre);
+                WhisperAdd(pre, false);
+            }
         }
     }
 
@@ -610,6 +947,7 @@ public sealed class SherpaSpeechRecognizer : IDisposable
         if (accepted)
         {
             outBuf.AddRange(frame);
+            WhisperAdd(frame, true);
             if (loud)
             {
                 voiceCount++;
@@ -619,6 +957,7 @@ public sealed class SherpaSpeechRecognizer : IDisposable
         else
         {
             outBuf.AddRange(zeroFrame);
+            WhisperSilence(zeroFrame.Length);
         }
 
         if (extractor == null || !SpeakerIsolation)
@@ -764,6 +1103,35 @@ public sealed class SherpaSpeechRecognizer : IDisposable
 
         float[] back = LastSamples(WindowHeldSeconds);
         outBuf.AddRange(back);
+        WhisperAdd(back, true);
+    }
+
+    // ---------- Tampon pour Whisper ----------
+    // On garde la voix acceptée, avec au plus 0,3 s de silence entre deux phrases
+    // (les endroits de silence servent à couper en morceaux de moins de 30 s).
+    private void WhisperAdd(float[] samples, bool speech)
+    {
+        if (!wActive || wAudio.Count > sr * 600)
+            return;
+        wAudio.AddRange(samples);
+        wSilenceRun = 0;
+        if (speech)
+            wSpeechSamples += samples.Length;
+    }
+
+    private void WhisperSilence(int n)
+    {
+        if (!wActive || wAudio.Count == 0)
+            return;
+        int max = (int)(0.3f * sr);
+        if (wSilenceRun >= max)
+            return;
+        if (wSilenceRun == 0)
+            wCuts.Add(wAudio.Count);
+        int add = Math.Min(n, max - wSilenceRun);
+        for (int i = 0; i < add; i++)
+            wAudio.Add(0f);
+        wSilenceRun += add;
     }
 
     // Affine l'empreinte avec une voix très bien reconnue (la moyenne devient plus stable)
@@ -977,6 +1345,14 @@ public sealed class SherpaSpeechRecognizer : IDisposable
         disposed = true;
 
         StopWorkerNow();
+        lock (whisperLock)
+        {
+            if (whisper != null)
+            {
+                whisper.Dispose();
+                whisper = null;
+            }
+        }
         if (extractor != null)
         {
             extractor.Dispose();

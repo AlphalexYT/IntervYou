@@ -8,8 +8,8 @@ using UnityEngine.Windows.Speech;
 
 public class S_Controler2 : MonoBehaviour
 {
-    [SerializeField] private GameObject[] interviewers;
-    [SerializeField] private InterviewerGender[] interviewerGenders = new InterviewerGender[5];
+    // Plus de liste d'intervieweurs ici : S_Controler (Alexandre) choisit qui est présent,
+    // et chaque personnage porte son genre avec le composant IntervieweurVoix.
 
     private DictationRecognizer dictationRecog;
     // S_Controler est le SEUL script qui tire la salle et place les intervieweurs.
@@ -137,37 +137,44 @@ public class S_Controler2 : MonoBehaviour
             return;
         }
 
-        intervs = LireIntervieweursPresents(source);
+        GameObject[] presents = LireIntervieweursPresents(source);
 
-        // On ne montre que les intervieweurs presents (S_Controler deplace les choisis mais ne cache pas les autres)
-        if (interviewers != null)
+        // S_Controler n'a pas encore choisi ses intervieweurs (son Start() n'a pas encore tourné,
+        // ou il a planté : regarder la Console). Avant, on cachait alors TOUT LE MONDE :
+        // c'est pour ça que les personnages disparaissaient. Maintenant on ne cache personne.
+        if (presents.Length == 0)
         {
-            foreach (GameObject candidat in interviewers)
-            {
-                if (candidat != null)
-                    candidat.SetActive(Array.IndexOf(intervs, candidat) >= 0);
-            }
+            Debug.LogWarning("[Entrevue] S_Controler n'a encore placé aucun intervieweur : personne n'est caché.");
+            if (intervs.Length == 0)
+                return;
+            presents = intervs;   // on garde ceux de la dernière fois
         }
+        intervs = presents;
+
+        // S_Controler2 ne cache et ne montre AUCUN personnage : c'est le travail de S_Controler (Alexandre).
+        // (Avant, on cachait ici les intervieweurs "non choisis", et ça faisait disparaître tout le monde.)
+        var noms = new List<string>();
+        foreach (GameObject g in intervs)
+            if (g != null) noms.Add(g.name + (g.activeInHierarchy ? "" : " (INACTIF)"));
+        Debug.Log("[Entrevue] Intervieweurs présents (lus dans S_Controler) : " + string.Join(", ", noms));
 
         foreach (GameObject interviewer in intervs)
         {
             if (interviewer == null) continue;
 
-            int interviewerIndex = Array.IndexOf(interviewers, interviewer);
-            InterviewerGender gender = interviewerIndex >= 0
-                && interviewerGenders != null
-                && interviewerIndex < interviewerGenders.Length
-                    ? interviewerGenders[interviewerIndex]
-                    : InterviewerGender.Unassigned;
+            // Le genre est écrit sur le personnage lui-même (composant IntervieweurVoix)
+            IntervieweurVoix fiche = interviewer.GetComponent<IntervieweurVoix>();
+            InterviewerGender gender = fiche != null ? fiche.Genre : InterviewerGender.Unassigned;
 
             if (gender == InterviewerGender.Female)
                 interviewerVoices[interviewer] = InterviewerVoiceProfile.Amy;
-            else if (gender == InterviewerGender.Male)
-                interviewerVoices[interviewer] = InterviewerVoiceProfile.Ryan;
             else
-                Debug.LogError(
-                    $"[TTS] Genre non configuré pour l'intervieweur '{interviewer.name}' (index {interviewerIndex}). " +
-                    "Configurez interviewers / interviewerGenders de S_Controler2 dans l'inspecteur.");
+            {
+                // Pas de genre : on donne quand même une voix pour que la question soit lue
+                interviewerVoices[interviewer] = InterviewerVoiceProfile.Ryan;
+                if (gender != InterviewerGender.Male)
+                    Debug.LogWarning($"[TTS] '{interviewer.name}' n'a pas de genre : ajoutez-lui le composant IntervieweurVoix. Voix d'homme par défaut.");
+            }
         }
     }
 

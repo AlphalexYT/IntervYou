@@ -7,6 +7,9 @@ using UnityEngine;
 
 public class S_Controler : MonoBehaviour
 {
+    public delegate void InitInterview();
+    public InitInterview initInterview;
+
     // Les références aux interviewers sont définies dans l'éditeur
     [SerializeField]
     GameObject[] interviewers;
@@ -19,7 +22,7 @@ public class S_Controler : MonoBehaviour
     GameObject[] intervs;
 
     // Construction des salles d'interview
-    struct SalleInterview
+    public struct SalleInterview
     {
         // Caméra de l'entretien
         public Camera cameraITV;
@@ -45,16 +48,18 @@ public class S_Controler : MonoBehaviour
             Camera.GetComponent<Camera>().enabled = false;
         }
 
-        // Exécution de la fonction de remplissage des constructions de salle
-        ParamsSalles();
+        initInterview += InitRooms;
+        initInterview += InitInterviewers;
 
-        // Exécution de la fonction qui détermine la salle d'interview, le nombre d'interviewers et lesquels d'entre eux vont être présents
-        InitEntrevue();
+        if (initInterview != null)
+        {
+            initInterview();
+        }
     }
     /// <summary>
     /// Initialisation des paramètres des salles d'entrevue selon le vecteur salleInt de la construction SalleInterview
     /// </summary>
-    void ParamsSalles()
+    public void InitRooms()
     {
         // Initialisation du nombre de salles (3)
         salleInt = new SalleInterview[3];
@@ -101,7 +106,7 @@ public class S_Controler : MonoBehaviour
     /// <summary>
     /// Initialisation de l'entrevue, détermination aléatoire de la salle, du nombre d'intervieweurs et lesquels d'entre eux vont être présents
     /// </summary>
-    public void InitEntrevue()
+    public void InitInterviewers()
     {
         // Détermination aléatoire du numéro de la salle, selon la longueur du vecteur de salleInt (le nombre de salles d'entrevue)
         numSalle = UnityEngine.Random.Range(0, salleInt.Length);

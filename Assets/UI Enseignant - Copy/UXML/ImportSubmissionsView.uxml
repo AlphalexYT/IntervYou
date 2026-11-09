@@ -1,32 +1,13 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-    <ui:VisualElement name="import-page-container" class="page-view">
-        <ui:VisualElement name="import-card" class="import-card">
-            <ui:VisualElement name="upload-box" class="import-dropzone">
-                <ui:VisualElement class="import-dropzone-content">
-                    <ui:VisualElement class="upload-icon-shell">
-                        <ui:Label text="↓" class="upload-icon" />
-                    </ui:VisualElement>
-                    <ui:Label text="Import submissions" class="upload-title" />
-                    <ui:Label text="Choose the Teams assignment folder. Interv_You will find the candidate ZIP files automatically." class="upload-subtitle" />
-
-                    <ui:Button text="Choose a folder" name="browse-folder-button" class="primary-button import-primary-action" />
-
-                    <ui:VisualElement class="import-summary">
-                        <ui:VisualElement class="import-summary-row">
-                            <ui:Label text="DIR" class="import-state-tag" />
-                            <ui:Label text="No folder selected" name="selected-folder-label" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="import-summary-row">
-                            <ui:Label text="ZIP" class="import-state-tag import-state-tag-zip" />
-                            <ui:Label text="0 ZIP files detected" name="detected-count-label" />
-                        </ui:VisualElement>
-                    </ui:VisualElement>
-
-                    <ui:Button text="Import files" name="bulk-import-button" class="primary-button import-primary-action" />
-                    <ui:Label text="Ready to scan a folder." name="import-status-label" />
-                </ui:VisualElement>
-            </ui:VisualElement>
+    <ui:Style src="../USS/ImportReview.uss" />
+    <ui:VisualElement name="import-page-container" class="imp-root">
+        <ui:VisualElement name="imp-card" class="imp-card">
+            <ui:VisualElement name="imp-steps" class="imp-steps" />
+            <ui:ScrollView name="imp-scroll" class="imp-scroll" horizontal-scroller-visibility="Hidden">
+                <ui:VisualElement name="imp-body" class="imp-body" />
+            </ui:ScrollView>
+            <ui:VisualElement name="imp-foot" class="imp-foot" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

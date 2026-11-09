@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -10,6 +11,7 @@ public class QuestionnaireController : MonoBehaviour
     private QuestionnaireService questionnaireService;
     private NavigationController navigationController;
     private QuestionController questionController;
+    private QuestionFlowController questionFlowController;
     private S_Niveau currentLevel;
 
     public void Initialize(VisualElement root, NavigationController nav, QuestionController questionCtrl)
@@ -34,6 +36,10 @@ public class QuestionnaireController : MonoBehaviour
         }
 
         questionController?.SetQuestionnaireController(this);
+        questionFlowController = new QuestionFlowController(
+            root,
+            navigationController,
+            onBack: () => LoadQuestionnaires(currentLevel));
     }
 
     public void LoadQuestionnaires(S_Niveau level)
@@ -149,23 +155,57 @@ public class QuestionnaireController : MonoBehaviour
     }
     private void ConfirmDeleteQuestionnaire(S_Questionnaire questionnaire)
     {
-        ModalWindowFactory.OpenForm(
+        // Student results are never deleted: a questionnaire with submissions cannot be deleted
+        // (the service enforces the same rule).
+        int submissions = 0;
+        try
+        {
+            submissions = questionnaireService.CountStudentSubmissions(questionnaire.IdQuestionnaire);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning("[QUESTIONNAIRE UI] Could not count submissions: " + exception.Message);
+        }
+
+        if (submissions > 0)
+        {
+            ModalWindowFactory.OpenForm(
+                rootVisualElement,
+                // Short title: the shared modal shows the title on one line.
+                $"Can't delete: {submissions} student submission{(submissions == 1 ? " uses" : "s use")} it",
+                new List<string>(),
+                null,
+                results => { },
+                "OK");
+            return;
+        }
+
+        ModalWindowFactory.OpenFormWithResult(
             rootVisualElement,
             $"Delete '{questionnaire.Titre}'?",
             new List<string>(),
             null,
             results =>
             {
-                questionnaireService.DeleteQuestionnaire(questionnaire.IdQuestionnaire);
+                string error = questionnaireService.TryDeleteQuestionnaire(questionnaire.IdQuestionnaire);
+                if (error != null)
+                    return error;
                 LoadQuestionnaires(currentLevel);
+                return null;
             },
             "Delete");
     }
 
+    // Opening a questionnaire shows its workspace (questions, triggers and follow-up questions).
     private void OpenQuestionnaire(S_Questionnaire questionnaire)
     {
-        navigationController?.ShowQuestions(currentLevel.Nom, questionnaire.Titre);
-        questionController?.LoadQuestions(questionnaire.IdQuestionnaire, currentLevel, questionnaire.Titre);
+        if (questionFlowController == null)
+        {
+            Debug.LogError("[QUESTIONNAIRES] The questionnaire workspace is not available.");
+            return;
+        }
+
+        questionFlowController.Open(currentLevel, questionnaire);
     }
 
     private void BackToLevels()

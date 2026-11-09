@@ -425,6 +425,14 @@ public class NavigationEtudiant : MonoBehaviour
 
     private void AllerALEntrevue()
     {
+        // Pas de devoir ou pas de caméra : on ne démarre pas l'entrevue
+        string raison = SalleAttenteControler.RaisonBlocage();
+        if (raison != "")
+        {
+            Debug.LogWarning("[NAV] Entrevue bloquée : " + raison);
+            return;
+        }
+
         // On libère le micro de la salle d'attente AVANT que l'entrevue le prenne
         ArreterPratiqueSalle();
         Arreter3D(ecranSalleAttente);

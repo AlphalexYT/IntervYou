@@ -1,0 +1,75 @@
+{
+  "rubricId": "esl-job-interview",
+  "version": 3,
+  "title": "ESL Job Interview Evaluation Rubric",
+  "minScore": 1,
+  "maxScore": 5,
+  "levelLabels": ["Excellent", "Good", "Satisfactory", "Needs improvement"],
+  "sections": [
+    {
+      "id": "language-use",
+      "title": "Language use",
+      "criteria": [
+        { "id": "grammar", "name": "Grammar", "levels": ["Few or no errors", "Some minor errors", "Frequent errors but meaning is clear", "Errors often interfere with communication"] },
+        { "id": "vocabulary", "name": "Vocabulary", "levels": ["Uses varied and appropriate vocabulary", "Adequate vocabulary", "Limited vocabulary", "Very basic vocabulary; frequent word misuse"] },
+        { "id": "pronunciation", "name": "Pronunciation", "levels": ["Clear and easy to understand", "Mostly clear", "Occasional difficulty understanding", "Often difficult to understand"] },
+        { "id": "fluency", "name": "Fluency", "levels": ["Speaks smoothly with minimal hesitation", "Some hesitation", "Frequent pauses", "Very hesitant; struggles to complete ideas"] },
+        { "id": "accuracy", "name": "Accuracy of responses", "levels": ["Answers questions completely and appropriately", "Generally appropriate answers", "Some incomplete answers", "Responses often unclear or off-topic"] }
+      ]
+    },
+    {
+      "id": "professionalism",
+      "title": "Professionalism and interview skills",
+      "criteria": [
+        { "id": "appearance", "name": "Professional appearance", "levels": ["Well-prepared and appropriate for interview", "Mostly appropriate", "Some effort shown", "Not appropriate for interview setting"] },
+        { "id": "eye-contact", "name": "Eye contact", "levels": ["Consistent and natural", "Generally maintained", "Occasional eye contact", "Rarely makes eye contact"] },
+        { "id": "body-language", "name": "Body language", "levels": ["Confident and positive posture", "Mostly confident", "Some nervous habits", "Distracting body language"] },
+        { "id": "active-listening", "name": "Active listening", "levels": ["Demonstrates understanding and responds appropriately", "Usually listens carefully", "Occasionally needs clarification", "Frequently misunderstands questions"] },
+        { "id": "courtesy", "name": "Courtesy and professional tone", "levels": ["Polite and professional throughout", "Mostly professional", "Sometimes informal", "Frequently inappropriate or unprofessional"] }
+      ]
+    },
+    {
+      "id": "content",
+      "title": "Content of answers",
+      "criteria": [
+        { "id": "relevance", "name": "Relevance", "levels": ["Answers fully address the question", "Mostly relevant", "Partially relevant", "Frequently off-topic"] },
+        { "id": "detail", "name": "Detail", "levels": ["Provides meaningful details and examples", "Some supporting details", "Limited detail", "Very brief answers"] },
+        { "id": "self-presentation", "name": "Self-presentation", "levels": ["Clearly explains strengths, skills, and experiences", "Adequate explanation", "Limited explanation", "Unable to explain experiences effectively"] },
+        { "id": "confidence", "name": "Confidence", "levels": ["Speaks confidently and independently", "Generally confident", "Some reliance on prompts", "Significant reliance on prompts"] }
+      ]
+    },
+    {
+      "id": "star",
+      "title": "STAR technique",
+      "criteria": [
+        { "id": "situation", "name": "Situation", "levels": ["Clearly explains the context", "Adequately explains the context", "Limited context", "Missing or unclear"] },
+        { "id": "task", "name": "Task", "levels": ["Clearly identifies responsibility or challenge", "Mostly clear", "Somewhat vague", "Missing or unclear"] },
+        { "id": "action", "name": "Action", "levels": ["Describes specific actions taken", "Some details provided", "Limited explanation", "Actions unclear"] },
+        { "id": "result", "name": "Result", "levels": ["Clearly explains outcome and reflection", "Adequate outcome described", "Minimal outcome provided", "No meaningful result given"] }
+      ]
+    },
+    {
+      "id": "overall-communication",
+      "title": "Overall communication",
+      "criteria": [
+        { "id": "engagement", "name": "Engagement and natural conversation", "levels": ["Maintains conversation naturally and confidently", "Generally conversational", "Some difficulty sustaining conversation", "Very limited interaction"] },
+        { "id": "elaboration", "name": "Ability to elaborate", "levels": ["Expands answers with examples and explanations", "Some elaboration", "Rare elaboration", "Consistently gives one-word or very short answers"] }
+      ]
+    }
+  ],
+  "scoringGuide": [
+    { "minTotal": 90, "text": "Outstanding interview performance; workplace-ready communication." },
+    { "minTotal": 80, "text": "Strong performance with minor language or communication issues." },
+    { "minTotal": 70, "text": "Competent performance; several areas for improvement." },
+    { "minTotal": 60, "text": "Basic interview skills demonstrated; significant development needed." },
+    { "minTotal": 0, "text": "Limited ability to participate effectively in an interview." }
+  ],
+  "observations": [
+    { "id": "star-answer", "text": "Used at least one complete STAR answer" },
+    { "id": "follow-up", "text": "Asked a follow-up question to the interviewer" },
+    { "id": "vocabulary", "text": "Used professional vocabulary" },
+    { "id": "active-listening", "text": "Demonstrated active listening" },
+    { "id": "no-notes", "text": "Avoided reading from notes" },
+    { "id": "english", "text": "Maintained English throughout the interview" }
+  ]
+}

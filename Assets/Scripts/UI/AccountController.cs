@@ -22,6 +22,7 @@ public class AccountController : MonoBehaviour
     private string connectionString;
     private S_Enseignant activeTeacherProfile;
     private NavigationController navigationController;
+    private AccountRecoverySection recoverySection;
     private bool isSavingProfile;
     private bool isUpdatingPassword;
     private Coroutine profileToastHideRoutine;
@@ -75,6 +76,7 @@ public class AccountController : MonoBehaviour
         saveProfileButton = root.Q<Button>("btn-save-profile");
         updatePasswordButton = root.Q<Button>("btn-update-password");
         navigationController = GetComponent<NavigationController>();
+        recoverySection = new AccountRecoverySection(root);
 
         if (firstNameField == null || lastNameField == null || emailField == null)
             Debug.LogError("[ACCOUNT] Profile fields are missing. Check AccountView.uxml names.");
@@ -167,6 +169,7 @@ public class AccountController : MonoBehaviour
     {
         SetProfileValues("Loading...", "Loading...", "Loading...", "Teacher");
         SetProfileStatus(string.Empty);
+        recoverySection?.Refresh();
 
         int teacherId = TeacherSession.CurrentTeacherId;
         if (teacherId <= 0)

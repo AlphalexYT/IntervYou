@@ -24,10 +24,42 @@ public class TentativeService
     {
         string chemin = Path.Combine(Application.persistentDataPath, "InterviewSimulator.db");
         connectionString = "Data Source=" + chemin;
+        AjouterColonneNomDevoir();
+    }
+
+    // Ajoute la colonne "nomDevoir" (nom du fichier du devoir) si elle n'existe pas encore.
+    // Les anciennes tentatives gardent le nom du questionnaire de la base.
+    private void AjouterColonneNomDevoir()
+    {
+        try
+        {
+            using (var connection = new SqliteConnection(connectionString))
+            {
+                connection.Open();
+
+                var verif = connection.CreateCommand();
+                verif.CommandText = "SELECT COUNT(*) FROM pragma_table_info('Tentative') WHERE name = 'nomDevoir';";
+                if ((long)verif.ExecuteScalar() > 0) return;
+
+                var ajout = connection.CreateCommand();
+                ajout.CommandText = "ALTER TABLE Tentative ADD COLUMN nomDevoir TEXT;";
+                ajout.ExecuteNonQuery();
+            }
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[TENTATIVE] Colonne nomDevoir impossible à ajouter : " + e.Message);
+        }
+    }
+
+    // Ancienne version (sans nom de devoir) : toujours utilisable
+    public int Enregistrer(int idEtudiant, int idQuestionnaire, int dureeSecondes, string videoPath)
+    {
+        return Enregistrer(idEtudiant, idQuestionnaire, dureeSecondes, videoPath, null);
     }
 
     // Crée une tentative. Retourne son id (0 si ça n'a pas marché).
-    public int Enregistrer(int idEtudiant, int idQuestionnaire, int dureeSecondes, string videoPath)
+    public int Enregistrer(int idEtudiant, int idQuestionnaire, int dureeSecondes, string videoPath, string nomDevoir)
     {
         try
         {
@@ -37,13 +69,14 @@ public class TentativeService
 
                 var command = connection.CreateCommand();
                 command.CommandText = @"
-                    INSERT INTO Tentative (idEtudiant, idQuestionnaire, dateTentative, dureeSecondes, videoPath)
-                    VALUES (@etudiant, @questionnaire, @date, @duree, @video);";
+                    INSERT INTO Tentative (idEtudiant, idQuestionnaire, dateTentative, dureeSecondes, videoPath, nomDevoir)
+                    VALUES (@etudiant, @questionnaire, @date, @duree, @video, @devoir);";
                 command.Parameters.AddWithValue("@etudiant", idEtudiant);
                 command.Parameters.AddWithValue("@questionnaire", idQuestionnaire);
                 command.Parameters.AddWithValue("@date", DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
                 command.Parameters.AddWithValue("@duree", dureeSecondes);
                 command.Parameters.AddWithValue("@video", string.IsNullOrEmpty(videoPath) ? (object)DBNull.Value : videoPath);
+                command.Parameters.AddWithValue("@devoir", string.IsNullOrEmpty(nomDevoir) ? (object)DBNull.Value : nomDevoir);
                 command.ExecuteNonQuery();
 
                 var idCmd = connection.CreateCommand();
@@ -94,7 +127,7 @@ public class TentativeService
                 var command = connection.CreateCommand();
                 command.CommandText = @"
                     SELECT t.idTentative, t.dateTentative, t.dureeSecondes, t.score, t.videoPath,
-                           COALESCE(q.titre, 'Interview')
+                           COALESCE(t.nomDevoir, q.titre, 'Interview')
                     FROM Tentative t
                     LEFT JOIN Questionnaire q ON q.idQuestionnaire = t.idQuestionnaire
                     WHERE t.idEtudiant = @id
