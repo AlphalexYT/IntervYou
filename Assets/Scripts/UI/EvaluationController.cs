@@ -511,6 +511,27 @@ public class EvaluationController : MonoBehaviour
         return students;
     }
 
+    /// <summary>
+    /// Dashboard shortcut: opens the level's submission list first (so "Back to candidates" returns to it),
+    /// then the grading screen of the chosen submission. Only the teacher's own levels are found.
+    /// </summary>
+    public void OpenSubmissionFromDashboard(int levelId, int evaluationId, string studentName)
+    {
+        S_Niveau level = levelService?.GetLevels().Find(l => l.IdNiveau == levelId);
+        if (level == null)
+        {
+            navigationController?.ShowEvaluationsPage();
+            return;
+        }
+        OpenLevelSubmissions(level);
+        SubmissionRow row = currentSubmissions.Find(s => s.Id == evaluationId);
+        if (row == null)
+            return;
+        if (string.IsNullOrWhiteSpace(row.Name) && !string.IsNullOrWhiteSpace(studentName))
+            row.Name = studentName;
+        OpenStudentWorkspace(row);
+    }
+
     private void OpenStudentWorkspace(SubmissionRow student)
     {
         string candidateName = string.IsNullOrWhiteSpace(student.Name)
@@ -747,8 +768,12 @@ public class EvaluationController : MonoBehaviour
             {
                 VisualElement confirm = new VisualElement { name = "eval-group-confirm-" + groupId };
                 confirm.AddToClassList("egr-confirm");
-                Label text = new Label("Delete “" + group.Name + "”? Its " + group.MemberCount +
-                                       (group.MemberCount == 1 ? " student" : " students") + " will move to “No group”. Their results are kept.");
+                string consequence = group.MemberCount == 0
+                    ? " It has no students."
+                    : group.MemberCount == 1
+                        ? " Its student will move to “No group”. Their results are kept."
+                        : " Its " + group.MemberCount + " students will move to “No group”. Their results are kept.";
+                Label text = new Label("Delete “" + group.Name + "”?" + consequence);
                 text.AddToClassList("egr-confirm-text");
                 confirm.Add(text);
                 confirm.Add(GroupButton("Cancel", "eval-group-cancel-" + groupId, null, () => { confirmDeleteGroupId = 0; RenderGroupsPanel(); }));

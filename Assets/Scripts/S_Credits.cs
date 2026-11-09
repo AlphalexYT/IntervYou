@@ -35,6 +35,10 @@ public class S_Credits : MonoBehaviour
     private bool introTerminee;   // pour arrêter le clignotement / la pulsation
     private bool enChargement;
 
+    // Boutons « About » et « Quit » de l'écran de choix
+    private CreditsAboutPanel aPropos;
+    private Button boutonAPropos, boutonQuitter;
+
     private void OnEnable()
     {
         root = GetComponent<UIDocument>().rootVisualElement;
@@ -77,6 +81,7 @@ public class S_Credits : MonoBehaviour
 
         BrancherCarte(carteEtudiant, true);
         BrancherCarte(carteEnseignant, false);
+        BrancherActions();
         root.RegisterCallback<PointerDownEvent>(OnClicEcran);
 
         // Départ : on voit seulement le fond et l'intro
@@ -98,6 +103,41 @@ public class S_Credits : MonoBehaviour
     private void OnClicEcran(PointerDownEvent evt)
     {
         passer = true;
+    }
+
+    // « About » ouvre la fenêtre À propos ; « Quit » ferme l'application
+    private void BrancherActions()
+    {
+        if (aPropos == null)
+            aPropos = new CreditsAboutPanel(root);
+        boutonAPropos = root.Q<Button>("btn-about");
+        boutonQuitter = root.Q<Button>("btn-quit");
+        if (boutonAPropos != null)
+        {
+            boutonAPropos.clicked -= OuvrirAPropos;
+            boutonAPropos.clicked += OuvrirAPropos;
+        }
+        if (boutonQuitter != null)
+        {
+            boutonQuitter.clicked -= Quitter;
+            boutonQuitter.clicked += Quitter;
+        }
+    }
+
+    private void OuvrirAPropos()
+    {
+        if (!enChargement)
+            aPropos?.Open();
+    }
+
+    private void Quitter()
+    {
+        if (enChargement) return;
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 
     // Une carte = un VisualElement cliquable (clic + petit effet d'appui)
@@ -239,7 +279,7 @@ public class S_Credits : MonoBehaviour
 
     private void Choisir(bool etudiant)
     {
-        if (enChargement) return;
+        if (enChargement || (aPropos != null && aPropos.IsOpen)) return;
 
         string nomScene = etudiant ? sceneEtudiant : sceneEnseignant;
         if (!Application.CanStreamedLevelBeLoaded(nomScene))

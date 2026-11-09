@@ -1,0 +1,28 @@
+{
+    "appName": "Interv_You",
+    "tagline": "Prepare. Practice. Succeed.",
+    "description": "Interv_You is a job interview simulator for students learning English as a second language. Students answer interview questions out loud in a 3D office, in front of an animated interviewer. Their interview is recorded and their answers are checked for keywords. Teachers prepare the questionnaires, collect the recorded interviews and grade them with an evaluation grid.",
+    "studentFeatures": [
+        "Realistic interview in a 3D office, with spoken questions",
+        "Follow-up questions triggered by the words you use",
+        "Video recording of the interview, sent to the teacher as one file",
+        "Glossary of useful interview vocabulary"
+    ],
+    "teacherFeatures": [
+        "Questionnaires, follow-up questions and keywords for each level",
+        "Import of the students' recordings from Microsoft Teams",
+        "Grading on 100 with an evaluation grid, and a PDF report",
+        "Student groups and a dashboard of the work to grade"
+    ],
+    "technology": "Built with Unity 6. Speech recognition works offline and all data stays on this computer.",
+    "teamTitle": "Development team",
+    "team": [
+        { "name": "Irénée Parfait Akakpo", "role": "" },
+        { "name": "Grégory J. Obiang", "role": "" },
+        { "name": "Patrick Tchigui", "role": "" },
+        { "name": "Wommagui Nelson Salim Snni", "role": "" },
+        { "name": "Alexandre Boucher", "role": "" }
+    ],
+    "organization": "Lykos Innovations",
+    "context": "Student project, Cégep de La Pocatière, Fall 2026"
+}

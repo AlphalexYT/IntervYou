@@ -60,16 +60,22 @@ public class ExportExamController : MonoBehaviour
             textSection.Add(subtitle);
             card.Add(textSection);
 
+            // Result of the last export of this level (hidden until the teacher exports).
+            VisualElement status = new VisualElement { name = "export-status-" + level.IdNiveau };
+            status.AddToClassList("export-status");
+            status.style.display = DisplayStyle.None;
+            textSection.Add(status);
+
             Button exportButton = new Button { text = "📦 Export (.zip)" };
             exportButton.AddToClassList("export-card-btn");
-            exportButton.clicked += () => LaunchFileBrowserExport(level, exportButton);
+            exportButton.clicked += () => LaunchFileBrowserExport(level, exportButton, status);
             card.Add(exportButton);
 
             exportLevelsGrid.Add(card);
         }
     }
 
-    private void LaunchFileBrowserExport(S_Niveau level, Button exportButton)
+    private void LaunchFileBrowserExport(S_Niveau level, Button exportButton, VisualElement status)
     {
         if (level == null || exportExamService == null || exportButton == null)
             return;
@@ -98,16 +104,26 @@ public class ExportExamController : MonoBehaviour
                 return;
             }
 
+            if (!destinationFile.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
+                destinationFile += ".zip";
             exportButton.text = "Exporting...";
             bool success = exportExamService.ExportLevelToZip(level, destinationFile);
-            if (success)
+            if (success && File.Exists(destinationFile))
+            {
                 Debug.Log($"[EXPORT] Exam package saved to {destinationFile}");
+                ShowStatus(status, true, "Exam package saved: " + Path.GetFileName(destinationFile) +
+                    "\nShare this file with the students of " + level.Nom + " (Teams assignment).", destinationFile);
+            }
             else
+            {
                 Debug.LogError("[EXPORT] Failed to create the exam package.");
+                ShowStatus(status, false, "The exam package could not be created. Choose a folder you can write to (for example Downloads) and try again.", null);
+            }
         }
         catch (Exception exception)
         {
             Debug.LogError($"[EXPORT] Export failed: {exception.Message}");
+            ShowStatus(status, false, "The exam package could not be created: " + exception.Message, null);
         }
         finally
         {
@@ -117,6 +133,39 @@ public class ExportExamController : MonoBehaviour
                 exportButton.SetEnabled(true);
                 exportButton.EnableInClassList("is-loading", false);
             }
+        }
+    }
+    private static void ShowStatus(VisualElement status, bool success, string message, string filePath)
+    {
+        if (status == null)
+            return;
+        status.Clear();
+        status.EnableInClassList("export-status--ok", success);
+        status.EnableInClassList("export-status--error", !success);
+        Label text = new Label(message);
+        text.AddToClassList("export-status-text");
+        status.Add(text);
+        if (success && !string.IsNullOrEmpty(filePath))
+        {
+            Button show = new Button(() => ShowInFolder(filePath)) { text = "Show in folder" };
+            show.AddToClassList("export-status-open");
+            status.Add(show);
+        }
+        status.style.display = DisplayStyle.Flex;
+    }
+
+    private static void ShowInFolder(string filePath)
+    {
+        try
+        {
+            if (Application.platform == RuntimePlatform.WindowsPlayer || Application.platform == RuntimePlatform.WindowsEditor)
+                System.Diagnostics.Process.Start("explorer.exe", "/select,\"" + filePath.Replace('/', '\\') + "\"");
+            else
+                Application.OpenURL("file://" + Path.GetDirectoryName(filePath));
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning("[EXPORT] Could not open the folder: " + exception.Message);
         }
     }
 }
