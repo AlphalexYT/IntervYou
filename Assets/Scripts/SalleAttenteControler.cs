@@ -37,6 +37,21 @@ public class SalleAttenteControler : MonoBehaviour
     private VisualElement[] barres;
     private bool boutonsBranches;
 
+    // Bouton "Start interview" : seulement avec un devoir choisi ET une caméra branchée
+    private Button boutonCommencer;
+    private Label messageCommencer;
+    private float prochaineVerif;
+
+    // Utilisé aussi par NavigationEtudiant (double sécurité). Renvoie "" si on peut commencer.
+    public static string RaisonBlocage()
+    {
+        if (TableauBordController.DevoirSelectionne == null)
+            return "Choose an assignment in the Dashboard before starting the interview.";
+        if (WebCamTexture.devices.Length == 0)
+            return "No camera detected. Connect a camera to start the interview.";
+        return "";
+    }
+
     private void OnEnable()
     {
         document = GetComponent<UIDocument>();
@@ -79,6 +94,35 @@ public class SalleAttenteControler : MonoBehaviour
             fil.text = devoir != null ? devoir.NomDevoir : "Waiting Room";
 
         RemplirGlossaire(racine, devoir);
+        MettreAJourBoutonCommencer();
+    }
+
+    private void MettreAJourBoutonCommencer()
+    {
+        if (document == null || document.rootVisualElement == null) return;
+
+        if (boutonCommencer == null)
+            boutonCommencer = document.rootVisualElement.Q<Button>("BoutonCommencerEntrevue");
+        if (boutonCommencer == null) return;
+
+        // Petit message juste au-dessus du bouton (créé par le code)
+        if (messageCommencer == null && boutonCommencer.parent != null)
+        {
+            messageCommencer = new Label();
+            messageCommencer.AddToClassList("cellule");
+            messageCommencer.style.whiteSpace = WhiteSpace.Normal;
+            messageCommencer.style.color = rouge;
+            messageCommencer.style.marginBottom = 6;
+            boutonCommencer.parent.Insert(boutonCommencer.parent.IndexOf(boutonCommencer), messageCommencer);
+        }
+
+        string raison = RaisonBlocage();
+        boutonCommencer.SetEnabled(raison == "");
+        if (messageCommencer != null)
+        {
+            messageCommencer.text = raison;
+            messageCommencer.style.display = raison == "" ? DisplayStyle.None : DisplayStyle.Flex;
+        }
     }
 
     // ---------------- Glossary ----------------
@@ -347,6 +391,13 @@ public class SalleAttenteControler : MonoBehaviour
 
     private void Update()
     {
+        // Une caméra peut être branchée pendant que l'étudiant attend : on revérifie chaque seconde
+        if (Time.unscaledTime >= prochaineVerif)
+        {
+            prochaineVerif = Time.unscaledTime + 1f;
+            MettreAJourBoutonCommencer();
+        }
+
         if (!pratiqueActive || micDevice == null) return;
 
         // Max length reached: the mic stops by itself
