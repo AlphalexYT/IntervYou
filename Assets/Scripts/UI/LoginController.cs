@@ -269,6 +269,12 @@ public class LoginController : MonoBehaviour
         catch (Exception exception)
         {
             Debug.LogError("[LEVELS] Could not refresh level cards:\n" + exception);
+            dashboardLevelsGrid?.Clear();
+            sidebarLevelsGrid?.Clear();
+            dashboardLevelsGrid?.Add(UIEmptyStateFactory.Create(
+                "Your levels could not be loaded",
+                "Nothing was changed. Try again; if it happens again, restart Interv_You.",
+                "Try again", LoadLevels));
             return;
         }
 

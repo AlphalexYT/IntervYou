@@ -186,6 +186,9 @@
                         <ui:Label name="eval-roster-note" text="Registered students are shown from the student account directory." class="eval-roster-note" />
                     </ui:VisualElement>
 
+                    <!-- Student history: built by StudentHistoryPage.cs (Evaluations > level > Students > name). -->
+                    <ui:VisualElement name="student-history-page" class="page-view" />
+
                     <ui:VisualElement name="eval-workspace-page" class="page-view eval-workspace-host">
                         <ui:VisualElement class="eval-workspace-instance-host">
                             <ui:Instance template="EvaluationWorkspaceTemplate" />

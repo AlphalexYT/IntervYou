@@ -26,6 +26,11 @@
             "description": "Create groups for a level and filter the submissions by group."
         },
         {
+            "file": "07_student_history.mp4",
+            "title": "See a student's history",
+            "description": "Open all the interviews of one student, follow the scores over time and open any grading."
+        },
+        {
             "file": "06_forgot_password.mp4",
             "title": "Reset a forgotten password",
             "description": "Use your recovery key, or the school access code, to choose a new password."

@@ -33,6 +33,7 @@ public class EvaluationController : MonoBehaviour
     }
 
     private NavigationController navigationController;
+    private StudentHistoryPage historyPage;
     private EvaluationWorkspaceController workspaceController;
     private LevelService levelService;
     private EvaluationService evaluationService;
@@ -48,6 +49,9 @@ public class EvaluationController : MonoBehaviour
     private Button registeredTabBtn;
     private VisualElement rootVisualElement;
     private string connectionString;
+    // Set when a list could not be read: the screen then says so instead of showing an empty list.
+    private bool submissionsLoadFailed;
+    private bool rosterLoadFailed;
     private int selectedLevelId;
     private string selectedLevelName;
     private StudentTab activeTab = StudentTab.Pending;
@@ -81,6 +85,8 @@ public class EvaluationController : MonoBehaviour
         ClearDynamicRows();
         rootVisualElement = root;
         navigationController = nav;
+        historyPage = new StudentHistoryPage(root, BackToRosterFromHistory,
+            (submission, name) => OpenSubmissionFromDashboard(submission.LevelId, submission.EvaluationId, name));
         workspaceController = GetComponent<EvaluationWorkspaceController>();
         levelService = new LevelService();
         evaluationService = new EvaluationService();
@@ -224,6 +230,7 @@ public class EvaluationController : MonoBehaviour
 
     private List<SubmissionRow> LoadSubmissionsForLevel(int levelId)
     {
+        submissionsLoadFailed = false;
         List<SubmissionRow> rows = new List<SubmissionRow>();
         const string sql = @"
             SELECT idEvaluation, prenomEtudiant, nomEtudiant, courrielEtudiant,
@@ -269,6 +276,7 @@ public class EvaluationController : MonoBehaviour
         catch (Exception exception)
         {
             Debug.LogError($"[EVALUATION UI] Could not load submissions for level {levelId}: {exception.Message}");
+            submissionsLoadFailed = true;
         }
 
         return rows;
@@ -326,6 +334,15 @@ public class EvaluationController : MonoBehaviour
         {
             selectedStudents.IntersectWith(rosterInGroup.ConvertAll(student => student.Id));
             RenderBulkBar();
+            if (rosterLoadFailed)
+            {
+                SetTableHasRows(false);
+                evalStudentsGrid.Add(UIEmptyStateFactory.Create(
+                    "The students could not be loaded",
+                    "Nothing was changed. Try again; if it happens again, restart Interv_You.",
+                    "Try again", RefreshCurrentLevel));
+                return;
+            }
             if (rosterInGroup.Count == 0)
             {
                 SetTableHasRows(false);
@@ -346,6 +363,16 @@ public class EvaluationController : MonoBehaviour
         RenderBulkBar();
         List<SubmissionRow> visibleRows = inGroup.FindAll(row =>
             tab == StudentTab.Pending ? !row.IsGraded : row.IsGraded);
+
+        if (submissionsLoadFailed)
+        {
+            SetTableHasRows(false);
+            evalStudentsGrid.Add(UIEmptyStateFactory.Create(
+                "The submissions could not be loaded",
+                "Nothing was changed. Try again; if it happens again, restart Interv_You.",
+                "Try again", RefreshCurrentLevel));
+            return;
+        }
 
         if (visibleRows.Count == 0)
         {
@@ -449,7 +476,12 @@ public class EvaluationController : MonoBehaviour
         selectCell.Add(select);
         row.Add(selectCell);
 
-        row.Add(CreateCell(student.Name, "eval-column-candidate"));
+        // The name opens the student's history (every interview received from this student).
+        Button nameLink = new Button(() => OpenStudentHistory(studentId)) { name = "eval-history-" + student.Id, text = string.IsNullOrWhiteSpace(student.Name) ? "—" : student.Name };
+        nameLink.AddToClassList("eval-column-candidate");
+        nameLink.AddToClassList("eval-history-link");
+        nameLink.tooltip = "See this student's history";
+        row.Add(nameLink);
         row.Add(CreateCell(student.Email, "eval-column-email"));
 
         VisualElement groupCell = new VisualElement();
@@ -477,6 +509,7 @@ public class EvaluationController : MonoBehaviour
 
     private List<RegisteredStudent> LoadRegisteredStudents()
     {
+        rosterLoadFailed = false;
         List<RegisteredStudent> students = new List<RegisteredStudent>();
         const string sql = "SELECT prenom, nom, courriel, idEtudiant FROM Etudiant WHERE idEnseignant=@teacher AND idNiveau_Actuel=@level ORDER BY nom COLLATE NOCASE, prenom COLLATE NOCASE;";
 
@@ -503,12 +536,32 @@ public class EvaluationController : MonoBehaviour
                 }
             }
         }
-        catch (SqliteException exception)
+        catch (Exception exception)
         {
             Debug.LogWarning($"[EVALUATION UI] Registered student list is unavailable: {exception.Message}");
+            rosterLoadFailed = true;
         }
 
         return students;
+    }
+
+    private void OpenStudentHistory(int studentId)
+    {
+        RegisteredStudent student = rosterCache?.Find(s => s.Id == studentId);
+        navigationController?.ShowStudentHistory(student?.Name ?? "Student");
+        historyPage?.Show(studentId);
+    }
+
+    private void BackToRosterFromHistory()
+    {
+        S_Niveau level = levelService?.GetLevels().Find(l => l.IdNiveau == selectedLevelId);
+        if (level == null)
+        {
+            navigationController?.ShowEvaluationsPage();
+            return;
+        }
+        OpenLevelSubmissions(level);
+        ShowTab(StudentTab.Registered);
     }
 
     /// <summary>
@@ -582,6 +635,7 @@ public class EvaluationController : MonoBehaviour
         catch (Exception exception)
         {
             Debug.LogError("[EVALUATION UI] Could not load student groups: " + exception.Message);
+            ShowGroupsMessage("The groups of this level could not be loaded. Open the level again to retry.", true);
             groups = new List<StudentGroup>();
             memberships = new Dictionary<int, int>();
         }

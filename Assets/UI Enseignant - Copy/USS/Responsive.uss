@@ -751,3 +751,239 @@
 .rl-narrow #root #dashboard-view #content #help-page .help-video-list {
     width: 100%;
 }
+
+/* ==========================================================================
+   Student history (StudentHistoryPage.cs) and the name link in the Students tab
+   ========================================================================== */
+#root #dashboard-view #content #eval-students-page .eval-history-link {
+    height: auto;
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: #2F5FA7;
+    background-color: transparent;
+    border-width: 0;
+    -unity-text-align: middle-left;
+    white-space: normal;
+    cursor: link;
+}
+#root #dashboard-view #content #eval-students-page .eval-history-link:hover {
+    color: #1C376B;
+}
+#root #dashboard-view #content #student-history-page {
+    display: none;
+}
+#root #dashboard-view #content #student-history-page .sh-scroll {
+    flex-grow: 1;
+    min-height: 0;
+}
+#root #dashboard-view #content #student-history-page .sh-scroll .unity-scroll-view__content-container {
+    padding-right: 12px;
+}
+#root #dashboard-view #content #student-history-page .sh-back {
+    align-self: flex-start;
+    height: 30px;
+    margin: 0 0 10px 0;
+    padding: 0 4px;
+    font-size: 14px;
+    color: #2F5FA7;
+    background-color: transparent;
+    border-width: 0;
+}
+#root #dashboard-view #content #student-history-page .sh-card {
+    flex-shrink: 0;
+    margin-bottom: 16px;
+    padding: 20px 22px;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #E3E8F0;
+    border-radius: 12px;
+}
+#root #dashboard-view #content #student-history-page .sh-name {
+    font-size: 24px;
+    -unity-font-style: bold;
+    color: #14213D;
+}
+#root #dashboard-view #content #student-history-page .sh-email {
+    margin-top: 2px;
+    font-size: 14px;
+    color: #55627A;
+}
+#root #dashboard-view #content #student-history-page .sh-groups {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+#root #dashboard-view #content #student-history-page .sh-chip {
+    margin: 0 8px 4px 0;
+    padding: 3px 10px;
+    font-size: 13px;
+    color: #1C376B;
+    background-color: #E7EEF9;
+    border-radius: 10px;
+}
+#root #dashboard-view #content #student-history-page .sh-tiles {
+    flex-direction: row;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    margin-bottom: 4px;
+}
+#root #dashboard-view #content #student-history-page .sh-tile {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 150px;
+    margin: 0 12px 12px 0;
+    padding: 14px 16px;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #E3E8F0;
+    border-radius: 12px;
+}
+#root #dashboard-view #content #student-history-page .sh-tile-title {
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: #6B7280;
+    white-space: normal;
+}
+#root #dashboard-view #content #student-history-page .sh-tile-value {
+    margin-top: 6px;
+    font-size: 26px;
+    -unity-font-style: bold;
+    color: #1C376B;
+}
+#root #dashboard-view #content #student-history-page .sh-up {
+    color: #1F7A3A;
+}
+#root #dashboard-view #content #student-history-page .sh-down {
+    color: #B42318;
+}
+#root #dashboard-view #content #student-history-page .sh-section-title {
+    margin-bottom: 12px;
+    font-size: 17px;
+    -unity-font-style: bold;
+    color: #1C376B;
+}
+#root #dashboard-view #content #student-history-page .sh-chart {
+    flex-direction: row;
+    align-items: flex-end;
+    height: 190px;
+    padding-top: 4px;
+}
+#root #dashboard-view #content #student-history-page .sh-bar-column {
+    width: 72px;
+    height: 100%;
+    margin-right: 16px;
+    align-items: center;
+}
+#root #dashboard-view #content #student-history-page .sh-bar-value {
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: #14213D;
+}
+#root #dashboard-view #content #student-history-page .sh-bar-track {
+    flex-grow: 1;
+    width: 34px;
+    margin: 4px 0;
+    justify-content: flex-end;
+    background-color: #EEF1F6;
+    border-radius: 6px;
+}
+#root #dashboard-view #content #student-history-page .sh-bar {
+    width: 100%;
+    background-color: #2F5FA7;
+    border-radius: 6px;
+}
+#root #dashboard-view #content #student-history-page .sh-bar-date {
+    font-size: 12px;
+    color: #55627A;
+}
+#root #dashboard-view #content #student-history-page .sh-row {
+    flex-direction: row;
+    align-items: center;
+    padding: 12px 0;
+    border-top-width: 1px;
+    border-top-color: #EEF1F6;
+}
+#root #dashboard-view #content #student-history-page .sh-row-date {
+    width: 100px;
+    flex-shrink: 0;
+    font-size: 13px;
+    color: #55627A;
+}
+#root #dashboard-view #content #student-history-page .sh-row-main {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    padding-right: 12px;
+}
+#root #dashboard-view #content #student-history-page .sh-row-title {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: #14213D;
+    white-space: normal;
+}
+#root #dashboard-view #content #student-history-page .sh-row-text {
+    margin-top: 2px;
+    font-size: 13px;
+    color: #55627A;
+    white-space: normal;
+}
+#root #dashboard-view #content #student-history-page .sh-status {
+    flex-shrink: 0;
+    margin-right: 12px;
+    padding: 3px 10px;
+    font-size: 13px;
+    -unity-font-style: bold;
+    border-radius: 10px;
+}
+#root #dashboard-view #content #student-history-page .sh-status--graded {
+    color: #1F6B36;
+    background-color: #ECF7EF;
+}
+#root #dashboard-view #content #student-history-page .sh-status--pending {
+    color: #8A5A0B;
+    background-color: #FDF3E1;
+}
+#root #dashboard-view #content #student-history-page .sh-open {
+    flex-shrink: 0;
+    height: 32px;
+    margin: 0;
+    padding: 0 14px;
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: #FFFFFF;
+    background-color: #2F5FA7;
+    border-width: 0;
+    border-radius: 7px;
+}
+#root #dashboard-view #content #student-history-page .sh-open:hover {
+    background-color: #26508F;
+}
+#root #dashboard-view #content #student-history-page .sh-empty,
+#root #dashboard-view #content #student-history-page .sh-note {
+    font-size: 13px;
+    color: #55627A;
+    white-space: normal;
+}
+#root #dashboard-view #content #student-history-page .sh-note {
+    margin: 0 0 16px 4px;
+}
+
+/* Glossary: result of the last add / delete (GlossaryController.SetStatus). */
+#root #dashboard-view #content #glossary-page-container .glos-status {
+    flex-shrink: 0;
+    margin-top: 2px;
+    padding: 0;
+    font-size: 13px;
+    -unity-font-style: bold;
+    white-space: normal;
+    border-width: 0;
+    background-color: transparent;
+}
+#root #dashboard-view #content #glossary-page-container .glos-status--ok {
+    color: #166534;
+}
+#root #dashboard-view #content #glossary-page-container .glos-status--error {
+    color: #991B1B;
+}

@@ -25,6 +25,7 @@ public class NavigationController : MonoBehaviour
     private VisualElement evalWorkspacePage;
     private VisualElement glossaryPage;
     private VisualElement helpPage;
+    private VisualElement studentHistoryPage;
     private HelpCenter helpCenter;
     private VisualElement questionFlowPage;
     private VisualElement pageIdentification;
@@ -100,6 +101,7 @@ public class NavigationController : MonoBehaviour
         evalWorkspacePage = root.Q<VisualElement>("eval-workspace-page");
         glossaryPage = root.Q<VisualElement>("glossary-page");
         helpPage = root.Q<VisualElement>("help-page");
+        studentHistoryPage = root.Q<VisualElement>("student-history-page");
         helpCenter = new HelpCenter(root);
         questionFlowPage = root.Q<VisualElement>("question-flow-page");
         pageIdentification = root.Q<VisualElement>(className: "page-identification");
@@ -108,7 +110,7 @@ public class NavigationController : MonoBehaviour
         {
             dashboardPage, levelsPage, questionnairePage, questionsPage, triggersPage,
             importSubmissionsPage, accountPage, exportExamPage, evalLevelsPage,
-            evalStudentsPage, evalWorkspacePage, glossaryPage, questionFlowPage, helpPage
+            evalStudentsPage, evalWorkspacePage, glossaryPage, questionFlowPage, helpPage, studentHistoryPage
         };
 
         pageTitle = root.Q<Label>("page-title");
@@ -332,6 +334,14 @@ public class NavigationController : MonoBehaviour
             "Dashboard > Evaluations", "Student Evaluations & Grading",
             "Review, watch, and grade candidate interview recordings and webcam feeds.");
         evaluationController?.LoadEvaluationLevels();
+    }
+
+    public void ShowStudentHistory(string studentName)
+    {
+        string level = string.IsNullOrWhiteSpace(currentEvaluationLevelName) ? "Selected level" : currentEvaluationLevelName;
+        ShowPage(studentHistoryPage, evaluationsBtn,
+            $"Evaluations > {level} > {studentName}", "Student history",
+            "Every interview you received from this student.");
     }
 
     public void ShowEvaluationStudentsList(string levelName)

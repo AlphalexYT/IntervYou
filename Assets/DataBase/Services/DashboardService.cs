@@ -111,13 +111,18 @@ public class DashboardService
                 }
             }
         }
-        catch (Exception ex) { Debug.LogError("[DashboardService] Could not load the dashboard summary: " + ex.Message); }
+        catch (Exception ex)
+        {
+            Debug.LogError("[DashboardService] Could not load the dashboard summary: " + ex.Message);
+            summary = new DashboardSummary { LoadFailed = true };
+        }
         return summary;
     }
 }
 
 public sealed class DashboardSummary
 {
+    public bool LoadFailed;        // true when the figures could not be read: the screen must not show zeros
     public int TotalSubmissions;
     public int Graded;
     public int ToGrade;

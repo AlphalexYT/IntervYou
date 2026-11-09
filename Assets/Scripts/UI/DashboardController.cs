@@ -63,6 +63,22 @@ public class DashboardController : MonoBehaviour
             return;
 
         DashboardSummary s = dashboardService.GetSummary(RecentCount);
+        if (s.LoadFailed)
+        {
+            // Never show zeros that look real: say the figures are unavailable.
+            foreach (Label value in new[] { toGradeValue, gradedValue, averageValue, studentsValue })
+                SetText(value, "—");
+            SetText(toGradeHint, "Could not be loaded");
+            SetText(gradedHint, "Could not be loaded");
+            SetText(averageHint, "Could not be loaded");
+            SetText(studentsHint, "Restart Interv_You if this continues");
+            if (gradedBar != null)
+                gradedBar.style.width = Length.Percent(0);
+            recentList?.Clear();
+            if (recentSection != null)
+                recentSection.style.display = DisplayStyle.None;
+            return;
+        }
 
         SetText(toGradeValue, s.ToGrade.ToString(CultureInfo.InvariantCulture));
         SetText(toGradeHint, s.ToGrade == 0

@@ -12,6 +12,8 @@ public class GlossaryController : MonoBehaviour
     private VisualElement rootVisualElement;
     private GlossaryService glossaryService;
     private bool isAddingTerm;
+    private Label statusLabel;   // result of the last add / delete, shown at the top of the form
+    private Label formDescription;
 
     public void Initialize(VisualElement root)
     {
@@ -20,6 +22,16 @@ public class GlossaryController : MonoBehaviour
         glossaryListContainer = root.Q<VisualElement>("glossary-list-container");
         inputWord = root.Q<TextField>("glos-input-word"); inputDef = root.Q<TextField>("glos-input-def"); addTermBtn = root.Q<Button>("glos-add-button");
         if (addTermBtn != null) { addTermBtn.clicked -= HandleAddTerm; addTermBtn.clicked += HandleAddTerm; }
+        // The status replaces the form's description line (top of the card), so it never pushes the button out.
+        VisualElement formIntro = root.Q<VisualElement>("glossary-form-container")?.Q<VisualElement>(className: "glossary-panel-intro");
+        formDescription = formIntro?.Q<Label>(className: "glossary-panel-description");
+        if (formIntro != null && statusLabel == null)
+        {
+            statusLabel = new Label { name = "glos-status" };
+            statusLabel.AddToClassList("glos-status");
+            statusLabel.style.display = DisplayStyle.None;
+            formIntro.Add(statusLabel);
+        }
         RefreshGlossaryList();
     }
 
@@ -64,22 +76,55 @@ public class GlossaryController : MonoBehaviour
                 glossaryListContainer.Add(row);
             }
         }
-        catch (Exception ex) { Debug.LogError("[GLOSSARY] Could not load teacher terms: " + ex.Message); glossaryListContainer.Add(new Label("The glossary could not be loaded.")); }
+        catch (Exception ex)
+        {
+            Debug.LogError("[GLOSSARY] Could not load teacher terms: " + ex.Message);
+            glossaryListContainer.Add(UIEmptyStateFactory.Create("The glossary could not be loaded",
+                "Nothing was changed. Try again; if it happens again, restart Interv_You.", "Try again", RefreshGlossaryList));
+        }
     }
 
     private void HandleAddTerm()
     {
         if (isAddingTerm || inputWord == null || inputDef == null || glossaryService == null) return;
-        string word=inputWord.value?.Trim(), definition=inputDef.value?.Trim(); if(string.IsNullOrWhiteSpace(word)||string.IsNullOrWhiteSpace(definition))return;
+        string word=inputWord.value?.Trim(), definition=inputDef.value?.Trim();
+        if (string.IsNullOrWhiteSpace(word)) { SetStatus("Enter a word or phrase.", true); inputWord.Focus(); return; }
+        if (string.IsNullOrWhiteSpace(definition)) { SetStatus("Enter a definition for “" + word + "”.", true); inputDef.Focus(); return; }
         isAddingTerm=true;addTermBtn?.SetEnabled(false);
-        try { if(glossaryService.AddMotGlossaireForCurrentTeacher(word,definition)){inputWord.value=string.Empty;inputDef.value=string.Empty;RefreshGlossaryList();} }
-        catch(Exception ex){Debug.LogError("[GLOSSARY] Could not add term: "+ex.Message);}
+        try
+        {
+            if (glossaryService.AddMotGlossaireForCurrentTeacher(word, definition))
+            {
+                inputWord.value = string.Empty; inputDef.value = string.Empty;
+                RefreshGlossaryList();
+                SetStatus("“" + word + "” was added to your glossary.", false);
+            }
+            else
+                SetStatus("The word could not be added. Sign in again, then try again.", true);
+        }
+        catch(Exception ex){Debug.LogError("[GLOSSARY] Could not add term: "+ex.Message); SetStatus("The word could not be saved. Nothing was changed. Try again.", true);}
         finally{isAddingTerm=false;addTermBtn?.SetEnabled(true);}
     }
     private void DeleteTerm(S_MotGlossaire term, Button button)
     {
         if(button==null||glossaryService==null)return;button.SetEnabled(false);
-        try{if(glossaryService.DeleteMotGlossaire(term.idMotGlossaire))RefreshGlossaryList();else button.SetEnabled(true);}
-        catch(Exception ex){Debug.LogError("[GLOSSARY] Could not delete term: "+ex.Message);button.SetEnabled(true);}
+        try
+        {
+            if (glossaryService.DeleteMotGlossaire(term.idMotGlossaire)) { RefreshGlossaryList(); SetStatus("“" + term.mot + "” was removed from your glossary.", false); }
+            else { button.SetEnabled(true); SetStatus("“" + term.mot + "” could not be deleted. Try again.", true); }
+        }
+        catch(Exception ex){Debug.LogError("[GLOSSARY] Could not delete term: "+ex.Message);button.SetEnabled(true); SetStatus("“" + term.mot + "” could not be deleted. Nothing was changed. Try again.", true);}
+    }
+
+    private void SetStatus(string message, bool isError)
+    {
+        if (statusLabel == null) return;
+        statusLabel.text = message ?? string.Empty;
+        statusLabel.style.display = string.IsNullOrEmpty(statusLabel.text) ? DisplayStyle.None : DisplayStyle.Flex;
+        statusLabel.EnableInClassList("glos-status--error", isError);
+        statusLabel.EnableInClassList("glos-status--ok", !isError);
+        if (formDescription != null)
+            // StyleKeyword.Null gives the stylesheet back control (the line is hidden on short screens).
+            formDescription.style.display = string.IsNullOrEmpty(statusLabel.text) ? new StyleEnum<DisplayStyle>(StyleKeyword.Null) : DisplayStyle.None;
     }
 }

@@ -34,6 +34,7 @@ public class ImportSubmissionsController : MonoBehaviour
     private List<ImportCandidate> candidates = new List<ImportCandidate>();
     private readonly Dictionary<int, int> groupByLevel = new Dictionary<int, int>();
     private readonly Dictionary<int, List<StudentGroup>> groupsByLevel = new Dictionary<int, List<StudentGroup>>();
+    private readonly HashSet<int> groupsUnavailable = new HashSet<int>();   // levels whose groups could not be read
     private int creatingGroupForLevel;                 // level whose "New group" form is open (0 = none)
     private string newGroupError;
     private Task<List<ImportCandidate>> scanTask;
@@ -217,6 +218,7 @@ public class ImportSubmissionsController : MonoBehaviour
     {
         groupsByLevel.Clear();
         groupByLevel.Clear();
+        groupsUnavailable.Clear();
         foreach (ImportCandidate candidate in candidates)
         {
             if (candidate.Status == ImportCandidateStatus.Error || candidate.LevelId <= 0 || groupsByLevel.ContainsKey(candidate.LevelId))
@@ -229,6 +231,7 @@ public class ImportSubmissionsController : MonoBehaviour
             {
                 Debug.LogWarning("[IMPORT] Groups unavailable for level " + candidate.LevelId + ": " + exception.Message);
                 groupsByLevel[candidate.LevelId] = new List<StudentGroup>();
+                groupsUnavailable.Add(candidate.LevelId);
             }
         }
     }
@@ -401,7 +404,10 @@ public class ImportSubmissionsController : MonoBehaviour
             }
             else if (groups.Count == 0)
             {
-                Label none = new Label("No group in this level yet.");
+                Label none = new Label(groupsUnavailable.Contains(levelId)
+                    ? "The groups of this level could not be loaded. You can still import, and place the students in a group later."
+                    : "No group in this level yet.");
+                none.EnableInClassList("imp-level-error", groupsUnavailable.Contains(levelId));
                 none.AddToClassList("imp-level-text");
                 row.Add(none);
                 row.Add(Btn("+ New group", "imp-new-group-" + levelId, false, () =>

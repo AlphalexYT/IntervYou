@@ -79,6 +79,10 @@
                     "answer": "After saving, choose \"Export PDF\" on the grading screen and pick a folder. The report contains the scores, your comments and the observations. You can then share it in Microsoft Teams."
                 },
                 {
+                    "question": "How do I see all the interviews of a student?",
+                    "answer": "Open Evaluations, choose the level, then the \"Students\" tab, and click the student's name. The history page lists every interview you received from this student, at every level, with the score, the keywords detected and the change since the previous interview. Practice attempts made on the student's own computer are not included: only the interviews the student sent you appear."
+                },
+                {
                     "question": "Does deleting a group delete students or results?",
                     "answer": "No. The students of the group simply move to \"No group\". Their submissions and grades are kept."
                 }
