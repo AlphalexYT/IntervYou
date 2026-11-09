@@ -1446,6 +1446,11 @@
    "t": 1794230794332,
    "membre": "Salim",
    "txt": "commence à travailler sur le projet"
+  },
+  {
+   "t": 1794231525870,
+   "membre": "Patrick",
+   "txt": "commence à travailler sur le projet"
   }
  ],
  "presences": [
@@ -1713,6 +1718,14 @@
    "id": "3col6r5otb0",
    "membre": "Salim",
    "debut": 1794230794332,
+   "fin": null,
+   "note": "",
+   "tache": ""
+  },
+  {
+   "id": "8b6jin44hri",
+   "membre": "Patrick",
+   "debut": 1794231525870,
    "fin": null,
    "note": "",
    "tache": ""
