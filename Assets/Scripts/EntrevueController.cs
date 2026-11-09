@@ -263,7 +263,11 @@ public class EntrevueController : MonoBehaviour
         if (salle != null)
             idQuestionnaire = salle.idQuestionnaire;
 
-        tentativeService.Enregistrer(SessionEtudiant.Id, idQuestionnaire, Mathf.RoundToInt(tempsEcoule), "");
+        // Nom affiché dans History : le nom du fichier du devoir importé
+        DevoirImporte devoir = TableauBordController.DevoirSelectionne;
+        string nomDevoir = devoir != null ? devoir.NomDevoir : null;
+
+        tentativeService.Enregistrer(SessionEtudiant.Id, idQuestionnaire, Mathf.RoundToInt(tempsEcoule), "", nomDevoir);
     }
 
     // ---------------- Webcam et micro ----------------
