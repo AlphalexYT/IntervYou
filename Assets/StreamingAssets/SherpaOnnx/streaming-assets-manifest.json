@@ -1,8 +1,9 @@
 {
-    "version": "724_206001901",
-    "totalSizeBytes": 206001901,
+    "version": "725_246259184",
+    "totalSizeBytes": 246259184,
     "files": [],
     "shared": [
+        "SherpaOnnx/speaker-models/nemo_en_titanet_small.onnx",
         "SherpaOnnx/stt-models/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17/decoder-epoch-99-avg-1.int8.onnx",
         "SherpaOnnx/stt-models/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17/encoder-epoch-99-avg-1.int8.onnx",
         "SherpaOnnx/stt-models/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17/joiner-epoch-99-avg-1.int8.onnx",

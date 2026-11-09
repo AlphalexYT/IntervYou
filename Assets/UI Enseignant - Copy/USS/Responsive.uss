@@ -194,3 +194,110 @@
     align-self: center;
     width: 100%;
 }
+
+/* ---------- Second pass after the screen audit ---------- */
+
+/* The small marks beside each sidebar item were the rounded ends of the (transparent) 3 px left border:
+   inactive items have no left border; only the active item shows the orange bar. */
+#root #dashboard-view #sidebar .sidebar-item {
+    border-left-width: 0;
+    padding-left: 17px;
+}
+#root #dashboard-view #sidebar .sidebar-item.sidebar-item-active {
+    border-left-width: 3px;
+    padding-left: 14px;
+}
+
+/* Glossary form: fields keep their height (they were squeezed on short screens). */
+#root #dashboard-view #content #glossary-form-container > *,
+#root #dashboard-view #content #glossary-form-container .glossary-form-fields > *,
+#root #dashboard-view #content #glossary-form-container .glossary-field-group > * {
+    flex-shrink: 0;
+}
+.rl-compact #root #dashboard-view #content #glossary-page-container .glossary-panel-description {
+    display: none;
+}
+.rl-compact #root #dashboard-view #content #glossary-page-container .panel-heading {
+    margin-bottom: 8px;
+    font-size: 18px;
+}
+.rl-compact #root #dashboard-view #content #glossary-page-container .glossary-definition-field .unity-base-text-field__input {
+    min-height: 64px;
+    height: 64px;
+}
+.rl-compact #root #dashboard-view #content #glossary-page-container .glossary-field-group {
+    margin-bottom: 8px;
+}
+
+/* Submissions: on short screens the table fits the space left instead of a fixed 300 px. */
+.rl-compact #root #dashboard-view #content #eval-students-page .eval-students-table {
+    min-height: 110px;
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+/* Grading video: the progress bar was overlapped by the play / pause bar. */
+#root #dashboard-view #content #eval-workspace-page .eg-side .eval-video-panel > * {
+    flex-shrink: 0;
+}
+#root #dashboard-view #content #eval-workspace-page .eg-side .eval-video-progress {
+    height: 8px;
+    min-height: 8px;
+    margin: 10px 0 8px 0;
+    padding: 0;
+}
+#root #dashboard-view #content #eval-workspace-page .eg-side .eval-video-progress .unity-progress-bar__container {
+    height: 8px;
+    min-height: 8px;
+}
+#root #dashboard-view #content #eval-workspace-page .eg-side .eval-video-progress .unity-progress-bar__background {
+    height: 8px;
+    border-width: 0;
+    border-radius: 4px;
+    background-color: #E2E8F0;
+}
+#root #dashboard-view #content #eval-workspace-page .eg-side .eval-video-progress .unity-progress-bar__progress {
+    border-radius: 4px;
+    background-color: #2F5FA7;
+}
+#root #dashboard-view #content #eval-workspace-page .eg-side .eval-video-progress .unity-progress-bar__title-container {
+    display: none;
+}
+#root #dashboard-view #content #eval-workspace-page .eg-side .eval-video-controls-bar {
+    position: relative;
+    margin-top: 0;
+}
+
+/* Scroll bar track: no light box behind the thumb. */
+#root #dashboard-view #content .unity-scroller--vertical .unity-base-slider__drag-container,
+#root #dashboard-view #content .unity-scroller--vertical .unity-base-slider__input,
+#root #dashboard-view #content .unity-scroller--vertical .unity-slider {
+    background-color: transparent;
+    border-width: 0;
+}
+
+/* Third pass: tighter spacing so the glossary form and the submissions list fit at 1280 x 720. */
+.rl-compact #root #dashboard-view #content #glossary-page-container .glossary-panel-intro {
+    margin-bottom: 8px;
+}
+.rl-compact #root #dashboard-view #content #glossary-page-container .glossary-form-fields {
+    margin-bottom: 0;
+}
+.rl-compact #root #dashboard-view #content #glossary-page-container .glossary-field-group {
+    margin-bottom: 4px;
+}
+.rl-compact #root #dashboard-view #content #glossary-page-container .glossary-definition-field .unity-base-text-field__input {
+    min-height: 52px;
+    height: 52px;
+}
+.rl-compact #root #dashboard-view #content #glossary-page-container .btn-add-to-glossary {
+    margin-top: 4px;
+}
+.rl-compact #root #dashboard-view #content #eval-students-page .back-button {
+    margin-bottom: 4px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+}
+.rl-compact #root #dashboard-view #content #eval-students-page .egr-groups-bar {
+    margin: 0 0 8px 0;
+}

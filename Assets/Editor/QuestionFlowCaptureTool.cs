@@ -52,6 +52,12 @@ public static class QuestionFlowCaptureTool
             SessionState.SetString(OutKey, lines[0].Trim());
             SessionState.SetString(EmailKey, lines[1].Trim());
             SessionState.SetString(ScenarioKey, lines.Length > 2 ? lines[2].Trim() : "flow");
+            if (lines.Length > 2 && lines[2].Trim() == "build")
+            {
+                Directory.CreateDirectory(lines[0].Trim());
+                RunBuildCheck(lines[0].Trim());
+                return;
+            }
             SessionState.SetBool(ActiveKey, true);
             Directory.CreateDirectory(lines[0].Trim());
             EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>("Assets/Scenes/Parcours_Enseignant.unity");
@@ -867,6 +873,18 @@ public static class QuestionFlowCaptureTool
         Add(() =>
         {
             Log("Play Mode started (audit). dpi=" + Screen.dpi);
+            {
+                VisualElement r = Root;
+                Log("DIAG root type=" + r.GetType().Name + " name=" + r.name + " classes=[" + string.Join(" ", r.GetClasses()) + "] layout=" + r.layout);
+                for (VisualElement e = r.Q<VisualElement>("dashboard-view"); e != null; e = e.parent)
+                {
+                    string sheets = "";
+                    for (int i = 0; i < e.styleSheets.count; i++) sheets += e.styleSheets[i].name + " ";
+                    Log("DIAG   " + e.GetType().Name + " name=" + e.name + " classes=[" + string.Join(" ", e.GetClasses()) + "] sheets=[" + sheets + "]");
+                }
+                VisualElement header = r.Q<VisualElement>("page-header");
+                Log("DIAG page-header flexWrap=" + header?.resolvedStyle.flexWrap + " sidebar-item borderTop=" + r.Q<Button>("levels-button")?.resolvedStyle.borderTopWidth);
+            }
             auditOriginalSizeIndex = GameViewSelectedIndex();
             teacher = new AuthService().GetTeacherProfile(SessionState.GetString(EmailKey, ""));
             Login.CompleteTeacherSession(teacher);
@@ -993,6 +1011,48 @@ public static class QuestionFlowCaptureTool
             return 0.5;
         });
         return s;
+    }
+
+    // ---------------- Player build check (no Play Mode) ----------------
+
+    private static void RunBuildCheck(string outDir)
+    {
+        string logPath = Path.Combine(outDir, "build_log.txt");
+        void W(string line) => File.AppendAllText(logPath, DateTime.Now.ToString("HH:mm:ss") + " " + line + Environment.NewLine);
+        Application.LogCallback capture = (condition, stack, type) =>
+        {
+            if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert)
+                W("LOG " + type + ": " + condition + (string.IsNullOrEmpty(stack) ? "" : " | " + stack.Split('\n')[0]));
+        };
+        Application.logMessageReceived += capture;
+        try
+        {
+            string[] scenes = EditorBuildSettings.scenes.Where(x => x.enabled).Select(x => x.path).ToArray();
+            W("Scenes: " + string.Join(", ", scenes));
+            BuildPlayerOptions options = new BuildPlayerOptions
+            {
+                scenes = scenes,
+                locationPathName = Path.Combine(outDir, "Player", "InterviewGame.exe"),
+                target = BuildTarget.StandaloneWindows64,
+                targetGroup = BuildTargetGroup.Standalone,
+                options = BuildOptions.None
+            };
+            UnityEditor.Build.Reporting.BuildReport report = BuildPipeline.BuildPlayer(options);
+            W("RESULT " + report.summary.result + " errors=" + report.summary.totalErrors + " warnings=" + report.summary.totalWarnings + " size=" + report.summary.totalSize);
+            foreach (UnityEditor.Build.Reporting.BuildStep stepInfo in report.steps)
+                foreach (UnityEditor.Build.Reporting.BuildStepMessage message in stepInfo.messages)
+                    if (message.type == LogType.Error || message.type == LogType.Exception)
+                        W("STEP " + stepInfo.name + " " + message.type + ": " + message.content);
+        }
+        catch (Exception exception)
+        {
+            W("EXCEPTION " + exception);
+        }
+        finally
+        {
+            Application.logMessageReceived -= capture;
+            W("BUILD CHECK DONE");
+        }
     }
 
     // ---------------- Teacher sign-up with access code ----------------
