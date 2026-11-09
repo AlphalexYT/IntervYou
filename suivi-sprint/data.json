@@ -184,10 +184,10 @@
    "fichiers": [
     "Assets/Scenes/Prototype.unity"
    ],
-   "avancement": 75,
+   "avancement": 100,
    "bloquee": false,
    "cree": 1794230571705,
-   "maj": 1794233310396
+   "maj": 1794233981599
   }
  ],
  "fichiers": [
@@ -1474,6 +1474,11 @@
    "t": 1794233332261,
    "membre": "Alexandre",
    "txt": "modifie Assets/Scenes/Prototype.unity"
+  },
+  {
+   "t": 1794233981599,
+   "membre": "Alexandre",
+   "txt": "a mis « Réduire le nombre d'assets inutilisés pour alléger le peojet » à 100 %"
   }
  ],
  "presences": [
@@ -1566,12 +1571,12 @@
   },
   "2026-11-09": {
    "total": 82,
-   "reste": 24.8,
+   "reste": 24,
    "pct": {
     "Salim": 75,
     "Irénée Parfait": 75,
     "Grégory": 25,
-    "Alexandre": 93,
+    "Alexandre": 100,
     "Patrick": 88
    }
   }
