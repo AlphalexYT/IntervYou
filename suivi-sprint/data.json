@@ -1500,6 +1500,11 @@
    "t": 1794251605775,
    "membre": "Patrick",
    "txt": "commence à travailler sur le projet"
+  },
+  {
+   "t": 1794257420818,
+   "membre": "Patrick",
+   "txt": "a travaillé 1 h 37"
   }
  ],
  "presences": [
@@ -1783,7 +1788,7 @@
    "id": "qtwqlpb2vin",
    "membre": "Patrick",
    "debut": 1794251605775,
-   "fin": null,
+   "fin": 1794257425775,
    "note": "",
    "tache": ""
   }
