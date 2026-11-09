@@ -1398,6 +1398,11 @@
    "t": 1794229215681,
    "membre": "Alexandre",
    "txt": "commence à travailler sur le projet"
+  },
+  {
+   "t": 1794230481988,
+   "membre": "Irénée Parfait",
+   "txt": "commence à travailler sur le projet"
   }
  ],
  "presences": [
@@ -1649,6 +1654,14 @@
    "id": "2wmb0wfqz7l",
    "membre": "Alexandre",
    "debut": 1794229215681,
+   "fin": null,
+   "note": "",
+   "tache": ""
+  },
+  {
+   "id": "vcfbizki4as",
+   "membre": "Irénée Parfait",
+   "debut": 1794230481988,
    "fin": null,
    "note": "",
    "tache": ""
