@@ -184,10 +184,10 @@
    "fichiers": [
     "Assets/Scenes/Prototype.unity"
    ],
-   "avancement": 0,
+   "avancement": 75,
    "bloquee": false,
    "cree": 1794230571705,
-   "maj": 1794230571705
+   "maj": 1794233310396
   }
  ],
  "fichiers": [
@@ -1456,6 +1456,11 @@
    "t": 1794232310782,
    "membre": "Salim",
    "txt": "a mis « Activer les déclencheurs » à 75 %"
+  },
+  {
+   "t": 1794233310396,
+   "membre": "Alexandre",
+   "txt": "a mis « Réduire le nombre d'assets inutilisés pour alléger le peojet » à 75 %"
   }
  ],
  "presences": [
@@ -1548,12 +1553,12 @@
   },
   "2026-11-09": {
    "total": 82,
-   "reste": 27,
+   "reste": 24.8,
    "pct": {
     "Salim": 75,
     "Irénée Parfait": 75,
     "Grégory": 25,
-    "Alexandre": 70,
+    "Alexandre": 93,
     "Patrick": 88
    }
   }
