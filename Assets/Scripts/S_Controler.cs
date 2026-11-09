@@ -135,26 +135,30 @@ public class S_Controler : MonoBehaviour
         {
             // ...si on a pas qu'un seul intervieweur...
             if (intervs.Length != 1)
+                // tant qu'on a un intervieweur du même nom que le précédent
                 while (intervs[0].name == intervs[1].name)
                 {
                     // On redétermine un nouvel intervieweur
                     intervs[1] = interviewers[UnityEngine.Random.Range(0, interviewers.Length)];
                 }
         }
-        // Pour chaque intervieweur déterminé...
-        for (int i = 0; i < intervs.Length; i++)
+        finally
         {
-            // ... on replace cet intervieweur selon les positions supposées de la salle choisie...
-            intervs[i].transform.position = salleInt[numSalle].pos_interv[i];
-            // ...et si on est dans la deuxiéme salle...
-            if (numSalle == 1)
-                // On effectue une rotation du transform de cet intervieweur
-                intervs[i].transform.eulerAngles = new Vector3(0, 90, 0);
+            // Pour chaque intervieweur déterminé...
+            for (int i = 0; i < intervs.Length; i++)
+            {
+                // ... on replace cet intervieweur selon les positions supposées de la salle choisie...
+                intervs[i].transform.position = salleInt[numSalle].pos_interv[i];
+                // ...et si on est dans la deuxiéme salle...
+                if (numSalle == 1)
+                    // On effectue une rotation du transform de cet intervieweur
+                    intervs[i].transform.eulerAngles = new Vector3(0, 90, 0);
+            }
+            // On active la caméra de la salle d'entrevue
+            salleInt[numSalle].cameraITV.enabled = true;
+            // On active la caméra de la salle d'attente
+            salleInt[numSalle].cameraAtt.enabled = true;
         }
-        // On active la caméra de la salle d'entrevue
-        salleInt[numSalle].cameraITV.enabled = true;
-        // On active la caméra de la salle d'attente
-        salleInt[numSalle].cameraAtt.enabled = true;
     }
 
     // Update is called once per frame
