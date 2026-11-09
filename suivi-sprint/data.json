@@ -1485,6 +1485,11 @@
    "t": 1794233987456,
    "membre": "Alexandre",
    "txt": "a poussé Assets/Scenes/Prototype.unity (fichier libre)"
+  },
+  {
+   "t": 1794234004678,
+   "membre": "Alexandre",
+   "txt": "a travaillé 1 h 20 sur « Réduire le nombre d'assets inutilisés pour alléger le peojet » : J'ai fini de nettoyer la scène"
   }
  ],
  "presences": [
@@ -1736,9 +1741,9 @@
    "id": "2wmb0wfqz7l",
    "membre": "Alexandre",
    "debut": 1794229215681,
-   "fin": null,
-   "note": "",
-   "tache": ""
+   "fin": 1794234015681,
+   "note": "J'ai fini de nettoyer la scène",
+   "tache": "jjctbiwk0t7"
   },
   {
    "id": "vcfbizki4as",
