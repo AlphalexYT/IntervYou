@@ -1490,6 +1490,11 @@
    "t": 1794234004678,
    "membre": "Alexandre",
    "txt": "a travaillé 1 h 20 sur « Réduire le nombre d'assets inutilisés pour alléger le peojet » : J'ai fini de nettoyer la scène"
+  },
+  {
+   "t": 1794246882576,
+   "membre": "Patrick",
+   "txt": "a travaillé 4 h 16"
   }
  ],
  "presences": [
@@ -1765,7 +1770,7 @@
    "id": "8b6jin44hri",
    "membre": "Patrick",
    "debut": 1794231525870,
-   "fin": null,
+   "fin": 1794246885870,
    "note": "",
    "tache": ""
   }
