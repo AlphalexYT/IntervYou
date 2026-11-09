@@ -161,6 +161,14 @@ public class S_Controler : MonoBehaviour
         }
     }
 
+    public void ResetInterviewersTransform()
+    {
+        foreach (GameObject i in interviewers)
+        {
+            i.transform.position = new Vector3(0, 0, 0);
+        }
+    }
+
     // Update is called once per frame
     void Update()
     {
