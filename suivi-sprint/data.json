@@ -244,6 +244,14 @@
    "depuis": 1793886363298,
    "pousse": true,
    "libere": 1793892834740
+  },
+  {
+   "id": "yeu0k0d77l1",
+   "chemin": "Assets/Scenes/Prototype.unity",
+   "membre": "Alexandre",
+   "tache": "jjctbiwk0t7",
+   "depuis": 1794233332261,
+   "pousse": false
   }
  ],
  "activite": [
@@ -1461,6 +1469,11 @@
    "t": 1794233310396,
    "membre": "Alexandre",
    "txt": "a mis « Réduire le nombre d'assets inutilisés pour alléger le peojet » à 75 %"
+  },
+  {
+   "t": 1794233332261,
+   "membre": "Alexandre",
+   "txt": "modifie Assets/Scenes/Prototype.unity"
   }
  ],
  "presences": [
