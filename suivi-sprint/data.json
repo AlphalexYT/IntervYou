@@ -175,6 +175,19 @@
    "bloquee": false,
    "cree": 1793885356248,
    "maj": 1793886378497
+  },
+  {
+   "id": "jjctbiwk0t7",
+   "titre": "Réduire le nombre d'assets inutilisés pour alléger le peojet",
+   "membre": "Alexandre",
+   "heures": 3,
+   "fichiers": [
+    "Assets/Scenes/Prototype.unity"
+   ],
+   "avancement": 0,
+   "bloquee": false,
+   "cree": 1794230571705,
+   "maj": 1794230571705
   }
  ],
  "fichiers": [
@@ -1423,6 +1436,11 @@
    "t": 1794230504293,
    "membre": "Irénée Parfait",
    "txt": "a mis « Numéroter les questionnaires, triggers,....... » à 75 %"
+  },
+  {
+   "t": 1794230571705,
+   "membre": "Alexandre",
+   "txt": "a ajouté « Réduire le nombre d'assets inutilisés pour alléger le peojet » (3 h) pour Alexandre"
   }
  ],
  "presences": [
@@ -1514,13 +1532,13 @@
    }
   },
   "2026-11-09": {
-   "total": 79,
-   "reste": 30,
+   "total": 82,
+   "reste": 33,
    "pct": {
     "Salim": 38,
     "Irénée Parfait": 75,
     "Grégory": 25,
-    "Alexandre": 100,
+    "Alexandre": 70,
     "Patrick": 88
    }
   }
