@@ -16,53 +16,59 @@
         </ui:VisualElement>
         <ui:ScrollView class="contenu">
 
-            <ui:VisualElement class="banniere">
-                <ui:VisualElement>
-                    <ui:Label text="Waiting Room" name="FilDevoir" class="banniere-fil" />
-                    <ui:Label text="Waiting Room" class="banniere-titre" />
-                    <ui:Label text="Review the glossary and practice out loud before you start your interview." class="banniere-texte" />
+            <!-- Hall d'accueil en 3D, plein cadre, avec l'accueil et le bouton pour commencer -->
+            <ui:VisualElement class="sa-hero">
+                <ui:VisualElement name="Viewport3D" class="sa-hero-vue">
+                    <ui:Label text="Loading the reception area..." class="sa-hero-chargement" />
                 </ui:VisualElement>
-            </ui:VisualElement>
-
-            <!-- Row: 3D view + practice on the left, glossary on the right -->
-            <ui:VisualElement style="flex-direction: row; margin-top: 16px;">
-
-                <!-- Left column -->
-                <ui:VisualElement style="flex-grow: 1; margin-right: 20px;">
-
-                    <!-- 3D view (waiting room camera) -->
-                    <ui:VisualElement style="height: 380px; background-color: rgb(30, 52, 94); border-radius: 12px; overflow: hidden;">
-                        <ui:VisualElement name="Viewport3D" style="flex-grow: 1; justify-content: center; align-items: center;">
-                            <ui:Label text="Loading 3D..." style="color: rgb(160, 175, 200);" />
+                <ui:VisualElement class="sa-hero-contenu" picking-mode="Ignore">
+                    <ui:VisualElement class="sa-info">
+                        <ui:Label text="Waiting Room" name="FilDevoir" class="sa-fil" />
+                        <ui:Label text="Your interview" name="TitreQuestionnaire" class="sa-titre" />
+                        <ui:VisualElement class="sa-bulle">
+                            <ui:Label text="R" class="sa-avatar" />
+                            <ui:VisualElement class="sa-bulle-texte">
+                                <ui:Label text="Reception" class="sa-bulle-qui" />
+                                <ui:Label text="Hello, welcome! The interview panel will call you in a moment. Take your time to review the key words and warm up your voice." class="sa-bulle-message" />
+                            </ui:VisualElement>
                         </ui:VisualElement>
                     </ui:VisualElement>
-
-                    <!-- Practice: mic level + record / play -->
-                    <ui:VisualElement class="panneau" style="margin-top: 12px; padding: 14px; flex-direction: row; align-items: center; justify-content: space-between;">
-                        <ui:VisualElement style="flex-direction: row; align-items: center; flex-shrink: 1;">
-                            <ui:Label text="PRACTICE" class="titre-section" style="margin: 0 16px 0 0;" />
-                            <ui:VisualElement name="NiveauMicroSalle" style="flex-direction: row; align-items: flex-end; height: 20px; width: 50px;" />
-                            <ui:Label name="EtatPratique" text="Say the glossary words out loud, then listen to yourself." style="margin-left: 12px; white-space: normal; flex-shrink: 1;" />
+                    <ui:VisualElement class="sa-bas">
+                        <ui:VisualElement name="PastillesEntrevue" class="sa-pastilles" />
+                        <ui:VisualElement class="sa-cta-colonne">
+                            <ui:Button text="I'm ready - start the interview" name="BoutonCommencerEntrevue" class="sa-cta" />
+                            <ui:VisualElement class="sa-appareils">
+                                <ui:Label text="Camera" name="EtatCamera" class="sa-appareil" />
+                                <ui:Label text="Microphone" name="EtatMicro" class="sa-appareil" />
+                            </ui:VisualElement>
                         </ui:VisualElement>
-                        <ui:VisualElement style="flex-direction: row; flex-shrink: 0;">
-                            <ui:Button name="BoutonPratiqueEnregistrer" text="Record" class="bouton" />
-                            <ui:Button name="BoutonPratiqueEcouter" text="Play" class="bouton" style="margin-left: 8px;" />
-                        </ui:VisualElement>
-                    </ui:VisualElement>
-                </ui:VisualElement>
-
-                <!-- Glossary -->
-                <ui:VisualElement style="width: 35%;">
-                    <ui:Label text="GLOSSARY" class="titre-section" />
-                    <ui:VisualElement class="panneau">
-                        <ui:VisualElement name="ListeGlossaire" />
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
 
-            <!-- Button on the right -->
-            <ui:VisualElement style="flex-direction: row; justify-content: flex-end; margin-top: 16px;">
-                <ui:Button text="Start interview" name="BoutonCommencerEntrevue" class="bouton" />
+            <!-- Mots clés à gauche, échauffement de la voix à droite -->
+            <ui:VisualElement class="sa-rangee">
+                <ui:VisualElement class="panneau sa-carte sa-carte-mots">
+                    <ui:Label text="Key words to use" class="sa-carte-titre" />
+                    <ui:Label text="Your teacher chose these words. Using them in your answers can earn points. Click a word to read its full definition." class="sa-carte-sous-titre" />
+                    <ui:VisualElement name="ListeGlossaire" class="sa-mots" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="panneau sa-carte sa-carte-voix">
+                    <ui:Label text="Warm up your voice" class="sa-carte-titre" />
+                    <ui:Label text="Say two key words out loud, then listen to yourself." class="sa-carte-sous-titre" />
+                    <ui:VisualElement name="NiveauMicroSalle" class="sa-niveau" />
+                    <ui:Label name="EtatPratique" text="Say the glossary words out loud, then listen to yourself." class="sa-etat-pratique" />
+                    <ui:VisualElement class="sa-boutons">
+                        <ui:Button name="BoutonPratiqueEnregistrer" text="Record" class="bouton" />
+                        <ui:Button name="BoutonPratiqueEcouter" text="Play" class="bouton-secondaire sa-bouton-ecouter" />
+                    </ui:VisualElement>
+                    <ui:Label text="Tips" class="sa-conseils-titre" />
+                    <ui:Label text="- Look at the camera, like you look at the interviewer." class="sa-conseil" />
+                    <ui:Label text="- Answer with an example: Situation, Task, Action, Result." class="sa-conseil" />
+                    <ui:Label text="- Didn't hear a question? Click &quot;Repeat the question&quot; (twice per question)." class="sa-conseil" />
+                    <ui:Label text="- Click &quot;Finish my answer&quot; when you are done speaking." class="sa-conseil" />
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:ScrollView>
     </ui:VisualElement>

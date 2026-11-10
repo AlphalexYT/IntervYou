@@ -62,6 +62,7 @@ public class EntrevueQuestions : MonoBehaviour
         public bool EstSuivi;
         public string Reponse;
         public int NbRepetitions;   // combien de fois l'etudiant a demande de repeter la question
+        public float SecondeDebut;  // moment de la question dans la video (secondes depuis le debut de l'enregistrement)
     }
 
     // Questions posees pendant l'entrevue (dans l'ordre), avec la reponse reconnue
@@ -279,8 +280,10 @@ public class EntrevueQuestions : MonoBehaviour
         int presentation = ++numeroPresentation;
 
         // Pour l'export : on garde la question posee
+        EntrevueController chrono = GetComponent<EntrevueController>();
         QuestionsPosees.Add(new QuestionPosee
         {
+            SecondeDebut = chrono != null ? chrono.DureeSecondes : 0f,
             IdQuestion = question.IdQuestion,
             Texte = question.Texte,
             EstSuivi = estRebond,
