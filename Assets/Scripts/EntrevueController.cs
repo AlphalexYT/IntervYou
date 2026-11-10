@@ -138,11 +138,28 @@ public class EntrevueController : MonoBehaviour
         if (racine == null)
             Initialiser(); // au cas où l'écran n'était pas encore prêt
 
+        // Une vidéo d'une tentative précédente encore en cours d'assemblage doit quand même être supprimée
+        if (supprimerVideoQuandPrete && enregistreur != null)
+            enregistreurASupprimer = enregistreur;
+        supprimerVideoQuandPrete = false;
+
         enregistreur = null; // nouvelle entrevue = nouvel enregistrement
         erreurAffichee = false;
         exportApresSauvegarde = false;
         videoExportee = false;
+        videoSupprimee = false;
         IdTentativeActuelle = 0;
+        CacherCarteFin();
+
+        // Après la sortie de la salle (au revoir), la carte de fin s'affiche
+        ScenarioEntrevue scenario = GetComponent<ScenarioEntrevue>();
+        if (scenario == null)
+            scenario = gameObject.AddComponent<ScenarioEntrevue>();
+        scenario.ApresSortie = FinNaturelle;
+
+        // Bouton "Quit interview" devient "End interview" (NavigationEtudiant le branche sur DemanderFin)
+        Button quitter = racine.Q<Button>("BoutonQuitter");
+        if (quitter != null) quitter.text = "End interview";
 
         DemarrerWebcam();
         DemarrerMicro();
@@ -176,6 +193,7 @@ public class EntrevueController : MonoBehaviour
 
         bool[] ok = new bool[4];
         float attente = 0f;
+        bool relance3D = false;
         while (true)
         {
             ok[0] = Camera3DPrete();
@@ -186,6 +204,19 @@ public class EntrevueController : MonoBehaviour
 
             if (ok[0] && ok[1] && ok[2] && ok[3])
                 break;
+
+            // Si l'étudiant démarre très vite, la salle 3D finit parfois de se charger APRÈS l'affichage
+            // de sa caméra (S_Controler éteint alors toutes les caméras) : on réaffiche la salle une fois.
+            if (!relance3D && attente > 2f && (!ok[0] || !ok[1]))
+            {
+                relance3D = true;
+                IntegrationScene3D scene3D = GetComponent<IntegrationScene3D>();
+                if (scene3D != null)
+                {
+                    Debug.Log("[VERIF] Salle 3D pas prête après 2 s : on la réaffiche.");
+                    scene3D.Demarrer();
+                }
+            }
 
             attente += Time.unscaledDeltaTime;
             if (attente >= delaiVerification)
@@ -200,6 +231,16 @@ public class EntrevueController : MonoBehaviour
             }
             yield return null;
         }
+
+        // Entrée du candidat dans la salle (rien n'est enregistré) : il marche jusqu'à sa chaise,
+        // les intervieweurs se lèvent, l'accueillent, puis tout le monde s'assoit (ScenarioEntrevue)
+        CacherVerification();
+        ScenarioEntrevue scenario = GetComponent<ScenarioEntrevue>();
+        if (scenario == null)
+            scenario = gameObject.AddComponent<ScenarioEntrevue>();
+        yield return scenario.Entree();
+        AfficherVerification();
+        MettreAJourVerification(ok, false);
 
         Debug.Log("[VERIF] Tout est prêt : compte à rebours (sans enregistrement).");
 
@@ -469,6 +510,11 @@ public class EntrevueController : MonoBehaviour
         CacherVerification();
         attenteEnregistrement = false;
 
+        // Caméra, intervieweurs et fondu reviennent à l'état normal
+        ScenarioEntrevue scenario = GetComponent<ScenarioEntrevue>();
+        if (scenario != null)
+            scenario.Reinitialiser();
+
         EntrevueQuestions questions = GetComponent<EntrevueQuestions>();
         if (questions != null)
             questions.Arreter();
@@ -534,6 +580,215 @@ public class EntrevueController : MonoBehaviour
             AjouterBoutonPopup(rangee, "Stay", gris, null);
             AjouterBoutonPopup(rangee, "Leave without video", rouge, quitter);
         }
+    }
+
+    // ---------------- Fin de l'entrevue (bouton "End interview" et carte de fin) ----------------
+
+    // Branché par NavigationEtudiant : retour au tableau de bord
+    public System.Action RetourTableauBord;
+
+    private VisualElement carteFin;
+    private Label titreFin, detailFin, noteFin;
+    private Button boutonEnvoyer;
+    private bool carteFinVisible;
+    private bool videoSupprimee;
+    private bool supprimerVideoQuandPrete;
+
+    // Bouton "End interview" : confirmation, puis arrêt et carte de fin
+    public void DemanderFin()
+    {
+        if (carteFinVisible) return;
+
+        // Entrevue pas encore commencée (vérification, entrée dans la salle) : on arrête tout de suite
+        if (!minuteurEnCours)
+        {
+            ArreterMinuteur();
+            AfficherCarteFin(false);
+            return;
+        }
+
+        VisualElement rangee = OuvrirPopup("End the interview?",
+            "The interview will stop here. You can then send it to your teacher, try again, or go back to the dashboard.");
+        AjouterBoutonPopup(rangee, "Continue interview", gris, null);
+        AjouterBoutonPopup(rangee, "End now", rouge, () =>
+        {
+            ArreterMinuteur();
+            AfficherCarteFin(false);
+        });
+    }
+
+    // Fin normale : après la conclusion et la sortie de la salle (ScenarioEntrevue)
+    private void FinNaturelle()
+    {
+        if (carteFinVisible) return;
+        ArreterMinuteur();
+        AfficherCarteFin(true);
+    }
+
+    private void AfficherCarteFin(bool complete)
+    {
+        if (carteFin == null) CreerCarteFin();
+
+        EntrevueQuestions questions = GetComponent<EntrevueQuestions>();
+        int nbQuestions = questions != null ? questions.QuestionsPosees.Count : 0;
+        int s = Mathf.RoundToInt(tempsEcoule);
+
+        titreFin.text = complete ? "Interview complete" : "Interview ended";
+        detailFin.text = nbQuestions == 0
+            ? "The interview stopped before the first question."
+            : "Duration " + (s / 60).ToString("00") + ":" + (s % 60).ToString("00") + "  ·  "
+              + nbQuestions + " question" + (nbQuestions > 1 ? "s" : "") + " asked";
+        carteFinVisible = true;
+        carteFin.style.display = DisplayStyle.Flex;
+        carteFin.BringToFront();
+        MettreAJourCarteFin();
+    }
+
+    // Le bouton "Send to my teacher" attend que la vidéo soit prête
+    private void MettreAJourCarteFin()
+    {
+        if (!carteFinVisible || boutonEnvoyer == null) return;
+
+        EnregistreurVideo.Statut etat = enregistreur != null ? enregistreur.EtatActuel : EnregistreurVideo.Statut.Erreur;
+        bool prete = enregistreur != null && etat == EnregistreurVideo.Statut.Termine && !videoSupprimee;
+        bool enCours = enregistreur != null && (etat == EnregistreurVideo.Statut.Sauvegarde || etat == EnregistreurVideo.Statut.EnCours);
+
+        boutonEnvoyer.SetEnabled(prete);
+        boutonEnvoyer.text = enCours ? "Saving video..." : "Send to my teacher";
+        noteFin.text = prete || enCours
+            ? "Not sent yet: if you try again or leave, this video is deleted from this PC. The attempt stays in your History."
+            : "No video was recorded for this attempt. It stays in your History.";
+    }
+
+    private void CacherCarteFin()
+    {
+        carteFinVisible = false;
+        if (carteFin != null) carteFin.style.display = DisplayStyle.None;
+    }
+
+    // "Try again" : même devoir, nouvelle salle, on repart directement dans l'entrevue
+    private void Recommencer()
+    {
+        SupprimerVideoNonEnvoyee();
+        CacherCarteFin();
+        IntegrationScene3D scene3D = GetComponent<IntegrationScene3D>();
+        if (scene3D != null) scene3D.NouveauTirage();
+        Demarrer();
+    }
+
+    private void RetourAuTableauBord()
+    {
+        SupprimerVideoNonEnvoyee();
+        CacherCarteFin();
+        if (RetourTableauBord != null) RetourTableauBord();
+    }
+
+    private void EnvoyerAuProfesseur()
+    {
+        CacherCarteFin();
+        OuvrirPageExport();
+    }
+
+    // La vidéo non envoyée est supprimée (tout de suite, ou dès que son assemblage est fini)
+    private void SupprimerVideoNonEnvoyee()
+    {
+        if (videoExportee || enregistreur == null) return;
+        if (enregistreur.EtatActuel == EnregistreurVideo.Statut.Termine)
+            SupprimerFichierVideo(enregistreur.FichierFinal);
+        else if (enregistreur.EtatActuel == EnregistreurVideo.Statut.Sauvegarde || enregistreur.EtatActuel == EnregistreurVideo.Statut.EnCours)
+            supprimerVideoQuandPrete = true;
+    }
+
+    private EnregistreurVideo enregistreurASupprimer;
+
+    private void SupprimerFichierVideo(string chemin)
+    {
+        try
+        {
+            if (!string.IsNullOrEmpty(chemin) && File.Exists(chemin))
+                File.Delete(chemin);
+            videoSupprimee = true;
+            Debug.Log("[Entrevue] Vidéo non envoyée supprimée : " + chemin);
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogWarning("[Entrevue] Vidéo non envoyée impossible à supprimer : " + e.Message);
+        }
+    }
+
+    // Carte posée sur la vue 3D (créée par le code, pas besoin de toucher au UXML)
+    private void CreerCarteFin()
+    {
+        VisualElement parent = racine.Q<VisualElement>("Viewport3D") ?? racine;
+
+        carteFin = new VisualElement { name = "CarteFinEntrevue" };
+        carteFin.style.position = Position.Absolute;
+        carteFin.style.left = 0; carteFin.style.top = 0; carteFin.style.right = 0; carteFin.style.bottom = 0;
+        carteFin.style.backgroundColor = new Color(0.06f, 0.10f, 0.18f, 1f);
+        carteFin.style.alignItems = Align.Center;
+        carteFin.style.justifyContent = Justify.Center;
+        carteFin.style.display = DisplayStyle.None;
+
+        var carte = new VisualElement();
+        carte.style.backgroundColor = Color.white;
+        carte.style.width = 520;
+        carte.style.maxWidth = Length.Percent(92);
+        carte.style.paddingTop = 26; carte.style.paddingBottom = 22;
+        carte.style.paddingLeft = 28; carte.style.paddingRight = 28;
+        Arrondir(carte, 14);
+
+        titreFin = new Label();
+        titreFin.style.fontSize = 24;
+        titreFin.style.unityFontStyleAndWeight = FontStyle.Bold;
+        titreFin.style.color = marine;
+        titreFin.style.marginBottom = 6;
+
+        detailFin = new Label();
+        detailFin.style.fontSize = 16;
+        detailFin.style.color = new Color(0.20f, 0.22f, 0.28f);
+        detailFin.style.marginBottom = 16;
+
+        boutonEnvoyer = new Button(EnvoyerAuProfesseur) { name = "BoutonEnvoyerFin" };
+        StyliserBoutonFin(boutonEnvoyer, vert);
+
+        var rangee = new VisualElement();
+        rangee.style.flexDirection = FlexDirection.Row;
+        rangee.style.marginTop = 8;
+        var essayer = new Button(Recommencer) { name = "BoutonRecommencerFin", text = "Try again" };
+        StyliserBoutonFin(essayer, marine);
+        essayer.style.flexGrow = 1;
+        essayer.style.marginRight = 8;
+        var tableau = new Button(RetourAuTableauBord) { name = "BoutonTableauBordFin", text = "Back to dashboard" };
+        StyliserBoutonFin(tableau, gris);
+        tableau.style.flexGrow = 1;
+        rangee.Add(essayer);
+        rangee.Add(tableau);
+
+        noteFin = new Label();
+        noteFin.style.fontSize = 13;
+        noteFin.style.color = new Color(0.25f, 0.27f, 0.33f);
+        noteFin.style.whiteSpace = WhiteSpace.Normal;
+        noteFin.style.marginTop = 14;
+
+        carte.Add(titreFin);
+        carte.Add(detailFin);
+        carte.Add(boutonEnvoyer);
+        carte.Add(rangee);
+        carte.Add(noteFin);
+        carteFin.Add(carte);
+        parent.Add(carteFin);
+    }
+
+    private void StyliserBoutonFin(Button b, Color couleur)
+    {
+        b.style.backgroundColor = couleur;
+        b.style.color = Color.white;
+        b.style.fontSize = 16;
+        b.style.height = 44;
+        b.style.marginLeft = 0;
+        b.style.borderTopWidth = 0; b.style.borderBottomWidth = 0;
+        b.style.borderLeftWidth = 0; b.style.borderRightWidth = 0;
+        Arrondir(b, 8);
     }
 
     // ---------------- Tentative (historique) ----------------
@@ -676,19 +931,11 @@ public class EntrevueController : MonoBehaviour
         if (enregistreur == null)
             return; // la vidéo démarre toute seule avec l'entrevue
 
-        switch (enregistreur.EtatActuel)
-        {
-            case EnregistreurVideo.Statut.EnCours:
-                exportApresSauvegarde = true;    // "Stop & save video" : l'export sera proposé quand la vidéo sera prête
-                enregistreur.Arreter();
-                break;
-            case EnregistreurVideo.Statut.Termine:
-                OuvrirPageExport();              // "Go to export"
-                break;
-            case EnregistreurVideo.Statut.Erreur:
-                DemarrerEnregistrementVideo();   // "Retry recording"
-                break;
-        }
+        // Ce bouton est maintenant un simple voyant d'enregistrement ("Recording 01:23").
+        // Il n'est cliquable qu'en cas d'erreur, pour relancer l'enregistrement.
+        // On termine l'entrevue avec "End interview" (DemanderFin), qui ouvre la carte de fin.
+        if (enregistreur.EtatActuel == EnregistreurVideo.Statut.Erreur && minuteurEnCours)
+            DemarrerEnregistrementVideo();   // "Retry recording"
     }
 
     // Quand la vidéo est prête après un clic sur "Stop", on ouvre tout de suite la page Export
@@ -865,10 +1112,9 @@ public class EntrevueController : MonoBehaviour
                 case EnregistreurVideo.Statut.EnCours:
                     {
                         int s = Mathf.FloorToInt(enregistreur.Duree);
-                        texte = "Stop & export  (" + (s / 60).ToString("00") + ":" + (s % 60).ToString("00") + ")";
-                        actif = true;
-                        // le bouton clignote pour montrer qu'on enregistre
-                        couleur = Mathf.FloorToInt(Time.unscaledTime * 2f) % 2 == 0 ? rouge : rougeFonce;
+                        texte = "● Recording  " + (s / 60).ToString("00") + ":" + (s % 60).ToString("00");
+                        // le voyant clignote doucement pour montrer qu'on enregistre (pas cliquable)
+                        couleur = Mathf.FloorToInt(Time.unscaledTime * 1f) % 2 == 0 ? rouge : rougeFonce;
                         break;
                     }
                 case EnregistreurVideo.Statut.Sauvegarde:
@@ -876,14 +1122,13 @@ public class EntrevueController : MonoBehaviour
                     couleur = gris;
                     break;
                 case EnregistreurVideo.Statut.Termine:
-                    texte = "Go to export";
+                    texte = videoSupprimee ? "Video deleted" : "Video saved";
                     couleur = vert;
-                    actif = true;
                     break;
                 case EnregistreurVideo.Statut.Erreur:
-                    texte = "Retry recording";
+                    texte = minuteurEnCours ? "Retry recording" : "Video not saved";
                     couleur = rouge;
-                    actif = true;
+                    actif = minuteurEnCours;
                     break;
             }
 
@@ -1036,6 +1281,27 @@ public class EntrevueController : MonoBehaviour
             enregistreur.MettreAJour();
         MettreAJourBoutonEnregistrer();
         VerifierExportAuto();
+        MettreAJourCarteFin();
+
+        // Vidéos non envoyées à supprimer dès que leur assemblage est fini
+        if (supprimerVideoQuandPrete && enregistreur != null && enregistreur.EtatActuel != EnregistreurVideo.Statut.EnCours
+            && enregistreur.EtatActuel != EnregistreurVideo.Statut.Sauvegarde)
+        {
+            supprimerVideoQuandPrete = false;
+            if (enregistreur.EtatActuel == EnregistreurVideo.Statut.Termine)
+                SupprimerFichierVideo(enregistreur.FichierFinal);
+        }
+        if (enregistreurASupprimer != null && enregistreurASupprimer.EtatActuel != EnregistreurVideo.Statut.Sauvegarde
+            && enregistreurASupprimer.EtatActuel != EnregistreurVideo.Statut.EnCours)
+        {
+            if (enregistreurASupprimer.EtatActuel == EnregistreurVideo.Statut.Termine)
+            {
+                bool dejaSupprimee = videoSupprimee;
+                SupprimerFichierVideo(enregistreurASupprimer.FichierFinal);
+                videoSupprimee = dejaSupprimee;   // l'état concerne l'entrevue en cours, pas l'ancienne
+            }
+            enregistreurASupprimer = null;
+        }
 
         // Micro : on calcule le volume et on allume les barres
         if (micClip != null && barresMicro != null)

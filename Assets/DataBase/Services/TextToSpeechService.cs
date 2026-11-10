@@ -187,6 +187,8 @@ public class TextToSpeechService : MonoBehaviour
             }
 
             playbackHandle = handle;
+            // Voix propre à l'intervieweur qui parle (hauteur) et venant de sa place dans la salle (gauche/droite)
+            IntervieweurAnime.AppliquerVoix(handle.Source);
             Track(handle, linkedCts);
             linkedTokenTransferred = true;
 

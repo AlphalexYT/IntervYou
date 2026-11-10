@@ -32,7 +32,7 @@
                     <ui:Label text="TIME" class="cellule-entete" style="width: 20%;" />
                     <ui:Label text="QUESTIONNAIRE" class="cellule-entete" style="width: 28%;" />
                     <ui:Label text="DURATION" class="cellule-entete" style="width: 15%;" />
-                    <ui:Label text="SCORE" class="cellule-entete" style="width: 17%;" />
+                    <ui:Label text="RESULT" class="cellule-entete" style="width: 17%;" />
                 </ui:VisualElement>
 
                 <!-- Rempli par HistoriqueController avec les vraies tentatives -->

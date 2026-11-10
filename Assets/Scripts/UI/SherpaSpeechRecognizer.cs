@@ -113,14 +113,18 @@ public sealed class SherpaSpeechRecognizer : IDisposable
     public bool LogSpeakerScores = true;
 
     // DIAGNOSTIC : enregistre le son reçu pour chaque réponse dans un fichier .wav
-    // (dossier affiché dans la Console). Mettre false quand tout marche.
-    public bool SaveDebugAudio = true;
+    // (dossier affiché dans la Console). Désactivé par défaut : c'est la voix de l'étudiant.
+    // Quand il est désactivé, les anciens fichiers de diagnostic sont supprimés au premier démarrage.
+    public bool SaveDebugAudio = false;
+    private static bool diagnosticNettoye;
 
     // ---- 3) Whisper (texte final)
     // false = on garde seulement le texte en direct du petit modèle (comme avant).
     public bool UseWhisper = true;
     // "" = Whisper reconnaît la langue tout seul. "en" = force l'anglais, "fr" = force le français.
-    public string WhisperLanguage = "";
+    // Les entrevues sont en anglais (cours d'anglais langue seconde) : sans "en", un accent ou un bruit
+    // faisait parfois sortir une autre langue (ex. du polonais).
+    public string WhisperLanguage = "en";
     // Temps maximum d'attente du texte Whisper après "Finish my answer" (sinon texte en direct)
     public float WhisperTimeoutSeconds = 30f;
 
@@ -431,6 +435,7 @@ public sealed class SherpaSpeechRecognizer : IDisposable
         }
         Interlocked.Increment(ref version);
 
+        SupprimerAncienDiagnostic();
         ResetGateState();
         rawDebug.Clear();
         rawRate = 0;
@@ -778,6 +783,25 @@ public sealed class SherpaSpeechRecognizer : IDisposable
         catch (Exception ex)
         {
             Debug.LogWarning("[STT] Impossible d'enregistrer le son de diagnostic : " + ex.Message);
+        }
+    }
+
+    // Vie privée : retire les réponses .wav écrites par d'anciennes versions (une fois par lancement)
+    private void SupprimerAncienDiagnostic()
+    {
+        if (SaveDebugAudio || diagnosticNettoye) return;
+        diagnosticNettoye = true;
+        try
+        {
+            if (Directory.Exists(debugDir))
+            {
+                Directory.Delete(debugDir, true);
+                Debug.Log("[STT] Anciens fichiers audio de diagnostic supprimés : " + debugDir);
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[STT] Impossible de supprimer les fichiers audio de diagnostic : " + ex.Message);
         }
     }
 

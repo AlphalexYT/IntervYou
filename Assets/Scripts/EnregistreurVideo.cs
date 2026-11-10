@@ -143,6 +143,9 @@ public class EnregistreurVideo
             if (largeur < 64 || hauteur < 64)
                 return Echec("The camera is not ready yet, try again in a second.");
 
+            // Vie privée : les dossiers tmp_ d'anciennes entrevues (assemblage raté ou jeu fermé
+            // pendant l'enregistrement) contiennent la voix brute. On les retire avant d'en créer un nouveau.
+            SupprimerAnciensTemporaires(Path.GetDirectoryName(dossierTemp), dossierTemp);
             Directory.CreateDirectory(dossierTemp);
 
             // Quelques tampons pour envoyer les images sans ralentir le jeu
@@ -688,6 +691,31 @@ public class EnregistreurVideo
             p.WaitForExit();
             return p.ExitCode == 0;
         }
+    }
+
+    // Supprime les dossiers "tmp_*" laissés par les entrevues précédentes (sauf celui à garder).
+    // Les vidéos finales (interview_*.mp4) ne sont jamais touchées ici.
+    private static void SupprimerAnciensTemporaires(string dossierSortie, string aGarder)
+    {
+        if (string.IsNullOrEmpty(dossierSortie) || !Directory.Exists(dossierSortie)) return;
+
+        int supprimes = 0;
+        foreach (string dossier in Directory.GetDirectories(dossierSortie, "tmp_*"))
+        {
+            if (string.Equals(Path.GetFullPath(dossier), Path.GetFullPath(aGarder), System.StringComparison.OrdinalIgnoreCase))
+                continue;
+            try
+            {
+                Directory.Delete(dossier, true);
+                supprimes++;
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning("[Enregistrement] Dossier temporaire impossible à supprimer (" + dossier + ") : " + e.Message);
+            }
+        }
+        if (supprimes > 0)
+            Debug.Log("[Enregistrement] " + supprimes + " ancien(s) dossier(s) temporaire(s) supprimé(s).");
     }
 
     private bool Echec(string message)

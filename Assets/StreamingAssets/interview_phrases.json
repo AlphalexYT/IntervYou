@@ -1,0 +1,43 @@
+{
+    "Welcomes": [
+        "Hello, welcome! Please, have a seat.",
+        "Good morning, come in. Please, take a seat.",
+        "Hi, nice to meet you. Please, sit down."
+    ],
+    "Greetings": [
+        "Thank you for coming in today. Let's get started.",
+        "Thank you for taking the time to meet with us. Let's begin.",
+        "We're glad you could make it. Let's start."
+    ],
+    "Acknowledgements": [
+        "Thank you.",
+        "Okay, thank you.",
+        "Great, thank you.",
+        "I see. Thank you.",
+        "Alright, thank you for that."
+    ],
+    "NoAnswer": [
+        "Okay.",
+        "Alright, let's move on."
+    ],
+    "FollowUps": [
+        "Interesting.",
+        "I'd like to hear a little more about that.",
+        "Okay, let's talk about that a bit more."
+    ],
+    "Closings": [
+        "That's all the questions we have for today. Thank you for your time. We'll contact you soon with our decision.",
+        "Thank you, that concludes our interview. We'll be in touch in the next few days.",
+        "Okay, that's everything for today. We'll get back to you soon. Thank you for coming in."
+    ],
+    "Goodbyes": [
+        "Thank you again. Have a nice day!",
+        "It was nice meeting you. Let me walk you to the door.",
+        "Thanks for coming. Have a great day!"
+    ],
+    "Repeats": [
+        "Sure, let me repeat the question.",
+        "Of course. Here it is again.",
+        "No problem, I'll say it again."
+    ]
+}

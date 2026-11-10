@@ -62,7 +62,8 @@ public class HistoriqueController : MonoBehaviour
         ligne.Add(Cellule(heures, 20));
         ligne.Add(Cellule(t.Questionnaire, 28));
         ligne.Add(Cellule(FormaterDuree(t.DureeSecondes), 15));
-        ligne.Add(Cellule(t.Score > 0 ? Mathf.RoundToInt(t.Score) + " %" : "Pending", 17));
+        // Score de l'enseignant s'il existe, sinon : envoyée (en attente de note) ou simple pratique
+        ligne.Add(Cellule(t.Score > 0 ? Mathf.RoundToInt(t.Score) + " %" : t.EstRemise ? "Sent - pending" : "Practice (not sent)", 17));
 
         return ligne;
     }
