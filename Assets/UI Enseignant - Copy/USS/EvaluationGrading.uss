@@ -471,3 +471,15 @@
     margin: 0 0 0 10px;
     font-size: 14px;
 }
+
+
+/* ---- Questions panel (student export format 2) ---- */
+#dashboard-view #content #eval-workspace-page .eg-questions { margin-top: 12px; }
+#dashboard-view #content #eval-workspace-page .eg-questions-summary { font-size: 13px; color: #33415C; white-space: normal; margin-bottom: 8px; }
+#dashboard-view #content #eval-workspace-page .eg-question-row { flex-direction: row; align-items: flex-start; padding: 8px 10px; margin-bottom: 6px; border-width: 1px; border-color: #E1E7F0; border-radius: 10px; background-color: #FFFFFF; }
+#dashboard-view #content #eval-workspace-page .eg-question-time { min-width: 58px; margin: 0 10px 0 0; padding: 4px 8px; font-size: 13px; -unity-font-style: bold; color: #FFFFFF; background-color: #2F5FA7; border-width: 0; border-radius: 6px; }
+#dashboard-view #content #eval-workspace-page .eg-question-time:hover { background-color: #234C8C; }
+#dashboard-view #content #eval-workspace-page .eg-question-body { flex-shrink: 1; flex-grow: 1; }
+#dashboard-view #content #eval-workspace-page .eg-question-text { font-size: 14px; color: #14213D; -unity-font-style: bold; white-space: normal; }
+#dashboard-view #content #eval-workspace-page .eg-question-tag { align-self: flex-start; font-size: 12px; color: #7A4A00; background-color: #FFF1D6; border-radius: 8px; padding: 1px 8px; margin-top: 3px; }
+#dashboard-view #content #eval-workspace-page .eg-question-answer { font-size: 13px; color: #33415C; white-space: normal; margin-top: 3px; }

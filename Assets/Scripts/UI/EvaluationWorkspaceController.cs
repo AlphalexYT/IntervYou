@@ -216,6 +216,7 @@ public class EvaluationWorkspaceController : MonoBehaviour
 
         ApplyRecord(submission.Record);
         RenderKeywords();
+        RenderQuestions();
         ConfigureVideo(submission.VideoPath);
         isLoading = false;
         isDirty = false;
@@ -273,6 +274,88 @@ public class EvaluationWorkspaceController : MonoBehaviour
             chip.AddToClassList("eg-keyword");
             triggersContainer.Add(chip);
         }
+    }
+
+    // ---------------- Questions panel (student export format 2) ----------------
+
+    private VisualElement questionsPanel;
+
+    // Under the keywords: when each question starts in the video (click to jump there),
+    // the answer recognized by the app and how many times the student asked to repeat it.
+    private void RenderQuestions()
+    {
+        if (triggersContainer == null || triggersContainer.parent == null)
+            return;
+        if (questionsPanel == null)
+        {
+            questionsPanel = new VisualElement { name = "eval-questions" };
+            questionsPanel.AddToClassList("eg-questions");
+            VisualElement parent = triggersContainer.parent;
+            parent.Insert(parent.IndexOf(triggersContainer) + 1, questionsPanel);
+        }
+        questionsPanel.Clear();
+
+        Label title = new Label("Questions in the video");
+        title.AddToClassList("eg-side-title");
+        questionsPanel.Add(title);
+
+        S_DetailsEntrevue details = submission != null ? submission.Details : null;
+        if (details == null || details.Questions == null || details.Questions.Count == 0)
+        {
+            Label empty = new Label("This submission was made with an older version of the app: no question timeline.");
+            empty.AddToClassList("eg-keywords-empty");
+            questionsPanel.Add(empty);
+            return;
+        }
+
+        int repeats = 0;
+        foreach (S_QuestionPosee q in details.Questions) repeats += Mathf.Max(0, q.NbRepetitions);
+        string summary = "Duration " + FormatTime(details.DureeSecondes) + "  ·  " + details.Questions.Count + " question"
+            + (details.Questions.Count > 1 ? "s" : "") + "  ·  " + (repeats == 0 ? "no repeat asked" : repeats + " repeat" + (repeats > 1 ? "s" : "") + " asked");
+        if (details.NbTentatives > 1)
+            summary += "  ·  attempt " + details.NbTentatives + " (" + (details.NbTentatives - 1) + " practice before)";
+        Label summaryLabel = new Label(summary);
+        summaryLabel.AddToClassList("eg-questions-summary");
+        questionsPanel.Add(summaryLabel);
+
+        foreach (S_QuestionPosee q in details.Questions)
+        {
+            float start = Mathf.Max(0f, q.SecondeDebut);
+            VisualElement row = new VisualElement();
+            row.AddToClassList("eg-question-row");
+
+            Button time = new Button(() => SeekVideo(start)) { text = FormatTime(start), tooltip = "Play the video from this question" };
+            time.AddToClassList("eg-question-time");
+            row.Add(time);
+
+            VisualElement body = new VisualElement();
+            body.AddToClassList("eg-question-body");
+            Label text = new Label((q.EstSuivi ? "[Follow-up] " : "") + q.Texte);
+            text.AddToClassList("eg-question-text");
+            body.Add(text);
+            if (q.NbRepetitions > 0)
+            {
+                Label repeated = new Label("Repeated " + q.NbRepetitions + (q.NbRepetitions > 1 ? " times" : " time"));
+                repeated.AddToClassList("eg-question-tag");
+                body.Add(repeated);
+            }
+            Label answer = new Label(string.IsNullOrWhiteSpace(q.Reponse)
+                ? "No answer recognized by the app. Listen to the video."
+                : "Recognized answer: " + q.Reponse);
+            answer.AddToClassList("eg-question-answer");
+            body.Add(answer);
+            row.Add(body);
+            questionsPanel.Add(row);
+        }
+    }
+
+    private void SeekVideo(float seconds)
+    {
+        if (videoPlayer == null || !videoPlayer.isPrepared)
+            return;
+        double target = videoPlayer.length > 0d ? Mathf.Clamp(seconds, 0f, (float)videoPlayer.length - 0.1f) : seconds;
+        videoPlayer.time = target;
+        videoPlayer.Play();
     }
 
     // ---------------- Grid ----------------

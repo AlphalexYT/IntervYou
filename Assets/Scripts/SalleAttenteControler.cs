@@ -91,8 +91,9 @@ public class SalleAttenteControler : MonoBehaviour
         // Work name in the banner
         Label fil = racine.Q<Label>("FilDevoir");
         if (fil != null)
-            fil.text = devoir != null ? devoir.NomDevoir : "Waiting Room";
+            fil.text = devoir != null ? "Waiting room  >  " + devoir.NomDevoir : "Waiting Room";
 
+        RemplirEnTete(racine, devoir);
         RemplirGlossaire(racine, devoir);
         MettreAJourBoutonCommencer();
     }
@@ -109,11 +110,24 @@ public class SalleAttenteControler : MonoBehaviour
         if (messageCommencer == null && boutonCommencer.parent != null)
         {
             messageCommencer = new Label();
-            messageCommencer.AddToClassList("cellule");
-            messageCommencer.style.whiteSpace = WhiteSpace.Normal;
-            messageCommencer.style.color = rouge;
-            messageCommencer.style.marginBottom = 6;
+            messageCommencer.AddToClassList("sa-message-cta");
             boutonCommencer.parent.Insert(boutonCommencer.parent.IndexOf(boutonCommencer), messageCommencer);
+        }
+
+        // État des appareils sous le bouton
+        bool camera = WebCamTexture.devices.Length > 0;
+        bool micro = Microphone.devices.Length > 0;
+        Label etatCamera = document.rootVisualElement.Q<Label>("EtatCamera");
+        if (etatCamera != null)
+        {
+            etatCamera.text = camera ? "Camera ready" : "No camera";
+            etatCamera.EnableInClassList("sa-appareil-absent", !camera);
+        }
+        Label etatMicro = document.rootVisualElement.Q<Label>("EtatMicro");
+        if (etatMicro != null)
+        {
+            etatMicro.text = micro ? "Microphone ready" : "No microphone";
+            etatMicro.EnableInClassList("sa-appareil-absent", !micro);
         }
 
         string raison = RaisonBlocage();
@@ -123,6 +137,65 @@ public class SalleAttenteControler : MonoBehaviour
             messageCommencer.text = raison;
             messageCommencer.style.display = raison == "" ? DisplayStyle.None : DisplayStyle.Flex;
         }
+    }
+
+    // ---------------- Interview summary (title + chips over the 3D reception) ----------------
+
+    private void RemplirEnTete(VisualElement racine, DevoirImporte devoir)
+    {
+        var questionnaires = new List<QuestionnaireJson>();
+        string niveau = "";
+        if (devoir != null && devoir.Catalogues != null)
+            foreach (CatalogueJson c in devoir.Catalogues)
+            {
+                if (c == null || c.Questionnaires == null) continue;
+                if (string.IsNullOrEmpty(niveau)) niveau = c.NomNiveau;
+                foreach (QuestionnaireJson q in c.Questionnaires)
+                    if (q != null && q.Questions != null && q.Questions.Count > 0) questionnaires.Add(q);
+            }
+
+        Label titre = racine.Q<Label>("TitreQuestionnaire");
+        if (titre != null)
+            titre.text = devoir == null ? "Choose an assignment in the Dashboard"
+                : questionnaires.Count == 1 ? questionnaires[0].Titre
+                : devoir.NomDevoir;
+
+        VisualElement pastilles = racine.Q<VisualElement>("PastillesEntrevue");
+        if (pastilles == null) return;
+        pastilles.Clear();
+        if (devoir == null) return;
+
+        if (!string.IsNullOrEmpty(niveau)) AjouterPastille(pastilles, niveau);
+
+        // Questions principales (les questions de suivi ne viennent que si un mot-clé est dit)
+        int principales = 0;
+        foreach (QuestionnaireJson q in questionnaires)
+        {
+            var suivis = new HashSet<int>();
+            foreach (QuestionJson x in q.Questions)
+                if (x != null && x.Declencheurs != null)
+                    foreach (DeclencheurJson d in x.Declencheurs)
+                        if (d != null && d.IdQuestionDestination > 0) suivis.Add(d.IdQuestionDestination);
+            int n = 0;
+            foreach (QuestionJson x in q.Questions)
+                if (x != null && !string.IsNullOrWhiteSpace(x.Texte) && !suivis.Contains(x.IdQuestion)) n++;
+            principales = Mathf.Max(principales, n);
+        }
+        if (questionnaires.Count > 1)
+            AjouterPastille(pastilles, "1 of " + questionnaires.Count + " questionnaires");
+        if (principales > 0)
+        {
+            AjouterPastille(pastilles, principales + " question" + (principales > 1 ? "s" : "") + " + follow-ups");
+            AjouterPastille(pastilles, "About " + Mathf.Max(3, Mathf.CeilToInt(principales * 1.5f)) + " minutes");
+        }
+        AjouterPastille(pastilles, "Camera and voice recorded");
+    }
+
+    private static void AjouterPastille(VisualElement parent, string texte)
+    {
+        var p = new Label(texte);
+        p.AddToClassList("sa-pastille");
+        parent.Add(p);
     }
 
     // ---------------- Glossary ----------------
@@ -155,28 +228,26 @@ public class SalleAttenteControler : MonoBehaviour
 
         foreach (MotGlossaireJson m in mots)
         {
-            VisualElement ligne = new VisualElement();
-            ligne.AddToClassList("ligne");
-            ligne.style.flexDirection = FlexDirection.Column;
+            // Une carte par mot : la définition complète s'ouvre au clic
+            var carte = new VisualElement();
+            carte.AddToClassList("sa-mot");
 
             Label mot = new Label(m.Mot);
-            mot.AddToClassList("cellule");
-            mot.style.unityFontStyleAndWeight = FontStyle.Bold;
-
+            mot.AddToClassList("sa-mot-titre");
             Label definition = new Label(m.Definition);
-            definition.AddToClassList("cellule");
-            definition.style.whiteSpace = WhiteSpace.Normal;
+            definition.AddToClassList("sa-mot-definition");
 
-            ligne.Add(mot);
-            ligne.Add(definition);
-            liste.Add(ligne);
+            carte.Add(mot);
+            carte.Add(definition);
+            carte.RegisterCallback<ClickEvent>(evt => carte.ToggleInClassList("sa-mot-ouvert"));
+            liste.Add(carte);
         }
     }
 
     private Label CreerMessage(string texte)
     {
         Label label = new Label(texte);
-        label.AddToClassList("cellule");
+        label.AddToClassList("sa-mot-vide");
         label.style.whiteSpace = WhiteSpace.Normal;
         return label;
     }

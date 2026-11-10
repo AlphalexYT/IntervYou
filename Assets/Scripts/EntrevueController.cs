@@ -72,7 +72,7 @@ public class EntrevueController : MonoBehaviour
     private Label messageVerification;
     private VisualElement boutonsVerification;
     private static readonly string[] nomsVerification =
-        { "3D interview room", "Interviewers in the room", "Webcam", "Microphone" };
+        { "Setting up the interview room", "Interviewers taking their seats", "Camera", "Microphone" };
 
     // Durée de l'entrevue en secondes (lue par la page Export)
     public float DureeSecondes { get { return tempsEcoule; } }
@@ -232,40 +232,30 @@ public class EntrevueController : MonoBehaviour
             yield return null;
         }
 
+        // Tout est prêt : on le dit une seconde, puis on entre dans la salle
+        MettreAJourVerification(ok, false);
+        titreVerification.text = "Everything is ready";
+        messageVerification.text = "Entering the interview room...";
+        float pause = 0.9f;
+        while (pause > 0f) { pause -= Time.unscaledDeltaTime; yield return null; }
+
         // Entrée du candidat dans la salle (rien n'est enregistré) : il marche jusqu'à sa chaise,
-        // les intervieweurs se lèvent, l'accueillent, puis tout le monde s'assoit (ScenarioEntrevue)
+        // les intervieweurs se lèvent, l'accueillent, puis tout le monde s'assoit (ScenarioEntrevue).
+        // Plus de liste de vérification après la scène : l'entrevue enchaîne directement.
         CacherVerification();
         ScenarioEntrevue scenario = GetComponent<ScenarioEntrevue>();
         if (scenario == null)
             scenario = gameObject.AddComponent<ScenarioEntrevue>();
         yield return scenario.Entree();
-        AfficherVerification();
-        MettreAJourVerification(ok, false);
 
-        Debug.Log("[VERIF] Tout est prêt : compte à rebours (sans enregistrement).");
-
-        // Compte à rebours : RIEN n'est enregistré, le chrono reste à 00:00
-        tempsEcoule = 0f;
-        minuteurEnCours = false;
-        MettreAJourMinuteur();
-        if (titreVerification != null)
-            titreVerification.text = "Everything is ready!";
-        float reste = delaiAvantQuestions;
-        while (reste > 0f)
-        {
-            if (messageVerification != null)
-                messageVerification.text = "The interview starts in " + Mathf.CeilToInt(reste) + "...";
-            reste -= Time.unscaledDeltaTime;
-            yield return null;
-        }
-
-        // Dernière vérification webcam + micro juste avant de partir
+        // Dernière vérification silencieuse (webcam débranchée pendant la scène, par exemple)
         ok[0] = Camera3DPrete();
         ok[1] = IntervieweursVisibles();
         ok[2] = WebcamPrete();
         ok[3] = MicroPret();
         if (!(ok[0] && ok[1] && ok[2] && ok[3]))
         {
+            AfficherVerification();
             MettreAJourVerification(ok, true);
             AfficherEchecVerification(ok);
             attenteEnregistrement = false;
@@ -343,8 +333,8 @@ public class EntrevueController : MonoBehaviour
         if (panneauVerification == null)
             CreerVerification();
 
-        titreVerification.text = "Getting ready...";
-        messageVerification.text = "Checking that everything is ready before the recording starts.";
+        titreVerification.text = "Preparing your interview";
+        messageVerification.text = "This takes a few seconds. Nothing is recorded yet.";
         boutonsVerification.Clear();
         boutonsVerification.style.display = DisplayStyle.None;
         panneauVerification.style.display = DisplayStyle.Flex;
@@ -357,7 +347,11 @@ public class EntrevueController : MonoBehaviour
             panneauVerification.style.display = DisplayStyle.None;
     }
 
-    // Fenêtre créée par le code (pas besoin de toucher au UXML)
+    // Écran de préparation plein cadre (créé par le code, pas besoin de toucher au UXML) :
+    // il couvre tout l'écran d'entrevue, la salle n'apparaît qu'avec la scène d'entrée.
+    private VisualElement[] pastillesVerification;
+    private VisualElement barreVerification;
+
     private void CreerVerification()
     {
         panneauVerification = new VisualElement();
@@ -367,48 +361,81 @@ public class EntrevueController : MonoBehaviour
         panneauVerification.style.top = 0;
         panneauVerification.style.right = 0;
         panneauVerification.style.bottom = 0;
-        panneauVerification.style.backgroundColor = new Color(0f, 0f, 0f, 0.55f);
+        panneauVerification.style.backgroundColor = new Color(0.06f, 0.10f, 0.18f, 1f);
         panneauVerification.style.alignItems = Align.Center;
         panneauVerification.style.justifyContent = Justify.Center;
 
         var carte = new VisualElement();
         carte.style.backgroundColor = Color.white;
-        carte.style.width = 460;
+        carte.style.width = 520;
         carte.style.maxWidth = Length.Percent(90);
-        carte.style.paddingTop = 24;
-        carte.style.paddingBottom = 20;
-        carte.style.paddingLeft = 24;
-        carte.style.paddingRight = 24;
-        Arrondir(carte, 14);
+        carte.style.paddingTop = 26;
+        carte.style.paddingBottom = 22;
+        carte.style.paddingLeft = 28;
+        carte.style.paddingRight = 28;
+        Arrondir(carte, 16);
 
-        titreVerification = new Label("Getting ready...");
-        titreVerification.style.fontSize = 20;
+        titreVerification = new Label("Preparing your interview");
+        titreVerification.style.fontSize = 24;
         titreVerification.style.unityFontStyleAndWeight = FontStyle.Bold;
         titreVerification.style.color = marine;
-        titreVerification.style.marginBottom = 10;
         carte.Add(titreVerification);
 
+        messageVerification = new Label("");
+        messageVerification.style.fontSize = 15;
+        messageVerification.style.color = new Color(0.25f, 0.27f, 0.33f);
+        messageVerification.style.whiteSpace = WhiteSpace.Normal;
+        messageVerification.style.marginTop = 4;
+        messageVerification.style.marginBottom = 14;
+        carte.Add(messageVerification);
+
         lignesVerification = new Label[nomsVerification.Length];
+        pastillesVerification = new VisualElement[nomsVerification.Length];
         for (int i = 0; i < nomsVerification.Length; i++)
         {
+            var ligne = new VisualElement();
+            ligne.style.flexDirection = FlexDirection.Row;
+            ligne.style.alignItems = Align.Center;
+            ligne.style.paddingTop = 9;
+            ligne.style.paddingBottom = 9;
+            ligne.style.borderTopWidth = 1;
+            ligne.style.borderTopColor = new Color(0.88f, 0.91f, 0.94f);
+
+            pastillesVerification[i] = new VisualElement();
+            pastillesVerification[i].style.width = 18;
+            pastillesVerification[i].style.height = 18;
+            pastillesVerification[i].style.marginRight = 12;
+            pastillesVerification[i].style.flexShrink = 0;
+            Arrondir(pastillesVerification[i], 9);
+
             lignesVerification[i] = new Label(nomsVerification[i]);
-            lignesVerification[i].style.fontSize = 15;
-            lignesVerification[i].style.marginTop = 6;
-            carte.Add(lignesVerification[i]);
+            lignesVerification[i].style.fontSize = 16;
+            lignesVerification[i].style.whiteSpace = WhiteSpace.Normal;
+            lignesVerification[i].style.flexShrink = 1;
+
+            ligne.Add(pastillesVerification[i]);
+            ligne.Add(lignesVerification[i]);
+            carte.Add(ligne);
         }
 
-        messageVerification = new Label("");
-        messageVerification.style.fontSize = 14;
-        messageVerification.style.color = new Color(0.25f, 0.25f, 0.30f);
-        messageVerification.style.whiteSpace = WhiteSpace.Normal;
-        messageVerification.style.marginTop = 14;
-        carte.Add(messageVerification);
+        var fond = new VisualElement();
+        fond.style.height = 8;
+        fond.style.marginTop = 16;
+        fond.style.backgroundColor = new Color(0.90f, 0.92f, 0.95f);
+        Arrondir(fond, 4);
+        barreVerification = new VisualElement();
+        barreVerification.style.height = 8;
+        barreVerification.style.width = Length.Percent(0);
+        barreVerification.style.backgroundColor = new Color(0.18f, 0.37f, 0.65f);
+        Arrondir(barreVerification, 4);
+        fond.Add(barreVerification);
+        carte.Add(fond);
 
         boutonsVerification = new VisualElement();
         boutonsVerification.style.flexDirection = FlexDirection.Row;
         boutonsVerification.style.justifyContent = Justify.FlexEnd;
         boutonsVerification.style.flexWrap = Wrap.Wrap;
-        boutonsVerification.style.marginTop = 12;
+        boutonsVerification.style.marginTop = 14;
         carte.Add(boutonsVerification);
 
         panneauVerification.Add(carte);
@@ -419,12 +446,20 @@ public class EntrevueController : MonoBehaviour
     {
         if (lignesVerification == null) return;
 
+        int prets = 0;
         for (int i = 0; i < lignesVerification.Length && i < ok.Length; i++)
         {
-            string etat = ok[i] ? "OK" : (termine ? "FAILED" : "checking...");
-            lignesVerification[i].text = "[" + etat + "]  " + nomsVerification[i];
-            lignesVerification[i].style.color = ok[i] ? vert : (termine ? rouge : gris);
+            if (ok[i]) prets++;
+            string etat = ok[i] ? "ready" : (termine ? "not ready" : "checking...");
+            lignesVerification[i].text = nomsVerification[i] + "  -  " + etat;
+            lignesVerification[i].style.color = ok[i] ? vert : (termine ? rouge : new Color(0.20f, 0.22f, 0.28f));
+            if (pastillesVerification != null && pastillesVerification[i] != null)
+                pastillesVerification[i].style.backgroundColor = ok[i] ? vert
+                    : termine ? rouge
+                    : (Mathf.FloorToInt(Time.unscaledTime * 3f + i) % 2 == 0 ? new Color(0.18f, 0.37f, 0.65f) : new Color(0.78f, 0.82f, 0.88f));
         }
+        if (barreVerification != null)
+            barreVerification.style.width = Length.Percent(100f * prets / Mathf.Max(1, ok.Length));
     }
 
     private void AfficherEchecVerification(bool[] ok)
@@ -436,12 +471,12 @@ public class EntrevueController : MonoBehaviour
         if (!ok[1]) raisons += "- No interviewer is visible in the room.\n";
         if (!ok[2]) raisons += "- The webcam is off, missing, or used by another app (Teams, Zoom, browser).\n";
         if (!ok[3]) raisons += "- No microphone is working.\n";
-        messageVerification.text = raisons + "The recording has not started.";
+        messageVerification.text = raisons + "Nothing was recorded.";
 
         boutonsVerification.Clear();
         boutonsVerification.style.display = DisplayStyle.Flex;
         AjouterBoutonPopup(boutonsVerification, "Back to waiting room", gris, RetourAttente);
-        AjouterBoutonPopup(boutonsVerification, "Retry", vert, Reessayer);
+        AjouterBoutonPopup(boutonsVerification, "Try again", vert, Reessayer);
     }
 
     // Relance ce qui n'est pas prêt, puis refait la vérification

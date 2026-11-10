@@ -54,6 +54,7 @@ public sealed class GradingSubmission
     public string GraderName;
     public string GroupName;                        // teacher-defined group of the student, or empty
     public readonly List<KeyValuePair<string, int>> Keywords = new List<KeyValuePair<string, int>>();
+    public S_DetailsEntrevue Details;              // questions panel (null for submissions in the old format)
 
     public string FullName => (FirstName + " " + LastName).Trim();
 }
@@ -136,6 +137,18 @@ public class EvaluationGradingService
                 using (SqliteDataReader reader = command.ExecuteReader())
                     while (reader.Read())
                         submission.Keywords.Add(new KeyValuePair<string, int>(Text(reader, 0), reader.IsDBNull(1) ? 0 : Convert.ToInt32(reader.GetValue(1))));
+            }
+            using (SqliteCommand command = connection.CreateCommand())
+            {
+                command.CommandText = "SELECT COUNT(*) FROM pragma_table_info('EvaluationEtudiant') WHERE name = 'detailsEntrevue';";
+                if (Convert.ToInt64(command.ExecuteScalar()) > 0)
+                {
+                    command.CommandText = "SELECT detailsEntrevue FROM EvaluationEtudiant WHERE idEvaluation = @id AND idEnseignant = @teacher;";
+                    command.Parameters.AddWithValue("@id", evaluationId);
+                    command.Parameters.AddWithValue("@teacher", teacherId);
+                    object value = command.ExecuteScalar();
+                    submission.Details = S_DetailsEntrevue.DepuisJson(value == null || value == DBNull.Value ? null : Convert.ToString(value));
+                }
             }
             submission.GroupName = new StudentGroupService().GetGroupNameForSubmission(evaluationId);
             return submission;

@@ -45,6 +45,45 @@ public class S_StudentMetadata
     public string NameQuestionnaire;
     public string DateSession;
     public List<S_TriggerLog> TriggersDetectes;
+
+    // Format 2 de l'export étudiant (absent des anciens fichiers : listes vides, durée 0)
+    public int DureeSecondes;
+    public List<S_QuestionPosee> QuestionsPosees;
+    public List<S_TentativeEtudiant> Tentatives;
+}
+
+[Serializable] public class S_QuestionPosee { public int IdQuestion; public string Texte; public bool EstSuivi; public string Reponse; public int NbRepetitions; public float SecondeDebut; }
+[Serializable] public class S_TentativeEtudiant { public string DateTentative; public int DureeSecondes; public int NbMotsCles; public int PointsMotsCles; public bool EstRemise; }
+
+/// <summary>Interview details kept with a submission and shown on the grading page (questions panel).</summary>
+[Serializable]
+public class S_DetailsEntrevue
+{
+    public int DureeSecondes;
+    public int NbTentatives;          // attempts at this assignment, the submitted one included
+    public List<S_QuestionPosee> Questions = new List<S_QuestionPosee>();
+
+    public static string VersJson(S_StudentMetadata m)
+    {
+        if (m == null || ((m.QuestionsPosees == null || m.QuestionsPosees.Count == 0) && m.DureeSecondes <= 0))
+            return null;   // ancien format : rien à garder
+        var d = new S_DetailsEntrevue
+        {
+            DureeSecondes = m.DureeSecondes,
+            NbTentatives = m.Tentatives != null ? m.Tentatives.Count : 0
+        };
+        if (m.QuestionsPosees != null)
+            foreach (S_QuestionPosee q in m.QuestionsPosees)
+                if (q != null && !string.IsNullOrWhiteSpace(q.Texte)) d.Questions.Add(q);
+        return UnityEngine.JsonUtility.ToJson(d);
+    }
+
+    public static S_DetailsEntrevue DepuisJson(string json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return null;
+        try { return UnityEngine.JsonUtility.FromJson<S_DetailsEntrevue>(json); }
+        catch { return null; }
+    }
 }
 [Serializable] public class S_TriggerLog { public int IdQuestion; public string MotCle; public int Points; }
 
@@ -174,10 +213,13 @@ public class EvaluationService
                     using (SqliteCommand insert = connection.CreateCommand())
                     {
                         insert.Transaction = tx;
+                        AssurerColonneDetails(connection, tx);
                         insert.CommandText = @"INSERT INTO EvaluationEtudiant(nomEtudiant, prenomEtudiant, courrielEtudiant, idNiveau, idQuestionnaire,
-                            cheminVideo, dateSoumission, idEnseignant, idEtudiant)
-                            VALUES(@last, @first, @email, @level, @quiz, @video, @date, @teacher, @student);
+                            cheminVideo, dateSoumission, idEnseignant, idEtudiant, detailsEntrevue)
+                            VALUES(@last, @first, @email, @level, @quiz, @video, @date, @teacher, @student, @details);
                             SELECT last_insert_rowid();";
+                        string details = S_DetailsEntrevue.VersJson(metadata);
+                        insert.Parameters.AddWithValue("@details", details == null ? (object)DBNull.Value : details);
                         insert.Parameters.AddWithValue("@last", metadata.Nom ?? string.Empty); insert.Parameters.AddWithValue("@first", metadata.Prenom ?? string.Empty);
                         insert.Parameters.AddWithValue("@email", metadata.Courriel.Trim()); insert.Parameters.AddWithValue("@level", levelId);
                         insert.Parameters.AddWithValue("@quiz", questionnaireId); insert.Parameters.AddWithValue("@video", savedVideo);
@@ -224,6 +266,24 @@ public class EvaluationService
             TryDeleteFile(savedVideo, displayPath, result);
         }
         finally { TryDeleteDirectory(temp, displayPath, result); }
+    }
+
+    // Colonne ajoutée pour le format 2 de l'export étudiant (questions, réponses, moments dans la vidéo).
+    // Les anciennes bases n'ont pas cette colonne : on l'ajoute, sans toucher aux données existantes.
+    public static void AssurerColonneDetails(SqliteConnection connection, SqliteTransaction tx)
+    {
+        using (SqliteCommand check = connection.CreateCommand())
+        {
+            check.Transaction = tx;
+            check.CommandText = "SELECT COUNT(*) FROM pragma_table_info('EvaluationEtudiant') WHERE name = 'detailsEntrevue';";
+            if (Convert.ToInt64(check.ExecuteScalar()) > 0) return;
+        }
+        using (SqliteCommand alter = connection.CreateCommand())
+        {
+            alter.Transaction = tx;
+            alter.CommandText = "ALTER TABLE EvaluationEtudiant ADD COLUMN detailsEntrevue TEXT;";
+            alter.ExecuteNonQuery();
+        }
     }
 
     private DuplicateSubmissionInfo FindPendingDuplicate(int teacherId, S_StudentMetadata metadata)

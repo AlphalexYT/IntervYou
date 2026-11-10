@@ -41,8 +41,11 @@ public class ExportController : MonoBehaviour
 
         // Ajouts (format 1) : l'import de l'enseignant ignore les champs qu'il ne connaît pas
         public int DureeSecondes;
-        public int FormatVersion = 1;
+        public int FormatVersion = 2;
         public List<TentativeJson> Tentatives = new List<TentativeJson>();
+
+        // Format 2 : questions posées (moment dans la vidéo, réponse reconnue, répétitions) pour la page de correction
+        public List<EntrevueQuestions.QuestionPosee> QuestionsPosees = new List<EntrevueQuestions.QuestionPosee>();
     }
 
     // Une tentative de pratique pour le même devoir (sans la vidéo)
@@ -431,6 +434,7 @@ public class ExportController : MonoBehaviour
         info.TriggersDetectes.AddRange(motsCles);
         info.DureeSecondes = dureeSecondes;
         info.Tentatives.AddRange(CreerTentatives());
+        info.QuestionsPosees.AddRange(questionsPosees);
         return info;
     }
 
