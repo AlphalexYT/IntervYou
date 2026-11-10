@@ -183,7 +183,9 @@ public class NavigationEtudiant : MonoBehaviour
             EntrevueController entrevue = ecranEntrevue.GetComponent<EntrevueController>();
             if (entrevue != null)
             {
-                boutonQuitter.clicked += () => entrevue.DemanderQuitter(AllerAuTableauBord);
+                // "End interview" : confirmation, puis carte de fin (envoyer / recommencer / tableau de bord)
+                boutonQuitter.clicked += entrevue.DemanderFin;
+                entrevue.RetourTableauBord = AllerAuTableauBord;
 
                 // "Stop & export" -> page Export du jeu (sinon : ancienne fenêtre "Enregistrer sous")
                 if (ecranExport != null && ecranExport.GetComponent<ExportController>() != null)

@@ -29,6 +29,9 @@ public class EntrevueQuestions : MonoBehaviour
     private Label labelReponse;
     private Label labelStatut;
     private Button boutonTerminer;
+    private Button boutonRepeter;                 // "Repeat the question"
+    private int repetitionsQuestion;
+    private const int MaxRepetitions = 2;
 
     private S_Controler2 controleur;
     private DevoirImporte devoirActuel;
@@ -45,6 +48,7 @@ public class EntrevueQuestions : MonoBehaviour
     private bool traitementReponse;
     private QuestionJson questionActuelle;
     private GameObject intervieweur;
+    private string derniereReponse = "";   // pour choisir la petite reaction avant la question suivante
     private CancellationTokenSource lectureCts;
     private Task arretDictee = Task.CompletedTask;
     private Coroutine preparation;
@@ -57,6 +61,7 @@ public class EntrevueQuestions : MonoBehaviour
         public string Texte;
         public bool EstSuivi;
         public string Reponse;
+        public int NbRepetitions;   // combien de fois l'etudiant a demande de repeter la question
     }
 
     // Questions posees pendant l'entrevue (dans l'ordre), avec la reponse reconnue
@@ -82,6 +87,7 @@ public class EntrevueQuestions : MonoBehaviour
         questionnaireActuel = null;
         QuestionsPosees.Clear();
         DeclencheursDetectes.Clear();
+        derniereReponse = "";
         controleur = null;
         actif = true;
 
@@ -115,7 +121,7 @@ public class EntrevueQuestions : MonoBehaviour
         }
 
         if (boutonTerminer != null)
-            boutonTerminer.SetEnabled(false);
+            boutonTerminer.SetEnabled(false); MettreAJourRepeter(false);
     }
 
     private void OnDisable()
@@ -269,6 +275,7 @@ public class EntrevueQuestions : MonoBehaviour
     {
         questionActuelle = question;
         traitementReponse = false;
+        repetitionsQuestion = 0;
         int presentation = ++numeroPresentation;
 
         // Pour l'export : on garde la question posee
@@ -292,12 +299,14 @@ public class EntrevueQuestions : MonoBehaviour
         if (barreProgression != null && total > 0)
             barreProgression.style.width = Length.Percent(Mathf.Clamp01((float)principalesPosees / total) * 100f);
         if (boutonTerminer != null)
-            boutonTerminer.SetEnabled(false);
+            boutonTerminer.SetEnabled(false); MettreAJourRepeter(false);
 
         if (controleur != null)
             controleur.StopInterviewSpeech();
 
-        LireQuestionPuisEcouter(question.Texte, intervieweur, presentation);
+        // A voix haute : salutation, petite reaction ou introduction du suivi, puis la question (DialogueEntrevue)
+        string texteParle = DialogueEntrevue.TexteParle(question.Texte, estRebond, QuestionsPosees.Count == 1, derniereReponse);
+        LireQuestionPuisEcouter(texteParle, intervieweur, presentation);
     }
 
     // L'intervieweur lit la question, puis la reconnaissance vocale démarre
@@ -345,7 +354,7 @@ public class EntrevueQuestions : MonoBehaviour
             }
 
             if (boutonTerminer != null)
-                boutonTerminer.SetEnabled(true);
+                boutonTerminer.SetEnabled(true); MettreAJourRepeter(true);
         }
         catch (OperationCanceledException) { }
         catch (Exception ex)
@@ -357,7 +366,7 @@ public class EntrevueQuestions : MonoBehaviour
                 if (labelStatut != null)
                     labelStatut.text = "The question is shown. Click \"Finish my answer\" to continue.";
                 if (boutonTerminer != null)
-                    boutonTerminer.SetEnabled(true);
+                    boutonTerminer.SetEnabled(true); MettreAJourRepeter(true);
             }
         }
         finally
@@ -376,7 +385,7 @@ public class EntrevueQuestions : MonoBehaviour
         int presentation = numeroPresentation;
         traitementReponse = true;
         if (boutonTerminer != null)
-            boutonTerminer.SetEnabled(false);
+            boutonTerminer.SetEnabled(false); MettreAJourRepeter(false);
         if (labelStatut != null)
             labelStatut.text = "Processing your answer...";
 
@@ -398,6 +407,7 @@ public class EntrevueQuestions : MonoBehaviour
         // Pour l'export : on garde la reponse reconnue
         if (QuestionsPosees.Count > 0)
             QuestionsPosees[QuestionsPosees.Count - 1].Reponse = reponse ?? "";
+        derniereReponse = reponse ?? "";
 
         AjouterRebonds(reponse);
         ProchaineQuestion();
@@ -480,18 +490,87 @@ public class EntrevueQuestions : MonoBehaviour
             controleur.DictationUpdated -= MettreAJourReponse;
             controleur.DictationStatusUpdated -= MettreAJourStatut;
             arretDictee = controleur.StopAnswerDictationAsync();
+
+            // Conclusion dite par le dernier intervieweur (coupee si l'etudiant clique "Stop & export")
+            if (intervieweur != null)
+                DireConclusion(intervieweur);
         }
 
         if (labelQuestion != null)
             labelQuestion.text = "Interview finished.";
         if (labelStatut != null)
-            labelStatut.text = "All questions were asked. Click \"Stop & export\" to finish.";
+            labelStatut.text = "All questions were asked.";
         if (labelProgression != null)
             labelProgression.text = "Finished";
         if (barreProgression != null)
             barreProgression.style.width = Length.Percent(100f);
         if (boutonTerminer != null)
-            boutonTerminer.SetEnabled(false);
+            boutonTerminer.SetEnabled(false); MettreAJourRepeter(false);
+    }
+
+    private async void DireConclusion(GameObject parleur)
+    {
+        int presentation = numeroPresentation;   // change si l'etudiant quitte ou clique "Stop & export"
+        try
+        {
+            await controleur.SpeakForInterviewerAsync(parleur, DialogueEntrevue.Conclusion());
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[Questions] Conclusion non lue : " + ex.Message);
+        }
+
+        // Puis on raccompagne le candidat a la porte (ScenarioEntrevue), sauf s'il a deja quitte
+        ScenarioEntrevue scenario = GetComponent<ScenarioEntrevue>();
+        if (scenario != null && presentation == numeroPresentation)
+            scenario.Sortie();
+    }
+
+    // ---------------- Repeter la question ----------------
+
+    private async void RepeterQuestion()
+    {
+        if (!actif || traitementReponse || questionActuelle == null || repetitionsQuestion >= MaxRepetitions)
+            return;
+
+        repetitionsQuestion++;
+        if (QuestionsPosees.Count > 0)
+            QuestionsPosees[QuestionsPosees.Count - 1].NbRepetitions = repetitionsQuestion;
+
+        int presentation = ++numeroPresentation;
+        if (boutonTerminer != null) boutonTerminer.SetEnabled(false);
+        MettreAJourRepeter(false);
+        if (labelStatut != null) labelStatut.text = "Listen to the question again...";
+        if (labelReponse != null) labelReponse.text = "Your recognized answer will appear here.";
+
+        // La reponse commencee est abandonnee : l'etudiant repondra apres la relecture
+        try
+        {
+            if (controleur != null)
+                await controleur.StopAnswerDictationAsync();
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("[Questions] Arret de la dictee avant repetition : " + ex.Message);
+        }
+        await UniTask.SwitchToMainThread();
+        if (!actif || presentation != numeroPresentation)
+            return;
+
+        if (controleur != null)
+            controleur.StopInterviewSpeech();
+        LireQuestionPuisEcouter(DialogueEntrevue.Repetition() + " " + questionActuelle.Texte, intervieweur, presentation);
+    }
+
+    private void MettreAJourRepeter(bool tourDeRepondre)
+    {
+        if (boutonRepeter == null) return;
+        int reste = MaxRepetitions - repetitionsQuestion;
+        boutonRepeter.SetEnabled(tourDeRepondre && actif && reste > 0);
+        boutonRepeter.text = reste <= 0 ? "No more repeats for this question"
+            : repetitionsQuestion == 0 ? "Repeat the question"
+            : "Repeat again (" + reste + " left)";
     }
 
     // ---------------- Affichage ----------------
@@ -513,7 +592,7 @@ public class EntrevueQuestions : MonoBehaviour
         if (labelQuestion != null) labelQuestion.text = "...";
         if (labelStatut != null) labelStatut.text = message;
         if (labelProgression != null) labelProgression.text = "Waiting";
-        if (boutonTerminer != null) boutonTerminer.SetEnabled(false);
+        if (boutonTerminer != null) boutonTerminer.SetEnabled(false); MettreAJourRepeter(false);
     }
 
     // Ajoute le panneau "Your answer" dans la colonne de droite (créé par le code, pas besoin de toucher au UXML)
@@ -531,6 +610,7 @@ public class EntrevueQuestions : MonoBehaviour
             labelReponse = racine.Q<Label>("TexteReponse");
             labelStatut = racine.Q<Label>("StatutReponse");
             boutonTerminer = racine.Q<Button>("BoutonTerminerReponse");
+            boutonRepeter = racine.Q<Button>("BoutonRepeterQuestion");
             return;
         }
 
@@ -564,11 +644,20 @@ public class EntrevueQuestions : MonoBehaviour
         boutonTerminer.text = "Finish my answer";
         boutonTerminer.AddToClassList("bouton");
         boutonTerminer.style.marginTop = 8;
-        boutonTerminer.SetEnabled(false);
+        boutonTerminer.SetEnabled(false); MettreAJourRepeter(false);
 
         panneau.Add(titre);
         panneau.Add(labelReponse);
+        // "Repeat the question" : l'intervieweur relit la question (2 fois maximum par question)
+        boutonRepeter = new Button(RepeterQuestion);
+        boutonRepeter.name = "BoutonRepeterQuestion";
+        boutonRepeter.text = "Repeat the question";
+        boutonRepeter.AddToClassList("bouton-secondaire");
+        boutonRepeter.style.marginTop = 8;
+        boutonRepeter.SetEnabled(false);
+
         panneau.Add(labelStatut);
+        panneau.Add(boutonRepeter);
         panneau.Add(boutonTerminer);
 
         avant.parent.Insert(avant.parent.IndexOf(avant), panneau);

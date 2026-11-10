@@ -228,11 +228,22 @@ public class S_Controler2 : MonoBehaviour
         if (textToSpeechService == null)
             throw new InvalidOperationException("Aucun TextToSpeechService n'est disponible dans la scène d'entrevue.");
 
-        await textToSpeechService.SpeakToCompletionAsync(text, voiceProfile, cancellationToken);
+        // L'intervieweur qui lit la question s'anime (IntervieweurAnime), les autres le regardent
+        IntervieweurAnime.Parole(interviewer, true);
+        try
+        {
+            await textToSpeechService.SpeakToCompletionAsync(text, voiceProfile, cancellationToken);
+        }
+        finally
+        {
+            IntervieweurAnime.Parole(interviewer, false);
+        }
     }
 
     public void StopInterviewSpeech()
     {
+        IntervieweurAnime.Silence();
+
         if (textToSpeechService == null)
             textToSpeechService = FindAnyObjectByType<TextToSpeechService>();
 

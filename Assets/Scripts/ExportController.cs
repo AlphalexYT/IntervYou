@@ -81,6 +81,9 @@ public class ExportController : MonoBehaviour
     private Button boutonExporter;
     private Button boutonRetour;
     private Button boutonDossier;
+    private Button boutonSupprimerVideo;      // créé par le code : visible seulement après un export réussi
+    private bool confirmationSuppression;     // 1er clic = demande de confirmation, 2e clic = suppression
+    private float finConfirmation;
     private Label labelMessage;
 
     private EntrevueController entrevue;
@@ -140,7 +143,9 @@ public class ExportController : MonoBehaviour
             : new List<TentativeResume>();
 
         cheminZip = "";
+        confirmationRetour = false;
         BrancherBoutons();
+        if (boutonRetour != null) boutonRetour.text = "Back to dashboard";
         Remplir();
     }
 
@@ -162,6 +167,16 @@ public class ExportController : MonoBehaviour
         if (boutonExporter != null) boutonExporter.clicked += Exporter;
         if (boutonRetour != null) boutonRetour.clicked += Retour;
         if (boutonDossier != null) boutonDossier.clicked += () => MontrerDansDossier(cheminZip);
+
+        // Vie privée : après l'export, l'étudiant peut retirer la vidéo de ce PC (le .zip exporté reste)
+        if (boutonDossier != null && boutonDossier.parent != null && racine.Q<Button>("BoutonSupprimerVideoExport") == null)
+        {
+            boutonSupprimerVideo = new Button(SupprimerVideo) { name = "BoutonSupprimerVideoExport", text = "Delete video from this PC" };
+            boutonSupprimerVideo.AddToClassList("bouton-secondaire");
+            boutonSupprimerVideo.style.marginRight = 8;
+            boutonSupprimerVideo.style.display = DisplayStyle.None;
+            boutonDossier.parent.Insert(boutonDossier.parent.IndexOf(boutonDossier), boutonSupprimerVideo);
+        }
 
         boutonsBranches = true;
     }
@@ -189,6 +204,7 @@ public class ExportController : MonoBehaviour
         RemplirQuestions(racine);
 
         if (boutonDossier != null) boutonDossier.style.display = DisplayStyle.None;
+        CacherSuppressionVideo();
 
         if (!VideoPrete())
         {
@@ -270,6 +286,7 @@ public class ExportController : MonoBehaviour
         cheminZip = choix;
         if (boutonExporter != null) boutonExporter.SetEnabled(false);
         if (boutonDossier != null) boutonDossier.style.display = DisplayStyle.None;
+        CacherSuppressionVideo();
         Message("Exporting... please wait (the video can take a few seconds).", couleurInfo);
 
         // Le zip (surtout la vidéo) est écrit en arrière-plan pour ne pas figer le jeu
@@ -278,6 +295,13 @@ public class ExportController : MonoBehaviour
 
     private void Update()
     {
+        // Pas de 2e clic à temps : le bouton de suppression revient à son texte normal
+        if (confirmationSuppression && Time.unscaledTime > finConfirmation)
+        {
+            confirmationSuppression = false;
+            if (boutonSupprimerVideo != null) boutonSupprimerVideo.text = "Delete video from this PC";
+        }
+
         if (exportEnCours == null || !exportEnCours.IsCompleted) return;
 
         string erreur = exportEnCours.IsFaulted ? exportEnCours.Exception.GetBaseException().Message : exportEnCours.Result;
@@ -289,6 +313,7 @@ public class ExportController : MonoBehaviour
             if (entrevue != null) entrevue.MarquerExportee();
             if (idTentative > 0) new TentativeService().MarquerRemise(idTentative);
             if (boutonDossier != null) boutonDossier.style.display = DisplayStyle.Flex;
+            if (boutonSupprimerVideo != null && VideoPrete()) boutonSupprimerVideo.style.display = DisplayStyle.Flex;
             Message("Export done! Send this file to your teacher (Teams, email...):\n" + cheminZip, couleurOk);
             Debug.Log("[EXPORT] Zip créé : " + cheminZip);
         }
@@ -335,6 +360,54 @@ public class ExportController : MonoBehaviour
         ZipArchiveEntry entree = zip.CreateEntry(nom, System.IO.Compression.CompressionLevel.Optimal);
         using (var ecrivain = new StreamWriter(entree.Open(), new UTF8Encoding(false)))
             ecrivain.Write(contenu ?? "");
+    }
+
+    // ---------------- Suppression de la vidéo (après l'export) ----------------
+
+    private void SupprimerVideo()
+    {
+        if (exportEnCours != null) return;
+        if (!VideoPrete())
+        {
+            CacherSuppressionVideo();
+            return;
+        }
+
+        // 1er clic : on demande confirmation (6 secondes pour recliquer)
+        if (!confirmationSuppression)
+        {
+            confirmationSuppression = true;
+            finConfirmation = Time.unscaledTime + 6f;
+            boutonSupprimerVideo.text = "Click again to delete";
+            Message("This removes the recording from this PC only. The .zip you exported is kept:\n" + cheminZip, couleurInfo);
+            return;
+        }
+
+        try
+        {
+            File.Delete(cheminVideo);
+            CacherSuppressionVideo();
+            if (boutonExporter != null) boutonExporter.SetEnabled(false);
+            if (document != null && document.rootVisualElement != null)
+                Texte(document.rootVisualElement, "InfoVideo", "Deleted from this PC");
+            Message("The video was deleted from this PC. Your exported file is not affected:\n" + cheminZip, couleurOk);
+            Debug.Log("[EXPORT] Vidéo supprimée du PC après l'export : " + cheminVideo);
+        }
+        catch (Exception e)
+        {
+            confirmationSuppression = false;
+            if (boutonSupprimerVideo != null) boutonSupprimerVideo.text = "Delete video from this PC";
+            Message("The video could not be deleted. Close any video player that is using it, then try again.", couleurErreur);
+            Debug.LogWarning("[EXPORT] Suppression de la vidéo impossible : " + e.Message);
+        }
+    }
+
+    private void CacherSuppressionVideo()
+    {
+        confirmationSuppression = false;
+        if (boutonSupprimerVideo == null) return;
+        boutonSupprimerVideo.text = "Delete video from this PC";
+        boutonSupprimerVideo.style.display = DisplayStyle.None;
     }
 
     // ---------------- Contenu ----------------
@@ -510,9 +583,31 @@ public class ExportController : MonoBehaviour
         return d.Catalogues.Count > 0 ? d.Catalogues[0] : null;
     }
 
+    private bool confirmationRetour;
+    private float finConfirmationRetour;
+
+    // Sans export, la vidéo n'est pas gardée sur le PC (vie privée) : on prévient d'abord, 2e clic pour partir
     private void Retour()
     {
         if (exportEnCours != null) return; // on attend la fin de l'export
+
+        bool exportee = !string.IsNullOrEmpty(cheminZip) && File.Exists(cheminZip);
+        if (!exportee && VideoPrete())
+        {
+            if (!confirmationRetour || Time.unscaledTime > finConfirmationRetour)
+            {
+                confirmationRetour = true;
+                finConfirmationRetour = Time.unscaledTime + 6f;
+                if (boutonRetour != null) boutonRetour.text = "Leave without sending";
+                Message("Your interview has not been sent to your teacher. If you leave now, the video is deleted from this PC (the attempt stays in your History).", couleurErreur);
+                return;
+            }
+            try { File.Delete(cheminVideo); }
+            catch (Exception e) { Debug.LogWarning("[EXPORT] Vidéo non envoyée impossible à supprimer : " + e.Message); }
+        }
+
+        confirmationRetour = false;
+        if (boutonRetour != null) boutonRetour.text = "Back to dashboard";
         if (RetourTableauBord != null) RetourTableauBord();
     }
 

@@ -324,6 +324,12 @@ public class IntegrationScene3D : MonoBehaviour
         PlacerEcouteurPrincipal(cam);
 
         CameraAffichee = cam;
+
+        // Les intervieweurs présents regardent le candidat (cette caméra) et s'animent quand ils parlent
+        IntervieweurAnime.Installer(IntervieweursPresents(), cam.transform);
+        // Caméra "humaine" : léger balancement, se tourne doucement vers celui qui parle
+        CameraVivante.Installer(cam);
+
         Debug.Log("[3D] " + name + " affiche " + cam.name + " (salle " + NomSalle + ")");
     }
 

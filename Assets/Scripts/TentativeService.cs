@@ -13,6 +13,7 @@ public class TentativeAffichee
     public int DureeSecondes;
     public float Score;
     public string VideoPath;
+    public bool EstRemise;   // envoyée à l'enseignant (zip exporté)
 }
 
 // Résumé d'une tentative pour le zip envoyé à l'enseignant (sans la vidéo)
@@ -224,7 +225,7 @@ public class TentativeService
                 var command = connection.CreateCommand();
                 command.CommandText = @"
                     SELECT t.idTentative, t.dateTentative, t.dureeSecondes, t.score, t.videoPath,
-                           COALESCE(t.nomDevoir, q.titre, 'Interview')
+                           COALESCE(t.nomDevoir, q.titre, 'Interview'), COALESCE(t.estRemise, 0)
                     FROM Tentative t
                     LEFT JOIN Questionnaire q ON q.idQuestionnaire = t.idQuestionnaire
                     WHERE t.idEtudiant = @id
@@ -242,7 +243,8 @@ public class TentativeService
                             DureeSecondes = lecteur.IsDBNull(2) ? 0 : lecteur.GetInt32(2),
                             Score = lecteur.IsDBNull(3) ? 0f : (float)lecteur.GetDouble(3),
                             VideoPath = lecteur.IsDBNull(4) ? "" : lecteur.GetString(4),
-                            Questionnaire = lecteur.GetString(5)
+                            Questionnaire = lecteur.GetString(5),
+                            EstRemise = lecteur.GetInt64(6) != 0
                         });
                     }
                 }

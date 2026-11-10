@@ -21,6 +21,12 @@ public class S_Controler : MonoBehaviour
 
     GameObject[] intervs;
 
+    // Position et rotation d'origine de chaque intervieweur (avant tout tirage).
+    // À chaque tirage, tout le monde y retourne d'abord : les intervieweurs du tirage précédent
+    // ne restent pas assis dans la salle, et la rotation de 90° de la salle Bureau ne les suit pas ailleurs.
+    readonly System.Collections.Generic.Dictionary<GameObject, Pose> posesOrigine =
+        new System.Collections.Generic.Dictionary<GameObject, Pose>();
+
     // Construction des salles d'interview
     public struct SalleInterview
     {
@@ -112,53 +118,44 @@ public class S_Controler : MonoBehaviour
         numSalle = UnityEngine.Random.Range(0, salleInt.Length);
         // Détermination aléatoire du nombre d'intervieweurs, avec un minimum et 1 et un maximum égal au maximum d'intervieweurs de la salle déterminée aléatoirement
         nbIntervs = 1 + UnityEngine.Random.Range(0, salleInt[numSalle].max_intervs);
-        // Initialisation du vecteur des références en GameObject des intervieweurs de la salle, ayant comme longueur le nombre d'intervieweurs présents
-        intervs = new GameObject[nbIntervs];
-        // Pour chaque intervieweur présent
-        for (int i = 0; i < nbIntervs; i++)
+        // Jamais plus d'intervieweurs qu'il n'y en a dans l'éditeur (chacun ne peut être assis qu'une fois)
+        nbIntervs = Mathf.Min(nbIntervs, interviewers.Length);
+
+        // Tous les intervieweurs retournent d'abord à leur place d'origine (ceux du tirage précédent quittent la salle)
+        foreach (GameObject g in interviewers)
         {
-            // Détermination aléatoire d'un intervieweur entre ceux référencés dans l'éditeur
-            intervs[i] = interviewers[UnityEngine.Random.Range(0, interviewers.Length)];
+            if (g == null) continue;
+            if (!posesOrigine.ContainsKey(g))
+                posesOrigine[g] = new Pose(g.transform.position, g.transform.rotation);
+            g.transform.SetPositionAndRotation(posesOrigine[g].position, posesOrigine[g].rotation);
         }
 
-        // Bloc try...catch qui essaie de prévenir les erreurs de dépassement du vecteur des intervieweurs de la salle
-        try
+        // Tirage SANS remise : on mélange la liste et on prend les premiers (jamais deux fois la même personne)
+        GameObject[] melange = (GameObject[])interviewers.Clone();
+        for (int i = melange.Length - 1; i > 0; i--)
         {
-            // Tant qu'on a deux intervieweurs avec le même nom...
-            while (intervs[0].name == intervs[2].name || intervs[1].name == intervs[2].name)
-            {
-                // On redétermine un nouvel intervieweur
-                intervs[2] = interviewers[UnityEngine.Random.Range(0, interviewers.Length)];
-            }
+            int k = UnityEngine.Random.Range(0, i + 1);
+            GameObject temp = melange[i];
+            melange[i] = melange[k];
+            melange[k] = temp;
         }
-        catch (IndexOutOfRangeException) // Si une erreur de dépassement de vecteur devrait arriver...
+        intervs = new GameObject[nbIntervs];
+        Array.Copy(melange, intervs, nbIntervs);
+
+        // Pour chaque intervieweur déterminé...
+        for (int i = 0; i < intervs.Length; i++)
         {
-            // ...si on a pas qu'un seul intervieweur...
-            if (intervs.Length != 1)
-                // tant qu'on a un intervieweur du même nom que le précédent
-                while (intervs[0].name == intervs[1].name)
-                {
-                    // On redétermine un nouvel intervieweur
-                    intervs[1] = interviewers[UnityEngine.Random.Range(0, interviewers.Length)];
-                }
+            // ... on replace cet intervieweur selon les positions supposées de la salle choisie...
+            intervs[i].transform.position = salleInt[numSalle].pos_interv[i];
+            // ...et si on est dans la deuxiéme salle...
+            if (numSalle == 1)
+                // On effectue une rotation du transform de cet intervieweur
+                intervs[i].transform.eulerAngles = new Vector3(0, 90, 0);
         }
-        finally
-        {
-            // Pour chaque intervieweur déterminé...
-            for (int i = 0; i < intervs.Length; i++)
-            {
-                // ... on replace cet intervieweur selon les positions supposées de la salle choisie...
-                intervs[i].transform.position = salleInt[numSalle].pos_interv[i];
-                // ...et si on est dans la deuxiéme salle...
-                if (numSalle == 1)
-                    // On effectue une rotation du transform de cet intervieweur
-                    intervs[i].transform.eulerAngles = new Vector3(0, 90, 0);
-            }
-            // On active la caméra de la salle d'entrevue
-            salleInt[numSalle].cameraITV.enabled = true;
-            // On active la caméra de la salle d'attente
-            salleInt[numSalle].cameraAtt.enabled = true;
-        }
+        // On active la caméra de la salle d'entrevue
+        salleInt[numSalle].cameraITV.enabled = true;
+        // On active la caméra de la salle d'attente
+        salleInt[numSalle].cameraAtt.enabled = true;
     }
 
     public void ResetInterviewersTransform()
