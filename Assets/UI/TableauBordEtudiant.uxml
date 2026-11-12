@@ -52,7 +52,7 @@
                 <ui:VisualElement class="ligne-entete">
                     <ui:Label text="ASSIGNMENT" class="cellule-entete" style="width: 45%;" />
                     <ui:Label text="LEVEL" class="cellule-entete" style="width: 20%;" />
-                    <ui:Label text="STATUS" class="cellule-entete" style="width: 20%;" />
+                    <ui:Label text="GROUP" class="cellule-entete" style="width: 20%;" />
                     <ui:Label text="" class="cellule-entete" style="width: 15%;" />
                 </ui:VisualElement>
                 <ui:VisualElement name="ListePratiques" />

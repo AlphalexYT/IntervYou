@@ -166,6 +166,8 @@ public class SalleAttenteControler : MonoBehaviour
         if (devoir == null) return;
 
         if (!string.IsNullOrEmpty(niveau)) AjouterPastille(pastilles, niveau);
+        GroupeJson groupe = ChoixGroupeEtudiant.Lire(SessionEtudiant.Id, devoir);
+        if (groupe != null) AjouterPastille(pastilles, groupe.Nom);
 
         // Questions principales (les questions de suivi ne viennent que si un mot-clé est dit)
         int principales = 0;

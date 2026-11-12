@@ -28,6 +28,8 @@ public sealed class ImportBatchResult
     public int ReplacedSubmissionCount;
     public int SkippedDuplicateCount;
     public int GroupAssignedCount;
+    public int ChosenGroupCount;             // placed in the group the student chose
+    public int GroupMovedCount;              // moved to the student's group because the teacher ticked it
     public readonly List<ImportFileIssue> Failures = new List<ImportFileIssue>();
     public readonly List<ImportFileIssue> Warnings = new List<ImportFileIssue>();
 }
@@ -45,6 +47,10 @@ public class S_StudentMetadata
     public string NameQuestionnaire;
     public string DateSession;
     public List<S_TriggerLog> TriggersDetectes;
+
+    // Groupe choisi par l'étudiant parmi ceux exportés avec le devoir (0 / vide : aucun choix)
+    public int IdGroupe;
+    public string NomGroupe;
 
     // Format 2 de l'export étudiant (absent des anciens fichiers : listes vides, durée 0)
     public int DureeSecondes;
@@ -103,6 +109,11 @@ public sealed class ImportCandidate
     public string SubmittedAt;
     public bool IsNewStudent;
     public string CurrentGroupName;          // group of the student in this level, if any
+    public int ChosenGroupId;                // teacher group matching the student's choice (0 = none / not found)
+    public string ChosenGroupName;           // name of the group the student chose
+    public bool ChosenGroupMissing;          // the student chose a group that no longer exists in this level
+    public bool ChosenGroupConflict => ChosenGroupId > 0 && !string.IsNullOrEmpty(CurrentGroupName)
+                                       && !string.Equals(CurrentGroupName, ChosenGroupName, StringComparison.OrdinalIgnoreCase);
     public bool HasGradedSubmission;         // a graded submission exists: it is kept, the new one is added
     public ImportCandidateStatus Status;
     public string Error;
@@ -110,6 +121,7 @@ public sealed class ImportCandidate
     // Teacher decisions (review step).
     public bool Include = true;
     public bool ReplacePending;              // only for PendingDuplicate: replace the ungraded submission
+    public bool MoveToChosenGroup;           // only for ChosenGroupConflict: move the student to the group they chose
 
     public string FullName => ((FirstName ?? string.Empty) + " " + (LastName ?? string.Empty)).Trim();
     public bool WillBeImported => Include && Status != ImportCandidateStatus.Error &&
@@ -149,7 +161,7 @@ public class EvaluationService
         }
 
         foreach (string zipPath in zipPaths)
-            ImportOne(zipPath, teacherId, confirmDuplicate, 0, result);
+            ImportOne(zipPath, teacherId, confirmDuplicate, 0, false, result);
         return result;
     }
 
@@ -157,7 +169,7 @@ public class EvaluationService
     // submission of the same student in the same level is replaced; graded submissions are never replaced.
     // groupIdForUngrouped > 0 puts the student in that group when they have no group in the level yet.
     private void ImportOne(string zipPath, int teacherId, Func<DuplicateSubmissionInfo, bool> confirmDuplicate,
-        int groupIdForUngrouped, ImportBatchResult result)
+        int groupIdForUngrouped, bool moveToChosenGroup, ImportBatchResult result)
     {
         string temp = null;
         string savedVideo = null;
@@ -207,6 +219,21 @@ public class EvaluationService
                             connection, tx, teacherId, levelId, metadata.Courriel, out replacedCount);
                     }
                     int studentId = UpsertStudent(connection, tx, teacherId, levelId, metadata, out studentCreated);
+                    // 1. Le groupe choisi par l'étudiant (s'il n'a pas encore de groupe ; sinon seulement si l'enseignant l'a demandé)
+                    int chosenGroup = ResolveChosenGroup(connection, tx, teacherId, levelId, metadata.IdGroupe, metadata.NomGroupe, out _);
+                    if (chosenGroup > 0)
+                    {
+                        if (AssignGroupIfNone(connection, tx, teacherId, levelId, studentId, chosenGroup))
+                        {
+                            result.GroupAssignedCount++;
+                            result.ChosenGroupCount++;
+                        }
+                        else if (moveToChosenGroup && MoveToGroup(connection, tx, teacherId, levelId, studentId, chosenGroup))
+                        {
+                            result.GroupMovedCount++;
+                        }
+                    }
+                    // 2. Sinon, le groupe choisi par l'enseignant pour ceux qui n'en ont pas
                     if (groupIdForUngrouped > 0 && AssignGroupIfNone(connection, tx, teacherId, levelId, studentId, groupIdForUngrouped))
                         result.GroupAssignedCount++;
                     int evaluationId;
@@ -1007,6 +1034,9 @@ public class EvaluationService
                         candidate.LevelId = levelId;
                         candidate.LevelName = ScalarText(connection, tx, "SELECT nom FROM Niveau WHERE idNiveau=@a;", levelId, 0);
                         candidate.QuestionnaireTitle = ScalarText(connection, tx, "SELECT titre FROM Questionnaire WHERE idQuestionnaire=@a;", questionnaireId, 0);
+                        candidate.ChosenGroupId = ResolveChosenGroup(connection, tx, teacherId, levelId, metadata.IdGroupe, metadata.NomGroupe, out string chosenName);
+                        candidate.ChosenGroupName = candidate.ChosenGroupId > 0 ? chosenName : (metadata.NomGroupe ?? string.Empty).Trim();
+                        candidate.ChosenGroupMissing = candidate.ChosenGroupId == 0 && !string.IsNullOrWhiteSpace(metadata.NomGroupe);
 
                         using (SqliteCommand find = connection.CreateCommand())
                         {
@@ -1087,10 +1117,68 @@ public class EvaluationService
             ImportCandidate candidate = work[i];
             int groupId = groupByLevel != null && groupByLevel.TryGetValue(candidate.LevelId, out int chosen) ? chosen : 0;
             bool replace = candidate.ReplacePending;
-            ImportOne(candidate.ZipPath, teacherId, info => replace, groupId, result);
+            ImportOne(candidate.ZipPath, teacherId, info => replace, groupId, candidate.MoveToChosenGroup && candidate.ChosenGroupConflict, result);
             onProgress?.Invoke(i + 1, work.Count);
         }
         return result;
+    }
+
+    // Groupe de l'enseignant qui correspond au choix de l'étudiant : même identifiant dans ce niveau,
+    // sinon même nom (le groupe a pu être recréé). 0 si aucun.
+    private static int ResolveChosenGroup(SqliteConnection connection, SqliteTransaction tx, int teacherId, int levelId,
+        int groupId, string groupName, out string resolvedName)
+    {
+        resolvedName = string.Empty;
+        if (levelId <= 0 || (groupId <= 0 && string.IsNullOrWhiteSpace(groupName)))
+            return 0;
+        StudentGroupService.EnsureSchema(connection, tx);
+        using (SqliteCommand byId = connection.CreateCommand())
+        {
+            byId.Transaction = tx;
+            byId.CommandText = "SELECT nom FROM Groupe WHERE idGroupe=@group AND idNiveau=@level AND idEnseignant=@teacher;";
+            byId.Parameters.AddWithValue("@group", groupId);
+            byId.Parameters.AddWithValue("@level", levelId);
+            byId.Parameters.AddWithValue("@teacher", teacherId);
+            object name = groupId > 0 ? byId.ExecuteScalar() : null;
+            if (name != null && name != DBNull.Value)
+            {
+                resolvedName = Convert.ToString(name);
+                return groupId;
+            }
+        }
+        if (string.IsNullOrWhiteSpace(groupName))
+            return 0;
+        using (SqliteCommand byName = connection.CreateCommand())
+        {
+            byName.Transaction = tx;
+            byName.CommandText = "SELECT idGroupe, nom FROM Groupe WHERE lower(trim(nom))=lower(trim(@name)) AND idNiveau=@level AND idEnseignant=@teacher ORDER BY idGroupe LIMIT 1;";
+            byName.Parameters.AddWithValue("@name", groupName);
+            byName.Parameters.AddWithValue("@level", levelId);
+            byName.Parameters.AddWithValue("@teacher", teacherId);
+            using (SqliteDataReader reader = byName.ExecuteReader())
+                if (reader.Read())
+                {
+                    resolvedName = reader.GetString(1);
+                    return reader.GetInt32(0);
+                }
+        }
+        return 0;
+    }
+
+    // Déplace l'étudiant dans un autre groupe du même niveau (seulement quand l'enseignant l'a demandé)
+    private static bool MoveToGroup(SqliteConnection connection, SqliteTransaction tx, int teacherId, int levelId, int studentId, int groupId)
+    {
+        using (SqliteCommand leave = connection.CreateCommand())
+        {
+            leave.Transaction = tx;
+            leave.CommandText = @"DELETE FROM MembreGroupe WHERE idEtudiant=@student
+                AND idGroupe IN (SELECT idGroupe FROM Groupe WHERE idNiveau=@level AND idEnseignant=@teacher);";
+            leave.Parameters.AddWithValue("@student", studentId);
+            leave.Parameters.AddWithValue("@level", levelId);
+            leave.Parameters.AddWithValue("@teacher", teacherId);
+            leave.ExecuteNonQuery();
+        }
+        return AssignGroupIfNone(connection, tx, teacherId, levelId, studentId, groupId);
     }
 
     private static bool AssignGroupIfNone(SqliteConnection connection, SqliteTransaction tx, int teacherId,

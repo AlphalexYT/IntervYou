@@ -405,3 +405,8 @@
     color: #B3261E;
     white-space: normal;
 }
+
+
+/* Group chosen by the student (import review) */
+#dashboard-view #content #import-submissions-page .imp-group-note { font-size: 13px; color: #1F5F3A; white-space: normal; margin-top: 3px; }
+#dashboard-view #content #import-submissions-page .imp-group-note--warn { color: #8A4B00; -unity-font-style: bold; }

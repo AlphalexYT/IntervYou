@@ -113,6 +113,13 @@ public class TableauBordController : MonoBehaviour
     // --- Bouton "Commencer" d'une ligne ---
     private void Commencer(DevoirImporte devoir)
     {
+        // Pas encore de groupe pour ce devoir : on le demande d'abord, puis on continue
+        if (ChoixGroupeEtudiant.GroupesDe(devoir).Count > 0 && ChoixGroupeEtudiant.Lire(SessionEtudiant.Id, devoir) == null)
+        {
+            ChoixGroupeEtudiant.OuvrirFenetre(document.rootVisualElement, devoir, g => { Rafraichir(); Commencer(devoir); });
+            return;
+        }
+
         DevoirSelectionne = devoir;
         Debug.Log("[TB] Commencer : " + devoir.NomDevoir);
 
@@ -185,6 +192,14 @@ public class TableauBordController : MonoBehaviour
                 + nbQuestionnaires + " questionnaire(s), " + nbMots + " glossary word(s).", false);
 
             Rafraichir();
+
+            // L'étudiant choisit tout de suite son groupe (s'il y en a) : l'enseignant n'aura plus à le placer
+            if (SessionEtudiant.EstConnecte && ChoixGroupeEtudiant.GroupesDe(devoir).Count > 0)
+                ChoixGroupeEtudiant.OuvrirFenetre(document.rootVisualElement, devoir, g =>
+                {
+                    Rafraichir();
+                    AfficherMessage("Assignment \"" + devoir.NomDevoir + "\" imported. Your group: " + g.Nom + ".", false);
+                });
         }
         catch (System.Exception e)
         {
@@ -288,7 +303,7 @@ public class TableauBordController : MonoBehaviour
 
         ligne.Add(Cellule(devoir.NomDevoir, 45));
         ligne.Add(Cellule(niveau, 20));
-        ligne.Add(Cellule(statut, 20));
+        ligne.Add(CelluleGroupe(devoir, 20));
 
         // 4e colonne : bouton Commencer
         var zoneBouton = new VisualElement();
@@ -302,6 +317,35 @@ public class TableauBordController : MonoBehaviour
         ligne.Add(zoneBouton);
 
         return ligne;
+    }
+
+    // Colonne "Group" : le groupe choisi (avec "Change") ou un bouton pour le choisir
+    private VisualElement CelluleGroupe(DevoirImporte devoir, float largeurPourcent)
+    {
+        var zone = new VisualElement();
+        zone.style.width = Length.Percent(largeurPourcent);
+        zone.style.alignItems = Align.FlexStart;
+
+        if (ChoixGroupeEtudiant.GroupesDe(devoir).Count == 0)
+        {
+            zone.Add(Cellule("No group", 100));
+            return zone;
+        }
+
+        GroupeJson choisi = ChoixGroupeEtudiant.Lire(SessionEtudiant.Id, devoir);
+        if (choisi != null)
+        {
+            Label nom = Cellule(choisi.Nom, 100);
+            nom.style.whiteSpace = WhiteSpace.Normal;
+            zone.Add(nom);
+        }
+        var bouton = new Button(() => ChoixGroupeEtudiant.OuvrirFenetre(document.rootVisualElement, devoir, g => Rafraichir()))
+            { text = choisi != null ? "Change" : "Choose my group" };
+        bouton.AddToClassList(choisi != null ? "bouton-secondaire" : "bouton");
+        bouton.AddToClassList("bouton-petit");
+        bouton.style.marginTop = 2;
+        zone.Add(bouton);
+        return zone;
     }
 
     private void StyliserBouton(Button bouton)
@@ -358,6 +402,14 @@ public class CatalogueJson
     public string NomNiveau;
     public List<QuestionnaireJson> Questionnaires;
     public List<MotGlossaireJson> GlossaireGlobal;
+    public List<GroupeJson> Groupes;   // groupes du niveau créés par l'enseignant (l'étudiant choisit le sien)
+}
+
+[System.Serializable]
+public class GroupeJson
+{
+    public int IdGroupe;
+    public string Nom;
 }
 
 [System.Serializable]
