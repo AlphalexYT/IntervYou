@@ -367,7 +367,7 @@ public class ImportSubmissionsController : MonoBehaviour
         if (levels.Count == 0)
             return;
 
-        Label title = new Label("Group for students without a group");
+        Label title = new Label("Group for students who did not choose one");
         title.AddToClassList("imp-section-title");
         body.Add(title);
         foreach (int levelId in levels)
@@ -513,6 +513,37 @@ public class ImportSubmissionsController : MonoBehaviour
             {
                 student.Add(Cell(string.IsNullOrEmpty(candidate.FullName) ? candidate.Email : candidate.FullName, true));
                 student.Add(Sub(candidate.Email + (string.IsNullOrEmpty(candidate.CurrentGroupName) ? string.Empty : "  ·  " + candidate.CurrentGroupName)));
+                // Groupe choisi par l'étudiant dans son parcours
+                if (candidate.ChosenGroupConflict)
+                {
+                    Label conflict = new Label("Chose \"" + candidate.ChosenGroupName + "\" · currently in \"" + candidate.CurrentGroupName + "\"") { name = "imp-group-conflict-" + i };
+                    conflict.AddToClassList("imp-group-note");
+                    conflict.AddToClassList("imp-group-note--warn");
+                    student.Add(conflict);
+                    if (candidate.WillBeImported)   // seulement si la remise sera vraiment importée
+                    {
+                        Toggle move = new Toggle { name = "imp-move-group-" + i, text = "Move to " + candidate.ChosenGroupName, value = candidate.MoveToChosenGroup };
+                        move.AddToClassList("imp-toggle");
+                        move.AddToClassList("imp-replace");
+                        move.RegisterValueChangedCallback(evt => candidate.MoveToChosenGroup = evt.newValue);
+                        student.Add(move);
+                    }
+                }
+                else if (candidate.ChosenGroupId > 0)
+                {
+                    Label chosen = new Label(string.IsNullOrEmpty(candidate.CurrentGroupName)
+                        ? "Will join \"" + candidate.ChosenGroupName + "\" (chosen by the student)"
+                        : "Group chosen by the student: " + candidate.ChosenGroupName) { name = "imp-group-chosen-" + i };
+                    chosen.AddToClassList("imp-group-note");
+                    student.Add(chosen);
+                }
+                else if (candidate.ChosenGroupMissing)
+                {
+                    Label missing = new Label("Chose \"" + candidate.ChosenGroupName + "\", which no longer exists in this level") { name = "imp-group-missing-" + i };
+                    missing.AddToClassList("imp-group-note");
+                    missing.AddToClassList("imp-group-note--warn");
+                    student.Add(missing);
+                }
             }
             else
             {
@@ -612,6 +643,8 @@ public class ImportSubmissionsController : MonoBehaviour
         tiles.Add(Tile(result.ImportedCount.ToString(), "Submissions imported", "imp-tile--ok", "imp-done-imported"));
         tiles.Add(Tile(result.CreatedStudentsCount.ToString(), "New students registered", null, "imp-done-new"));
         tiles.Add(Tile(result.GroupAssignedCount.ToString(), "Placed in a group", null, "imp-done-grouped"));
+        if (result.GroupMovedCount > 0)
+            tiles.Add(Tile(result.GroupMovedCount.ToString(), "Moved to the group they chose", null, "imp-done-moved"));
         tiles.Add(Tile(result.ReplacedSubmissionCount.ToString(), "Ungraded replaced", "imp-tile--warn", "imp-done-replaced"));
         tiles.Add(Tile(result.SkippedDuplicateCount.ToString(), "Skipped", "imp-tile--warn", "imp-done-skipped"));
         tiles.Add(Tile(problems.Count.ToString(), "Not imported", "imp-tile--err", "imp-done-errors"));

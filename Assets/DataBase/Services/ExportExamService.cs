@@ -4,11 +4,13 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using UnityEngine;
-[Serializable] public class S_ExportStructure { public int IdNiveau; public string NomNiveau; public List<S_ExportQuestionnaire> Questionnaires=new List<S_ExportQuestionnaire>(); public List<S_ExportMotGlossaire> GlossaireGlobal=new List<S_ExportMotGlossaire>(); }
+[Serializable] public class S_ExportStructure { public int IdNiveau; public string NomNiveau; public List<S_ExportQuestionnaire> Questionnaires=new List<S_ExportQuestionnaire>(); public List<S_ExportMotGlossaire> GlossaireGlobal=new List<S_ExportMotGlossaire>(); public List<S_ExportGroupe> Groupes=new List<S_ExportGroupe>(); }
 [Serializable] public class S_ExportQuestionnaire { public int IdQuestionnaire; public string Titre; public string Description; public List<S_ExportQuestion> Questions=new List<S_ExportQuestion>(); }
 [Serializable] public class S_ExportQuestion { public int IdQuestion; public string Texte; public string TypeQuestion; public List<S_ExportTrigger> Declencheurs=new List<S_ExportTrigger>(); }
 [Serializable] public class S_ExportTrigger { public string MotCle; public int Points; public int IdQuestionDestination; }
 [Serializable] public class S_ExportMotGlossaire { public string Mot; public string Definition; }
+// Groupes du niveau : l'étudiant choisit le sien après avoir importé le devoir
+[Serializable] public class S_ExportGroupe { public int IdGroupe; public string Nom; }
 public class ExportExamService
 {
     private readonly string connectionString="Data Source="+Path.Combine(Application.persistentDataPath,"InterviewSimulator.db");
@@ -29,6 +31,9 @@ public class ExportExamService
                 }
                 using(SqliteCommand q=c.CreateCommand()){q.CommandText="SELECT m.mot,m.definition FROM MotGlossaire m JOIN Glossaire g ON g.idGlossaire=m.idGlossaire WHERE g.idEnseignant=@teacher;";q.Parameters.AddWithValue("@teacher",teacher);using(SqliteDataReader r=q.ExecuteReader())while(r.Read())data.GlossaireGlobal.Add(new S_ExportMotGlossaire{Mot=r.GetString(0),Definition=r.GetString(1)});}
             }
+            // Groupes de ce niveau (créés par l'enseignant) : l'étudiant choisira le sien
+            foreach(StudentGroup g in new StudentGroupService().GetGroups(level.IdNiveau))
+                data.Groupes.Add(new S_ExportGroupe{IdGroupe=g.Id,Nom=g.Name});
             string temp=Path.Combine(Application.temporaryCachePath,"ExamBuild_"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(temp);
             try{File.WriteAllText(Path.Combine(temp,"exam_catalog.json"),JsonUtility.ToJson(data,true));if(File.Exists(finalZipPath))File.Delete(finalZipPath);ZipFile.CreateFromDirectory(temp,finalZipPath);}finally{if(Directory.Exists(temp))Directory.Delete(temp,true);}
             return true;

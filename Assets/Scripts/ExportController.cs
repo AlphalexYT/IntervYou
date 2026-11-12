@@ -42,6 +42,10 @@ public class ExportController : MonoBehaviour
         // Ajouts (format 1) : l'import de l'enseignant ignore les champs qu'il ne connaît pas
         public int DureeSecondes;
         public int FormatVersion = 2;
+
+        // Groupe choisi par l'étudiant (l'import de l'enseignant le place directement dans ce groupe)
+        public int IdGroupe;
+        public string NomGroupe;
         public List<TentativeJson> Tentatives = new List<TentativeJson>();
 
         // Format 2 : questions posées (moment dans la vidéo, réponse reconnue, répétitions) pour la page de correction
@@ -433,6 +437,12 @@ public class ExportController : MonoBehaviour
         };
         info.TriggersDetectes.AddRange(motsCles);
         info.DureeSecondes = dureeSecondes;
+        GroupeJson groupe = ChoixGroupeEtudiant.Lire(SessionEtudiant.Id, devoir);
+        if (groupe != null)
+        {
+            info.IdGroupe = groupe.IdGroupe;
+            info.NomGroupe = groupe.Nom;
+        }
         info.Tentatives.AddRange(CreerTentatives());
         info.QuestionsPosees.AddRange(questionsPosees);
         return info;
@@ -504,6 +514,8 @@ public class ExportController : MonoBehaviour
         sb.AppendLine("Student       : " + NomCompletEtudiant() + " <" + (SessionEtudiant.Courriel ?? "") + ">");
         sb.AppendLine("Assignment    : " + (devoir != null ? devoir.NomDevoir : "-"));
         sb.AppendLine("Level         : " + (catalogue != null ? catalogue.NomNiveau : "-"));
+        GroupeJson groupeResume = ChoixGroupeEtudiant.Lire(SessionEtudiant.Id, devoir);
+        sb.AppendLine("Group         : " + (groupeResume != null ? groupeResume.Nom : "-"));
         sb.AppendLine("Questionnaire : " + (questionnaire != null ? questionnaire.Titre : "-"));
         sb.AppendLine("Date          : " + dateSession);
         sb.AppendLine("Duration      : " + (dureeSecondes / 60).ToString("00") + ":" + (dureeSecondes % 60).ToString("00"));
