@@ -1,0 +1,105 @@
+{
+    "categories": [
+        {
+            "title": "Account and sign-in",
+            "items": [
+                {
+                    "question": "How do I create a teacher account?",
+                    "answer": "On the sign-in screen, choose \"Create an account\". Enter your name, your e-mail address, a password of at least 8 characters and the teacher access code given by your school. Students cannot create a teacher account without this code."
+                },
+                {
+                    "question": "I forgot my password. What can I do?",
+                    "answer": "On the sign-in screen, choose \"Forgot password?\". Enter your e-mail address and your recovery key, then choose a new password. If you lost your recovery key, choose \"School access code\" and use the teacher access code of your school instead. No e-mail is sent: everything happens on this computer."
+                },
+                {
+                    "question": "Where do I find my recovery key?",
+                    "answer": "The key is shown once, when you create your account. Write it down or keep it in a safe place. If you lost it, go to My account, section Recovery key, enter your current password and create a new key. The previous key then stops working."
+                },
+                {
+                    "question": "What happens after five wrong attempts?",
+                    "answer": "When the access code or the recovery key is wrong five times in a row, the form is locked for 60 seconds. Wait, then try again with the right value."
+                }
+            ]
+        },
+        {
+            "title": "Questionnaires and follow-up questions",
+            "items": [
+                {
+                    "question": "What is a trigger?",
+                    "answer": "A trigger is a keyword linked to a main question. When the student says this word in their answer, they earn the trigger's points and, if you wrote one, the follow-up question is asked right after. Example: keyword \"team\", 2 points, follow-up \"What was your role in the team?\"."
+                },
+                {
+                    "question": "Why can't I delete a questionnaire?",
+                    "answer": "A questionnaire that already has student submissions cannot be deleted, so that no result is ever lost. The message tells you how many submissions are linked to it. You can still rename it or change its questions."
+                },
+                {
+                    "question": "I changed a questionnaire. Do the students see the change?",
+                    "answer": "No. Students work with the exam file you exported. After a change, export the exam again from \"Export an exam\" and share the new file. Keep the same questionnaire title: the import of the submissions finds the questionnaire by its title."
+                }
+            ]
+        },
+        {
+            "title": "Exam export and import of submissions",
+            "items": [
+                {
+                    "question": "How do students get the interview questions?",
+                    "answer": "Open \"Export an exam\" and choose \"Export (.zip)\" for the level. A message confirms where the file was saved. Add this ZIP file to a Microsoft Teams assignment: students import it in their space before the interview."
+                },
+                {
+                    "question": "Which folder do I choose on the Import screen?",
+                    "answer": "The folder where you downloaded the students' submissions from the Teams assignment. Interv_You looks for the ZIP files in this folder and in all its sub-folders. Nothing is imported until you confirm on the review step."
+                },
+                {
+                    "question": "Why is a submission marked \"Skipped (already imported)\"?",
+                    "answer": "This student already has an ungraded submission for this questionnaire. Tick \"Replace the ungraded submission already imported\" to replace it. A submission that is already graded is never replaced."
+                },
+                {
+                    "question": "Why is a submission refused with \"No teacher questionnaire matches\"?",
+                    "answer": "The questionnaire of the submission no longer exists at this level, or it was renamed. Create a questionnaire with exactly the same title at the same level, then import the folder again. Interv_You never creates a questionnaire automatically."
+                },
+                {
+                    "question": "Can I put students into groups during the import?",
+                    "answer": "Yes. On the review step, choose a group for each level, or create one with \"+ New group\". Only new students without a group are placed in it."
+                }
+            ]
+        },
+        {
+            "title": "Grading and reports",
+            "items": [
+                {
+                    "question": "How is the score calculated?",
+                    "answer": "The evaluation grid has 20 criteria in 5 sections. Each criterion is scored from 1 to 5, for a total out of 100. The total and each section subtotal are updated as you click."
+                },
+                {
+                    "question": "Can I save a grading that is not finished?",
+                    "answer": "No. All 20 criteria must be scored before saving. When you choose \"Save evaluation\", a message tells you how many criteria are left."
+                },
+                {
+                    "question": "How do I send the result to a student?",
+                    "answer": "After saving, choose \"Export PDF\" on the grading screen and pick a folder. The report contains the scores, your comments and the observations. You can then share it in Microsoft Teams."
+                },
+                {
+                    "question": "How do I see all the interviews of a student?",
+                    "answer": "Open Evaluations, choose the level, then the \"Students\" tab, and click the student's name. The history page lists every interview you received from this student, at every level, with the score, the keywords detected and the change since the previous interview. Practice attempts made on the student's own computer are not included: only the interviews the student sent you appear."
+                },
+                {
+                    "question": "Does deleting a group delete students or results?",
+                    "answer": "No. The students of the group simply move to \"No group\". Their submissions and grades are kept."
+                }
+            ]
+        },
+        {
+            "title": "Your data",
+            "items": [
+                {
+                    "question": "Where is my data stored?",
+                    "answer": "Everything stays on this computer: questionnaires, students, grades and the imported videos. No internet connection is needed. To keep a copy, ask your school's technician to back up the folder AppData\\LocalLow\\Lykos Innovations\\InvervYou of your Windows profile."
+                },
+                {
+                    "question": "Can another teacher see my students?",
+                    "answer": "No. Each teacher account only sees its own levels, questionnaires, students and grades, even on a shared computer."
+                }
+            ]
+        }
+    ]
+}

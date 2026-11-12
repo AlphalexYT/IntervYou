@@ -1,0 +1,32 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="glossary-page-container" class="page-view glossary-page">
+        <ui:VisualElement class="glossary-list-panel glossary-panel">
+            <ui:VisualElement class="glossary-panel-intro">
+                <ui:Label text="Teaching glossary" class="panel-heading" />
+                <ui:Label text="A shared reference for the terms your students need to know." class="glossary-panel-description" />
+            </ui:VisualElement>
+            <ui:ScrollView class="glossary-list-scroll">
+                <ui:VisualElement name="glossary-list-container" />
+            </ui:ScrollView>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="glossary-form-container" class="glossary-form-panel glossary-panel">
+            <ui:VisualElement class="glossary-panel-intro">
+                <ui:Label text="Add a term" class="panel-heading" />
+                <ui:Label text="Keep definitions clear, concise, and easy to revisit." class="glossary-panel-description" />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="glossary-form-fields">
+                <ui:VisualElement class="glossary-field-group">
+                    <ui:TextField label="Word or phrase" name="glos-input-word" class="glossary-input" />
+                </ui:VisualElement>
+                <ui:VisualElement class="glossary-field-group glossary-definition-field">
+                    <ui:TextField label="Definition" name="glos-input-def" class="glossary-input glossary-input-multiline" multiline="true" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:Button text="Add to glossary" name="glos-add-button" class="primary-button btn-add-to-glossary" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

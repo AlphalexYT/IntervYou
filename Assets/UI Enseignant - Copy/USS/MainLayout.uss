@@ -1,0 +1,1202 @@
+﻿/* STYLE SHEET BUNDLE */
+@import url("Shared.uss");
+@import url("Glossary.uss");
+@import url("Login.uss");
+@import url("Dashboard.uss");
+@import url("Evaluations.uss");
+@import url("Questionnaires.uss");
+@import url("Question.uss");
+@import url("Triggers.uss");
+@import url("ImportSubmissions.uss");
+@import url("Account.uss");
+@import url("ExportExam.uss");
+
+/* APPLICATION AND PAGE FLOW */
+#root {
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    background-color: var(--background);
+}
+
+#login-container {
+    display: flex;
+}
+
+#dashboard-view,
+#register-view {
+    display: none;
+}
+
+#dashboard-page,
+#levels-page,
+#questionnaire-page,
+#questions-page,
+#glossary-page,
+#triggers-page,
+#import-submissions-page,
+#export-exam-page,
+#evaluations-page,
+#account-page,
+#eval-levels-page,
+#eval-students-page,
+#eval-workspace-page {
+    display: none;
+}
+
+#content,
+.main-content {
+    flex-direction: column;
+    flex-grow: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+/* FLEX-BASED MODAL HOST */
+#card-actions-overlay {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: none;
+    overflow: visible;
+}
+
+#overlay-container {
+    display: none;
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+}
+
+.modal-backdrop {
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    background-color: rgba(32, 38, 51, 0.56);
+}
+
+.modal-box {
+    flex-direction: column;
+    flex-grow: 0;
+    flex-shrink: 1;
+    width: 100%;
+    max-width: 480px;
+    max-height: 90%;
+    min-width: 0;
+    padding: 24px;
+    background-color: var(--surface);
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: var(--border);
+}
+
+.modal-header {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--border);
+}
+
+.modal-title {
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: var(--primary);
+}
+
+.modal-validation-message {
+    display: none;
+    margin-top: 4px;
+    color: #B42318;
+    font-size: 13px;
+    white-space: normal;
+}
+
+.modal-field {
+    margin-bottom: 12px;
+}
+
+.modal-dropdown {
+    width: 100%;
+    min-height: 36px;
+    margin-top: 4px;
+    color: #1C376B;
+    background-color: #F9FAFC;
+    border-width: 1px;
+    border-color: #C7D0E0;
+    border-radius: 6px;
+}
+
+.modal-field Label {
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+}
+
+.modal-footer {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top-width: 1px;
+    border-top-color: var(--border);
+}
+
+.modal-btn {
+    margin: 4px 0 0 8px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    -unity-font-style: bold;
+    border-width: 0;
+    transition-property: background-color, color;
+    transition-duration: 0.16s;
+}
+
+.btn-modal-cancel {
+    background-color: transparent;
+    color: var(--secondary);
+    border-width: 1px;
+    border-color: var(--border);
+}
+
+.btn-modal-submit {
+    background-color: var(--secondary);
+    color: white;
+}
+
+.btn-modal-cancel:hover {
+    background-color: var(--accent-soft);
+}
+
+.btn-modal-submit:hover {
+    background-color: #26508F;
+}
+
+.btn-modal-cancel:active,
+.btn-modal-submit:active {
+    opacity: 0.82;
+}
+
+/* BRANDING OVERRIDES: consistent on authentication and the teacher shell */
+.brand-wordmark {
+    flex-direction: row;
+    align-items: center;
+}
+
+.brand-name-regular,
+.brand-name-accent {
+    font-size: 26px;
+    -unity-font-style: bold;
+    opacity: 1;
+}
+
+.brand-name-regular {
+    color: #FFFFFF;
+}
+
+.brand-name-accent {
+    color: #F0A030;
+}
+
+.app-logo {
+    flex-shrink: 0;
+    margin-right: 8px;
+}
+
+.auth-brand-lockup {
+    flex-direction: row;
+    align-items: center;
+}
+
+#app-title {
+    flex-direction: row;
+    align-items: center;
+}
+
+#login-title {
+    color: #1F2937;
+}
+
+/* Student visual reference: Assets/UI/EntretienPro.uss */
+#dashboard-view,
+#content {
+    background-color: #F5F7FB;
+}
+
+#sidebar {
+    background-color: #1C376B;
+    border-right-width: 0;
+}
+
+#sidebar-title {
+    width: 100%;
+    margin: 0 0 2px 0;
+    padding: 8px 0 8px 10px;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 0;
+}
+
+#sidebar-title .app-logo {
+    display: none;
+}
+
+.brand-name-regular,
+.brand-name-accent {
+    font-size: 26px;
+    -unity-font-style: bold;
+}
+
+.brand-name-regular {
+    color: #FFFFFF;
+}
+
+.brand-name-accent {
+    color: #F0A030;
+}
+
+.sidebar-sous-titre {
+    color: #8FA3C7;
+    font-size: 11px;
+    margin-left: 10px;
+    margin-bottom: 26px;
+}
+
+#sidebar-nav {
+    margin-top: 0;
+}
+
+.sidebar-item {
+    min-height: 0;
+    padding: 11px 14px;
+    margin-bottom: 6px;
+    color: #C9D5EB;
+    background-color: rgba(0, 0, 0, 0);
+    border-radius: 8px;
+    border-left-width: 3px;
+    border-left-color: rgba(0, 0, 0, 0);
+}
+
+.sidebar-item:hover {
+    color: #FFFFFF;
+    background-color: rgba(255, 255, 255, 0.10);
+}
+
+.sidebar-item-active,
+.sidebar-item-active:hover {
+    color: #FFFFFF;
+    background-color: #2F5FA7;
+    border-left-color: #F0A030;
+    -unity-font-style: bold;
+}
+
+.sidebar-item-label {
+    color: #C9D5EB;
+}
+
+.sidebar-item:hover .sidebar-item-label,
+.sidebar-item-active .sidebar-item-label {
+    color: #FFFFFF;
+}
+
+.sidebar-item-logout {
+    margin-top: auto;
+    border-top-width: 0;
+}
+
+#page-header,
+.high-contrast-header {
+    background-color: #2F5FA7;
+    border-width: 0;
+    border-radius: 14px;
+    padding: 26px 32px;
+    margin-bottom: 24px;
+}
+
+#page-header Label,
+.high-contrast-header Label {
+    color: #FFFFFF;
+}
+
+#page-title {
+    color: #FFFFFF;
+    font-size: 32px;
+    -unity-font-style: bold;
+}
+
+#breadcrumb-label {
+    color: #BFD0EE;
+    font-size: 12px;
+}
+
+#page-subtitle {
+    color: #DCE7F8;
+    font-size: 14px;
+}
+
+#content .page-identification #section-title {
+    color: #1C376B;
+    font-size: 28px;
+    -unity-font-style: bold;
+}
+
+#content .page-identification #section-breadcrumb-label {
+    color: #94A3B8;
+    font-size: 12px;
+}
+
+#content .page-identification #section-subtitle {
+    color: #64748B;
+    font-size: 14px;
+}
+
+#teacher-info {
+    background-color: #FFFFFF;
+    border-radius: 12px;
+    padding: 14px 24px;
+    align-items: flex-end;
+}
+
+#teacher-name {
+    color: #1C376B;
+    font-size: 16px;
+    -unity-font-style: bold;
+}
+
+#teacher-role {
+    color: #E08A1E;
+    font-size: 12px;
+    -unity-font-style: bold;
+}
+
+#teacher-email {
+    color: #6B7280;
+    font-size: 12px;
+}
+
+#content Label,
+#content TextField,
+#content IntegerField,
+#content DropdownField,
+#content PopupField,
+#content EnumField,
+#content SliderInt,
+#content Toggle {
+    color: #1C376B;
+}
+
+#content .stat-title,
+#content .card-description,
+#content .glossary-panel-description,
+#content .glossary-term-definition,
+#content .export-card-desc,
+#content .upload-subtitle,
+#content #selected-folder-label,
+#content #import-status-label,
+#content .profile-info-label,
+#content .profile-field-label,
+#content .account-hint,
+#content .account-password-hint,
+#content .account-security-description,
+#content .eval-page-description,
+#content .rubric-criteria-caption,
+#content .eval-rubric-total-hint,
+#content .eval-level-count-pending,
+#content .eval-level-count-complete,
+#content .cell-header,
+#content .table-header-label {
+    color: #6B7280;
+}
+
+#content .stat-value,
+#content #levels-section-title,
+#content .card-title,
+#content .export-card-title,
+#content .panel-heading,
+#content .upload-title,
+#content #detected-count-label,
+#content .glossary-term-word,
+#content .profile-info-value,
+#content .profile-field-value,
+#content .account-profile-status,
+#content .eval-workspace-title,
+#content #lbl-workspace-student-name,
+#content .criteria-title,
+#content .rubric-total-score,
+#content #all-caught-up .empty-state-title {
+    color: #1C376B;
+}
+
+#content .stat-card,
+#content .level-card,
+#content .dashboard-level-card,
+#content .eval-level-card,
+#content .questionnaire-card,
+#content .question-card,
+#content .trigger-card,
+#content .export-card,
+#content .auth-card,
+#content .account-panel,
+#content .glossary-list-panel,
+#content .glossary-form-panel,
+#content .criteria-score-card,
+#content .eval-total-score-card,
+#content .eval-students-table,
+#content .eval-grading-panel,
+#content .eval-video-panel,
+#content #profile-card,
+#content #security-card,
+#content #account-security-card,
+#content #glossary-form-container,
+#content #eval-video-panel,
+#content #rubric-scroll-container {
+    background-color: #FFFFFF;
+    border-color: #E3E8F0;
+}
+
+#content .card-stat {
+    color: #6B7280;
+    background-color: rgba(0, 0, 0, 0);
+    border-color: rgba(0, 0, 0, 0);
+}
+
+#content #upload-box {
+    background-color: #FFFFFF;
+    border-color: #E3E8F0;
+    border-radius: 12px;
+}
+
+#content #upload-box .upload-icon {
+    color: #2F5FA7;
+    background-color: #EEF2F9;
+}
+
+#content .import-summary {
+    background-color: #F9FAFC;
+    border-color: #E3E8F0;
+}
+
+#content #glossary-list-container .glossary-term-row,
+#content #glossary-list-container .glossary-item-row {
+    background-color: #FFFFFF;
+    border-bottom-color: #E3E8F0;
+}
+
+#content #glossary-list-container .glossary-term-row:hover,
+#content #glossary-list-container .glossary-item-row:hover {
+    background-color: #F9FAFC;
+}
+
+#content #glossary-list-container .glossary-delete-btn {
+    color: #6B7280;
+    background-color: #FFFFFF;
+    border-color: #C7D0E0;
+}
+
+#content #glossary-list-container .glossary-delete-btn:hover {
+    color: #C0392B;
+    background-color: #FCEDEB;
+    border-color: #E8B4AE;
+}
+
+#content #glossary-list-container .glossary-trash-lid,
+#content #glossary-list-container .glossary-trash-bar {
+    background-color: #C0392B;
+}
+
+#content #glossary-list-container .glossary-trash-body {
+    border-color: #C0392B;
+}
+
+#content .badge-a-evaluer {
+    color: #B26A00;
+    background-color: #FDF2DD;
+}
+
+#content .badge-evalue {
+    color: #2E7D32;
+    background-color: #E3F2E1;
+}
+
+#content .level-open-button,
+#content .level-open-button Label,
+#content .export-card-btn,
+#content .export-card-btn Label,
+#content .primary-button,
+#content .primary-button Label,
+#content #btn-save-rubric,
+#content #btn-save-rubric Label {
+    color: #FFFFFF;
+    background-color: #2F5FA7;
+}
+
+#content .level-open-button:hover,
+#content .export-card-btn:hover,
+#content .primary-button:hover,
+#content #btn-save-rubric:hover {
+    color: #FFFFFF;
+    background-color: #26508F;
+}
+
+#content .unity-base-text-field__input,
+#content .unity-base-field__input,
+#content TextField .unity-base-text-field__input,
+#content IntegerField .unity-base-field__input,
+#content DropdownField .unity-base-popup-field__input,
+#content #glossary-form-container .glossary-input .unity-base-text-field__input,
+#content #account-security-card .unity-base-field__input,
+#content #security-card .unity-base-field__input,
+#content #workspace-global-scroll .eval-rubric-input .unity-text-field__input {
+    color: #1C376B;
+    background-color: #F9FAFC;
+    border-color: #C7D0E0;
+}
+
+#content .unity-base-text-field__input:focus,
+#content TextField:focus .unity-base-text-field__input,
+#content #glossary-form-container .glossary-input:focus .unity-base-text-field__input,
+#content #account-security-card .unity-base-field__input:focus,
+#content #workspace-global-scroll .eval-rubric-input:focus .unity-text-field__input {
+    color: #1C376B;
+    background-color: #FFFFFF;
+    border-color: #2F5FA7;
+}
+
+#content .glossary-input .unity-base-field__label,
+#content .profile-info-group .unity-base-field__label,
+#content #account-security-card .unity-base-field__label {
+    color: #6B7280;
+}
+
+#content .btn-secondary-outline,
+#content .secondary-button,
+#content .back-button {
+    color: #1C376B;
+    background-color: #FFFFFF;
+    border-color: #C7D0E0;
+}
+
+#content .btn-secondary-outline:hover,
+#content .secondary-button:hover,
+#content .back-button:hover {
+    color: #1C376B;
+    background-color: #EEF2F9;
+    border-color: #2F5FA7;
+}
+
+#content #eval-workspace-page Label,
+#content #workspace-global-scroll Label,
+#content #eval-levels-page Label,
+#content #eval-students-page Label {
+    color: #1C376B;
+}
+
+#content #eval-workspace-page .rubric-criteria-caption,
+#content #workspace-global-scroll .rubric-criteria-caption,
+#content #workspace-global-scroll .eval-rubric-total-hint,
+#content #eval-levels-page .eval-page-description,
+#content #eval-students-page .eval-page-description {
+    color: #6B7280;
+}
+
+#content #eval-workspace-page .criteria-score-card,
+#content #workspace-global-scroll .criteria-score-card,
+#content #workspace-global-scroll .eval-total-score-card {
+    background-color: #FFFFFF;
+    border-color: #E3E8F0;
+}
+
+#content #eval-video-screen {
+    background-color: #0E1A2E;
+    border-color: #C7D0E0;
+}
+
+#content #eval-video-placeholder {
+    color: #FFFFFF;
+}
+
+#content .account-feedback.status-error {
+    color: #C0392B;
+    background-color: #FCEDEB;
+    border-color: #E8B4AE;
+}
+
+#content .account-feedback.status-success,
+#content #import-status-label.status-success {
+    color: #2E7D32;
+    background-color: #E3F2E1;
+    border-color: #86EFAC;
+}
+
+#content #import-status-label.status-error {
+    color: #C0392B;
+}
+
+/* Higher-specificity palette pass for legacy component USS rules. */
+#dashboard-view #content Label,
+#dashboard-view #content TextField,
+#dashboard-view #content IntegerField,
+#dashboard-view #content DropdownField,
+#dashboard-view #content PopupField,
+#dashboard-view #content EnumField,
+#dashboard-view #content SliderInt,
+#dashboard-view #content Toggle {
+    color: #1C376B;
+}
+
+#dashboard-view #content #page-header Label {
+    color: #FFFFFF;
+}
+#dashboard-view #content #page-header #breadcrumb-label,
+#dashboard-view #content #page-header #page-subtitle {
+    color: #BFD0EE;
+}
+
+
+#dashboard-view #content #page-header #teacher-name {
+    color: #1C376B;
+}
+
+#dashboard-view #content #page-header #teacher-role {
+    color: #E08A1E;
+}
+
+#dashboard-view #content #page-header #teacher-email {
+    color: #6B7280;
+}
+
+#dashboard-view #content .stat-title,
+#dashboard-view #content .card-description,
+#dashboard-view #content .glossary-panel-description,
+#dashboard-view #content .glossary-term-definition,
+#dashboard-view #content .export-card-desc,
+#dashboard-view #content .upload-subtitle,
+#dashboard-view #content #selected-folder-label,
+#dashboard-view #content #import-status-label,
+#dashboard-view #content .profile-info-label,
+#dashboard-view #content .profile-field-label,
+#dashboard-view #content .account-hint,
+#dashboard-view #content .account-password-hint,
+#dashboard-view #content .account-security-description,
+#dashboard-view #content .eval-page-description,
+#dashboard-view #content .rubric-criteria-caption,
+#dashboard-view #content .eval-rubric-total-hint,
+#dashboard-view #content .cell-header,
+#dashboard-view #content .table-header-label {
+    color: #6B7280;
+}
+
+#dashboard-view #content .stat-value,
+#dashboard-view #content #levels-section-title,
+#dashboard-view #content .card-title,
+#dashboard-view #content .export-card-title,
+#dashboard-view #content .panel-heading,
+#dashboard-view #content .upload-title,
+#dashboard-view #content #detected-count-label,
+#dashboard-view #content .glossary-term-word,
+#dashboard-view #content .profile-info-value,
+#dashboard-view #content .profile-field-value,
+#dashboard-view #content .eval-workspace-title,
+#dashboard-view #content #lbl-workspace-student-name,
+#dashboard-view #content .criteria-title,
+#dashboard-view #content .rubric-total-score {
+    color: #1C376B;
+}
+
+#dashboard-view #content .stat-card,
+#dashboard-view #content .level-card,
+#dashboard-view #content .dashboard-level-card,
+#dashboard-view #content .eval-level-card,
+#dashboard-view #content .questionnaire-card,
+#dashboard-view #content .question-card,
+#dashboard-view #content .trigger-card,
+#dashboard-view #content .export-card,
+#dashboard-view #content .account-panel,
+#dashboard-view #content .glossary-list-panel,
+#dashboard-view #content .glossary-form-panel,
+#dashboard-view #content .criteria-score-card,
+#dashboard-view #content .eval-total-score-card,
+#dashboard-view #content .eval-students-table,
+#dashboard-view #content .eval-grading-panel,
+#dashboard-view #content .eval-video-panel,
+#dashboard-view #content #profile-card,
+#dashboard-view #content #security-card,
+#dashboard-view #content #account-security-card,
+#dashboard-view #content #glossary-form-container,
+#dashboard-view #content #upload-box {
+    background-color: #FFFFFF;
+    border-color: #E3E8F0;
+    border-radius: 12px;
+}
+
+#dashboard-view #content .stat-card-blue {
+    border-top-color: #2F5FA7;
+}
+
+#dashboard-view #content .stat-card-orange {
+    border-top-color: #F0A030;
+}
+
+#dashboard-view #content .stat-card-green {
+    border-top-color: #3FA663;
+}
+
+#dashboard-view #content .unity-base-text-field__input,
+#dashboard-view #content .unity-base-field__input,
+#dashboard-view #content TextField .unity-base-text-field__input,
+#dashboard-view #content IntegerField .unity-base-field__input,
+#dashboard-view #content DropdownField .unity-base-popup-field__input {
+    color: #1C376B;
+    background-color: #F9FAFC;
+    border-color: #C7D0E0;
+}
+
+#dashboard-view #content .unity-base-text-field__input:focus,
+#dashboard-view #content TextField:focus .unity-base-text-field__input {
+    color: #1C376B;
+    background-color: #FFFFFF;
+    border-color: #2F5FA7;
+}
+
+#dashboard-view #content .unity-base-field__label,
+#dashboard-view #content .etiquette-champ {
+    color: #6B7280;
+}
+
+#dashboard-view #content #selected-folder-label,
+#dashboard-view #content #import-status-label,
+#dashboard-view #content .account-password-hint,
+#dashboard-view #content .account-security-description,
+#dashboard-view #content #all-caught-up .empty-state-description {
+    color: #6B7280;
+}
+
+#dashboard-view #content .eval-status-pill {
+    color: #B26A00;
+    background-color: #FDF2DD;
+}
+
+#dashboard-view #content .eval-status-pill.is-graded {
+    color: #2E7D32;
+    background-color: #E3F2E1;
+}
+
+#dashboard-view #content .eval-status-pill.is-registered,
+#dashboard-view #content .eval-trigger-badge {
+    color: #1C376B;
+    background-color: #EEF2F9;
+}
+
+#dashboard-view #content .account-feedback.status-error {
+    color: #C0392B;
+    background-color: #FCEDEB;
+}
+
+#dashboard-view #content .account-feedback.status-success,
+#dashboard-view #content #import-status-label.status-success {
+    color: #2E7D32;
+    background-color: #E3F2E1;
+}
+
+#dashboard-view #content .account-feedback.status-error,
+#dashboard-view #content .account-feedback.status-success {
+    border-color: #E3E8F0;
+}
+
+#dashboard-view #content .level-open-button,
+#dashboard-view #content .level-open-button Label,
+#dashboard-view #content .export-card-btn,
+#dashboard-view #content .export-card-btn Label,
+#dashboard-view #content .primary-button,
+#dashboard-view #content .primary-button Label,
+#dashboard-view #content .btn-update-password,
+#dashboard-view #content .btn-update-password Label,
+#dashboard-view #content #btn-save-rubric,
+#dashboard-view #content #btn-save-rubric Label {
+    color: #FFFFFF;
+    background-color: #2F5FA7;
+}
+
+#dashboard-view #content .level-open-button:hover,
+#dashboard-view #content .export-card-btn:hover,
+#dashboard-view #content .primary-button:hover,
+#dashboard-view #content .btn-update-password:hover,
+#dashboard-view #content #btn-save-rubric:hover {
+    color: #FFFFFF;
+    background-color: #26508F;
+}
+
+#dashboard-view #content #browse-folder-button {
+    color: #1C376B;
+    background-color: #FFFFFF;
+    border-color: #C7D0E0;
+}
+
+#dashboard-view #content #browse-folder-button:hover {
+    color: #1C376B;
+    background-color: #EEF2F9;
+    border-color: #2F5FA7;
+}
+
+#dashboard-view #content #bulk-import-button {
+    color: #FFFFFF;
+    background-color: #2F5FA7;
+}
+
+#dashboard-view #content #bulk-import-button:hover {
+    color: #FFFFFF;
+    background-color: #26508F;
+}
+
+#dashboard-view #content #import-status-label.status-loading {
+    color: #2F5FA7;
+    background-color: #EEF2F9;
+    border-color: #C7D0E0;
+}
+
+/* Exact student navigation sign-out treatment. */
+#dashboard-view #sidebar .sidebar-item-logout {
+    margin-top: auto;
+    border-radius: 8px;
+    color: #F28B82;
+}
+
+#dashboard-view #sidebar .sidebar-item-logout .sidebar-item-label {
+    color: #F28B82;
+}
+
+#dashboard-view #sidebar .sidebar-item-logout:hover {
+    color: #F9B4AE;
+    background-color: rgba(242, 139, 130, 0.15);
+}
+/* Sidebar cleanup: text-only navigation and a reliably anchored sign-out action. */
+#dashboard-view #sidebar {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 0;
+    flex-shrink: 0;
+    height: 100%;
+    min-height: 100%;
+}
+
+#dashboard-view #sidebar #sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 100%;
+}
+
+#dashboard-view #sidebar .sidebar-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    min-height: 44px;
+    flex-shrink: 0;
+    padding: 11px 14px;
+}
+
+#dashboard-view #sidebar .sidebar-item-label {
+    display: flex;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+#dashboard-view #sidebar #logout-button {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    align-self: stretch;
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 100%;
+    min-height: 44px;
+    margin-top: auto;
+    padding: 11px 14px;
+    color: #F28B82;
+    border-radius: 8px;
+}
+
+#dashboard-view #sidebar #logout-button .sidebar-item-label {
+    display: flex;
+    flex-grow: 1;
+    color: #F28B82;
+}
+
+#dashboard-view #sidebar #logout-button:hover,
+#dashboard-view #sidebar #logout-button:hover .sidebar-item-label {
+    color: #F9B4AE;
+    background-color: rgba(242, 139, 130, 0.15);
+}
+/* Match the delete icon strokes to the quiet default and danger hover states. */
+#content #glossary-list-container .glossary-trash-lid,
+#content #glossary-list-container .glossary-trash-bar {
+    background-color: #6B7280;
+}
+
+#content #glossary-list-container .glossary-trash-body {
+    border-color: #6B7280;
+}
+
+#content #glossary-list-container .glossary-delete-btn:hover .glossary-trash-lid,
+#content #glossary-list-container .glossary-delete-btn:hover .glossary-trash-bar,
+#content #glossary-list-container .glossary-delete-btn:active .glossary-trash-lid,
+#content #glossary-list-container .glossary-delete-btn:active .glossary-trash-bar {
+    background-color: #C0392B;
+}
+
+#content #glossary-list-container .glossary-delete-btn:hover .glossary-trash-body,
+#content #glossary-list-container .glossary-delete-btn:active .glossary-trash-body {
+    border-color: #C0392B;
+}
+/* Premium import dropzone overrides. */
+#dashboard-view #content .import-card {
+    background-color: #FFFFFF;
+    border-color: #E1E7F0;
+    border-radius: 20px;
+}
+
+#dashboard-view #content #upload-box {
+    background-color: #F4F6FF;
+    border-color: #A5B4FC;
+    border-radius: 16px;
+}
+
+#dashboard-view #content #upload-box:hover,
+#dashboard-view #content #upload-box.drag-over {
+    background-color: #EEF0FF;
+    border-color: #4F46E5;
+}
+
+#dashboard-view #content #upload-box .upload-icon {
+    color: #4F46E5;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+#dashboard-view #content #browse-folder-button.import-primary-action,
+#dashboard-view #content #bulk-import-button.import-primary-action {
+    color: #FFFFFF;
+    background-color: #4F46E5;
+    border-color: #4F46E5;
+}
+
+#dashboard-view #content #browse-folder-button.import-primary-action:hover,
+#dashboard-view #content #bulk-import-button.import-primary-action:hover {
+    color: #FFFFFF;
+    background-color: #4338CA;
+    border-color: #4338CA;
+}
+
+#dashboard-view #content #browse-folder-button.import-primary-action:active,
+#dashboard-view #content #bulk-import-button.import-primary-action:active {
+    color: #FFFFFF;
+    background-color: #3730A3;
+    border-color: #3730A3;
+}
+
+#dashboard-view #content .import-summary {
+    background-color: #FFFFFF;
+    border-color: #DCE3F0;
+}
+
+#dashboard-view #content .import-state-tag {
+    color: #4338CA;
+    background-color: #EEF0FF;
+}
+
+#dashboard-view #content .import-state-tag-zip {
+    color: #0F766E;
+    background-color: #E6F6F4;
+}
+
+#dashboard-view #content #selected-folder-label,
+#dashboard-view #content #import-status-label {
+    color: #64748B;
+}
+
+#dashboard-view #content #detected-count-label {
+    color: #334155;
+}
+
+#dashboard-view #content #import-status-label.status-loading {
+    color: #3730A3;
+    background-color: #EEF0FF;
+    border-color: #C7D2FE;
+}
+
+#dashboard-view #content #import-status-label.status-success {
+    color: #166534;
+}
+
+#dashboard-view #content #import-status-label.status-error {
+    color: #B91C1C;
+}
+/* Full-width video override for the grading workspace. */
+#dashboard-view #content #eval-workspace-page #video-section {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    align-self: stretch;
+    background-color: #FFFFFF;
+    border-color: #DCE3EE;
+}
+
+#dashboard-view #content #eval-workspace-page #eval-video-screen.eval-video-screen-wide {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    min-height: 320px;
+    background-color: #0F172A;
+    border-color: #26364F;
+}
+
+#dashboard-view #content #eval-workspace-page #eval-video-progress .unity-progress-bar__progress {
+    background-color: #4F46E5;
+}
+
+#dashboard-view #content #eval-workspace-page .eval-video-controls-bar .video-control-button {
+    color: #FFFFFF;
+    background-color: #334155;
+}
+
+#dashboard-view #content #eval-workspace-page .eval-video-controls-bar .video-control-button:hover {
+    color: #FFFFFF;
+    background-color: #4F46E5;
+}
+
+#dashboard-view #content #eval-workspace-page .eval-video-controls-bar .video-control-button:active {
+    color: #FFFFFF;
+    background-color: #3730A3;
+}
+
+#content .page-identification #section-breadcrumb-label {
+    color: #94A3B8;
+}
+
+#content .page-identification #section-title {
+    color: #1C376B;
+}
+
+#content .page-identification #section-subtitle {
+    color: #64748B;
+}
+
+/* Account fields: keep the profile form above broad dashboard defaults. */
+#content #account-page-container .profile-field-label,
+#content #account-page-container .account-password-label {
+    color: #475569;
+    font-size: 13px;
+    -unity-font-style: bold;
+}
+
+#content #account-page-container .profile-field-input,
+#content #account-page-container #account-security-card .account-password-field {
+    min-height: 42px;
+    padding: 0;
+    color: #0F172A;
+    background-color: #F8FAFC;
+    border-width: 1px;
+    border-color: #94A3B8;
+    border-radius: 7px;
+}
+
+#content #account-page-container .profile-field-input:focus,
+#content #account-page-container #account-security-card .account-password-field:focus {
+    background-color: #FFFFFF;
+    border-color: #2F5FA7;
+}
+
+#content #account-page-container .profile-field-input:hover,
+#content #account-page-container #account-security-card .account-password-field:hover {
+    border-color: #64748B;
+}
+
+#content #account-page-container .profile-field-input .unity-base-text-field__input,
+#content #account-page-container #account-security-card .unity-base-field__input {
+    color: #0F172A;
+    background-color: transparent;
+    border-width: 0;
+    border-color: transparent;
+}
+
+#content #account-page-container .profile-field-input .unity-text-field__input,
+#content #account-page-container #account-security-card .unity-text-field__input {
+    color: #0F172A;
+}
+
+#content #account-page-container .profile-field-readonly .unity-base-text-field__input,
+#content #account-page-container .profile-field-readonly .unity-text-field__input {
+    color: #64748B;
+    background-color: #F1F5F9;
+    border-color: #E2E8F0;
+}
+
+#content #account-page-container .profile-field-readonly {
+    color: #64748B;
+    background-color: #F1F5F9;
+    border-color: #CBD5E1;
+}
+
+#content #account-page-container .profile-field-input:focus .unity-base-text-field__input,
+#content #account-page-container .profile-field-input:focus,
+#content #account-page-container TextField:focus .unity-base-text-field__input,
+#content #account-page-container #account-security-card .unity-base-field:focus .unity-base-field__input,
+#content #account-page-container #account-security-card TextField:focus .unity-base-text-field__input,
+#content #account-page-container #account-security-card .unity-base-field__input:focus {
+    border-color: #4F46E5;
+}
+
+#content #account-page-container .profile-field-readonly .unity-base-text-field__input,
+#content #account-page-container .profile-field-readonly .unity-text-field__input {
+    color: #64748B;
+    background-color: #F1F5F9;
+    border-color: #E2E8F0;
+}
+
+#content #account-page-container .btn-save-profile,
+#content #account-page-container #account-security-card .btn-update-password {
+    width: 100%;
+    min-height: 44px;
+    color: #FFFFFF;
+    background-color: #2F5FA7;
+}
+
+#content #account-page-container .btn-save-profile:hover,
+#content #account-page-container #account-security-card .btn-update-password:hover {
+    background-color: #244F90;
+}
+
+#content #account-page-container .account-profile-status.status-error,
+#content #account-page-container #account-security-card .account-feedback.status-error {
+    color: #991B1B;
+    background-color: #FEF2F2;
+    border-color: #FECACA;
+}
+
+#content #account-page-container .account-profile-status.status-success,
+#content #account-page-container #account-security-card .account-feedback.status-success {
+    color: #166534;
+    background-color: #F0FDF4;
+    border-color: #BBF7D0;
+}

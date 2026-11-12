@@ -1,0 +1,309 @@
+﻿/* ACCOUNT PAGE — responsive two-panel layout */
+#account-page-container {
+    position: relative;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+    align-content: flex-start;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: 16px 24px 24px;
+}
+
+#profile-card,
+#account-security-card,
+#security-card,
+.account-security-card {
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 400px;
+    min-width: 280px;
+    max-width: 860px;
+    padding: 24px;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #E2E8F0;
+    border-radius: 12px;
+}
+
+#profile-card {
+    margin-right: 16px;
+}
+
+.profile-info-group {
+    flex-direction: column;
+    flex-grow: 0;
+    flex-shrink: 1;
+    width: 100%;
+    min-width: 0;
+    margin-bottom: 16px;
+}
+
+.profile-info-group-last {
+    margin-bottom: 8px;
+}
+
+.profile-field-label {
+    margin-bottom: 6px;
+    color: #475569;
+    font-size: 13px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+/* Editable profile fields and password fields share one visual system. */
+.profile-field-input,
+#account-security-card .account-password-field {
+    flex-direction: column;
+    align-items: stretch;
+    flex-grow: 0;
+    flex-shrink: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    margin: 0;
+    padding: 0;
+    color: #0F172A;
+    background-color: #F8FAFC;
+    border-width: 1px;
+    border-color: #94A3B8;
+    border-radius: 7px;
+    transition-property: border-color, background-color;
+    transition-duration: 0.18s;
+    transition-timing-function: ease-in-out;
+}
+
+.profile-field-input .unity-base-text-field__input,
+#account-security-card .unity-base-field__input {
+    min-width: 0;
+    min-height: 42px;
+    padding: 9px 12px;
+    color: #0F172A;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #CBD5E1;
+    border-radius: 7px;
+    -unity-text-outline-width: 0;
+    transition-property: border-color, background-color;
+    transition-duration: 0.18s;
+    transition-timing-function: ease-in-out;
+}
+
+.profile-field-input .unity-text-field__input,
+#account-security-card .unity-text-field__input {
+    color: #0F172A;
+    background-color: transparent;
+    border-width: 0;
+    -unity-text-outline-width: 0;
+}
+
+.profile-field-input .unity-base-field__label {
+    display: none;
+}
+
+.account-password-group {
+    flex-direction: column;
+    flex-grow: 0;
+    flex-shrink: 1;
+    width: 100%;
+    min-width: 0;
+    margin-bottom: 16px;
+}
+
+.account-password-label {
+    margin-bottom: 6px;
+    color: #475569;
+    font-size: 13px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+#account-security-card .account-password-field .unity-base-field__label {
+    display: none;
+}
+
+.profile-field-input:focus .unity-base-text-field__input,
+.profile-field-input:focus .unity-text-field__input,
+.profile-field-input:focus,
+#account-security-card .account-password-field:focus,
+#account-security-card .unity-base-field:focus .unity-base-field__input,
+#account-security-card .unity-base-field__input:focus,
+#account-security-card .unity-text-field__input:focus {
+    border-color: #4F46E5;
+    background-color: #FFFFFF;
+}
+
+.profile-field-input:hover,
+#account-security-card .account-password-field:hover {
+    border-color: #64748B;
+}
+
+.profile-field-readonly .unity-base-text-field__input,
+.profile-field-readonly .unity-text-field__input,
+.profile-field-readonly,
+.profile-field-readonly:disabled .unity-base-text-field__input,
+.profile-field-readonly:disabled .unity-text-field__input {
+    color: #64748B;
+    background-color: #F1F5F9;
+    border-color: #E2E8F0;
+}
+
+.account-profile-status,
+.account-feedback {
+    min-height: 20px;
+    margin-top: 4px;
+    margin-bottom: 12px;
+    color: #334155;
+    white-space: normal;
+}
+
+/* Feedback messages float over the account cards and never alter form layout. */
+.account-toast-container {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 100;
+    flex-direction: column;
+    align-items: stretch;
+    width: 420px;
+    max-width: 100%;
+}
+
+.account-toast {
+    display: none;
+    flex-shrink: 0;
+    min-height: 20px;
+    margin: 0 0 8px 0;
+    padding: 10px 14px;
+    border-radius: 8px;
+    white-space: normal;
+}
+
+.account-profile-status.status-error,
+.account-feedback.status-error,
+.account-feedback.status-success {
+    padding: 8px 12px;
+    border-radius: 7px;
+}
+
+.account-profile-status.status-error,
+.account-feedback.status-error {
+    color: #991B1B;
+    background-color: #FEF2F2;
+    border-width: 1px;
+    border-color: #FECACA;
+}
+
+#account-page-container #profile-card .account-profile-status.status-error,
+#account-page-container #account-security-card .account-feedback.status-error {
+    color: #991B1B;
+    background-color: #FEF2F2;
+    border-color: #FECACA;
+}
+
+.account-profile-status.status-success,
+.account-feedback.status-success {
+    color: #166534;
+    background-color: #F0FDF4;
+    border-width: 1px;
+    border-color: #BBF7D0;
+}
+
+#account-page-container #profile-card .account-profile-status.status-success,
+#account-page-container #account-security-card .account-feedback.status-success {
+    color: #166534;
+    background-color: #F0FDF4;
+    border-color: #BBF7D0;
+}
+
+.account-security-description,
+.account-password-hint {
+    margin-bottom: 16px;
+    color: #64748B;
+    font-size: 13px;
+    white-space: normal;
+}
+
+.btn-save-profile,
+#account-security-card .btn-update-password {
+    align-self: stretch;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 8px;
+    padding: 10px 16px;
+    color: #FFFFFF;
+    background-color: #2F5FA7;
+    border-width: 0;
+    border-radius: 8px;
+    -unity-font-style: bold;
+    transition-property: background-color, opacity;
+    transition-duration: 0.18s;
+    transition-timing-function: ease-in-out;
+}
+
+.btn-save-profile:hover,
+#account-security-card .btn-update-password:hover {
+    background-color: #244F90;
+}
+
+.btn-save-profile:active,
+#account-security-card .btn-update-password:active {
+    background-color: #1C376B;
+}
+
+.btn-save-profile:disabled,
+#account-security-card .btn-update-password:disabled {
+    opacity: 0.62;
+}
+
+/* ==========================================================================
+   The account page scrolls (the security card now also holds the recovery
+   key), fields keep their height, and toasts stay visible outside the scroll.
+   ========================================================================== */
+#account-page > TemplateContainer {
+    flex-grow: 1;
+    min-height: 0;
+}
+#account-page #account-page-shell {
+    position: relative;
+    flex-grow: 1;
+    min-height: 0;
+}
+#account-page #account-page-shell #account-scroll {
+    flex-grow: 1;
+    min-height: 0;
+}
+#account-page #account-scroll .unity-scroller--vertical {
+    width: 8px;
+    border-width: 0;
+    background-color: transparent;
+}
+#account-page #account-scroll .unity-scroller__low-button,
+#account-page #account-scroll .unity-scroller__high-button {
+    display: none;
+}
+#account-page #account-scroll .unity-base-slider__tracker {
+    border-width: 0;
+    background-color: transparent;
+}
+#account-page #account-scroll .unity-base-slider__dragger {
+    width: 6px;
+    border-width: 0;
+    border-radius: 3px;
+    background-color: rgba(100, 116, 139, 0.45);
+}
+#account-page #account-page-container #profile-card > *,
+#account-page #account-page-container #account-security-card > *,
+#account-page #account-page-container .account-password-group,
+#account-page #account-page-container .account-password-group > *,
+#account-page #account-page-container .profile-info-group,
+#account-page #account-page-container .profile-info-group > *,
+#account-page #account-page-container .account-recovery-section > * {
+    flex-shrink: 0;
+}
+#account-page #account-page-container #account-security-card .account-recovery-error {
+    display: none;
+    white-space: normal;
+}

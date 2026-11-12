@@ -1,0 +1,323 @@
+/* ==========================================================================
+   STUDENT GROUPS on the Evaluations > level page: group filter chips, group
+   management panel, Group column, group choice and bulk move in "Students".
+   Attached by MainLayout.uxml; scoped to #eval-students-page with three ids so
+   it outranks the "#dashboard-view #content Label" color pass.
+   ========================================================================== */
+#dashboard-view #content #eval-students-page .egr-groups-bar {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 4px 0 12px 0;
+}
+#dashboard-view #content #eval-students-page .egr-chips {
+    flex-direction: row;
+    flex-wrap: wrap;
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+#dashboard-view #content #eval-students-page .egr-chip {
+    height: 34px;
+    padding: 0 14px;
+    margin: 0 8px 6px 0;
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: #2F5FA7;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #C9D5EB;
+    border-radius: 17px;
+}
+#dashboard-view #content #eval-students-page .egr-chip:hover {
+    background-color: #E7EEF9;
+}
+#dashboard-view #content #eval-students-page .egr-chip--on,
+#dashboard-view #content #eval-students-page .egr-chip--on:hover {
+    color: #FFFFFF;
+    background-color: #1C376B;
+    border-color: #1C376B;
+}
+#dashboard-view #content #eval-students-page .egr-btn {
+    height: 36px;
+    padding: 0 14px;
+    margin: 0 0 6px 8px;
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: #2F5FA7;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #C9D5EB;
+    border-radius: 8px;
+}
+#dashboard-view #content #eval-students-page .egr-btn:hover {
+    background-color: #E7EEF9;
+}
+#dashboard-view #content #eval-students-page .egr-btn--primary {
+    color: #FFFFFF;
+    background-color: #2F5FA7;
+    border-color: #2F5FA7;
+}
+#dashboard-view #content #eval-students-page .egr-btn--primary:hover {
+    background-color: #1C376B;
+    border-color: #1C376B;
+}
+#dashboard-view #content #eval-students-page .egr-btn--danger {
+    color: #B3261E;
+    border-color: #F2C7C3;
+}
+#dashboard-view #content #eval-students-page .egr-btn--danger:hover {
+    background-color: #FEF2F1;
+}
+
+/* Management dialog (shown over the page so the student list keeps its space) */
+#dashboard-view #content #eval-students-page {
+    position: relative;
+}
+#dashboard-view #content #eval-students-page .egr-panel {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(18, 32, 61, 0.35);
+}
+#dashboard-view #content #eval-students-page .egr-panel-card {
+    width: 640px;
+    max-width: 92%;
+    max-height: 90%;
+    padding: 18px 22px;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #E1E6EE;
+    border-radius: 12px;
+}
+#dashboard-view #content #eval-students-page .egr-panel-head {
+    flex-direction: row;
+    align-items: center;
+}
+#dashboard-view #content #eval-students-page .egr-panel-head .egr-panel-title {
+    flex-grow: 1;
+}
+#dashboard-view #content #eval-students-page .egr-panel-list {
+    flex-shrink: 1;
+    min-height: 0;
+}
+#dashboard-view #content #eval-students-page .egr-panel-title {
+    font-size: 17px;
+    -unity-font-style: bold;
+    color: #1C376B;
+}
+#dashboard-view #content #eval-students-page .egr-panel-hint {
+    margin: 4px 0 10px 0;
+    font-size: 14px;
+    color: #3F4A5C;
+    white-space: normal;
+}
+#dashboard-view #content #eval-students-page .egr-group-row {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 8px 0;
+    border-top-width: 1px;
+    border-top-color: #E1E6EE;
+}
+#dashboard-view #content #eval-students-page .egr-group-name {
+    flex-grow: 1;
+    flex-shrink: 1;
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: #14213D;
+}
+#dashboard-view #content #eval-students-page .egr-group-count {
+    width: 110px;
+    font-size: 14px;
+    color: #3F4A5C;
+}
+#dashboard-view #content #eval-students-page .egr-input {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin: 0;
+}
+#dashboard-view #content #eval-students-page .egr-input > .unity-base-field__input {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 14px;
+    color: #14213D;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #C9D2E0;
+    border-radius: 7px;
+}
+#dashboard-view #content #eval-students-page .egr-confirm {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 8px 0;
+    padding: 10px 12px;
+    background-color: #FEF2F1;
+    border-width: 1px;
+    border-color: #F2C7C3;
+    border-radius: 8px;
+}
+#dashboard-view #content #eval-students-page .egr-confirm-text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 200px;
+    font-size: 14px;
+    color: #8F1D15;
+    white-space: normal;
+}
+#dashboard-view #content #eval-students-page .egr-error {
+    margin-top: 6px;
+    font-size: 14px;
+    color: #B3261E;
+    white-space: normal;
+}
+#dashboard-view #content #eval-students-page .egr-message {
+    display: none;
+    margin: 8px 0 0 0;
+    font-size: 14px;
+    color: #1F6B36;
+    white-space: normal;
+}
+#dashboard-view #content #eval-students-page .egr-message--error {
+    color: #B3261E;
+}
+
+/* Bulk move bar (Students tab) */
+#dashboard-view #content #eval-students-page .egr-bulk {
+    display: none;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    padding: 8px 14px;
+    background-color: #E7EEF9;
+    border-radius: 8px;
+}
+#dashboard-view #content #eval-students-page .egr-bulk-label {
+    margin-right: 10px;
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: #1C376B;
+}
+#dashboard-view #content #eval-students-page .egr-dropdown {
+    margin: 0;
+    min-width: 180px;
+}
+#dashboard-view #content #eval-students-page .egr-dropdown > .unity-base-field__input {
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: 14px;
+    color: #14213D;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #C9D2E0;
+    border-radius: 7px;
+}
+#dashboard-view #content #eval-students-page .egr-dropdown .unity-text-element {
+    color: #14213D;
+}
+
+/* Group column and selection column */
+#dashboard-view #content #eval-students-page .eval-column-select {
+    display: none;
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 6%;
+    flex-basis: 6%;
+}
+#dashboard-view #content #eval-students-page .eval-column-group {
+    flex-grow: 0;
+    flex-shrink: 0;
+    min-width: 0;
+    padding-right: 8px;
+    width: 18%;
+    flex-basis: 18%;
+    overflow: hidden;
+}
+#dashboard-view #content #eval-students-page .egr-group-pill {
+    align-self: flex-start;
+    padding: 2px 10px;
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: #1C376B;
+    background-color: #E7EEF9;
+    border-radius: 10px;
+}
+#dashboard-view #content #eval-students-page .egr-group-pill--none {
+    color: #3F4A5C;
+    background-color: #F1F3F7;
+}
+#dashboard-view #content #eval-students-page .eval-column-candidate { width: 26%; flex-basis: 26%; }
+#dashboard-view #content #eval-students-page .eval-column-email { width: 28%; flex-basis: 28%; }
+#dashboard-view #content #eval-students-page .eval-column-status { width: 13%; flex-basis: 13%; }
+#dashboard-view #content #eval-students-page .eval-column-date { width: 15%; flex-basis: 15%; }
+#dashboard-view #content #eval-students-page .eval-students-table.is-graded .eval-column-candidate { width: 23%; flex-basis: 23%; }
+#dashboard-view #content #eval-students-page .eval-students-table.is-graded .eval-column-email { width: 25%; flex-basis: 25%; }
+#dashboard-view #content #eval-students-page .eval-students-table.is-graded .eval-column-group { width: 16%; flex-basis: 16%; }
+#dashboard-view #content #eval-students-page .eval-students-table.is-graded .eval-column-status { width: 13%; flex-basis: 13%; }
+#dashboard-view #content #eval-students-page .eval-students-table.is-graded .eval-column-date { width: 13%; flex-basis: 13%; }
+#dashboard-view #content #eval-students-page .eval-students-table.is-graded .eval-column-score { width: 10%; flex-basis: 10%; }
+#dashboard-view #content #eval-students-page .eval-students-table.is-roster .eval-column-select { display: flex; }
+#dashboard-view #content #eval-students-page .eval-students-table.is-roster .eval-column-candidate { width: 28%; flex-basis: 28%; }
+#dashboard-view #content #eval-students-page .eval-students-table.is-roster .eval-column-email { width: 32%; flex-basis: 32%; }
+#dashboard-view #content #eval-students-page .eval-students-table.is-roster .eval-column-group { width: 24%; flex-basis: 24%; }
+#dashboard-view #content #eval-students-page .eval-students-table.is-roster .eval-column-status { width: 10%; flex-basis: 10%; }
+#dashboard-view #content #eval-students-page .egr-select {
+    margin: 0;
+}
+
+
+/* Layout and readability fixes */
+#dashboard-view #content #eval-students-page .eval-students-table {
+    min-height: 300px;
+}
+#dashboard-view #content #eval-students-page > .eval-page-description {
+    display: none;
+}
+#dashboard-view #content #eval-students-page .back-button {
+    font-size: 14px;
+    color: #2F5FA7;
+}
+#dashboard-view #content #eval-students-page .eval-tab {
+    font-size: 15px;
+    color: #3F4A5C;
+}
+#dashboard-view #content #eval-students-page .eval-tab.is-active {
+    color: #1C376B;
+    -unity-font-style: bold;
+}
+
+#dashboard-view #content #eval-students-page .eval-column-select {
+    background-color: transparent;
+    justify-content: center;
+}
+#dashboard-view #content #eval-students-page .egr-select {
+    width: 24px;
+    min-width: 0;
+    background-color: transparent;
+}
+#dashboard-view #content #eval-students-page .egr-select > .unity-toggle__input {
+    background-color: transparent;
+}
+#dashboard-view #content #eval-students-page .back-button {
+    padding: 4px 0;
+    background-color: transparent;
+    border-width: 0;
+}
+#dashboard-view #content #eval-students-page .egr-groups-bar {
+    margin-top: 10px;
+}
+
+/* The page has a fixed height: these bars must never be squeezed (their content would be clipped). */
+#dashboard-view #content #eval-students-page .egr-groups-bar,
+#dashboard-view #content #eval-students-page .egr-bulk,
+#dashboard-view #content #eval-students-page .egr-message,
+#dashboard-view #content #eval-students-page .eval-tabs-bar,
+#dashboard-view #content #eval-students-page .back-button {
+    flex-shrink: 0;
+}

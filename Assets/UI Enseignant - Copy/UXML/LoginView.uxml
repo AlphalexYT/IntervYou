@@ -1,0 +1,65 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="../USS/AuthForms.uss" />
+    <ui:VisualElement class="nuit ecran-connexion">
+        <ui:ScrollView name="login-scroll" class="auth-scroll" horizontal-scroller-visibility="Hidden">
+        <ui:VisualElement name="login-box" class="auth-card carte-connexion">
+            <ui:VisualElement name="logo-container" class="logo-bloc auth-brand-lockup">
+                <ui:VisualElement class="logo-halo" picking-mode="Ignore" />
+                <ui:VisualElement name="login-app-logo" class="app-logo logo-rond" picking-mode="Ignore">
+                    <ui:VisualElement class="logo-loup" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="app-title" class="logo-ligne-centre brand-wordmark">
+                <ui:Label text="Interv_" class="logo-connexion brand-name-regular" picking-mode="Ignore" />
+                <ui:Label text="You" class="logo-connexion-accent brand-name-accent" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label text="Teacher workspace" name="login-title" class="titre-connexion auth-heading" />
+
+            <ui:Label text="Email address" class="etiquette-champ field-label" />
+            <ui:TextField name="email-field" class="champ" focusable="true" tabindex="1" />
+
+            <ui:Label text="Password" class="etiquette-champ field-label" />
+            <ui:TextField name="password-field" class="champ" password="true" focusable="true" tabindex="2" />
+            <ui:Button text="Forgot password?" name="forgot-password-link" class="auth-forgot-link" focusable="true" tabindex="6" picking-mode="Position" />
+
+            <ui:Button text="Sign in" name="login-button" class="bouton bouton-pleine-largeur login-btn-style primary-button" focusable="true" tabindex="3" picking-mode="Position" />
+            <ui:Label text="" name="error-label" class="message-erreur auth-error" />
+
+            <ui:VisualElement class="ligne-lien login-footer-links">
+                <ui:Label text="New to Interv_You?" class="texte-lien login-footer-prompt" />
+                <ui:Button text="Create an account" name="go-to-register-link" class="lien-connexion login-register-link-button login-footer-action" focusable="true" tabindex="4" picking-mode="Position" />
+            </ui:VisualElement>
+            <ui:Button text="← Back to credits" name="back-to-credits-login-btn" class="bouton-lien secondary-button login-back-button" focusable="true" tabindex="5" picking-mode="Position" />
+        </ui:VisualElement>
+
+        <!-- Forgot password: hidden until "Forgot password?" is clicked (PasswordResetPanel). -->
+        <ui:VisualElement name="reset-box" class="auth-card carte-connexion" style="display: none;">
+            <ui:Label text="Reset your password" name="reset-title" class="titre-connexion auth-heading reset-title" />
+            <ui:Label text="No e-mail is needed. Prove it is you with your recovery key, or with your school's teacher access code if you lost the key." class="reset-intro" />
+
+            <ui:Label text="Email address" class="etiquette-champ field-label" />
+            <ui:TextField name="reset-email-field" class="champ" focusable="true" />
+
+            <ui:VisualElement name="reset-method" class="reset-method">
+                <ui:Button text="Recovery key" name="reset-method-key" class="reset-method-option reset-method-option--active" focusable="true" />
+                <ui:Button text="School access code" name="reset-method-code" class="reset-method-option" focusable="true" />
+            </ui:VisualElement>
+
+            <ui:Label text="Recovery key" name="reset-secret-label" class="etiquette-champ field-label" />
+            <ui:TextField name="reset-secret-field" class="champ" focusable="true" />
+            <ui:Label text="The key you saved when you created your account, for example ABCD-EFGH-JKLM-NPQR." name="reset-secret-hint" class="reset-hint" />
+
+            <ui:Label text="New password" class="etiquette-champ field-label" />
+            <ui:TextField name="reset-new-password-field" class="champ" password="true" focusable="true" />
+            <ui:Label text="Confirm new password" class="etiquette-champ field-label" />
+            <ui:TextField name="reset-confirm-password-field" class="champ" password="true" focusable="true" />
+
+            <ui:Button text="Reset password" name="reset-submit-button" class="bouton bouton-pleine-largeur login-btn-style primary-button" focusable="true" picking-mode="Position" />
+            <ui:Label text="" name="reset-error-label" class="message-erreur auth-error reset-error" />
+            <ui:Button text="← Back to sign in" name="reset-back-link" class="bouton-lien secondary-button login-back-button" focusable="true" picking-mode="Position" />
+        </ui:VisualElement>
+        </ui:ScrollView>
+    </ui:VisualElement>
+</ui:UXML>

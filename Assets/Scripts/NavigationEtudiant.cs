@@ -1,39 +1,230 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
+using UnityEngine.SceneManagement;
 
-// Ce script g�re toute la navigation du parcours �tudiant :
-// - la connexion
-// - la bascule entre le tableau de bord, la salle d'attente et l'historique
-//   via le menu de gauche.
-//
-// On glisse les 4 UIDocument dans les cases de l'inspecteur Unity.
+// Gère toute la navigation du parcours étudiant.
+// On glisse les UIDocument dans les cases de l'inspecteur Unity.
 public class NavigationEtudiant : MonoBehaviour
 {
     public UIDocument ecranConnexion;
+    public UIDocument ecranInscription;
     public UIDocument ecranTableauBord;
     public UIDocument ecranSalleAttente;
     public UIDocument ecranHistorique;
+    public UIDocument ecranEntrevue;
+    public UIDocument ecranMonCompte;   // nouvelle page "My Account"
+    public UIDocument ecranExport;      // page "Export" (après l'entrevue)
 
-    private void OnEnable()
+    private EtudiantAuthService authEtudiant;
+
+    // Tous les écrans (sert à cacher tout le monde sauf un)
+    private List<UIDocument> tousLesEcrans = new List<UIDocument>();
+
+    private void Start()
     {
-        // --- Au d�marrage : on montre seulement la connexion ---
-        Afficher(ecranConnexion);
-        Cacher(ecranTableauBord);
-        Cacher(ecranSalleAttente);
-        Cacher(ecranHistorique);
+        // Une copie du script sans écrans (ex: posée par erreur sur un autre objet) ne fait rien
+        if (ecranConnexion == null && ecranTableauBord == null && ecranEntrevue == null)
+        {
+            Debug.LogWarning("[NAV] Aucun écran assigné sur l'objet '" + gameObject.name + "' : script ignoré.");
+            enabled = false;
+            return;
+        }
 
-        // --- Bouton de connexion ---
-        Button boutonConnexion = ecranConnexion.rootVisualElement.Q<Button>("BoutonConnexion");
+        RemplirListeEcrans();
+
+        // On attend que les écrans soient prêts avant de brancher les boutons
+        // (sur certains PC, rootVisualElement est encore null dans Start)
+        StartCoroutine(InitialiserQuandPret());
+    }
+
+    private void OnDestroy()
+    {
+        TableauBordController.OnCommencerDevoir -= SurCommencerDevoir;
+    }
+
+    private void RemplirListeEcrans()
+    {
+        tousLesEcrans.Clear();
+        tousLesEcrans.Add(ecranConnexion);
+        tousLesEcrans.Add(ecranInscription);
+        tousLesEcrans.Add(ecranTableauBord);
+        tousLesEcrans.Add(ecranSalleAttente);
+        tousLesEcrans.Add(ecranHistorique);
+        tousLesEcrans.Add(ecranEntrevue);
+        if (ecranMonCompte != null)
+            tousLesEcrans.Add(ecranMonCompte);
+        if (ecranExport != null)
+            tousLesEcrans.Add(ecranExport);
+    }
+
+    private IEnumerator InitialiserQuandPret()
+    {
+        if (ecranMonCompte == null)
+            Debug.LogWarning("[NAV] ecranMonCompte est vide : la page My Account ne sera pas disponible.");
+        if (ecranExport == null)
+            Debug.LogWarning("[NAV] ecranExport est vide : la page Export ne sera pas disponible.");
+
+        int images = 0;
+        while (!TousLesEcransSontPrets())
+        {
+            // Pendant l'attente, on cache déjà les écrans prêts (sinon ils s'affichent tous empilés)
+            MontrerSeulement(ecranConnexion);
+
+            images++;
+            if (images == 60)
+                Debug.LogWarning("[NAV] Toujours en attente apres 60 images : " + EcransPasPrets());
+            if (images == 300)
+                Debug.LogError("[NAV] Écran(s) pas prêt(s) après 300 images : " + EcransPasPrets());
+            yield return null;
+        }
+
+        Debug.Log("[NAV] Tous les ecrans sont prets apres " + images + " images.");
+        Initialiser();
+    }
+
+    private bool EstPret(UIDocument ecran)
+    {
+        return ecran != null && ecran.rootVisualElement != null;
+    }
+
+    private bool TousLesEcransSontPrets()
+    {
+        return EstPret(ecranConnexion) && EstPret(ecranInscription)
+            && EstPret(ecranTableauBord) && EstPret(ecranSalleAttente)
+            && EstPret(ecranHistorique) && EstPret(ecranEntrevue)
+            && (ecranMonCompte == null || EstPret(ecranMonCompte))
+            && (ecranExport == null || EstPret(ecranExport));
+    }
+
+    // Pour savoir lequel pose problème (affiché dans la Console)
+    private string EcransPasPrets()
+    {
+        string liste = "";
+        if (!EstPret(ecranConnexion)) liste += "Connexion ";
+        if (!EstPret(ecranInscription)) liste += "Inscription ";
+        if (!EstPret(ecranTableauBord)) liste += "TableauBord ";
+        if (!EstPret(ecranSalleAttente)) liste += "SalleAttente ";
+        if (!EstPret(ecranHistorique)) liste += "Historique ";
+        if (!EstPret(ecranEntrevue)) liste += "Entrevue ";
+        if (ecranMonCompte != null && !EstPret(ecranMonCompte)) liste += "MonCompte ";
+        if (ecranExport != null && !EstPret(ecranExport)) liste += "Export ";
+        return liste;
+    }
+
+    private void Initialiser()
+    {
+        // Base de données : si elle plante (ex. dans un build), la navigation doit quand même marcher
+        try
+        {
+            authEtudiant = new EtudiantAuthService();
+        }
+        catch (System.Exception ex)
+        {
+            authEtudiant = null;
+            Debug.LogError("[NAV] EtudiantAuthService a planté : " + ex);
+        }
+
+        RemplirListeEcrans();
+
+        // Au démarrage : seulement la connexion
+        MontrerSeulement(ecranConnexion);
+
+        // --- Écran de connexion ---
+        var racineConnexion = ecranConnexion.rootVisualElement;
+
+        Button boutonConnexion = racineConnexion.Q<Button>("BoutonConnexion");
         if (boutonConnexion != null)
             boutonConnexion.clicked += Connexion;
 
-        // --- Menus branch�s sur chaque �cran qui a une barre lat�rale ---
+        Button boutonRetour = racineConnexion.Q<Button>("BoutonRetour");
+        if (boutonRetour != null)
+            boutonRetour.clicked += RetourAccueil;
+
+        Label lienInscription = racineConnexion.Q<Label>("LienInscription");
+        if (lienInscription != null)
+            lienInscription.RegisterCallback<ClickEvent>(evt => AfficherInscription());
+
+        // --- Écran d'inscription ---
+        var racineInscription = ecranInscription.rootVisualElement;
+
+        Button boutonCreer = racineInscription.Q<Button>("BoutonCreer");
+        if (boutonCreer != null)
+            boutonCreer.clicked += Inscrire;
+
+        Label lienConnexion = racineInscription.Q<Label>("LienConnexion");
+        if (lienConnexion != null)
+            lienConnexion.RegisterCallback<ClickEvent>(evt => AfficherConnexion());
+
+        // --- Menus des écrans internes ---
         BrancherMenus(ecranTableauBord);
         BrancherMenus(ecranSalleAttente);
         BrancherMenus(ecranHistorique);
+        if (ecranMonCompte != null)
+        {
+            BrancherMenus(ecranMonCompte);
+
+            // Gros bouton "Log out" dans la page My Account
+            Button boutonDeconnexionCompte = ecranMonCompte.rootVisualElement.Q<Button>("BoutonDeconnexionCompte");
+            if (boutonDeconnexionCompte != null)
+                boutonDeconnexionCompte.clicked += Deconnexion;
+        }
+
+        // Bouton "Start interview" (dans la salle d'attente)
+        Button boutonCommencer = ecranSalleAttente.rootVisualElement.Q<Button>("BoutonCommencerEntrevue");
+        if (boutonCommencer != null)
+            boutonCommencer.clicked += AllerALEntrevue;
+
+        // Bouton "Quit interview" : l'écran d'entrevue demande confirmation d'abord
+        Button boutonQuitter = ecranEntrevue.rootVisualElement.Q<Button>("BoutonQuitter");
+        if (boutonQuitter != null)
+        {
+            EntrevueController entrevue = ecranEntrevue.GetComponent<EntrevueController>();
+            if (entrevue != null)
+            {
+                boutonQuitter.clicked += () => entrevue.DemanderQuitter(AllerAuTableauBord);
+
+                // "Stop & export" -> page Export du jeu (sinon : ancienne fenêtre "Enregistrer sous")
+                if (ecranExport != null && ecranExport.GetComponent<ExportController>() != null)
+                    entrevue.DemandeExport = AllerAExport;
+
+                // Vérification échouée -> "Back to waiting room"
+                entrevue.RetourSalleAttente = AllerALaSalleAttente;
+            }
+            else
+                boutonQuitter.clicked += AllerAuTableauBord;
+        }
+        else
+        {
+            Debug.LogWarning("[NAV] BoutonQuitter introuvable dans EcranEntrevue");
+        }
+
+        // Page Export : menus + bouton "Back to dashboard"
+        if (ecranExport != null)
+        {
+            BrancherMenus(ecranExport);
+
+            ExportController export = ecranExport.GetComponent<ExportController>();
+            if (export != null)
+                export.RetourTableauBord = AllerAuTableauBord;
+            else
+                Debug.LogWarning("[NAV] ExportController manque sur EcranExport.");
+        }
+
+        // Bouton "Start" d'un devoir dans le tableau de bord
+        TableauBordController.OnCommencerDevoir -= SurCommencerDevoir;
+        TableauBordController.OnCommencerDevoir += SurCommencerDevoir;
+
+        Debug.Log("[NAV] Boutons branches.");
     }
 
-    // Attache les clics des 3 items de menu sur un �cran donn�.
+    // Appelé quand l'élève clique "Start" sur un devoir
+    private void SurCommencerDevoir(DevoirImporte devoir)
+    {
+        AllerALaSalleAttente();
+    }
+
     private void BrancherMenus(UIDocument ecran)
     {
         var racine = ecran.rootVisualElement;
@@ -49,9 +240,43 @@ public class NavigationEtudiant : MonoBehaviour
         Label menuHistorique = racine.Q<Label>("MenuHistorique");
         if (menuHistorique != null)
             menuHistorique.RegisterCallback<ClickEvent>(evt => AllerALHistorique());
+
+        Label menuMonCompte = racine.Q<Label>("MenuMonCompte");
+        if (menuMonCompte != null)
+            menuMonCompte.RegisterCallback<ClickEvent>(evt => AllerAMonCompte());
+
+        Label menuDeconnexion = racine.Q<Label>("MenuDeconnexion");
+        if (menuDeconnexion != null)
+            menuDeconnexion.RegisterCallback<ClickEvent>(evt => Deconnexion());
     }
 
-    // --- Connexion ---
+    // --- Déconnexion : vide la session et revient à la connexion ---
+    private void Deconnexion()
+    {
+        ArreterPratiqueSalle();
+        SessionEtudiant.Fermer();
+        TableauBordController.DevoirSelectionne = null;
+        Arreter3D(ecranSalleAttente);
+        Arreter3D(ecranEntrevue);
+
+        // On vide les champs de l'écran de connexion
+        var r = ecranConnexion.rootVisualElement;
+        TextField courriel = r.Q<TextField>("ChampCourriel");
+        if (courriel != null) courriel.value = "";
+        TextField motDePasse = r.Q<TextField>("ChampMotDePasse");
+        if (motDePasse != null) motDePasse.value = "";
+        Label messageErreur = r.Q<Label>("MessageErreur");
+        if (messageErreur != null) messageErreur.text = "";
+
+        MontrerSeulement(ecranConnexion);
+    }
+
+    private void RetourAccueil()
+    {
+        SceneManager.LoadScene("Credits");
+    }
+
+    // --- Connexion d'un étudiant existant ---
     private void Connexion()
     {
         var racine = ecranConnexion.rootVisualElement;
@@ -59,56 +284,230 @@ public class NavigationEtudiant : MonoBehaviour
         string motDePasse = racine.Q<TextField>("ChampMotDePasse").value;
         Label messageErreur = racine.Q<Label>("MessageErreur");
 
-        if (string.IsNullOrEmpty(courriel) || string.IsNullOrEmpty(motDePasse))
+        if (authEtudiant == null)
         {
-            messageErreur.text = "Veuillez remplir tous les champs.";
+            messageErreur.text = "Database unavailable.";
             return;
         }
 
-        if (courriel == "etudiant@cegep.ca" && motDePasse == "1234")
+        if (string.IsNullOrEmpty(courriel) || string.IsNullOrEmpty(motDePasse))
+        {
+            messageErreur.text = "Please fill in all fields.";
+            return;
+        }
+
+        if (authEtudiant.Connecter(courriel, motDePasse))
         {
             messageErreur.text = "";
             AllerAuTableauBord();
         }
         else
         {
-            messageErreur.text = "Courriel ou mot de passe incorrect.";
+            messageErreur.text = "Incorrect email or password.";
         }
     }
 
-    // --- Navigation entre �crans ---
+    // --- Création d'un nouveau compte étudiant ---
+    private void Inscrire()
+    {
+        var racine = ecranInscription.rootVisualElement;
+        string prenom = racine.Q<TextField>("ChampPrenom").value;
+        string nom = racine.Q<TextField>("ChampNom").value;
+        string courriel = racine.Q<TextField>("ChampCourriel").value;
+        string motDePasse = racine.Q<TextField>("ChampMotDePasse").value;
+        TextField champConfirmation = racine.Q<TextField>("ChampConfirmation");
+        Label messageErreur = racine.Q<Label>("MessageErreur");
+
+        if (authEtudiant == null)
+        {
+            messageErreur.text = "Database unavailable.";
+            return;
+        }
+
+        if (string.IsNullOrEmpty(prenom) || string.IsNullOrEmpty(nom)
+            || string.IsNullOrEmpty(courriel) || string.IsNullOrEmpty(motDePasse))
+        {
+            messageErreur.text = "Please fill in all fields.";
+            return;
+        }
+
+        if (champConfirmation != null && champConfirmation.value != motDePasse)
+        {
+            messageErreur.text = "Passwords do not match.";
+            return;
+        }
+
+        string erreur = authEtudiant.Inscrire(prenom, nom, courriel, motDePasse);
+        if (erreur == "")
+        {
+            messageErreur.text = "";
+            AllerAuTableauBord();   // compte créé -> on connecte direct
+        }
+        else
+        {
+            messageErreur.text = erreur;
+        }
+    }
+
+    private void AfficherInscription()
+    {
+        MontrerSeulement(ecranInscription);
+    }
+
+    private void AfficherConnexion()
+    {
+        MontrerSeulement(ecranConnexion);
+    }
+
     private void AllerAuTableauBord()
     {
-        Cacher(ecranConnexion);
-        Afficher(ecranTableauBord);
-        Cacher(ecranSalleAttente);
-        Cacher(ecranHistorique);
+        ArreterPratiqueSalle();
+
+        // Arrête webcam, micro, chrono et enregistre la tentative
+        EntrevueController controller = ecranEntrevue.GetComponent<EntrevueController>();
+        if (controller != null)
+            controller.ArreterMinuteur();
+
+        Arreter3D(ecranSalleAttente);
+        Arreter3D(ecranEntrevue);
+
+        MontrerSeulement(ecranTableauBord);
+
+        // Met à jour le tableau de bord avec l'étudiant connecté
+        TableauBordController tb = ecranTableauBord.GetComponent<TableauBordController>();
+        if (tb != null)
+            tb.Rafraichir();
     }
 
     private void AllerALaSalleAttente()
     {
-        Cacher(ecranConnexion);
-        Cacher(ecranTableauBord);
-        Afficher(ecranSalleAttente);
-        Cacher(ecranHistorique);
+        Arreter3D(ecranEntrevue);
+
+        MontrerSeulement(ecranSalleAttente);
+
+        // Glossaire du devoir choisi + micro de pratique
+        SalleAttenteControler salle = ecranSalleAttente.GetComponent<SalleAttenteControler>();
+        if (salle != null)
+            salle.Rafraichir();
+
+        // Vue 3D : caméra d'attente d'une salle tirée au hasard
+        Demarrer3D(ecranSalleAttente);
     }
 
     private void AllerALHistorique()
     {
-        Cacher(ecranConnexion);
-        Cacher(ecranTableauBord);
-        Cacher(ecranSalleAttente);
-        Afficher(ecranHistorique);
+        ArreterPratiqueSalle();
+        Arreter3D(ecranSalleAttente);
+        Arreter3D(ecranEntrevue);
+
+        MontrerSeulement(ecranHistorique);
+
+        // Charge les vraies tentatives de l'étudiant
+        HistoriqueController historique = ecranHistorique.GetComponent<HistoriqueController>();
+        if (historique != null)
+            historique.Rafraichir();
     }
 
-    // --- Utilitaires montrer / cacher ---
-    private void Afficher(UIDocument ecran)
+    private void AllerAMonCompte()
     {
-        ecran.rootVisualElement.style.display = DisplayStyle.Flex;
+        if (ecranMonCompte == null) return;
+
+        ArreterPratiqueSalle();
+        Arreter3D(ecranSalleAttente);
+        Arreter3D(ecranEntrevue);
+
+        MontrerSeulement(ecranMonCompte);
+
+        MonCompteController compte = ecranMonCompte.GetComponent<MonCompteController>();
+        if (compte != null)
+            compte.Rafraichir();
     }
 
-    private void Cacher(UIDocument ecran)
+    private void AllerALEntrevue()
     {
-        ecran.rootVisualElement.style.display = DisplayStyle.None;
+        // Pas de devoir ou pas de caméra : on ne démarre pas l'entrevue
+        string raison = SalleAttenteControler.RaisonBlocage();
+        if (raison != "")
+        {
+            Debug.LogWarning("[NAV] Entrevue bloquée : " + raison);
+            return;
+        }
+
+        // On libère le micro de la salle d'attente AVANT que l'entrevue le prenne
+        ArreterPratiqueSalle();
+        Arreter3D(ecranSalleAttente);
+
+        MontrerSeulement(ecranEntrevue);
+
+        // Démarre webcam, micro, chrono et questions
+        EntrevueController controller = ecranEntrevue.GetComponent<EntrevueController>();
+        if (controller != null)
+            controller.Demarrer();
+        else
+            Debug.LogWarning("[NAV] EntrevueController introuvable sur EcranEntrevue.");
+
+        // Vue 3D : caméra d'entrevue de la même salle
+        Demarrer3D(ecranEntrevue);
+    }
+
+    // Après "Stop & export" : on arrête l'entrevue et on ouvre la page Export
+    private void AllerAExport()
+    {
+        EntrevueController controller = ecranEntrevue.GetComponent<EntrevueController>();
+        EntrevueQuestions questions = ecranEntrevue.GetComponent<EntrevueQuestions>();
+
+        ExportController export = ecranExport != null ? ecranExport.GetComponent<ExportController>() : null;
+        if (export == null)
+        {
+            Debug.LogWarning("[NAV] Page Export absente : retour au tableau de bord.");
+            AllerAuTableauBord();
+            return;
+        }
+
+        // Arrête webcam, micro, chrono, questions et enregistre la tentative
+        if (controller != null)
+            controller.ArreterMinuteur();
+        Arreter3D(ecranEntrevue);
+
+        MontrerSeulement(ecranExport);
+        export.Preparer(controller, questions);
+    }
+
+    // --- Micro de pratique de la salle d'attente ---
+    private void ArreterPratiqueSalle()
+    {
+        if (ecranSalleAttente == null) return;
+        SalleAttenteControler salle = ecranSalleAttente.GetComponent<SalleAttenteControler>();
+        if (salle != null)
+            salle.ArreterPratique();
+    }
+
+    // --- Vue 3D d'un écran (si le composant IntegrationScene3D est présent) ---
+    private void Demarrer3D(UIDocument ecran)
+    {
+        if (ecran == null) return;
+        IntegrationScene3D scene3D = ecran.GetComponent<IntegrationScene3D>();
+        if (scene3D != null)
+            scene3D.Demarrer();
+    }
+
+    private void Arreter3D(UIDocument ecran)
+    {
+        if (ecran == null) return;
+        IntegrationScene3D scene3D = ecran.GetComponent<IntegrationScene3D>();
+        if (scene3D != null)
+            scene3D.Arreter();
+    }
+
+    // Affiche un seul écran et cache tous les autres
+    private void MontrerSeulement(UIDocument ecranVisible)
+    {
+        foreach (UIDocument ecran in tousLesEcrans)
+        {
+            if (ecran == null || ecran.rootVisualElement == null) continue;
+
+            ecran.rootVisualElement.style.display =
+                (ecran == ecranVisible) ? DisplayStyle.Flex : DisplayStyle.None;
+        }
     }
 }

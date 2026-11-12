@@ -1,0 +1,89 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="EntretienPro.uss" />
+    <ui:VisualElement class="racine">
+        <ui:VisualElement class="barre-laterale">
+            <ui:VisualElement class="logo-ligne">
+                <ui:Label text="Interv" class="logo" />
+                <ui:Label text="_You" class="logo-accent" />
+            </ui:VisualElement>
+            <ui:Label text="STUDENT SPACE" class="sidebar-sous-titre" />
+            <ui:Label text="Dashboard" name="MenuTableauBord" class="menu-item" />
+            <ui:Label text="Waiting Room" name="MenuSalleAttente" class="menu-item" />
+            <ui:Label text="History" name="MenuHistorique" class="menu-item" />
+            <ui:Label text="My Account" name="MenuMonCompte" class="menu-item menu-item-actif" />
+            <ui:VisualElement style="flex-grow: 1;" />
+            <ui:Label text="Logout" name="MenuDeconnexion" class="menu-item menu-item-danger" />
+        </ui:VisualElement>
+        <ui:ScrollView class="contenu">
+
+            <ui:VisualElement class="banniere">
+                <ui:VisualElement>
+                    <ui:Label text="My Account" class="banniere-fil" />
+                    <ui:Label text="My Account" class="banniere-titre" />
+                    <ui:Label text="Your profile and your activity." class="banniere-texte" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Profil -->
+            <ui:VisualElement class="profil-carte">
+                <ui:VisualElement class="avatar">
+                    <ui:Label text="?" name="AvatarInitiales" class="avatar-texte" />
+                </ui:VisualElement>
+                <ui:VisualElement>
+                    <ui:Label text="Student" name="CompteNom" class="profil-nom" />
+                    <ui:Label text="Student" class="profil-role" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Détails -->
+            <ui:Label text="ACCOUNT DETAILS" class="titre-section" />
+            <ui:VisualElement class="panneau">
+                <ui:VisualElement class="info-ligne">
+                    <ui:Label text="First name" class="info-etiquette" />
+                    <ui:Label text="-" name="ComptePrenom" class="info-valeur" />
+                </ui:VisualElement>
+                <ui:VisualElement class="info-ligne">
+                    <ui:Label text="Last name" class="info-etiquette" />
+                    <ui:Label text="-" name="CompteNomFamille" class="info-valeur" />
+                </ui:VisualElement>
+                <ui:VisualElement class="info-ligne">
+                    <ui:Label text="Email address" class="info-etiquette" />
+                    <ui:Label text="-" name="CompteCourriel" class="info-valeur" />
+                </ui:VisualElement>
+                <ui:VisualElement class="info-ligne">
+                    <ui:Label text="Student ID" class="info-etiquette" />
+                    <ui:Label text="-" name="CompteId" class="info-valeur" />
+                </ui:VisualElement>
+                <ui:VisualElement class="info-ligne" style="border-bottom-width: 0;">
+                    <ui:Label text="Completed interviews" class="info-etiquette" />
+                    <ui:Label text="0" name="CompteEntrevues" class="info-valeur" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Mot de passe -->
+            <ui:Label text="PASSWORD" class="titre-section" />
+            <ui:VisualElement class="panneau">
+                <ui:VisualElement class="info-ligne" style="border-bottom-width: 0;">
+                    <ui:Label text="Current password" class="info-etiquette" />
+                    <ui:Label text="********" name="CompteMotDePasse" class="info-valeur" />
+                </ui:VisualElement>
+
+                <ui:Label text="Change password" class="panneau-titre" style="margin-top: 12px;" />
+                <ui:Label text="Current password" class="etiquette-champ" />
+                <ui:TextField name="ChampAncienMotDePasse" password="true" class="champ champ-formulaire" />
+                <ui:Label text="New password" class="etiquette-champ" />
+                <ui:TextField name="ChampNouveauMotDePasse" password="true" class="champ champ-formulaire" />
+                <ui:Label text="Confirm new password" class="etiquette-champ" />
+                <ui:TextField name="ChampConfirmerMotDePasse" password="true" class="champ champ-formulaire" />
+                <ui:Label text="" name="MessageMotDePasse" class="message-formulaire" />
+
+                <ui:VisualElement style="flex-direction: row;">
+                    <ui:Button text="Update password" name="BoutonChangerMotDePasse" class="bouton" style="margin-right: 10px;" />
+                    <ui:Button text="Show passwords" name="BoutonVoirMotDePasse" class="bouton-secondaire" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:Button text="Log out" name="BoutonDeconnexionCompte" class="bouton-danger" style="align-self: flex-start; margin-top: 8px;" />
+        </ui:ScrollView>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="../USS/ImportReview.uss" />
+    <ui:VisualElement name="import-page-container" class="imp-root">
+        <ui:VisualElement name="imp-card" class="imp-card">
+            <ui:VisualElement name="imp-steps" class="imp-steps" />
+            <ui:ScrollView name="imp-scroll" class="imp-scroll" horizontal-scroller-visibility="Hidden">
+                <ui:VisualElement name="imp-body" class="imp-body" />
+            </ui:ScrollView>
+            <ui:VisualElement name="imp-foot" class="imp-foot" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,9 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement class="view-page">
+    <ui:Button text="← Back to questionnaires" name="back-to-questionnaires-button" />
+        <ui:ScrollView name="questions-scroll">
+            <ui:VisualElement name="questions-grid" class="question-card-list numbered-list" />
+        </ui:ScrollView>
+    </ui:VisualElement>
+</ui:UXML>

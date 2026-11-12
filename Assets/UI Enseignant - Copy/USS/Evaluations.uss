@@ -1,0 +1,2241 @@
+﻿/* EVALUATION WORKSPACE */
+#evaluations-page,
+#evaluations-page-container {
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+}
+
+#evaluations-page-container {
+    padding: 8px;
+}
+
+#evaluations-actions-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    background-color: var(--surface);
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: var(--border);
+}
+
+#import-submission-button {
+    flex-shrink: 0;
+    background-color: var(--secondary);
+    color: white;
+    font-size: 13px;
+    -unity-font-style: bold;
+    padding: 8px 16px;
+    border-radius: 8px;
+    border-width: 0;
+    margin-right: 12px;
+    transition-property: background-color;
+    transition-duration: 0.16s;
+}
+
+#import-submission-button:hover {
+    background-color: var(--primary);
+}
+
+#import-submission-button:active {
+    opacity: 0.82;
+}
+
+#loaded-student-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+#evaluation-workspace,
+.eval-layout {
+    flex-direction: row;
+    flex-wrap: wrap;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    align-items: stretch;
+}
+
+#student-selection-sidebar {
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 240px;
+    min-width: 220px;
+    max-width: 380px;
+    min-height: 320px;
+    margin-right: 12px;
+    margin-bottom: 12px;
+    padding: 16px;
+    background-color: var(--surface);
+    border-radius: 8px;
+    border-width: 0;
+}
+
+.section-heading {
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: var(--text-secondary);
+    letter-spacing: 0;
+    margin-bottom: 8px;
+}
+
+#level-filter-dropdown {
+    margin-bottom: 12px;
+}
+
+#students-list-scroll {
+    flex-grow: 1;
+    min-height: 0;
+    padding: 4px;
+    background-color: var(--surface-subtle);
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: var(--border);
+}
+
+#students-list-container {
+    flex-direction: column;
+    width: 100%;
+}
+
+.students-list-container {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    width: 100%;
+    min-width: 0;
+}
+
+.eval-levels-scroll {
+    flex-shrink: 1;
+    max-height: 260px;
+    min-height: 0;
+    margin-bottom: 12px;
+}
+
+#student-selection-sidebar #eval-levels-grid {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    flex-grow: 0;
+    width: 100%;
+    min-width: 0;
+    align-items: stretch;
+}
+
+#student-selection-sidebar #eval-levels-grid .eval-level-card {
+    flex-basis: auto;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    margin-right: 0;
+}
+
+#student-selection-sidebar #eval-students-grid {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    width: 100%;
+    min-width: 0;
+}
+
+#video-player-container {
+    flex-direction: column;
+    flex-grow: 2;
+    flex-shrink: 1;
+    flex-basis: 400px;
+    min-width: 280px;
+    min-height: 320px;
+    margin-right: 12px;
+    margin-bottom: 12px;
+    padding: 16px;
+    background-color: #0E1A2E;
+    border-radius: 8px;
+}
+
+/* The teacher workspace video is a full-width item in the global scroll flow. */
+.eval-video-panel {
+    flex-direction: column;
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: auto;
+    min-width: 0;
+    min-height: 360px;
+    margin: 0 0 24px 0;
+    padding: 16px;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #E3E8F0;
+    border-radius: 12px;
+}
+
+#mock-video-screen,
+#eval-video-screen {
+    flex-grow: 1;
+    min-height: 220px;
+    justify-content: center;
+    align-items: center;
+    background-color: #0E1A2E;
+    border-width: 1px;
+    border-color: #1C376B;
+    border-radius: 8px;
+}
+
+#video-placeholder-text,
+#eval-video-placeholder {
+    color: #C7D0E0;
+    font-size: 15px;
+    -unity-font-style: bold;
+    -unity-text-align: center;
+    white-space: normal;
+}
+
+#video-controls,
+.eval-video-controls {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 12px;
+    flex-shrink: 0;
+}
+
+#video-controls Button,
+.eval-video-controls Button,
+#eval-video-play,
+#eval-video-pause {
+    margin: 4px;
+    padding: 8px 16px;
+    background-color: #2F5FA7;
+    color: white;
+    border-width: 0;
+    border-radius: 8px;
+    -unity-font-style: bold;
+    transition-property: background-color;
+    transition-duration: 0.16s;
+}
+
+#video-controls Button:hover,
+.eval-video-controls Button:hover {
+    background-color: #26508F;
+}
+
+#video-controls Button:active,
+.eval-video-controls Button:active {
+    background-color: #1C376B;
+}
+
+#grading-panel {
+    flex-direction: column;
+    flex-grow: 2;
+    flex-shrink: 1;
+    flex-basis: 360px;
+    min-width: 280px;
+    min-height: 320px;
+    margin-bottom: 12px;
+    padding: 20px;
+    background-color: var(--surface);
+    border-radius: 8px;
+    border-width: 0;
+}
+
+#grading-panel {
+    flex-grow: 1;
+}
+
+.student-meta,
+#student-name-label,
+#student-quiz-label {
+    font-size: 13px;
+    color: #6B7280;
+    margin-bottom: 8px;
+}
+
+#detected-triggers-list,
+#eval-detected-triggers {
+    flex-direction: column;
+    min-height: 80px;
+    padding: 12px;
+    background-color: var(--surface-subtle);
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: var(--border);
+}
+
+#save-evaluation-button,
+#eval-save-button {
+    align-self: flex-start;
+    flex-shrink: 0;
+    margin-top: 12px;
+    padding: 12px 16px;
+    background-color: var(--secondary);
+    color: white;
+    border-radius: 8px;
+    border-width: 0;
+    -unity-font-style: bold;
+    font-size: 13px;
+    cursor: link;
+    transition-property: background-color;
+    transition-duration: 0.16s;
+}
+
+#save-evaluation-button:hover,
+#eval-save-button:hover {
+    background-color: #26508F;
+}
+
+#save-evaluation-button:active,
+#eval-save-button:active {
+    background-color: #26508F;
+}
+
+#final-grade-field,
+#teacher-comment-field,
+#eval-grade-field,
+#eval-comment-field {
+    margin-top: 8px;
+}
+
+#teacher-comment-field,
+#eval-comment-field {
+    min-height: 96px;
+}
+
+/* LEVEL AND STUDENT SELECTION */
+#eval-levels-page,
+#eval-students-page,
+#eval-workspace-page {
+    flex-direction: column;
+    flex-grow: 1;
+    min-width: 0;
+    min-height: 0;
+    padding: 16px;
+}
+
+#eval-levels-page > Label {
+    font-size: 22px;
+    -unity-font-style: bold;
+    color: var(--primary);
+    margin-bottom: 16px;
+}
+
+#eval-levels-page ScrollView,
+#eval-students-page ScrollView {
+    flex-grow: 1;
+    min-height: 0;
+}
+
+#eval-levels-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: 100%;
+    min-width: 0;
+    align-items: stretch;
+    margin-top: 8px;
+}
+
+.eval-level-card {
+    flex-direction: column;
+    justify-content: space-between;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 280px;
+    min-width: 240px;
+    max-width: 520px;
+    min-height: 160px;
+    margin-right: 12px;
+    margin-bottom: 12px;
+    padding: 16px;
+    background-color: var(--surface);
+    border-radius: 8px;
+    border-width: 0;
+}
+
+.eval-level-title {
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: var(--primary);
+    margin-bottom: 4px;
+}
+
+.eval-level-count {
+    font-size: 13px;
+    -unity-font-style: bold;
+}
+
+.eval-level-count-pending {
+    color: var(--accent);
+}
+
+.eval-level-count-complete {
+    color: var(--success);
+}
+
+.eval-level-count-empty {
+    color: var(--text-secondary);
+}
+
+.eval-level-btn {
+    align-self: flex-end;
+    padding: 8px 16px;
+    background-color: var(--secondary);
+    color: white;
+    border-radius: 8px;
+    border-width: 0;
+    -unity-font-style: bold;
+    font-size: 13px;
+    cursor: link;
+    transition-property: background-color;
+    transition-duration: 0.16s;
+}
+
+.eval-level-btn:hover {
+    background-color: #26508F;
+}
+
+.eval-level-btn:active {
+    opacity: 0.82;
+}
+
+#eval-students-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+}
+
+.eval-student-row {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 320px;
+    min-width: 240px;
+    max-width: 720px;
+    margin: 4px 8px 8px 0;
+    padding: 12px 16px;
+    border-radius: 8px;
+    border-width: 1px;
+    -unity-text-align: middle-left;
+    transition-property: background-color, border-color;
+    transition-duration: 0.16s;
+}
+
+.eval-student-pending {
+    background-color: #FDF2DD;
+    border-color: #E3E8F0;
+    color: #9A3412;
+}
+
+.eval-student-graded {
+    background-color: #E3F2E1;
+    border-color: #E3E8F0;
+    color: #2E7D32;
+}
+
+.eval-student-row:hover {
+    border-color: var(--secondary-light);
+}
+
+.eval-student-row:active {
+    background-color: #E5EEF8;
+}
+
+.eval-trigger-badge {
+    flex-grow: 0;
+    flex-shrink: 1;
+    align-self: flex-start;
+    margin: 4px;
+    padding: 4px 8px;
+    background-color: #E3F2E1;
+    border-radius: 8px;
+    color: #2E7D32;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+#back-to-eval-levels-button,
+#back-to-eval-students-button {
+    align-self: flex-start;
+    margin-bottom: 12px;
+    padding: 8px 0;
+    background-color: transparent;
+    border-width: 0;
+    color: var(--text-secondary);
+    cursor: link;
+}
+
+#back-to-eval-levels-button:hover,
+#back-to-eval-students-button:hover {
+    color: var(--secondary);
+}
+
+#back-to-eval-levels-button:active,
+#back-to-eval-students-button:active {
+    opacity: 0.72;
+}
+
+.eval-trigger-empty {
+    margin: 4px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    white-space: normal;
+}
+
+#eval-workspace-page .eval-video-controls Button {
+    margin: 4px;
+}
+
+/* Legacy evaluation subsection style retained for generated content. */
+.section-subtitle {
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: var(--primary);
+    border-bottom-width: 1px;
+    border-bottom-color: var(--border);
+    padding-bottom: 4px;
+    margin-bottom: 12px;
+}
+
+/* EVALUATION FLOW: LEVELS, SUBMISSIONS, AND ROSTER */
+.eval-page-description {
+    flex-shrink: 0;
+    margin-top: -8px;
+    margin-bottom: 16px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    white-space: normal;
+}
+
+#eval-levels-page .panel-heading {
+    margin-bottom: 12px;
+}
+
+#eval-levels-page .levels-scroll {
+    flex-grow: 1;
+    min-height: 0;
+}
+
+.eval-tabs-bar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    align-items: center;
+    margin-bottom: 16px;
+    padding: 4px;
+    background-color: var(--surface-subtle);
+    border-radius: 10px;
+}
+
+.eval-tab {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 150px;
+    min-width: 120px;
+    min-height: 40px;
+    margin: 2px;
+    padding: 8px 16px;
+    background-color: transparent;
+    color: var(--text-secondary);
+    border-width: 0;
+    border-radius: 8px;
+    -unity-font-style: bold;
+    transition-property: background-color, color, opacity;
+    transition-duration: 0.2s;
+    transition-timing-function: ease-in-out;
+}
+
+.eval-tab:hover {
+    background-color: var(--surface);
+    color: var(--primary);
+}
+
+.eval-tab:active {
+    opacity: 0.78;
+}
+
+.eval-tab.is-active {
+    background-color: var(--surface);
+    color: var(--secondary);
+}
+
+.eval-students-table {
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    align-self: stretch;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: 8px 16px 12px;
+    background-color: var(--surface);
+    border-radius: 10px;
+}
+
+.eval-student-table-header,
+.eval-student-data-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+}
+
+.eval-student-table-header,
+.table-header-row {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: auto;
+    align-self: stretch;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    margin: 0 0 8px 0;
+    padding: 6px 12px;
+    background-color: #F9FAFC;
+    border-width: 0;
+    border-bottom-width: 1px;
+    border-bottom-color: #E3E8F0;
+    border-radius: 6px;
+}
+
+.table-header-row Label {
+    min-width: 0;
+    margin-right: 0;
+    color: #6B7280;
+    font-size: 11px;
+    -unity-font-style: bold;
+    white-space: nowrap;
+}
+
+.eval-students-scroll {
+    flex-grow: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+#eval-students-grid {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    width: 100%;
+    min-width: 0;
+    align-items: stretch;
+}
+
+.eval-student-data-row {
+    flex-grow: 0;
+    flex-shrink: 1;
+    flex-basis: auto;
+    min-width: 0;
+    max-width: none;
+    width: 100%;
+    min-height: 56px;
+    margin: 0;
+    padding: 10px 12px;
+    background-color: var(--surface);
+    color: var(--text-primary);
+    border-width: 0;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--border);
+    border-radius: 0;
+    -unity-text-align: middle-left;
+    transition-property: background-color, color, border-color, opacity;
+    transition-duration: 0.18s;
+    transition-timing-function: ease-in-out;
+}
+
+.eval-student-data-row:hover {
+    background-color: #F4F6FB;
+    border-bottom-color: #D7DDEA;
+    opacity: 1;
+}
+
+.eval-student-data-row:active {
+    background-color: var(--accent-soft);
+    opacity: 1;
+}
+
+.eval-roster-row:hover,
+.eval-roster-row:active {
+    background-color: var(--surface);
+}
+
+.eval-student-data-row Label {
+    min-width: 0;
+    margin-left: 0;
+    margin-right: 0;
+    color: var(--text-primary);
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Shared column sizing utilities are used by both static headers and dynamic row cells. */
+.col-30,
+.col-35,
+.col-40,
+.col-15,
+.col-20,
+.col-25,
+.col-27,
+.col-32,
+.col-14,
+.col-19,
+.col-8 {
+    flex-grow: 0;
+    flex-shrink: 0;
+    min-width: 0;
+    margin-left: 0;
+    margin-right: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.col-30 { width: 30%; flex-basis: 30%; }
+.col-35 { width: 35%; flex-basis: 35%; }
+.col-40 { width: 40%; flex-basis: 40%; }
+.col-15 { width: 15%; flex-basis: 15%; }
+.col-20 { width: 20%; flex-basis: 20%; }
+.col-25 { width: 25%; flex-basis: 25%; }
+
+/* Five-column graded table proportions include its Score column. */
+.col-27 { width: 27%; flex-basis: 27%; }
+.col-32 { width: 32%; flex-basis: 32%; }
+.col-14 { width: 14%; flex-basis: 14%; }
+.col-19 { width: 19%; flex-basis: 19%; }
+.col-8 { width: 8%; flex-basis: 8%; }
+.eval-status-pill {
+    align-self: center;
+    margin-right: 8px;
+    padding: 4px 8px;
+    background-color: #FDF2DD;
+    color: #B26A00;
+    border-radius: 8px;
+    -unity-font-style: bold;
+}
+
+.eval-status-pill.is-graded {
+    background-color: #E3F2E1;
+    color: #2E7D32;
+}
+
+.eval-status-pill.is-registered {
+    background-color: var(--accent-soft);
+    color: var(--secondary);
+}
+
+.eval-roster-note {
+    flex-shrink: 0;
+    margin-top: 8px;
+    color: var(--text-secondary);
+    font-size: 11px;
+    white-space: normal;
+}
+
+/* Grading workspace video surface */
+#eval-video-screen {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 280px;
+    justify-content: center;
+    align-items: center;
+    background-color: #0E1A2E;
+    -unity-background-scale-mode: scale-to-fit;
+    border-width: 1px;
+    border-color: #1C376B;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+#eval-video-placeholder {
+    max-width: 360px;
+    padding: 16px;
+    color: #C9D5EB;
+    font-size: 14px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.eval-video-controls {
+    flex-direction: row;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    align-items: center;
+    margin-top: 12px;
+}
+
+.eval-video-controls Button {
+    margin: 4px 8px 0 0;
+}
+
+.student-meta {
+    flex-shrink: 0;
+    margin-bottom: 16px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    white-space: normal;
+}
+
+#eval-detected-triggers {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    min-height: 52px;
+    margin-bottom: 16px;
+    padding: 8px;
+    background-color: var(--surface-subtle);
+    border-width: 0;
+    border-radius: 8px;
+}
+
+.eval-rubric-header {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 4px;
+    margin-bottom: 8px;
+}
+
+.eval-rubric-header .section-heading {
+    margin-bottom: 0;
+}
+
+.eval-rubric-total-hint {
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+.eval-rubric-list {
+    flex-direction: column;
+    padding: 8px 12px;
+    background-color: var(--surface-subtle);
+    border-radius: 8px;
+}
+
+.eval-rubric-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    min-width: 0;
+    padding: 8px 0;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--border);
+}
+
+.eval-rubric-row:last-child {
+    border-bottom-width: 0;
+}
+
+.eval-rubric-label {
+    flex-grow: 0;
+    flex-shrink: 1;
+    flex-basis: 190px;
+    min-width: 150px;
+    margin-left: 0;
+    margin-right: 0;
+    color: var(--text-primary);
+    font-size: 11px;
+    white-space: normal;
+}
+
+.eval-rubric-slider {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 120px;
+    min-width: 100px;
+    margin-right: 8px;
+}
+
+.eval-rubric-input {
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 64px;
+    min-width: 56px;
+}
+
+.eval-total-score-card {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    padding: 12px 16px;
+    background-color: #EEF2F9;
+    border-radius: 8px;
+}
+
+.eval-total-score-label {
+    color: var(--primary);
+    font-size: 14px;
+    -unity-font-style: bold;
+}
+
+.eval-total-score-field {
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 150px;
+    margin-top: 0;
+}
+
+.eval-section-spaced {
+    margin-top: 16px;
+}
+
+.eval-observations-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: 4px;
+    padding: 8px 12px;
+    background-color: var(--surface-subtle);
+    border-radius: 8px;
+}
+
+.eval-observation {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 220px;
+    min-width: 190px;
+    margin: 2px 8px 2px 0;
+    color: var(--text-primary);
+    font-size: 11px;
+}
+
+.eval-feedback-field {
+    min-height: 80px;
+    margin-top: 16px;
+}
+
+.eval-grade-hint,
+.eval-save-status {
+    min-height: 16px;
+    margin-top: 4px;
+    color: var(--text-secondary);
+    font-size: 11px;
+    white-space: normal;
+}
+
+.eval-save-status.is-success {
+    color: var(--success);
+}
+
+.eval-save-status.is-error {
+    color: var(--danger);
+}
+
+#eval-save-button {
+    align-self: stretch;
+    min-height: 44px;
+    margin-top: 8px;
+}
+
+/* OFFICIAL CLIENT RUBRIC */
+.eval-rubric-row {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px 0;
+}
+
+.eval-rubric-label {
+    flex-grow: 0;
+    flex-basis: auto;
+    min-width: 0;
+    margin: 0 0 4px 0;
+    color: #1C376B;
+    font-size: 14px;
+    -unity-font-style: bold;
+}
+
+.eval-rubric-control-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+}
+
+.eval-rubric-slider {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 160px;
+    min-width: 120px;
+    margin-right: 8px;
+}
+
+.eval-rubric-input {
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 64px;
+    min-width: 56px;
+}
+
+.rubric-criteria-caption {
+    flex-grow: 0;
+    flex-shrink: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 20px;
+    margin-top: 4px;
+    color: #1C376B;
+    font-size: 12px;
+    white-space: normal;
+}
+
+.eval-total-score-card {
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: 12px;
+    padding: 16px;
+}
+
+.eval-total-score-summary {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+}
+
+.eval-total-score-label {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    color: #1C376B;
+    font-size: 18px;
+    -unity-font-style: bold;
+}
+
+.eval-internal-grade-field {
+    display: none;
+}
+
+.eval-scoring-guide-feedback {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 24px;
+    margin-top: 8px;
+    color: #1C376B;
+    font-size: 14px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+.rubric-rating-scale-note {
+    margin-bottom: 8px;
+    color: #1C376B;
+    font-size: 12px;
+    white-space: normal;
+}
+
+/* Workspace overflow protection: keep the rubric vertically scrollable only. */
+#eval-workspace-page,
+#eval-workspace-page .student-meta {
+    color: #1C376B;
+}
+
+#eval-workspace-page .eval-rubric-list,
+#eval-workspace-page .eval-rubric-row,
+#eval-workspace-page .eval-rubric-control-row,
+#eval-workspace-page .eval-total-score-card,
+#eval-workspace-page .eval-total-score-summary,
+#eval-workspace-page .eval-observations-grid,
+#eval-workspace-page .eval-feedback-field {
+    min-width: 0;
+    max-width: 100%;
+    flex-shrink: 1;
+}
+
+#eval-workspace-page .eval-rubric-label,
+#eval-workspace-page .rubric-criteria-caption,
+#eval-workspace-page .eval-scoring-guide-feedback,
+#eval-workspace-page .eval-grade-hint,
+#eval-workspace-page .eval-save-status,
+#eval-workspace-page .eval-observation,
+#eval-workspace-page .eval-feedback-field,
+#eval-workspace-page .eval-feedback-field .unity-text-field__input {
+    min-width: 0;
+    flex-shrink: 1;
+    white-space: normal;
+}
+
+#eval-workspace-page .eval-rubric-slider {
+    min-width: 0;
+    flex-shrink: 1;
+}
+
+#eval-workspace-page .eval-rubric-input {
+    flex-shrink: 1;
+}
+
+/* Keep SQL-backed proficiency cards aligned in one responsive row. */
+#eval-levels-page #eval-levels-grid {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+}
+
+#eval-levels-page #eval-levels-grid .eval-level-card {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 0;
+    max-width: 100%;
+}
+
+#eval-levels-page #eval-levels-grid .eval-level-title,
+#eval-levels-page #eval-levels-grid .eval-level-count,
+#eval-levels-page #eval-levels-grid .eval-level-count-empty,
+#eval-levels-page #eval-levels-grid .eval-level-count-pending,
+#eval-levels-page #eval-levels-grid .eval-level-count-complete {
+    color: #1C376B;
+    white-space: normal;
+    opacity: 1;
+}
+/* Empty submissions fill the table workspace and remain vertically centered. */
+#eval-students-table .eval-students-scroll .unity-scroll-view__content-container {
+    flex-grow: 1;
+    min-height: 100%;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    align-items: stretch;
+}
+
+#eval-students-grid {
+    flex-grow: 1;
+    min-height: 100%;
+    align-items: stretch;
+}
+
+.eval-table-empty-state,
+#eval-students-grid .empty-state {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 100%;
+    width: 100%;
+    min-width: 0;
+    min-height: 100%;
+    margin-top: 0;
+    justify-content: center;
+    align-items: center;
+}
+
+#all-caught-up .empty-state-title {
+    color: #1C376B;
+}
+
+#all-caught-up .empty-state-description {
+    color: #6B7280;
+}
+/* Stable four-column rows; header uses the same shared row geometry. */
+.table-row {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: auto;
+    align-items: center;
+    justify-content: flex-start;
+    align-self: stretch;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    height: auto;
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 16px;
+    padding-right: 16px;
+    border-left-width: 0;
+    border-right-width: 0;
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+.table-header-row.table-row {
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+
+.table-row > .eval-column-candidate {
+    margin-left: 0;
+    padding-left: 0;
+}
+
+.eval-student-data-row Label,
+.table-header-row Label,
+.eval-student-data-row .eval-status-pill {
+    flex-shrink: 0;
+    white-space: nowrap;
+    margin-right: 0;
+}
+
+
+/* Registered roster email column. */
+.col-60 {
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: 60%;
+    width: 60%;
+    min-width: 0;
+    margin-left: 0;
+    margin-right: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Evaluation tables use the same flex columns for static headings and runtime cells. */
+#eval-students-table-header,
+#eval-students-grid .eval-student-data-row {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    align-items: center;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 16px;
+    padding-right: 16px;
+}
+
+#eval-students-table-header {
+    flex-grow: 0;
+    flex-shrink: 0;
+    margin-top: 0;
+    margin-bottom: 8px;
+}
+
+#eval-students-grid .eval-student-data-row {
+    flex-grow: 0;
+    flex-shrink: 0;
+    min-height: 56px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+#eval-students-scroll,
+#eval-students-scroll .unity-scroll-view__content-container,
+#eval-students-grid {
+    width: 100%;
+    min-width: 0;
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+#eval-students-scroll .unity-scroll-view__content-container {
+    align-items: stretch;
+}
+
+/* Pending and graded submissions share Candidate, Email, Status and Submitted columns. */
+.eval-column-candidate,
+.eval-column-email,
+.eval-column-status,
+.eval-column-date,
+.eval-column-score {
+    flex-grow: 0;
+    flex-shrink: 0;
+    min-width: 0;
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 0;
+    padding-right: 8px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.eval-column-candidate { width: 30%; flex-basis: 30%; }
+.eval-column-email { width: 35%; flex-basis: 35%; }
+.eval-column-status { width: 15%; flex-basis: 15%; }
+.eval-column-date { width: 20%; flex-basis: 20%; }
+.eval-column-score { display: none; width: 8%; flex-basis: 8%; }
+
+/* The graded view adds a Score column and reallocates the same row width. */
+.eval-students-table.is-graded .eval-column-candidate { width: 27%; flex-basis: 27%; }
+.eval-students-table.is-graded .eval-column-email { width: 32%; flex-basis: 32%; }
+.eval-students-table.is-graded .eval-column-status { width: 19%; flex-basis: 19%; }
+.eval-students-table.is-graded .eval-column-date { width: 14%; flex-basis: 14%; }
+.eval-students-table.is-graded .eval-column-score { display: flex; width: 8%; flex-basis: 8%; }
+
+/* Registered roster has its own three-column proportions. */
+.eval-students-table.is-roster .eval-column-candidate { width: 35%; flex-basis: 35%; }
+.eval-students-table.is-roster .eval-column-email { width: 45%; flex-basis: 45%; }
+.eval-students-table.is-roster .eval-column-status { width: 20%; flex-basis: 20%; }
+.eval-students-table.is-roster .eval-column-date,
+.eval-students-table.is-roster .eval-column-score { display: none; }
+
+#eval-students-table-header .eval-column-candidate,
+#eval-students-grid .eval-student-data-row .eval-column-candidate {
+    margin-left: 0;
+    padding-left: 0;
+}
+
+#eval-students-table-header .eval-column-status,
+#eval-students-grid .eval-status-pill {
+    margin-right: 0;
+}
+
+#eval-students-table-header Label {
+    color: #475569;
+    font-size: 11px;
+    -unity-font-style: bold;
+    white-space: nowrap;
+}
+
+#eval-students-grid .eval-student-data-row Label {
+    font-size: 13px;
+    color: #111827;
+}
+
+#eval-students-grid .eval-status-pill {
+    align-self: center;
+    justify-content: center;
+    width: auto;
+    max-width: 100%;
+    padding: 4px 8px;
+    border-radius: 10px;
+    -unity-font-style: bold;
+    text-overflow: ellipsis;
+}
+
+#eval-students-grid .eval-status-pill.is-graded {
+    background-color: #DCFCE7;
+    color: #166534;
+}
+
+#eval-students-grid .eval-status-pill.is-registered {
+    background-color: #EEF2FF;
+    color: #3730A3;
+}
+
+/* Keep the empty state centered without leaving a redundant table heading above it. */
+#eval-students-table.is-empty #eval-students-table-header {
+    display: none;
+}
+
+/* GRADING WORKSPACE: protect the rubric from narrow-panel clipping. */
+#eval-workspace-page #eval-student-name {
+    min-width: 0;
+    flex-shrink: 1;
+    color: #1C376B;
+    white-space: normal;
+}
+
+#eval-workspace-page .eval-rubric-list {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding-right: 16px;
+}
+
+#eval-workspace-page .eval-rubric-row {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    flex-shrink: 1;
+    padding-right: 8px;
+}
+
+#eval-workspace-page .eval-rubric-control-row {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    flex-shrink: 1;
+    padding-right: 8px;
+}
+
+#eval-workspace-page .eval-rubric-slider {
+    display: flex;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: auto;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-right: 0;
+    padding-right: 12px;
+    color: #1C376B;
+    white-space: normal;
+}
+
+#eval-workspace-page .eval-rubric-slider .unity-base-slider__input,
+#eval-workspace-page .eval-rubric-slider .unity-slider__input {
+    display: none;
+}
+
+#eval-workspace-page .eval-rubric-slider .unity-base-slider__label,
+#eval-workspace-page .eval-rubric-slider .unity-slider__label {
+    min-width: 0;
+    flex-shrink: 1;
+    color: #1C376B;
+    white-space: normal;
+}
+
+#eval-workspace-page .eval-rubric-input {
+    align-self: flex-end;
+    flex-grow: 0;
+    flex-shrink: 1;
+    width: 72px;
+    max-width: 100%;
+    min-width: 56px;
+    margin-right: 8px;
+    color: #1C376B;
+}
+
+#eval-workspace-page .eval-rubric-input .unity-base-field__input,
+#eval-workspace-page .eval-rubric-input .unity-text-field__input {
+    min-width: 0;
+    color: #1C376B;
+}
+
+.eval-workspace-back-button {
+    align-self: flex-start;
+    flex-shrink: 0;
+    min-height: 36px;
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    color: #1C376B;
+}
+
+.eval-workspace-back-button:hover {
+    background-color: #EEF2F9;
+}
+
+/* Vertical Grading Workspace */
+#eval-workspace-page {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: 16px 20px;
+    background-color: #F5F7FB;
+}
+
+.eval-workspace-topbar {
+    display: flex;
+    position: relative;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    margin-bottom: 12px;
+}
+
+#eval-workspace-page .eval-workspace-back-button {
+    display: flex;
+    position: relative;
+    align-self: flex-start;
+    flex-shrink: 0;
+    height: auto;
+    min-height: 36px;
+    margin: 0;
+    padding: 8px 12px;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #C7D0E0;
+    border-radius: 8px;
+    color: #2F5FA7;
+    cursor: link;
+    transition-property: background-color, border-color, color;
+    transition-duration: 0.18s;
+}
+
+#eval-workspace-page .eval-workspace-back-button:hover {
+    background-color: #EEF2F9;
+    border-color: #A5B4FC;
+}
+
+#eval-workspace-page .eval-workspace-back-button:active {
+    background-color: #EEF2F9;
+}
+
+.eval-workspace-brand {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    margin-left: 12px;
+}
+
+.eval-workspace-brand-mark {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin-right: 8px;
+    background-color: #2F5FA7;
+    border-radius: 8px;
+}
+
+.eval-workspace-brand-mark-core {
+    width: 10px;
+    height: 10px;
+    margin-right: 3px;
+    background-color: #FFFFFF;
+    border-radius: 3px;
+}
+
+.eval-workspace-brand-mark-dot {
+    width: 5px;
+    height: 5px;
+    background-color: #C7D2FE;
+    border-radius: 3px;
+}
+
+.eval-workspace-wordmark {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.eval-workspace-brand-prefix,
+.eval-workspace-brand-accent {
+    font-size: 15px;
+    -unity-font-style: bold;
+}
+
+.eval-workspace-brand-prefix { color: #1C376B; }
+.eval-workspace-brand-accent { color: #F0A030; }
+
+#eval-workspace-page #eval-video-screen {
+    display: flex;
+    position: relative;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    justify-content: center;
+    align-items: center;
+    background-color: #E8EDF4;
+    border-width: 1px;
+    border-color: #D8E0EA;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#eval-workspace-page .eval-video-controls-bar {
+    display: flex;
+    position: relative;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    min-height: 44px;
+    margin-top: 12px;
+    padding: 6px 8px;
+    background-color: #F9FAFC;
+    border-radius: 10px;
+}
+
+#eval-workspace-page .eval-video-controls-bar Button {
+    flex-shrink: 0;
+    margin: 4px 6px;
+}
+
+#eval-workspace-page #eval-video-placeholder {
+    max-width: 520px;
+    padding: 16px;
+    color: #1C376B;
+    font-size: 14px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+#workspace-global-scroll .unity-scroll-view__content-and-vertical-scroll-container {
+    display: flex;
+    flex-direction: row;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+}
+
+#workspace-global-scroll .unity-scroll-view__content-viewport {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+#workspace-global-scroll .unity-scroll-view__content-container {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    flex-grow: 1;
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    padding-right: 12px;
+    background-color: rgba(0, 0, 0, 0);
+    opacity: 1;
+    visibility: visible;
+}
+
+#workspace-global-scroll .unity-scroll-view__content-container > * {
+    position: relative;
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+}
+
+#workspace-global-scroll .panel-heading,
+#workspace-global-scroll .section-heading {
+    color: #1C376B;
+    font-size: 16px;
+    -unity-font-style: bold;
+}
+
+#workspace-global-scroll .panel-heading { margin-bottom: 4px; }
+
+#workspace-global-scroll #lbl-workspace-student-name {
+    min-height: 24px;
+    margin-bottom: 16px;
+    color: #1C376B;
+    font-size: 14px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+#workspace-global-scroll #eval-detected-triggers {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    height: auto;
+    min-height: 0;
+    margin: 4px 0 16px 0;
+    padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+
+#workspace-global-scroll .eval-trigger-empty {
+    display: flex;
+    flex-grow: 1;
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 10px 12px;
+    background-color: #FDF2DD;
+    border-width: 1px;
+    border-color: #E3E8F0;
+    border-radius: 8px;
+    color: #B26A00;
+    font-size: 13px;
+    white-space: normal;
+}
+
+#workspace-global-scroll .eval-trigger-badge {
+    margin: 4px;
+    padding: 6px 10px;
+    background-color: #E3F2E1;
+    border-radius: 8px;
+    color: #2E7D32;
+}
+
+#workspace-global-scroll .eval-rubric-header {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    margin: 4px 0 8px 0;
+}
+
+#workspace-global-scroll .eval-rubric-header .section-heading {
+    margin-bottom: 0;
+}
+
+#workspace-global-scroll .eval-rubric-total-hint {
+    width: auto;
+    color: #6B7280;
+    font-size: 12px;
+}
+
+#workspace-global-scroll .eval-rubric-list {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+#workspace-global-scroll .criteria-score-card {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    align-items: stretch;
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    margin: 0 0 16px 0;
+    padding: 16px;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #E3E8F0;
+    border-radius: 12px;
+    visibility: visible;
+    min-height: 140px;
+    opacity: 1;
+}
+
+#workspace-global-scroll .criteria-score-card .eval-rubric-label {
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    margin: 0 0 10px 0;
+    color: #1C376B;
+    font-size: 14px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+#workspace-global-scroll .eval-rubric-control-row {
+    display: flex;
+    position: relative;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+}
+
+#workspace-global-scroll .eval-rubric-slider {
+    display: flex;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 160px;
+    width: auto;
+    height: auto;
+    min-width: 100px;
+    min-height: 28px;
+    margin: 0 12px 0 0;
+    color: #2F5FA7;
+}
+
+#workspace-global-scroll .eval-rubric-slider .unity-base-slider__input,
+#workspace-global-scroll .eval-rubric-slider .unity-slider__input {
+    display: flex;
+    flex-grow: 1;
+    flex-shrink: 1;
+    height: auto;
+    min-width: 0;
+    min-height: 24px;
+}
+
+#workspace-global-scroll .eval-rubric-slider .unity-base-slider__tracker {
+    background-color: #EEF2F9;
+}
+
+#workspace-global-scroll .eval-rubric-slider .unity-base-slider__tracker-low {
+    background-color: #2F5FA7;
+}
+
+#workspace-global-scroll .eval-rubric-slider .unity-base-slider__dragger,
+#workspace-global-scroll .eval-rubric-slider .unity-base-slider__dragger-border {
+    background-color: #2F5FA7;
+    border-color: #2F5FA7;
+}
+
+#workspace-global-scroll .eval-rubric-input {
+    display: flex;
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 72px;
+    height: auto;
+    min-width: 56px;
+    margin: 0;
+}
+
+#workspace-global-scroll .eval-rubric-input .unity-base-field__input,
+#workspace-global-scroll .eval-rubric-input .unity-text-field__input {
+    min-width: 0;
+    color: #1C376B;
+    background-color: #FFFFFF;
+    border-color: #C7D0E0;
+    border-radius: 6px;
+}
+
+#workspace-global-scroll .eval-total-score-card {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    align-items: stretch;
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    margin: 8px 0 16px 0;
+    padding: 16px;
+    background-color: #3FA663;
+    border-width: 1px;
+    border-color: #2E7D32;
+    border-radius: 12px;
+}
+
+#workspace-global-scroll .eval-total-score-summary {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+}
+
+#workspace-global-scroll .eval-total-score-label {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    color: #FFFFFF;
+    font-size: 18px;
+    -unity-font-style: bold;
+}
+
+#workspace-global-scroll .eval-internal-grade-field { display: none; }
+
+#workspace-global-scroll .eval-scoring-guide-feedback {
+    width: 100%;
+    min-width: 0;
+    min-height: 24px;
+    margin-top: 8px;
+    color: #FFFFFF;
+    font-size: 13px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+#workspace-global-scroll .eval-section-spaced {
+    margin-top: 8px;
+    margin-bottom: 8px;
+}
+
+#workspace-global-scroll .eval-observations-grid {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    width: 100%;
+    min-width: 0;
+    margin: 4px 0 0 0;
+    padding: 12px;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #E3E8F0;
+    border-radius: 12px;
+}
+
+#workspace-global-scroll .eval-observation {
+    display: flex;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 260px;
+    width: auto;
+    height: auto;
+    min-width: 180px;
+    min-height: 32px;
+    margin: 4px 8px 4px 0;
+    color: #0E1A2E;
+    white-space: normal;
+}
+
+#workspace-global-scroll .eval-observation:checked .unity-toggle__input .unity-toggle__checkmark {
+    background-color: #2F5FA7;
+    border-color: #2F5FA7;
+}
+
+#workspace-global-scroll .eval-observation .unity-toggle__checkmark {
+    border-color: #94A3B8;
+    border-radius: 4px;
+}
+
+#workspace-global-scroll .eval-feedback-field {
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 80px;
+    margin-top: 16px;
+}
+
+#workspace-global-scroll .eval-feedback-field .unity-text-field__input {
+    height: auto;
+    min-width: 0;
+    min-height: 64px;
+    color: #1C376B;
+    white-space: normal;
+}
+
+#workspace-global-scroll .eval-grade-hint,
+#workspace-global-scroll .eval-save-status {
+    width: 100%;
+    min-width: 0;
+    min-height: 16px;
+    margin-top: 4px;
+    color: #6B7280;
+    white-space: normal;
+}
+
+#workspace-global-scroll #eval-save-button {
+    display: flex;
+    align-self: stretch;
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    min-height: 48px;
+    margin-top: 16px;
+    background-color: #3FA663;
+    border-width: 0;
+    border-radius: 8px;
+    color: #FFFFFF;
+    -unity-font-style: bold;
+    transition-property: background-color, opacity;
+    transition-duration: 0.18s;
+    visibility: visible;
+    margin-bottom: 32px;
+    opacity: 1;
+}
+
+#workspace-global-scroll #eval-save-button:hover { background-color: #2E7D32; }
+#workspace-global-scroll #eval-save-button:active { background-color: #1C376B; }
+
+/* Final workspace layout lock: high-specificity rules prevent legacy row layouts from winning. */
+#eval-workspace-page {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    align-items: stretch;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+}
+
+/* Unified Grading Workspace: one continuous vertical scroll surface. */
+#eval-workspace-page {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    align-items: stretch;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+}
+
+#eval-workspace-page .eval-workspace-instance-host {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    width: 100%;
+    height: 0;
+    min-width: 0;
+    min-height: 0;
+    align-items: stretch;
+}
+
+#eval-workspace-page .eval-workspace-instance-host > * {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+}
+
+#eval-workspace-page #workspace-global-scroll {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    background-color: #F5F7FB;
+}
+
+#workspace-global-scroll .unity-scroll-view__content-and-vertical-scroll-container {
+    display: flex;
+    flex-direction: row;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+}
+
+#workspace-global-scroll .unity-scroll-view__content-viewport {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+#workspace-global-scroll .unity-scroll-view__content-container {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    flex-grow: 1;
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    padding: 16px;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+#workspace-global-scroll .unity-scroll-view__content-container > * {
+    position: relative;
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+}
+
+#workspace-global-scroll .eval-workspace-topbar {
+    flex-shrink: 0;
+    width: 100%;
+    margin-bottom: 16px;
+}
+
+#eval-workspace-page #video-section {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: auto;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 360px;
+    margin: 0 0 24px 0;
+    padding: 16px;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #E3E8F0;
+    border-radius: 12px;
+}
+
+#eval-workspace-page #eval-video-screen {
+    display: flex;
+    position: relative;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 240px;
+    justify-content: center;
+    align-items: center;
+    background-color: #E8EDF4;
+    border-width: 1px;
+    border-color: #D8E0EA;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#eval-workspace-page #workspace-global-scroll .criteria-score-card {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 140px;
+    margin-bottom: 16px;
+    padding: 16px;
+}
+
+/* Cinema-width grading video surface. */
+#eval-workspace-page #video-section {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    height: auto;
+    min-height: 0;
+    margin: 0 0 24px 0;
+    padding: 16px;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #DCE3EE;
+    border-radius: 16px;
+}
+
+#eval-workspace-page #eval-video-screen.eval-video-screen-wide {
+    display: flex;
+    position: relative;
+    align-self: stretch;
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    height: 540px;
+    min-height: 320px;
+    margin: 0;
+    justify-content: center;
+    align-items: center;
+    background-color: #0F172A;
+    border-width: 1px;
+    border-color: #26364F;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+#eval-workspace-page #eval-video-progress {
+    width: 100%;
+    height: 4px;
+    min-height: 4px;
+    margin-top: 12px;
+    flex-shrink: 0;
+    background-color: #E8ECF4;
+    border-radius: 4px;
+}
+
+#eval-workspace-page #eval-video-progress .unity-progress-bar__progress {
+    background-color: #4F46E5;
+    border-radius: 4px;
+}
+
+#eval-workspace-page #eval-video-progress .unity-progress-bar__title {
+    display: none;
+}
+
+#eval-workspace-page .eval-video-controls-bar {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 52px;
+    margin-top: 8px;
+    padding: 6px 8px;
+    background-color: #F5F7FB;
+    border-radius: 10px;
+}
+
+#eval-workspace-page .eval-video-controls-bar .video-control-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    min-width: 40px;
+    height: 36px;
+    min-height: 36px;
+    margin: 0 4px;
+    padding: 0;
+    color: #FFFFFF;
+    background-color: #334155;
+    border-width: 0;
+    border-radius: 8px;
+    font-size: 14px;
+    -unity-font-style: bold;
+    transition-property: background-color, scale;
+    transition-duration: 0.16s;
+    transition-timing-function: ease-in-out;
+}
+
+#eval-workspace-page .eval-video-controls-bar .video-control-button:hover {
+    color: #FFFFFF;
+    background-color: #4F46E5;
+}
+
+#eval-workspace-page .eval-video-controls-bar .video-control-button:active {
+    color: #FFFFFF;
+    background-color: #3730A3;
+    scale: 0.96;
+}

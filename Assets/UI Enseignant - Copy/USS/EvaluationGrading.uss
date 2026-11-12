@@ -1,0 +1,473 @@
+/* ==========================================================================
+   GRADING WORKSPACE (one submission): header with total, video and keywords on
+   the left, the evaluation grid (score 1-5 per criterion, optional comment) on
+   the right, feedback, observations, Save and Export PDF.
+   Attached by EvaluationsView.uxml. Selectors use three ids so they outrank the
+   two-id "#dashboard-view #content Label" color pass of MainLayout.uss.
+   ========================================================================== */
+#dashboard-view #content #eval-workspace-page .eg-scroll .unity-scroll-view__content-container {
+    padding: 0 0 24px 0;
+}
+#dashboard-view #content #eval-workspace-page .eg-root {
+    flex-direction: column;
+}
+#dashboard-view #content #eval-workspace-page .eg-topbar {
+    flex-direction: row;
+    margin-bottom: 10px;
+}
+#dashboard-view #content #eval-workspace-page .eg-link-button {
+    padding: 4px 0;
+    margin: 0;
+    font-size: 14px;
+    color: #2F5FA7;
+    background-color: transparent;
+    border-width: 0;
+}
+#dashboard-view #content #eval-workspace-page .eg-link-button:hover {
+    color: #1C376B;
+}
+#dashboard-view #content #eval-workspace-page .eg-card {
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #E1E6EE;
+    border-radius: 12px;
+}
+
+/* ---------- Header ---------- */
+#dashboard-view #content #eval-workspace-page .eg-header {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 18px 22px;
+}
+#dashboard-view #content #eval-workspace-page .eg-header-text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 240px;
+}
+#dashboard-view #content #eval-workspace-page .eg-student {
+    font-size: 22px;
+    -unity-font-style: bold;
+    color: #1C376B;
+    white-space: normal;
+}
+#dashboard-view #content #eval-workspace-page .eg-meta {
+    margin-top: 4px;
+    font-size: 14px;
+    color: #3F4A5C;
+    white-space: normal;
+}
+#dashboard-view #content #eval-workspace-page .eg-total {
+    align-items: flex-end;
+}
+#dashboard-view #content #eval-workspace-page .eg-total-value {
+    font-size: 30px;
+    -unity-font-style: bold;
+    color: #1C376B;
+}
+#dashboard-view #content #eval-workspace-page .eg-total-band {
+    font-size: 13px;
+    color: #3F4A5C;
+    white-space: normal;
+    -unity-text-align: upper-right;
+    max-width: 420px;
+}
+#dashboard-view #content #eval-workspace-page .eg-banner {
+    display: none;
+    margin-top: 12px;
+    padding: 10px 14px;
+    font-size: 14px;
+    color: #6B4A0E;
+    white-space: normal;
+    background-color: #FDF3E1;
+    border-width: 1px;
+    border-color: #F1E0BF;
+    border-radius: 8px;
+}
+
+/* ---------- Two columns ---------- */
+#dashboard-view #content #eval-workspace-page .eg-grid {
+    flex-direction: row;
+    align-items: flex-start;
+    margin-top: 16px;
+}
+#dashboard-view #content #eval-workspace-page .eg-side {
+    width: 340px;
+    flex-shrink: 0;
+    margin-right: 16px;
+    padding: 14px;
+}
+#dashboard-view #content #eval-workspace-page .eg-video {
+    width: 100%;
+    margin: 0;
+}
+#dashboard-view #content #eval-workspace-page .eg-side-title {
+    margin: 14px 0 8px 0;
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: #1C376B;
+}
+#dashboard-view #content #eval-workspace-page .eg-keywords {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+#dashboard-view #content #eval-workspace-page .eg-keyword {
+    padding: 3px 9px;
+    margin: 0 6px 6px 0;
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: #8A5A0B;
+    background-color: #FDF3E1;
+    border-radius: 5px;
+}
+#dashboard-view #content #eval-workspace-page .eg-keywords-empty {
+    font-size: 13px;
+    color: #3F4A5C;
+    white-space: normal;
+}
+#dashboard-view #content #eval-workspace-page .eg-main {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+/* ---------- Rubric ---------- */
+#dashboard-view #content #eval-workspace-page .eg-section {
+    border-top-width: 1px;
+    border-top-color: #E1E6EE;
+}
+#dashboard-view #content #eval-workspace-page .eg-section--first {
+    border-top-width: 0;
+}
+#dashboard-view #content #eval-workspace-page .eg-section-head {
+    flex-direction: row;
+    align-items: center;
+    padding: 16px 22px;
+}
+#dashboard-view #content #eval-workspace-page .eg-section-head:hover {
+    background-color: #F7F9FC;
+}
+#dashboard-view #content #eval-workspace-page .eg-arrow {
+    width: 18px;
+    margin-right: 8px;
+    font-size: 13px;
+    color: #3F4A5C;
+}
+#dashboard-view #content #eval-workspace-page .eg-section-title {
+    flex-grow: 1;
+    font-size: 17px;
+    -unity-font-style: bold;
+    color: #1C376B;
+}
+#dashboard-view #content #eval-workspace-page .eg-section-total {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: #1C376B;
+}
+#dashboard-view #content #eval-workspace-page .eg-criterion {
+    padding: 12px 22px;
+    border-top-width: 1px;
+    border-top-color: #E1E6EE;
+}
+#dashboard-view #content #eval-workspace-page .eg-criterion-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+}
+#dashboard-view #content #eval-workspace-page .eg-criterion-name {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 180px;
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: #14213D;
+    white-space: normal;
+}
+#dashboard-view #content #eval-workspace-page .eg-scores {
+    flex-direction: row;
+}
+#dashboard-view #content #eval-workspace-page .eg-score {
+    width: 40px;
+    height: 36px;
+    padding: 0;
+    margin: 0 0 0 6px;
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: #2F5FA7;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #C9D5EB;
+    border-radius: 7px;
+}
+#dashboard-view #content #eval-workspace-page .eg-score:hover {
+    background-color: #E7EEF9;
+}
+#dashboard-view #content #eval-workspace-page .eg-score--on,
+#dashboard-view #content #eval-workspace-page .eg-score--on:hover {
+    color: #FFFFFF;
+    background-color: #2F5FA7;
+    border-color: #2F5FA7;
+}
+#dashboard-view #content #eval-workspace-page .eg-desc {
+    margin-top: 6px;
+    font-size: 14px;
+    color: #3F4A5C;
+    white-space: normal;
+}
+#dashboard-view #content #eval-workspace-page .eg-desc-level {
+    -unity-font-style: bold;
+    color: #14213D;
+}
+#dashboard-view #content #eval-workspace-page .eg-add-comment {
+    align-self: flex-start;
+    padding: 6px 0 0 0;
+    margin: 0;
+    font-size: 14px;
+    color: #2F5FA7;
+    background-color: transparent;
+    border-width: 0;
+}
+#dashboard-view #content #eval-workspace-page .eg-add-comment:hover {
+    color: #1C376B;
+}
+
+/* ---------- Inputs ---------- */
+#dashboard-view #content #eval-workspace-page .eg-input {
+    margin: 6px 0 0 0;
+}
+#dashboard-view #content #eval-workspace-page .eg-input > .unity-base-field__input {
+    min-height: 36px;
+    padding: 8px 10px;
+    font-size: 14px;
+    color: #14213D;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #C9D2E0;
+    border-radius: 7px;
+}
+#dashboard-view #content #eval-workspace-page .eg-input--multiline > .unity-base-field__input {
+    min-height: 84px;
+    white-space: normal;
+    -unity-text-align: upper-left;
+}
+#dashboard-view #content #eval-workspace-page .eg-input--comment > .unity-base-field__input {
+    min-height: 52px;
+}
+#dashboard-view #content #eval-workspace-page .eg-input:focus > .unity-base-field__input {
+    border-color: #2F5FA7;
+}
+
+/* ---------- Feedback, observations, actions ---------- */
+#dashboard-view #content #eval-workspace-page .eg-feedback-card {
+    margin-top: 16px;
+}
+#dashboard-view #content #eval-workspace-page .eg-block {
+    padding: 18px 22px;
+    border-bottom-width: 1px;
+    border-bottom-color: #E1E6EE;
+}
+#dashboard-view #content #eval-workspace-page .eg-block-title {
+    margin-bottom: 4px;
+    font-size: 17px;
+    -unity-font-style: bold;
+    color: #1C376B;
+}
+#dashboard-view #content #eval-workspace-page .eg-two {
+    flex-direction: row;
+}
+#dashboard-view #content #eval-workspace-page .eg-col {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    margin-right: 14px;
+}
+#dashboard-view #content #eval-workspace-page .eg-field-label {
+    margin-top: 10px;
+    font-size: 14px;
+    -unity-font-style: bold;
+}
+#dashboard-view #content #eval-workspace-page .eg-field-label--good {
+    color: #1F6B36;
+}
+#dashboard-view #content #eval-workspace-page .eg-field-label--improve {
+    color: #8A5A0B;
+}
+#dashboard-view #content #eval-workspace-page .eg-observations {
+    flex-direction: column;
+}
+#dashboard-view #content #eval-workspace-page .eg-observation {
+    margin: 6px 0 0 0;
+}
+#dashboard-view #content #eval-workspace-page .eg-observation Label {
+    font-size: 14px;
+    color: #14213D;
+}
+#dashboard-view #content #eval-workspace-page .eg-bar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 16px 22px;
+}
+#dashboard-view #content #eval-workspace-page .eg-status {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 200px;
+    font-size: 14px;
+    color: #14213D;
+    white-space: normal;
+}
+#dashboard-view #content #eval-workspace-page .eg-status--ok {
+    color: #1F6B36;
+}
+#dashboard-view #content #eval-workspace-page .eg-status--error {
+    color: #B3261E;
+}
+#dashboard-view #content #eval-workspace-page .eg-btn {
+    height: 38px;
+    padding: 0 16px;
+    margin: 0 0 0 10px;
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: #2F5FA7;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #C9D5EB;
+    border-radius: 8px;
+}
+#dashboard-view #content #eval-workspace-page .eg-btn:hover {
+    background-color: #E7EEF9;
+}
+#dashboard-view #content #eval-workspace-page .eg-btn--primary {
+    color: #FFFFFF;
+    background-color: #2F5FA7;
+    border-color: #2F5FA7;
+}
+#dashboard-view #content #eval-workspace-page .eg-btn--primary:hover {
+    background-color: #1C376B;
+    border-color: #1C376B;
+}
+#dashboard-view #content #eval-workspace-page .eg-empty {
+    padding: 22px;
+    font-size: 14px;
+    color: #B3261E;
+    white-space: normal;
+}
+
+/* ---------- Unsaved-changes dialog ---------- */
+#dashboard-view #content #eval-workspace-page .eg-dialog-layer {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(18, 32, 61, 0.35);
+}
+#dashboard-view #content #eval-workspace-page .eg-dialog {
+    width: 440px;
+    max-width: 90%;
+    padding: 18px 20px 16px 20px;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #E1E6EE;
+    border-radius: 10px;
+}
+#dashboard-view #content #eval-workspace-page .eg-dialog-title {
+    margin-bottom: 6px;
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: #1C376B;
+}
+#dashboard-view #content #eval-workspace-page .eg-dialog-text {
+    font-size: 14px;
+    color: #14213D;
+    white-space: normal;
+}
+#dashboard-view #content #eval-workspace-page .eg-dialog-actions {
+    flex-direction: row;
+    justify-content: flex-end;
+    margin-top: 16px;
+}
+
+/* ---------- Video inside the left column (overrides the former full-width player) ---------- */
+#dashboard-view #content #eval-workspace-page .eg-side .eval-video-panel {
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    background-color: transparent;
+    border-width: 0;
+}
+#dashboard-view #content #eval-workspace-page .eg-side #eval-video-screen.eval-video-screen-wide {
+    min-height: 0;
+    border-radius: 8px;
+}
+#dashboard-view #content #eval-workspace-page .eg-side #eval-video-placeholder {
+    padding: 0 16px;
+    font-size: 13px;
+    color: #E6EBF5;
+}
+
+/* ---------- Slim page scroller ---------- */
+#dashboard-view #content #eval-workspace-page .eg-scroll .unity-scroller--vertical {
+    width: 10px;
+    border-width: 0;
+    background-color: transparent;
+}
+#dashboard-view #content #eval-workspace-page .eg-scroll .unity-scroller__low-button,
+#dashboard-view #content #eval-workspace-page .eg-scroll .unity-scroller__high-button {
+    display: none;
+}
+#dashboard-view #content #eval-workspace-page .eg-scroll .unity-base-slider__tracker {
+    border-width: 0;
+    background-color: transparent;
+}
+#dashboard-view #content #eval-workspace-page .eg-scroll .unity-base-slider__dragger {
+    left: 2px;
+    width: 6px;
+    border-width: 0;
+    border-radius: 3px;
+    background-color: #9AA6B8;
+}
+
+/* ---------- Larger video: about half of the width, and a full-width "Large video" mode ---------- */
+#dashboard-view #content #eval-workspace-page .eg-side {
+    width: auto;
+    flex-basis: 46%;
+    flex-grow: 0;
+    flex-shrink: 0;
+}
+#dashboard-view #content #eval-workspace-page .eg-grid--theater {
+    flex-direction: column;
+    align-items: center;
+}
+#dashboard-view #content #eval-workspace-page .eg-grid--theater .eg-side {
+    width: 100%;
+    max-width: 1180px;
+    flex-basis: auto;
+    margin-right: 0;
+    margin-bottom: 16px;
+}
+#dashboard-view #content #eval-workspace-page .eg-grid--theater .eg-main {
+    width: 100%;
+}
+#dashboard-view #content #eval-workspace-page .eg-side .eval-video-controls-bar {
+    align-items: center;
+}
+#dashboard-view #content #eval-workspace-page .eg-video-time {
+    flex-grow: 1;
+    margin-left: 12px;
+    font-size: 14px;
+    color: #14213D;
+    -unity-text-align: middle-left;
+}
+#dashboard-view #content #eval-workspace-page .eg-side .eval-video-controls-bar .eg-video-theater {
+    width: auto;
+    min-width: 0;
+    height: 34px;
+    padding: 0 14px;
+    margin: 0 0 0 10px;
+    font-size: 14px;
+}

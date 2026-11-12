@@ -1,0 +1,413 @@
+﻿/* Student-matched authentication canvas */
+#login-container,
+#login-view,
+#register-view,
+.nuit.ecran-connexion {
+    display: flex;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    justify-content: center;
+    align-items: center;
+    background-color: rgb(3, 9, 30);
+}
+
+.nuit.ecran-connexion {
+    background-image: url('/Assets/Sprites/Credits/fond_intro.png');
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+#register-view {
+    display: none;
+}
+
+#login-view,
+#register-view {
+    padding: 16px;
+}
+
+/* Dark glass cards */
+#login-box,
+#register-box,
+.auth-card,
+.nuit .carte-connexion {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 0;
+    flex-shrink: 1;
+    width: 100%;
+    max-width: 420px;
+    min-width: 0;
+    height: auto;
+    min-height: 0;
+    padding: 34px 40px 30px 40px;
+    background-color: rgba(8, 20, 50, 0.92);
+    border-width: 1px;
+    border-color: rgba(90, 160, 255, 0.30);
+    border-radius: 20px;
+}
+
+#register-box,
+.nuit .carte-large {
+    max-width: 460px;
+    padding-top: 26px;
+    padding-bottom: 24px;
+}
+
+/* Student logo and brand lockup */
+.nuit .ecran-connexion {
+    align-items: center;
+    justify-content: center;
+}
+
+.nuit .logo-bloc {
+    position: relative;
+    flex-shrink: 0;
+    width: 104px;
+    height: 104px;
+    align-self: center;
+    margin-bottom: 16px;
+}
+
+.nuit .logo-halo {
+    position: absolute;
+    left: -48px;
+    top: -48px;
+    width: 200px;
+    height: 200px;
+    background-image: url('/Assets/Sprites/Credits/lueur.png');
+    -unity-background-scale-mode: scale-to-fit;
+    opacity: 0.7;
+}
+
+.nuit .logo-rond {
+    display: flex;
+    position: absolute;
+    left: 0;
+    top: 0;
+    align-items: center;
+    justify-content: center;
+    width: 104px;
+    height: 104px;
+    margin: 0;
+    background-color: rgb(6, 16, 42);
+    border-width: 2px;
+    border-color: rgb(90, 205, 255);
+    border-radius: 52px;
+}
+
+.nuit .logo-loup {
+    width: 70px;
+    height: 70px;
+    background-image: url('/Assets/Sprites/Credits/logo_app.png');
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.nuit .logo-bloc-petit {
+    width: 76px;
+    height: 76px;
+    margin-bottom: 10px;
+}
+
+.nuit .logo-bloc-petit .logo-halo {
+    left: -42px;
+    top: -42px;
+    width: 160px;
+    height: 160px;
+}
+
+.nuit .logo-bloc-petit .logo-rond {
+    width: 76px;
+    height: 76px;
+    border-radius: 38px;
+}
+
+.nuit .logo-bloc-petit .logo-loup {
+    width: 50px;
+    height: 50px;
+}
+
+.nuit .logo-ligne-centre {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    margin: 0 0 2px 0;
+}
+
+.nuit .logo-connexion,
+.nuit .brand-name-regular {
+    margin: 0;
+    padding: 0;
+    color: rgb(255, 255, 255);
+    font-size: 34px;
+    -unity-font-style: bold;
+}
+
+.nuit .logo-connexion-accent,
+.nuit .brand-name-accent {
+    margin: 0;
+    padding: 0;
+    color: rgb(90, 205, 255);
+    font-size: 34px;
+    -unity-font-style: bold;
+}
+
+.nuit .auth-subtitle {
+    margin: 0 0 20px 0;
+    color: rgb(140, 170, 215);
+    font-size: 13px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.nuit .titre-connexion,
+.nuit .auth-heading {
+    align-self: stretch;
+    margin: 0 0 26px 0;
+    color: rgb(140, 170, 215);
+    font-size: 15px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+/* Stacked form labels and fields */
+.nuit .etiquette-champ,
+.nuit .register-input > .unity-base-text-field__label {
+    align-self: flex-start;
+    margin: 0 0 5px 0;
+    color: rgb(170, 195, 235);
+    font-size: 13px;
+}
+
+.nuit .champ,
+.nuit .register-input {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 0;
+    flex-shrink: 1;
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    min-height: 42px;
+    margin: 0 0 14px 0;
+    color: rgb(235, 242, 255);
+}
+
+.nuit .register-input {
+    height: auto;
+}
+
+.nuit .champ .unity-base-text-field__label,
+.nuit .register-input .unity-base-text-field__label {
+    margin-bottom: 5px;
+    color: rgb(170, 195, 235);
+    font-size: 13px;
+}
+
+.nuit .champ .unity-base-text-field__input,
+.nuit .champ .unity-text-field__input,
+.nuit .register-input .unity-base-text-field__input,
+.nuit .register-input .unity-text-field__input {
+    flex-grow: 1;
+    min-width: 0;
+    min-height: 42px;
+    padding-left: 14px;
+    padding-right: 14px;
+    background-color: rgb(15, 36, 80);
+    color: rgb(235, 242, 255);
+    border-width: 1px;
+    border-color: rgba(90, 160, 255, 0.28);
+    border-radius: 10px;
+    font-size: 14px;
+    transition-property: border-color, background-color;
+    transition-duration: 0.15s;
+}
+
+.nuit .champ .unity-base-text-field__input:hover,
+.nuit .champ .unity-text-field__input:hover,
+.nuit .register-input .unity-base-text-field__input:hover,
+.nuit .register-input .unity-text-field__input:hover {
+    border-color: rgba(90, 160, 255, 0.55);
+}
+
+.nuit .champ:focus .unity-base-text-field__input,
+.nuit .champ:focus .unity-text-field__input,
+.nuit .register-input:focus .unity-base-text-field__input,
+.nuit .register-input:focus .unity-text-field__input {
+    border-color: rgb(90, 205, 255);
+    background-color: rgb(18, 44, 96);
+    color: rgb(235, 242, 255);
+}
+
+/* Primary actions */
+.nuit .bouton {
+    min-height: 40px;
+    padding: 9px 18px;
+    background-color: rgb(30, 140, 245);
+    color: rgb(255, 255, 255);
+    border-width: 0;
+    border-radius: 10px;
+    font-size: 14px;
+    -unity-font-style: bold;
+    transition-property: background-color, scale;
+    transition-duration: 0.15s;
+    cursor: link;
+}
+
+.nuit .bouton:hover {
+    background-color: rgb(70, 165, 255);
+}
+
+.nuit .bouton:active {
+    background-color: rgb(20, 110, 205);
+    scale: 0.98 0.98;
+}
+
+.nuit .bouton-pleine-largeur {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    flex-shrink: 0;
+    width: 100%;
+    height: 44px;
+    min-height: 44px;
+    margin: 10px 0 0 0;
+    -unity-text-align: middle-center;
+}
+
+/* Keyboard and pointer-friendly footer navigation */
+.nuit .ligne-lien,
+.nuit .auth-link-row {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    margin-top: 18px;
+}
+
+.nuit .texte-lien,
+.nuit .auth-link-prompt {
+    margin: 0;
+    color: rgb(140, 170, 215);
+    font-size: 13px;
+}
+
+.nuit .lien-connexion,
+.nuit .login-footer-action,
+.nuit .register-login-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    height: 32px;
+    margin: 0 0 0 6px;
+    padding: 4px 8px;
+    color: rgb(90, 205, 255);
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 6px;
+    font-size: 13px;
+    -unity-font-style: bold;
+    transition-property: color, background-color;
+    transition-duration: 0.15s;
+    cursor: link;
+}
+
+.nuit .lien-connexion:hover,
+.nuit .login-footer-action:hover,
+.nuit .register-login-link:hover {
+    color: rgb(255, 255, 255);
+    background-color: rgba(90, 205, 255, 0.12);
+}
+
+.nuit .lien-connexion:active,
+.nuit .login-footer-action:active,
+.nuit .register-login-link:active {
+    color: rgb(235, 242, 255);
+    background-color: rgba(90, 205, 255, 0.20);
+}
+
+.nuit .login-footer-links {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    min-height: 32px;
+    margin-top: 18px;
+}
+
+.nuit .login-footer-action {
+    flex-shrink: 0;
+    margin-left: 6px;
+}
+
+.nuit .bouton-lien {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    flex-shrink: 0;
+    width: 100%;
+    min-height: 32px;
+    height: 32px;
+    margin: 12px 0 0 0;
+    padding: 4px 12px;
+    color: rgb(140, 170, 215);
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 6px;
+    font-size: 12px;
+    -unity-font-style: normal;
+    transition-property: color, background-color;
+    transition-duration: 0.15s;
+    cursor: link;
+}
+
+.nuit .bouton-lien:hover {
+    color: rgb(90, 205, 255);
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.nuit .bouton-lien:active {
+    color: rgb(255, 255, 255);
+}
+
+/* Validation feedback and keyboard focus */
+.nuit .message-erreur,
+.nuit .auth-error {
+    display: none;
+    align-self: stretch;
+    margin-top: 10px;
+    padding: 8px 10px;
+    color: rgb(255, 123, 138);
+    background-color: rgba(255, 123, 138, 0.10);
+    border-width: 1px;
+    border-color: rgba(255, 123, 138, 0.42);
+    border-radius: 8px;
+    font-size: 13px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.nuit #error-label.status-error {
+    display: flex;
+}
+
+
+
+.nuit .login-back-button:focus,
+.nuit .register-back-button:focus,
+.nuit .login-btn-style:focus,
+.nuit .primary-button:focus {
+    border-width: 1px;
+    border-color: rgb(90, 205, 255);
+}

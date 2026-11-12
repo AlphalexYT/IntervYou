@@ -1,0 +1,47 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="../USS/Register.uss" />
+    <ui:Style src="../USS/AuthForms.uss" />
+    <ui:VisualElement class="nuit ecran-connexion">
+        <ui:ScrollView name="register-scroll" class="auth-scroll" horizontal-scroller-visibility="Hidden">
+        <ui:VisualElement name="register-box" class="auth-card carte-connexion carte-large">
+            <ui:VisualElement class="logo-bloc logo-bloc-petit auth-brand-lockup">
+                <ui:VisualElement class="logo-halo" picking-mode="Ignore" />
+                <ui:VisualElement class="app-logo logo-rond" picking-mode="Ignore">
+                    <ui:VisualElement class="logo-loup" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="logo-ligne-centre brand-wordmark">
+                <ui:Label text="Interv_" class="logo-connexion brand-name-regular" picking-mode="Ignore" />
+                <ui:Label text="You" class="logo-connexion-accent brand-name-accent" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label text="Create a teacher account" class="titre-connexion auth-heading" />
+            <ui:Label text="Set up your teaching workspace." class="auth-subtitle" />
+
+            <ui:VisualElement class="register-form">
+                <ui:VisualElement class="register-row">
+                    <ui:TextField label="First name" name="reg-firstname-field" class="champ register-input register-half" focusable="true" tabindex="1" />
+                    <ui:TextField label="Last name" name="reg-lastname-field" class="champ register-input register-half register-half--last" focusable="true" tabindex="2" />
+                </ui:VisualElement>
+                <ui:TextField label="Email address" name="reg-email-field" class="champ register-input" focusable="true" tabindex="3" />
+                <ui:VisualElement class="register-row">
+                    <ui:TextField label="Password" name="reg-password-field" class="champ register-input register-half" password="true" focusable="true" tabindex="4" />
+                    <ui:TextField label="Confirm password" name="reg-confirm-field" class="champ register-input register-half register-half--last" password="true" focusable="true" tabindex="5" />
+                </ui:VisualElement>
+                <ui:TextField label="Teacher access code" name="reg-access-code-field" class="champ register-input" password="true" focusable="true" tabindex="6" />
+                <ui:Label text="Provided by your school. Only teachers can create an account here." name="reg-access-code-hint" class="register-access-hint" />
+            </ui:VisualElement>
+
+            <ui:Label text="" name="reg-error-label" class="message-erreur auth-error register-error" />
+            <ui:Button text="Create my account" name="register-action-button" class="bouton bouton-pleine-largeur primary-button" focusable="true" tabindex="7" picking-mode="Position" />
+
+            <ui:VisualElement class="ligne-lien auth-link-row">
+                <ui:Label text="Already have an account?" class="texte-lien auth-link-prompt" picking-mode="Ignore" />
+                <ui:Label text="Sign in" name="go-to-login-link" class="lien-connexion register-login-link" focusable="true" tabindex="8" picking-mode="Position" />
+            </ui:VisualElement>
+            <ui:Button text="← Back to credits" name="back-to-credits-register-btn" class="bouton-lien secondary-button register-back-button" focusable="true" tabindex="9" picking-mode="Position" />
+        </ui:VisualElement>
+        </ui:ScrollView>
+    </ui:VisualElement>
+</ui:UXML>

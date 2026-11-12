@@ -1,0 +1,429 @@
+/* ==========================================================================
+   QUESTIONNAIRE WORKSPACE (drill-down: questionnaire > question > trigger >
+   follow-up question > ...). One screen at a time, same layout at every level.
+   Attached by QuestionFlowView.uxml. Every selector is scoped to
+   #dashboard-view #content #question-flow-page (three ids) so it outranks the
+   two-id "#dashboard-view #content Label" color pass of MainLayout.uss.
+   ========================================================================== */
+#dashboard-view #content #question-flow-page .qf-root {
+    position: relative;
+    flex-grow: 1;
+    min-height: 0;
+}
+#dashboard-view #content #question-flow-page .qf-scroll {
+    flex-grow: 1;
+    min-height: 0;
+}
+#dashboard-view #content #question-flow-page .qf-scroll .unity-scroll-view__content-container {
+    align-items: stretch;
+    padding: 0 0 24px 0;
+}
+#dashboard-view #content #question-flow-page .qf-scroll .unity-scroller--vertical {
+    width: 10px;
+    border-width: 0;
+    background-color: transparent;
+}
+#dashboard-view #content #question-flow-page .qf-scroll .unity-scroller__low-button,
+#dashboard-view #content #question-flow-page .qf-scroll .unity-scroller__high-button {
+    display: none;
+}
+#dashboard-view #content #question-flow-page .qf-scroll .unity-base-slider__tracker {
+    border-width: 0;
+    background-color: transparent;
+}
+#dashboard-view #content #question-flow-page .qf-scroll .unity-base-slider__dragger {
+    left: 2px;
+    width: 6px;
+    border-width: 0;
+    border-radius: 3px;
+    background-color: #C7D0DE;
+}
+
+/* ---------- Card ---------- */
+#dashboard-view #content #question-flow-page .qf-card {
+    background-color: var(--surface);
+    border-width: 1px;
+    border-color: var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* ---------- Breadcrumb ---------- */
+#dashboard-view #content #question-flow-page .qf-crumbs {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 24px;
+    background-color: #F7F9FC;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--border);
+}
+#dashboard-view #content #question-flow-page .qf-crumb-link {
+    padding: 2px 0;
+    margin: 0;
+    font-size: 14px;
+    color: var(--secondary);
+    background-color: transparent;
+    border-width: 0;
+}
+#dashboard-view #content #question-flow-page .qf-crumb-link:hover {
+    color: var(--primary);
+}
+#dashboard-view #content #question-flow-page .qf-crumb-sep {
+    margin: 0 8px;
+    font-size: 13px;
+    color: #5B6678;
+}
+#dashboard-view #content #question-flow-page .qf-crumb-current {
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: var(--primary);
+}
+
+/* ---------- Screen header ---------- */
+#dashboard-view #content #question-flow-page .qf-head {
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 22px 24px 6px 24px;
+}
+#dashboard-view #content #question-flow-page .qf-head-text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    margin-right: 12px;
+}
+#dashboard-view #content #question-flow-page .qf-kind-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 6px;
+}
+#dashboard-view #content #question-flow-page .qf-kind {
+    font-size: 13px;
+    color: #3F4A5C;
+    white-space: normal;
+}
+#dashboard-view #content #question-flow-page .qf-title {
+    font-size: 22px;
+    -unity-font-style: bold;
+    color: var(--primary);
+    white-space: normal;
+}
+#dashboard-view #content #question-flow-page .qf-chip {
+    padding: 2px 9px;
+    margin: 0 4px;
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: #8A5A0B;
+    background-color: #FDF3E1;
+    border-radius: 5px;
+}
+#dashboard-view #content #question-flow-page .qf-chip--large {
+    margin: 0;
+    font-size: 18px;
+    align-self: flex-start;
+}
+#dashboard-view #content #question-flow-page .qf-props {
+    flex-direction: row;
+    padding: 6px 24px 0 24px;
+}
+#dashboard-view #content #question-flow-page .qf-prop-label {
+    font-size: 13px;
+    color: #3F4A5C;
+}
+#dashboard-view #content #question-flow-page .qf-prop-value {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: var(--primary);
+}
+
+/* ---------- Sections ---------- */
+#dashboard-view #content #question-flow-page .qf-sec {
+    flex-direction: row;
+    align-items: center;
+    padding: 24px 24px 4px 24px;
+}
+#dashboard-view #content #question-flow-page .qf-sec-title {
+    flex-grow: 1;
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: var(--primary);
+}
+#dashboard-view #content #question-flow-page .qf-hint {
+    padding: 0 24px 12px 24px;
+    font-size: 14px;
+    color: #3F4A5C;
+    white-space: normal;
+}
+
+/* ---------- Rows ---------- */
+#dashboard-view #content #question-flow-page .qf-row {
+    flex-direction: row;
+    align-items: center;
+    min-height: 48px;
+    padding: 10px 24px;
+    border-top-width: 1px;
+    border-top-color: var(--border);
+}
+#dashboard-view #content #question-flow-page .qf-row:hover {
+    background-color: #F7F9FC;
+}
+#dashboard-view #content #question-flow-page .qf-row--last {
+    border-bottom-width: 1px;
+    border-bottom-color: var(--border);
+}
+#dashboard-view #content #question-flow-page .qf-num {
+    width: 28px;
+    height: 28px;
+    margin-right: 12px;
+    flex-shrink: 0;
+    font-size: 13px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: #FFFFFF;
+    background-color: var(--primary);
+    border-radius: 14px;
+}
+#dashboard-view #content #question-flow-page .qf-row-text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    font-size: 15px;
+    color: #14213D;
+    white-space: normal;
+}
+#dashboard-view #content #question-flow-page .qf-row-spacer {
+    flex-grow: 1;
+}
+#dashboard-view #content #question-flow-page .qf-row-meta {
+    flex-shrink: 0;
+    margin-left: 12px;
+    font-size: 14px;
+    color: #3F4A5C;
+}
+#dashboard-view #content #question-flow-page .qf-row-icon {
+    flex-shrink: 0;
+    margin-right: 10px;
+    font-size: 14px;
+    color: #3F4A5C;
+}
+#dashboard-view #content #question-flow-page .qf-chevron {
+    flex-shrink: 0;
+    margin-left: 12px;
+    font-size: 18px;
+    color: #5B6678;
+}
+#dashboard-view #content #question-flow-page .qf-move {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    margin: 0 0 0 6px;
+    font-size: 14px;
+    color: #3F4A5C;
+    background-color: transparent;
+    border-width: 0;
+    border-radius: 6px;
+}
+#dashboard-view #content #question-flow-page .qf-move:hover {
+    color: var(--primary);
+    background-color: var(--accent-soft);
+}
+
+#dashboard-view #content #question-flow-page .qf-empty {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0 24px;
+    padding: 16px 18px;
+    border-width: 1px;
+    border-color: #C9D2E0;
+    border-radius: 8px;
+}
+#dashboard-view #content #question-flow-page .qf-empty-text {
+    flex-grow: 1;
+    font-size: 14px;
+    color: #3F4A5C;
+}
+#dashboard-view #content #question-flow-page .qf-alert {
+    margin: 12px 24px 0 24px;
+    padding: 10px 12px;
+    font-size: 13px;
+    white-space: normal;
+    color: #8A5A0B;
+    background-color: #FDF3E1;
+    border-radius: 6px;
+}
+
+/* ---------- Buttons ---------- */
+#dashboard-view #content #question-flow-page .qf-btn {
+    height: 34px;
+    padding: 0 14px;
+    margin: 0 0 0 8px;
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: var(--secondary);
+    background-color: var(--surface);
+    border-width: 1px;
+    border-color: #C9D5EB;
+    border-radius: 7px;
+}
+#dashboard-view #content #question-flow-page .qf-btn:hover {
+    background-color: var(--accent-soft);
+}
+#dashboard-view #content #question-flow-page .qf-btn--primary {
+    color: #FFFFFF;
+    background-color: var(--secondary);
+    border-color: var(--secondary);
+}
+#dashboard-view #content #question-flow-page .qf-btn--primary:hover {
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+#dashboard-view #content #question-flow-page .qf-btn--danger {
+    color: #FFFFFF;
+    background-color: #B3261E;
+    border-color: #B3261E;
+}
+#dashboard-view #content #question-flow-page .qf-btn--danger:hover {
+    background-color: #8F1D15;
+    border-color: #8F1D15;
+}
+#dashboard-view #content #question-flow-page .qf-foot {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 18px 24px 22px 24px;
+    margin-top: 18px;
+    border-top-width: 1px;
+    border-top-color: var(--border);
+}
+#dashboard-view #content #question-flow-page .qf-delete-link {
+    padding: 0;
+    margin: 0;
+    font-size: 13px;
+    color: #B3261E;
+    background-color: transparent;
+    border-width: 0;
+}
+#dashboard-view #content #question-flow-page .qf-delete-link:hover {
+    color: #8F1D15;
+}
+#dashboard-view #content #question-flow-page .qf-confirm {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    align-self: stretch;
+    padding: 12px 14px;
+    background-color: #FEF2F1;
+    border-width: 1px;
+    border-color: #F2C7C3;
+    border-radius: 8px;
+}
+#dashboard-view #content #question-flow-page .qf-confirm-text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 200px;
+    font-size: 13px;
+    color: #8F1D15;
+    white-space: normal;
+}
+
+/* ---------- Forms ---------- */
+#dashboard-view #content #question-flow-page .qf-form {
+    padding: 14px 24px;
+    background-color: #F7F9FC;
+    border-top-width: 1px;
+    border-top-color: var(--border);
+}
+#dashboard-view #content #question-flow-page .qf-form--head {
+    margin-top: 6px;
+}
+#dashboard-view #content #question-flow-page .qf-form-row {
+    flex-direction: row;
+}
+#dashboard-view #content #question-flow-page .qf-field {
+    flex-direction: column;
+}
+#dashboard-view #content #question-flow-page .qf-field--grow {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-right: 10px;
+}
+#dashboard-view #content #question-flow-page .qf-field--points {
+    width: 100px;
+}
+#dashboard-view #content #question-flow-page .qf-label {
+    margin: 0 0 4px 0;
+    font-size: 13px;
+    color: #3F4A5C;
+}
+#dashboard-view #content #question-flow-page .qf-input {
+    margin: 0;
+}
+#dashboard-view #content #question-flow-page .qf-input > .unity-base-field__input {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 14px;
+    color: #1F2D47;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #C9D2E0;
+    border-radius: 7px;
+}
+#dashboard-view #content #question-flow-page .qf-input--multiline > .unity-base-field__input {
+    min-height: 64px;
+    white-space: normal;
+    -unity-text-align: upper-left;
+}
+#dashboard-view #content #question-flow-page .qf-input:focus > .unity-base-field__input {
+    border-color: var(--secondary);
+}
+#dashboard-view #content #question-flow-page .qf-error {
+    margin-top: 6px;
+    font-size: 13px;
+    color: #B3261E;
+    white-space: normal;
+}
+#dashboard-view #content #question-flow-page .qf-form-actions {
+    flex-direction: row;
+    justify-content: flex-end;
+    margin-top: 8px;
+}
+
+/* ---------- Unsaved-changes dialog ---------- */
+#dashboard-view #content #question-flow-page .qf-dialog-layer {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(18, 32, 61, 0.35);
+}
+#dashboard-view #content #question-flow-page .qf-dialog {
+    width: 440px;
+    max-width: 90%;
+    padding: 18px 20px 16px 20px;
+    background-color: var(--surface);
+    border-width: 1px;
+    border-color: var(--border);
+    border-radius: 10px;
+}
+#dashboard-view #content #question-flow-page .qf-dialog-title {
+    margin-bottom: 6px;
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: var(--primary);
+}
+#dashboard-view #content #question-flow-page .qf-dialog-text {
+    font-size: 13px;
+    color: #1F2D47;
+    white-space: normal;
+}
+#dashboard-view #content #question-flow-page .qf-dialog-actions {
+    flex-direction: row;
+    justify-content: flex-end;
+    margin-top: 16px;
+}

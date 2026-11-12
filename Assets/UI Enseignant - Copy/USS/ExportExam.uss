@@ -1,0 +1,115 @@
+﻿/* EXPORT EXAM — level cards share the dashboard surface system */
+#export-exam-page {
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: 8px 4px 20px;
+    background-color: transparent;
+}
+
+#export-exam-page .export-levels-scroll,
+#export-exam-page ScrollView {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
+    background-color: transparent;
+    border-width: 0;
+}
+
+#export-levels-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+    margin-top: 8px;
+}
+
+.export-card {
+    flex-direction: column;
+    justify-content: space-between;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 300px;
+    min-width: 260px;
+    max-width: 560px;
+    min-height: 188px;
+    margin-right: 12px;
+    margin-bottom: 12px;
+    padding: 22px;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #E3E8F0;
+    border-radius: 14px;
+    transition-property: background-color, border-color;
+    transition-duration: 0.18s;
+    transition-timing-function: ease-in-out;
+}
+
+.export-card:hover {
+    background-color: #F9FAFC;
+    border-color: #2F5FA7;
+}
+
+.export-card:active {
+    background-color: #EEF2F9;
+    border-color: #2F5FA7;
+}
+
+.export-card-text-section {
+    flex-direction: column;
+    flex-grow: 1;
+    margin-bottom: 16px;
+}
+
+.export-card-title {
+    margin-bottom: 6px;
+    color: #FFFFFF;
+    font-size: 17px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+.export-card-desc {
+    color: #6B7280;
+    font-size: 13px;
+    white-space: normal;
+}
+
+.export-card-btn {
+    align-self: flex-end;
+    flex-shrink: 0;
+    min-height: 40px;
+    padding: 9px 16px;
+    color: #FFFFFF;
+    background-color: #2F5FA7;
+    border-width: 0;
+    border-radius: 8px;
+    -unity-font-style: bold;
+    font-size: 13px;
+    transition-property: background-color;
+    transition-duration: 0.18s;
+    transition-timing-function: ease-in-out;
+}
+
+.export-card-btn:hover {
+    color: #FFFFFF;
+    background-color: #26508F;
+}
+
+.export-card-btn:active {
+    color: #FFFFFF;
+    background-color: #1C376B;
+}
+
+.export-card-btn:disabled {
+    color: #6B7280;
+    background-color: #E3E8F0;
+}
+
+.export-card-btn Label {
+    color: #FFFFFF;
+}

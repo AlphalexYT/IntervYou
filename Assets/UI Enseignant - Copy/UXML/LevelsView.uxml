@@ -1,0 +1,9 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement class="view-page">
+    <ui:Label text="All levels" name="levels-section-title" />
+        <ui:ScrollView class="levels-scroll">
+            <ui:VisualElement name="sidebar-levels-grid" />
+        </ui:ScrollView>
+    </ui:VisualElement>
+</ui:UXML>

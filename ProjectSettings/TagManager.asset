@@ -12,6 +12,9 @@ TagManager:
   - button f1
   - button f6
   - NPC
+  - Camera
+  - Head
+  - ObjPlan
   layers:
   - Default
   - TransparentFX

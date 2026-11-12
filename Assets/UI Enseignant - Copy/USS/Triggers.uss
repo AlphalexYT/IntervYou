@@ -1,0 +1,333 @@
+﻿/* TRIGGERS GRID AND CARDS */
+#triggers-page {
+    flex-direction: column;
+    flex-grow: 1;
+    min-width: 0;
+    min-height: 0;
+    padding: 16px 24px 24px;
+}
+
+.triggers-view {
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+.trigger-page-header {
+    flex-direction: column;
+    align-items: stretch;
+    flex-shrink: 0;
+    margin-bottom: 16px;
+}
+
+.trigger-page-header .back-button {
+    align-self: flex-start;
+    flex-shrink: 0;
+    margin: 0 0 12px 0;
+}
+
+.trigger-current-question {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+.trigger-question-title {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 240px;
+    margin-right: 8px;
+    color: var(--primary);
+    font-size: 17px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+.btn-edit-question-text {
+    flex-shrink: 0;
+    margin: 4px 0 4px 8px;
+    background-color: transparent;
+    color: var(--secondary);
+    border-width: 1px;
+    border-color: var(--border);
+}
+
+.btn-edit-question-text:hover {
+    background-color: var(--accent-soft);
+}
+
+.btn-edit-question-text:active {
+    background-color: #EEF2F9;
+}
+
+.btn-delete-question {
+    flex-shrink: 0;
+    margin: 4px 0 4px 8px;
+    background-color: #FEF2F1;
+    color: var(--danger);
+    border-width: 1px;
+    border-color: #F2C7C3;
+}
+
+.btn-delete-question:hover {
+    background-color: #FDE3E0;
+    border-color: #E9AAA4;
+}
+
+.btn-delete-question:active {
+    background-color: #F9C9C4;
+}
+
+.triggers-scroll {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    min-height: 0;
+}
+.trigger-card-list {
+    align-items: stretch;
+    min-width: 0;
+}
+
+#triggers-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    flex-grow: 1;
+    width: 100%;
+    min-width: 0;
+    align-items: stretch;
+    margin-top: 8px;
+}
+
+.trigger-card {
+    position: relative;
+    overflow: visible;
+    flex-direction: column;
+    align-items: stretch;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 320px;
+    min-width: 280px;
+    max-width: 560px;
+    margin-right: 12px;
+    margin-bottom: 12px;
+    padding: 16px;
+    background-color: var(--surface);
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: var(--border);
+    transition-property: background-color, border-color;
+    transition-duration: 0.16s;
+}
+
+.trigger-card:hover {
+    background-color: #F9FAFC;
+    border-color: var(--accent-soft);
+}
+
+.trigger-card:active {
+    background-color: #EEF2F9;
+    border-color: var(--secondary-light);
+}
+
+.trigger-info {
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+.trigger-card-top {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    min-width: 0;
+}
+
+.trigger-card-heading {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    padding-right: 12px;
+}
+
+
+.trigger-keyword {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 140px;
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: var(--primary);
+    margin-bottom: 4px;
+    white-space: normal;
+}
+
+.trigger-points {
+    flex-shrink: 0;
+    margin: 0 0 0 8px;
+    padding: 4px 9px;
+    border-radius: 12px;
+    background-color: var(--accent-soft);
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: var(--accent);
+}
+
+.trigger-menu-anchor {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.trigger-menu-button {
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    padding: 0;
+    background-color: transparent;
+    color: var(--text-secondary);
+    border-width: 1px;
+    border-color: var(--border);
+    border-radius: 8px;
+    font-size: 20px;
+    -unity-font-style: bold;
+    cursor: link;
+    transition-property: background-color, color, border-color;
+    transition-duration: 0.16s;
+}
+
+.trigger-menu-button:hover {
+    background-color: var(--accent-soft);
+    color: var(--secondary);
+    border-color: var(--secondary-light);
+}
+
+.trigger-menu-button:active {
+    background-color: #EEF2F9;
+}
+
+.trigger-menu-dropdown {
+    position: absolute;
+    right: 0;
+    top: 100%;
+    z-index: 20;
+    min-width: 152px;
+    margin-top: 4px;
+    padding: 4px;
+    background-color: var(--surface);
+    border-width: 1px;
+    border-color: var(--border);
+    border-radius: 10px;
+}
+
+.trigger-menu-action {
+    width: 100%;
+    margin: 2px 0;
+    padding: 8px 10px;
+    background-color: transparent;
+    border-width: 0;
+    border-radius: 6px;
+    text-align: left;
+    font-size: 13px;
+    cursor: link;
+    transition-property: background-color, color;
+    transition-duration: 0.16s;
+}
+
+.trigger-menu-action:hover {
+    background-color: var(--accent-soft);
+}
+
+.trigger-menu-action:active {
+    background-color: #EEF2F9;
+}
+
+
+.trigger-follow-up-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: 0;
+    margin-top: 12px;
+}
+
+.btn-configure-follow-up {
+    margin: 0;
+    background-color: var(--secondary);
+    color: #FFFFFF;
+    border-width: 0;
+}
+
+.btn-configure-follow-up:hover {
+    background-color: #26508F;
+}
+
+.btn-configure-follow-up:active {
+    opacity: 0.84;
+}
+
+.trigger-btn {
+    margin: 4px 0 4px 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    -unity-font-style: bold;
+    border-width: 0;
+    cursor: link;
+    transition-property: background-color, color, border-color;
+    transition-duration: 0.16s;
+}
+
+.btn-edit-trigger {
+    background-color: transparent;
+    color: var(--secondary);
+    border-width: 1px;
+    border-color: var(--border);
+}
+
+.btn-edit-trigger:hover {
+    background-color: var(--accent-soft);
+}
+
+.btn-edit-trigger:active {
+    background-color: #EEF2F9;
+}
+
+.trigger-menu-action.btn-edit-trigger {
+    color: var(--secondary);
+    text-align: left;
+    background-color: transparent;
+    border-width: 0;
+}
+
+.btn-delete-trigger {
+    background-color: #FEF2F1;
+    color: var(--danger);
+    border-width: 1px;
+    border-color: #F2C7C3;
+}
+
+.btn-delete-trigger:hover {
+    background-color: #FDE3E0;
+    border-color: #E9AAA4;
+}
+
+.btn-delete-trigger:active {
+    background-color: #F9C9C4;
+}
+
+.trigger-menu-action.btn-delete-trigger {
+    color: var(--danger);
+    text-align: left;
+    border-width: 0;
+}

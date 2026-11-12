@@ -1,15 +1,32 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
     <Style src="EntretienPro.uss" />
-    <ui:VisualElement class="ecran-connexion">
+    <Style src="ThemeNuit.uss" />
+    <ui:VisualElement class="nuit ecran-connexion">
         <ui:VisualElement class="carte-connexion">
-            <ui:Label text="EntretienPro" class="logo-connexion" />
-            /<ui:Label text="Connexion étudiant" class="titre-connexion" />
-            <ui:Label text="Courriel" class="etiquette-champ" />
+            <!-- Logo rond : le loup est mis par ThemeNuit.uss (rien a faire dans UI Builder) -->
+            <ui:VisualElement class="logo-bloc">
+                <ui:VisualElement class="logo-halo" picking-mode="Ignore" />
+                <ui:VisualElement name="LogoImage" class="logo-rond" picking-mode="Ignore">
+                    <ui:VisualElement class="logo-loup" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="logo-ligne-centre">
+                <ui:Label text="Interv_" class="logo-connexion" />
+                <ui:Label text="You" class="logo-connexion-accent" />
+            </ui:VisualElement>
+            <ui:Label text="Student Portal" class="titre-connexion" />
+            <ui:Label text="Email" class="etiquette-champ" />
             <ui:TextField name="ChampCourriel" class="champ" />
-            <ui:Label text="Mot de passe" class="etiquette-champ" />
+            <ui:Label text="Password" class="etiquette-champ" />
             <ui:TextField name="ChampMotDePasse" password="true" class="champ" />
-            <ui:Button text="Se connecter" name="BoutonConnexion" class="bouton bouton-pleine-largeur" />
+            <ui:Button text="Sign In" name="BoutonConnexion" class="bouton bouton-pleine-largeur" />
             <ui:Label text="" name="MessageErreur" class="message-erreur" />
+            <ui:VisualElement class="ligne-lien">
+                <ui:Label text="Don't have an account?" class="texte-lien" />
+                <ui:Label text="Sign Up" name="LienInscription" class="lien-connexion" />
+            </ui:VisualElement>
+            <ui:Button text="Back to Credits" name="BoutonRetour" class="bouton-lien" />
         </ui:VisualElement>
+        <ui:Label text="A Lykos Innovation project" class="pied-connexion" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>

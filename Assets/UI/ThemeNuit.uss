@@ -1,0 +1,251 @@
+/* ===========================================================
+   Interv_You - Theme "nuit" (bleu marine / bleu electrique / cyan)
+
+   Comment ca marche :
+   - Chaque ecran charge EntretienPro.uss PUIS ThemeNuit.uss.
+   - L'element racine de l'ecran a la classe "nuit".
+   - Tous les selecteurs ci-dessous commencent par ".nuit", donc ils
+     gagnent sur EntretienPro.uss sans que l'on touche a ce fichier.
+   - Un ecran sans la classe "nuit" garde l'ancien style.
+
+   Couleurs :
+     fond            rgb(3, 9, 30)
+     carte           rgba(8, 20, 50, 0.92)
+     bleu electrique rgb(30, 140, 245)
+     cyan (accent)   rgb(90, 205, 255)
+     texte           rgb(235, 242, 255)
+     texte discret   rgb(140, 170, 215)
+     erreur          rgb(255, 123, 138)
+   =========================================================== */
+
+/* --- Fond de l'ecran de connexion / inscription --- */
+.nuit.ecran-connexion {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+    background-color: rgb(3, 9, 30);
+    background-image: url('/Assets/Sprites/Credits/fond_intro.png');
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+/* --- Carte centrale --- */
+.nuit .carte-connexion {
+    width: 420px;
+    background-color: rgba(8, 20, 50, 0.92);
+    border-radius: 20px;
+    padding: 34px 40px 30px 40px;
+    border-width: 1px;
+    border-color: rgba(90, 160, 255, 0.30);
+}
+
+/* --- Logo rond avec le loup --- */
+.nuit .logo-bloc {
+    width: 104px;
+    height: 104px;
+    align-self: center;
+    margin-bottom: 16px;
+}
+.nuit .logo-halo {
+    position: absolute;
+    left: -48px;
+    top: -48px;
+    width: 200px;
+    height: 200px;
+    background-image: url('/Assets/Sprites/Credits/lueur.png');
+    -unity-background-scale-mode: scale-to-fit;
+    opacity: 0.7;
+}
+.nuit .logo-rond {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 104px;
+    height: 104px;
+    margin: 0;
+    border-radius: 52px;
+    border-width: 2px;
+    border-color: rgb(90, 205, 255);
+    background-color: rgb(6, 16, 42);
+    align-items: center;
+    justify-content: center;
+}
+.nuit .logo-loup {
+    width: 70px;
+    height: 70px;
+    background-image: url('/Assets/Sprites/Credits/logo_app.png');
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+/* Version compacte du logo (ecran Sign up, plus de champs) */
+.nuit .logo-bloc-petit {
+    width: 76px;
+    height: 76px;
+    margin-bottom: 10px;
+}
+.nuit .logo-bloc-petit .logo-halo {
+    left: -42px;
+    top: -42px;
+    width: 160px;
+    height: 160px;
+}
+.nuit .logo-bloc-petit .logo-rond {
+    width: 76px;
+    height: 76px;
+    border-radius: 38px;
+}
+.nuit .logo-bloc-petit .logo-loup {
+    width: 50px;
+    height: 50px;
+}
+
+/* --- Nom de l'app : Interv_You --- */
+.nuit .logo-ligne-centre {
+    flex-direction: row;
+    justify-content: center;
+    margin-bottom: 2px;
+}
+.nuit .logo-connexion {
+    font-size: 34px;
+    -unity-font-style: bold;
+    color: rgb(255, 255, 255);
+}
+.nuit .logo-connexion-accent {
+    font-size: 34px;
+    -unity-font-style: bold;
+    color: rgb(90, 205, 255);
+}
+.nuit .titre-connexion {
+    font-size: 15px;
+    color: rgb(140, 170, 215);
+    -unity-text-align: middle-center;
+    margin-bottom: 26px;
+}
+
+/* Carte plus large + prenom/nom cote a cote (Sign up) */
+.nuit .carte-large {
+    width: 460px;
+    padding-top: 26px;
+    padding-bottom: 24px;
+}
+.nuit .rangee-champs {
+    flex-direction: row;
+}
+.nuit .colonne-champ {
+    flex-grow: 1;
+    flex-basis: 0;
+}
+.nuit .colonne-champ-gauche {
+    margin-right: 12px;
+}
+
+/* --- Champs --- */
+.nuit .etiquette-champ {
+    font-size: 13px;
+    color: rgb(170, 195, 235);
+    margin-bottom: 5px;
+}
+.nuit .champ {
+    height: 42px;
+    margin: 0 0 14px 0;
+}
+.nuit .champ .unity-base-text-field__input {
+    background-color: rgb(15, 36, 80);
+    color: rgb(235, 242, 255);
+    border-width: 1px;
+    border-color: rgba(90, 160, 255, 0.28);
+    border-radius: 10px;
+    padding-left: 14px;
+    font-size: 14px;
+    transition-property: border-color, background-color;
+    transition-duration: 0.15s;
+}
+.nuit .champ .unity-base-text-field__input:hover {
+    border-color: rgba(90, 160, 255, 0.55);
+}
+.nuit .champ .unity-base-text-field__input:focus {
+    border-color: rgb(90, 205, 255);
+    background-color: rgb(18, 44, 96);
+}
+
+/* --- Boutons --- */
+.nuit .bouton {
+    background-color: rgb(30, 140, 245);
+    color: rgb(255, 255, 255);
+    font-size: 14px;
+    -unity-font-style: bold;
+    padding: 9px 18px;
+    border-radius: 10px;
+    border-width: 0;
+    transition-property: background-color, scale;
+    transition-duration: 0.15s;
+}
+.nuit .bouton:hover {
+    background-color: rgb(70, 165, 255);
+}
+.nuit .bouton:active {
+    background-color: rgb(20, 110, 205);
+    scale: 0.98 0.98;
+}
+.nuit .bouton-pleine-largeur {
+    width: 100%;
+    height: 44px;
+    margin-top: 10px;
+    -unity-text-align: middle-center;
+}
+
+/* Petit lien discret (ex. "Back to Credits") */
+.nuit .bouton-lien {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    color: rgb(140, 170, 215);
+    font-size: 12px;
+    -unity-font-style: normal;
+    align-self: center;
+    margin-top: 12px;
+}
+.nuit .bouton-lien:hover {
+    color: rgb(90, 205, 255);
+    background-color: rgba(0, 0, 0, 0);
+}
+
+/* --- Message d'erreur --- */
+.nuit .message-erreur {
+    color: rgb(255, 123, 138);
+    font-size: 13px;
+    margin-top: 10px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+/* --- Lien "Sign Up" / "Sign In" --- */
+.nuit .ligne-lien {
+    flex-direction: row;
+    justify-content: center;
+    margin-top: 18px;
+}
+.nuit .texte-lien {
+    color: rgb(140, 170, 215);
+    font-size: 13px;
+}
+.nuit .lien-connexion {
+    color: rgb(90, 205, 255);
+    font-size: 13px;
+    -unity-font-style: bold;
+    margin-left: 6px;
+    transition-property: color;
+    transition-duration: 0.15s;
+}
+.nuit .lien-connexion:hover {
+    color: rgb(255, 255, 255);
+}
+
+/* --- Signature en bas de l'ecran --- */
+.nuit .pied-connexion {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 16px;
+    font-size: 12px;
+    color: rgb(110, 140, 190);
+    -unity-text-align: middle-center;
+}

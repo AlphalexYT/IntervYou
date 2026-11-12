@@ -1,0 +1,80 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="../USS/EvaluationGrading.uss" />
+    <ui:ScrollView
+        name="workspace-global-scroll"
+        mode="Vertical"
+        vertical-scroller-visibility="Auto"
+        horizontal-scroller-visibility="Hidden"
+        class="eval-workspace-global-scroll eg-scroll"
+        style="display: flex; flex-direction: column; flex-grow: 1; flex-shrink: 1; width: 100%; height: auto; min-width: 0; min-height: 0; margin: 0; padding: 0;">
+
+        <ui:VisualElement name="eg-root" class="eg-root">
+            <ui:VisualElement class="eg-topbar">
+                <ui:Button text="← Back to candidates" name="back-to-eval-students-button" class="eg-link-button" picking-mode="Position" />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="eg-card eg-header">
+                <ui:VisualElement class="eg-header-text">
+                    <ui:Label text="—" name="lbl-workspace-student-name" class="eg-student" />
+                    <ui:Label text="" name="eval-meta" class="eg-meta" />
+                </ui:VisualElement>
+                <ui:VisualElement class="eg-total">
+                    <ui:Label text="0 / 100" name="eval-total-score-display" class="eg-total-value" />
+                    <ui:Label text="Not graded yet" name="lbl-scoring-guide-feedback" class="eg-total-band" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:Label name="eval-previous-banner" class="eg-banner" />
+
+            <ui:VisualElement name="eval-grid" class="eg-grid">
+                <ui:VisualElement class="eg-card eg-side">
+                    <ui:VisualElement name="video-section" class="eval-video-panel eg-video">
+                        <ui:VisualElement name="eval-video-screen" class="eval-video-screen-wide">
+                            <ui:Label text="Interview recording will appear here" name="eval-video-placeholder" />
+                        </ui:VisualElement>
+                        <ui:ProgressBar name="eval-video-progress" class="eval-video-progress" title="Recording progress" low-value="0" high-value="100" value="0" />
+                        <ui:VisualElement class="eval-video-controls eval-video-controls-bar">
+                            <ui:Button text="▶" name="eval-video-play" tooltip="Play recording" class="secondary-button video-control-button" />
+                            <ui:Button text="Ⅱ" name="eval-video-pause" tooltip="Pause recording" class="secondary-button video-control-button" />
+                            <ui:Label text="0:00 / 0:00" name="eval-video-time" class="eg-video-time" />
+                            <ui:Button text="Large video" name="eval-video-theater" tooltip="Show the video across the full width" class="eg-btn eg-video-theater" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:Label text="Keywords detected" class="eg-side-title" />
+                    <ui:VisualElement name="eval-detected-triggers" class="eg-keywords" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="eg-main">
+                    <ui:VisualElement name="eval-rubric" class="eg-card eg-rubric" />
+
+                    <ui:VisualElement class="eg-card eg-feedback-card">
+                        <ui:VisualElement class="eg-block">
+                            <ui:Label text="Feedback for the student" class="eg-block-title" />
+                            <ui:VisualElement class="eg-two">
+                                <ui:VisualElement class="eg-col">
+                                    <ui:Label text="What went well" class="eg-field-label eg-field-label--good" />
+                                    <ui:TextField name="eval-went-well-field" multiline="true" class="eg-input eg-input--multiline" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="eg-col">
+                                    <ui:Label text="What to improve" class="eg-field-label eg-field-label--improve" />
+                                    <ui:TextField name="eval-to-improve-field" multiline="true" class="eg-input eg-input--multiline" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="eg-block">
+                            <ui:Label text="Teacher observations" class="eg-block-title" />
+                            <ui:VisualElement name="eval-observations" class="eg-observations" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="eg-bar">
+                            <ui:Label name="eval-save-status" class="eg-status" />
+                            <ui:Button text="Export PDF" name="eval-export-button" class="eg-btn" />
+                            <ui:Button text="Save evaluation" name="eval-save-button" class="eg-btn eg-btn--primary" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:ScrollView>
+    <ui:VisualElement name="eval-dialog-layer" class="eg-dialog-layer" />
+</ui:UXML>

@@ -1,0 +1,58 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="EntretienPro.uss" />
+    <ui:VisualElement class="racine">
+        <ui:VisualElement class="barre-laterale">
+            <ui:VisualElement class="logo-ligne">
+                <ui:Label text="Interv" class="logo" />
+                <ui:Label text="_You" class="logo-accent" />
+            </ui:VisualElement>
+            <ui:Label text="STUDENT SPACE" class="sidebar-sous-titre" />
+            <ui:Label text="Dashboard" name="MenuTableauBord" class="menu-item" />
+            <ui:Label text="Waiting Room" name="MenuSalleAttente" class="menu-item" />
+            <ui:Label text="History" name="MenuHistorique" class="menu-item" />
+            <ui:Label text="My Account" name="MenuMonCompte" class="menu-item" />
+            <ui:VisualElement style="flex-grow: 1;" />
+            <ui:Label text="Logout" name="MenuDeconnexion" class="menu-item menu-item-danger" />
+        </ui:VisualElement>
+        <ui:ScrollView class="contenu">
+
+            <ui:VisualElement class="banniere">
+                <ui:VisualElement>
+                    <ui:Label text="Export" name="FilDevoir" class="banniere-fil" />
+                    <ui:Label text="Export your interview" class="banniere-titre" />
+                    <ui:Label text="Your interview is finished. Export it as one .zip file and send it to your teacher." class="banniere-texte" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Résumé de l'entrevue (rempli par ExportController) -->
+            <ui:Label text="SUMMARY" class="titre-section" />
+            <ui:VisualElement class="panneau">
+                <ui:VisualElement class="info-ligne"><ui:Label text="Student" class="info-etiquette" /><ui:Label text="-" name="InfoEtudiant" class="info-valeur" /></ui:VisualElement>
+                <ui:VisualElement class="info-ligne"><ui:Label text="Assignment" class="info-etiquette" /><ui:Label text="-" name="InfoDevoir" class="info-valeur" /></ui:VisualElement>
+                <ui:VisualElement class="info-ligne"><ui:Label text="Level" class="info-etiquette" /><ui:Label text="-" name="InfoNiveau" class="info-valeur" /></ui:VisualElement>
+                <ui:VisualElement class="info-ligne"><ui:Label text="Questionnaire" class="info-etiquette" /><ui:Label text="-" name="InfoQuestionnaire" class="info-valeur" /></ui:VisualElement>
+                <ui:VisualElement class="info-ligne"><ui:Label text="Duration" class="info-etiquette" /><ui:Label text="-" name="InfoDuree" class="info-valeur" /></ui:VisualElement>
+                <ui:VisualElement class="info-ligne"><ui:Label text="Video (screen + webcam)" class="info-etiquette" /><ui:Label text="-" name="InfoVideo" class="info-valeur" /></ui:VisualElement>
+                <ui:VisualElement class="info-ligne"><ui:Label text="Questions asked" class="info-etiquette" /><ui:Label text="-" name="InfoQuestions" class="info-valeur" /></ui:VisualElement>
+                <ui:VisualElement class="info-ligne"><ui:Label text="Keywords detected" class="info-etiquette" /><ui:Label text="-" name="InfoMotsCles" class="info-valeur" /></ui:VisualElement>
+                <ui:VisualElement class="info-ligne"><ui:Label text="Glossary words" class="info-etiquette" /><ui:Label text="-" name="InfoGlossaire" class="info-valeur" /></ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Questions posées + réponses reconnues -->
+            <ui:Label text="QUESTIONS ASKED" class="titre-section" />
+            <ui:VisualElement class="panneau">
+                <ui:VisualElement name="ListeQuestionsPosees" />
+            </ui:VisualElement>
+
+            <ui:Label text="The .zip contains: student_recording.mp4, student_info.json, questions.json, glossary.json and summary.txt." class="carte-label" style="white-space: normal; margin-top: 8px;" />
+            <ui:Label text="" name="MessageExport" class="message-formulaire" style="white-space: normal; margin-top: 12px;" />
+
+            <!-- Boutons à droite -->
+            <ui:VisualElement style="flex-direction: row; justify-content: flex-end; margin-top: 16px; margin-bottom: 24px;">
+                <ui:Button text="Back to dashboard" name="BoutonRetourExport" class="bouton-secondaire" style="margin-right: 8px;" />
+                <ui:Button text="Show in folder" name="BoutonDossierExport" class="bouton-secondaire" style="margin-right: 8px; display: none;" />
+                <ui:Button text="Export (.zip)" name="BoutonExporter" class="bouton" />
+            </ui:VisualElement>
+        </ui:ScrollView>
+    </ui:VisualElement>
+</ui:UXML>

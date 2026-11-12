@@ -1,0 +1,43 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:ScrollView name="dashboard-scroll" class="view-page dashboard-scroll" horizontal-scroller-visibility="Hidden">
+        <!-- Key figures (DashboardController / DashboardService.GetSummary). -->
+        <ui:VisualElement name="stats-row" class="stats-row">
+            <ui:VisualElement name="kpi-to-grade" class="stat-card stat-card-orange kpi-card kpi-card--link" tooltip="Open Evaluations">
+                <ui:Label text="To grade" class="stat-title" />
+                <ui:Label text="0" name="kpi-to-grade-value" class="stat-value" />
+                <ui:Label text="" name="kpi-to-grade-hint" class="kpi-hint" />
+            </ui:VisualElement>
+            <ui:VisualElement name="kpi-graded" class="stat-card stat-card-blue kpi-card">
+                <ui:Label text="Grading progress" class="stat-title" />
+                <ui:Label text="0 / 0" name="kpi-graded-value" class="stat-value" />
+                <ui:VisualElement class="kpi-progress">
+                    <ui:VisualElement name="kpi-graded-bar" class="kpi-progress-fill" />
+                </ui:VisualElement>
+                <ui:Label text="" name="kpi-graded-hint" class="kpi-hint" />
+            </ui:VisualElement>
+            <ui:VisualElement name="kpi-average" class="stat-card stat-card-green kpi-card">
+                <ui:Label text="Average score" class="stat-title" />
+                <ui:Label text="—" name="kpi-average-value" class="stat-value" />
+                <ui:Label text="" name="kpi-average-hint" class="kpi-hint" />
+            </ui:VisualElement>
+            <ui:VisualElement name="kpi-students" class="stat-card stat-card-purple kpi-card">
+                <ui:Label text="Students" class="stat-title" />
+                <ui:Label text="0" name="kpi-students-value" class="stat-value" />
+                <ui:Label text="" name="kpi-students-hint" class="kpi-hint" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Latest submissions waiting for grading: one click opens the grading screen. -->
+        <ui:VisualElement name="dashboard-recent" class="kpi-recent">
+            <ui:VisualElement class="kpi-recent-head">
+                <ui:Label text="Waiting for grading" class="kpi-recent-title" />
+                <ui:Button text="See all" name="kpi-recent-all" class="kpi-recent-all" />
+            </ui:VisualElement>
+            <ui:VisualElement name="kpi-recent-list" class="kpi-recent-list" />
+        </ui:VisualElement>
+
+        <ui:Label text="Your levels" name="levels-section-title" />
+        <ui:VisualElement name="dashboard-levels-grid" />
+    </ui:ScrollView>
+</ui:UXML>

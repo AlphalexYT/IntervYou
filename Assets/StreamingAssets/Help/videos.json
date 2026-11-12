@@ -1,0 +1,39 @@
+{
+    "videos": [
+        {
+            "file": "01_create_questionnaire.mp4",
+            "title": "Create a questionnaire",
+            "description": "Add a questionnaire to a level, write the main questions and add a trigger with a follow-up question."
+        },
+        {
+            "file": "02_export_exam.mp4",
+            "title": "Share the exam with your students",
+            "description": "Export the exam file of a level and add it to a Microsoft Teams assignment."
+        },
+        {
+            "file": "03_import_submissions.mp4",
+            "title": "Import the students' interviews",
+            "description": "Choose the Teams folder, review the submissions, place the students in groups and import."
+        },
+        {
+            "file": "04_grade_interview.mp4",
+            "title": "Grade an interview",
+            "description": "Open a submission, score the 20 criteria, add comments, save and export the PDF report."
+        },
+        {
+            "file": "05_student_groups.mp4",
+            "title": "Organize students in groups",
+            "description": "Create groups for a level and filter the submissions by group."
+        },
+        {
+            "file": "07_student_history.mp4",
+            "title": "See a student's history",
+            "description": "Open all the interviews of one student, follow the scores over time and open any grading."
+        },
+        {
+            "file": "06_forgot_password.mp4",
+            "title": "Reset a forgotten password",
+            "description": "Use your recovery key, or the school access code, to choose a new password."
+        }
+    ]
+}

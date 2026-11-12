@@ -1,0 +1,73 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="account-page-shell" class="account-page-shell">
+    <ui:ScrollView name="account-scroll" class="account-scroll" horizontal-scroller-visibility="Hidden">
+    <ui:VisualElement name="account-page-container" class="page-view account-layout">
+        <ui:VisualElement name="profile-card" class="account-panel profile-card">
+            <ui:Label text="Teacher profile" class="panel-heading" />
+
+            <ui:VisualElement class="profile-info-group profile-field">
+                <ui:Label text="First name" class="profile-field-label" />
+                <ui:TextField value="Loading..." name="lbl-profile-firstname" class="profile-field-input" />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="profile-info-group profile-field">
+                <ui:Label text="Last name" class="profile-field-label" />
+                <ui:TextField value="Loading..." name="lbl-profile-lastname" class="profile-field-input" />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="profile-info-group profile-field">
+                <ui:Label text="Email address" class="profile-field-label" />
+                <ui:TextField value="Loading..." name="lbl-profile-email" class="profile-field-input" />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="profile-info-group profile-field profile-info-group-last">
+                <ui:Label text="Role" class="profile-field-label" />
+                <ui:TextField value="Teacher" name="account-role-label" class="profile-field-input profile-field-readonly" />
+            </ui:VisualElement>
+
+            <ui:Button text="Save profile changes" name="btn-save-profile" class="primary-button btn-save-profile" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="account-security-card" class="account-panel account-security-card">
+            <ui:Label text="Account security" class="panel-heading" />
+            <ui:Label text="Update your password to keep your account secure." class="account-security-description" />
+
+            <ui:VisualElement class="account-password-group">
+                <ui:Label text="Current password" class="account-password-label" />
+                <ui:TextField value="" name="current-password-field" password="true" class="account-password-field" />
+            </ui:VisualElement>
+            <ui:VisualElement class="account-password-group">
+                <ui:Label text="New password" class="account-password-label" />
+                <ui:TextField value="" name="new-password-field" password="true" class="account-password-field" />
+            </ui:VisualElement>
+            <ui:VisualElement class="account-password-group">
+                <ui:Label text="Confirm new password" class="account-password-label" />
+                <ui:TextField value="" name="confirm-password-field" password="true" class="account-password-field" />
+            </ui:VisualElement>
+            <ui:Label text="Use at least 8 characters." class="account-password-hint" />
+
+            <ui:Button text="Update password" name="btn-update-password" class="primary-button btn-update-password" />
+
+            <!-- Recovery key (AccountRecoverySection): lets the teacher reset a forgotten password without e-mail. -->
+            <ui:VisualElement name="account-recovery-section" class="account-recovery-section">
+                <ui:Label text="Recovery key" class="panel-heading account-recovery-heading" />
+                <ui:Label text="" name="account-recovery-state" class="account-recovery-state" />
+                <ui:Label text="If you forget your password, your e-mail and this key let you set a new one from the sign-in screen. Creating a new key makes the previous one stop working." class="account-security-description" />
+                <ui:VisualElement class="account-password-group">
+                    <ui:Label text="Current password" class="account-password-label" />
+                    <ui:TextField value="" name="recovery-password-field" password="true" class="account-password-field" />
+                </ui:VisualElement>
+                <ui:Button text="Create a new recovery key" name="btn-create-recovery-key" class="primary-button btn-update-password" />
+                <ui:Label text="" name="recovery-status-label" class="account-recovery-error" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+    </ui:VisualElement>
+    </ui:ScrollView>
+        <ui:VisualElement name="account-toast-container" class="account-toast-container" picking-mode="Ignore">
+            <ui:Label text="" name="account-profile-status-label" class="account-profile-status account-toast" />
+            <ui:Label text="" name="password-status-label" class="account-feedback account-toast" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
