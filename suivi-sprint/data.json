@@ -105,6 +105,17 @@
    "bloquee": false,
    "cree": 1794860834071,
    "maj": 1794860834071
+  },
+  {
+   "id": "sfmgtjjwo3p",
+   "titre": "Sécurité des mots des passes(8 caractères) et mot de passe oublié",
+   "membre": "Salim",
+   "heures": 5,
+   "fichiers": [],
+   "avancement": 0,
+   "bloquee": false,
+   "cree": 1794861017938,
+   "maj": 1794861017938
   }
  ],
  "fichiers": [
@@ -173,11 +184,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793596880823,
-   "membre": "Salim",
-   "txt": "a mis « Hhhh » à 50 %"
-  },
   {
    "t": 1793596884503,
    "membre": "Salim",
@@ -1422,6 +1428,11 @@
    "t": 1794860834071,
    "membre": "Grégory",
    "txt": "a ajouté « Videos explicatives Parcours étudiant dans la section Help » (5 h) pour Grégory"
+  },
+  {
+   "t": 1794861017938,
+   "membre": "Salim",
+   "txt": "a ajouté « Sécurité des mots des passes(8 caractères) et mot de passe oublié » (5 h) pour Salim"
   }
  ],
  "presences": [
@@ -1524,8 +1535,8 @@
    }
   },
   "2026-11-16": {
-   "total": 36.5,
-   "reste": 36.5,
+   "total": 41.5,
+   "reste": 41.5,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
