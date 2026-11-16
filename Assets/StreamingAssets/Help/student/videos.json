@@ -1,0 +1,29 @@
+{
+    "videos": [
+        {
+            "file": "01_create_account.mp4",
+            "title": "Create your account",
+            "description": "Open the student space, sign up once, then sign in with your e-mail and password."
+        },
+        {
+            "file": "02_import_assignment.mp4",
+            "title": "Import your assignment",
+            "description": "Import your teacher's .zip file, choose your group, then start the assignment."
+        },
+        {
+            "file": "03_waiting_room.mp4",
+            "title": "Get ready in the Waiting Room",
+            "description": "Review the key words, warm up your voice, then start the interview."
+        },
+        {
+            "file": "04_take_interview.mp4",
+            "title": "Take your interview",
+            "description": "Listen to each question, answer out loud, repeat a question if needed and finish your answers."
+        },
+        {
+            "file": "05_send_interview.mp4",
+            "title": "Send your interview to your teacher",
+            "description": "Export your interview as a .zip file, add it to the assignment and check your History."
+        }
+    ]
+}

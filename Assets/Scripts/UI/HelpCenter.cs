@@ -6,10 +6,16 @@ using UnityEngine.UIElements;
 using UnityEngine.Video;
 
 /// <summary>
-/// Teacher "Help" page: video tutorials and frequently asked questions.
-/// Content comes from StreamingAssets/Help (videos.json, faq.json, videos/*.mp4), so the team can change it
-/// without touching the code. Built in code inside the empty "help-page" container of MainLayout.uxml;
-/// styles are in Responsive.uss (section "Help page").
+/// "Help" page: video tutorials and frequently asked questions.
+/// Content comes from a folder of StreamingAssets/Help (videos.json, faq.json, videos/*.mp4), so the team can
+/// change it without touching the code:
+///  - teacher help: StreamingAssets/Help            (TeacherHelpFolder)
+///  - student help: StreamingAssets/Help/student    (StudentHelpFolder)
+/// Used in two places:
+///  - teacher Help page: built inside the empty "help-page" container of MainLayout.uxml
+///    (styles in Responsive.uss, section "Help page");
+///  - HelpWindow: the help window opened from the home screen, the sign-in screens and the student menu
+///    (styles in Resources/HelpWindow.uss), available without signing in.
 /// </summary>
 public class HelpCenter
 {
@@ -20,8 +26,12 @@ public class HelpCenter
     [Serializable] private class FaqContent { public List<FaqCategory> categories = new List<FaqCategory>(); }
 
     public static string HelpFolder => Path.Combine(Application.streamingAssetsPath, "Help");
+    public static string TeacherHelpFolder => HelpFolder;
+    public static string StudentHelpFolder => Path.Combine(HelpFolder, "student");
 
     private readonly VisualElement page;
+    private readonly string contentFolder;   // folder that holds faq.json, videos.json and videos/
+    private readonly string searchExample;   // examples shown in the empty search field
     private bool built;
 
     // Video player
@@ -40,11 +50,22 @@ public class HelpCenter
     private Label faqEmpty;
     private readonly List<(VisualElement item, string text, VisualElement category)> faqItems = new List<(VisualElement, string, VisualElement)>();
 
+    // Teacher Help page of MainLayout.uxml (teacher content)
     public HelpCenter(VisualElement root)
     {
         page = root?.Q<VisualElement>("help-page");
+        contentFolder = TeacherHelpFolder;
+        searchExample = "password, import, PDF";
         if (page == null)
             Debug.LogError("[HELP] MainLayout.uxml: 'help-page' was not found.");
+    }
+
+    // Help built inside any container (used by HelpWindow), with the content of the given folder
+    public HelpCenter(VisualElement container, string folder, string searchExamples)
+    {
+        page = container;
+        contentFolder = string.IsNullOrEmpty(folder) ? TeacherHelpFolder : folder;
+        searchExample = string.IsNullOrEmpty(searchExamples) ? "password" : searchExamples;
     }
 
     public void OnShown()
@@ -100,7 +121,7 @@ public class HelpCenter
         nowDescription = Add(playerColumn, new Label(string.Empty), "help-video-now-text");
 
         VisualElement list = Add(layout, new VisualElement { name = "help-video-list" }, "help-video-list");
-        VideoList entries = LoadJson<VideoList>("videos.json", out string videoError);
+        VideoList entries = LoadJson<VideoList>(contentFolder, "videos.json", out string videoError);
         if (entries == null || entries.videos == null || entries.videos.Count == 0)
         {
             Add(list, new Label(videoError ?? "No tutorial is available yet."), "help-empty");
@@ -112,7 +133,7 @@ public class HelpCenter
             {
                 if (entry == null || string.IsNullOrWhiteSpace(entry.title)) continue;
                 VideoEntry current = entry;
-                string path = string.IsNullOrWhiteSpace(entry.file) ? null : Path.Combine(HelpFolder, "videos", entry.file);
+                string path = string.IsNullOrWhiteSpace(entry.file) ? null : Path.Combine(contentFolder, "videos", entry.file);
                 bool available = path != null && File.Exists(path);
                 Button card = Add(list, new Button { name = "help-video-" + number }, "help-video-card");
                 Add(card, new Label(number.ToString()), "help-video-number");
@@ -130,14 +151,14 @@ public class HelpCenter
         VisualElement faq = Add(scroll, new VisualElement { name = "help-faq" }, "help-section");
         Add(faq, new Label("Frequently asked questions"), "help-section-title");
         search = Add(faq, new TextField { name = "help-faq-search" }, "help-search");
-        search.textEdition.placeholder = "Search the questions (for example: password, import, PDF)";
+        search.textEdition.placeholder = "Search the questions (for example: " + searchExample + ")";
         search.textEdition.hidePlaceholderOnFocus = false;
         search.RegisterValueChangedCallback(evt => Filter(evt.newValue));
         faqList = Add(faq, new VisualElement { name = "help-faq-list" }, "help-faq-list");
         faqEmpty = Add(faq, new Label("No question matches your search."), "help-empty");
         faqEmpty.style.display = DisplayStyle.None;
 
-        FaqContent content = LoadJson<FaqContent>("faq.json", out string faqError);
+        FaqContent content = LoadJson<FaqContent>(contentFolder, "faq.json", out string faqError);
         if (content == null || content.categories == null || content.categories.Count == 0)
         {
             faqEmpty.text = faqError ?? "No question is available yet.";
@@ -321,10 +342,11 @@ public class HelpCenter
 
     // ---------------- Helpers ----------------
 
-    private static T LoadJson<T>(string fileName, out string error) where T : class
+    // Reads folder/fileName (null + a message for the page when the file is missing or invalid)
+    private static T LoadJson<T>(string folder, string fileName, out string error) where T : class
     {
         error = null;
-        string path = Path.Combine(HelpFolder, fileName);
+        string path = Path.Combine(folder, fileName);
         try
         {
             if (!File.Exists(path))

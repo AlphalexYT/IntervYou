@@ -146,6 +146,9 @@ public class NavigationEtudiant : MonoBehaviour
         if (lienInscription != null)
             lienInscription.RegisterCallback<ClickEvent>(evt => AfficherInscription());
 
+        // "Need help?" : centre d'aide consultable avant de se connecter (HelpWindow)
+        BrancherAide(racineConnexion.Q<Button>("BoutonAide"), racineConnexion);
+
         // --- Écran d'inscription ---
         var racineInscription = ecranInscription.rootVisualElement;
 
@@ -156,6 +159,8 @@ public class NavigationEtudiant : MonoBehaviour
         Label lienConnexion = racineInscription.Q<Label>("LienConnexion");
         if (lienConnexion != null)
             lienConnexion.RegisterCallback<ClickEvent>(evt => AfficherConnexion());
+
+        BrancherAide(racineInscription.Q<Button>("BoutonAide"), racineInscription);
 
         // --- Menus des écrans internes ---
         BrancherMenus(ecranTableauBord);
@@ -250,6 +255,18 @@ public class NavigationEtudiant : MonoBehaviour
         Label menuDeconnexion = racine.Q<Label>("MenuDeconnexion");
         if (menuDeconnexion != null)
             menuDeconnexion.RegisterCallback<ClickEvent>(evt => Deconnexion());
+
+        // "Help" : centre d'aide (onglet étudiant), ouvert par-dessus la page actuelle
+        Label menuAide = racine.Q<Label>("MenuAide");
+        if (menuAide != null)
+            menuAide.RegisterCallback<ClickEvent>(evt => HelpWindow.Open(racine, HelpWindow.Audience.Student));
+    }
+
+    // Bouton "Need help?" des écrans de connexion et d'inscription
+    private static void BrancherAide(Button bouton, VisualElement racine)
+    {
+        if (bouton != null)
+            bouton.clicked += () => HelpWindow.Open(racine, HelpWindow.Audience.Student);
     }
 
     // --- Déconnexion : vide la session et revient à la connexion ---
@@ -504,6 +521,9 @@ public class NavigationEtudiant : MonoBehaviour
     // Affiche un seul écran et cache tous les autres
     private void MontrerSeulement(UIDocument ecranVisible)
     {
+        // Le centre d'aide appartient à la page qui l'a ouvert : on le ferme quand on change de page
+        HelpWindow.Close();
+
         foreach (UIDocument ecran in tousLesEcrans)
         {
             if (ecran == null || ecran.rootVisualElement == null) continue;
