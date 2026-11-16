@@ -127,10 +127,10 @@
    "membre": "Salim",
    "heures": 8,
    "fichiers": [],
-   "avancement": 75,
+   "avancement": 100,
    "bloquee": false,
    "cree": 1793627183176,
-   "maj": 1794232310782
+   "maj": 1794858174673
   },
   {
    "id": "ewjpcvwdedy",
@@ -256,11 +256,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793590304968,
-   "membre": "Salim",
-   "txt": "a mis à jour les réglages du sprint"
-  },
   {
    "t": 1793590561878,
    "membre": "Salim",
@@ -1505,6 +1500,11 @@
    "t": 1794858169964,
    "membre": "Salim",
    "txt": "a mis « Gérer la transcription des réponses de l'étudiant dans le parcours étudiant » à 100 %"
+  },
+  {
+   "t": 1794858174673,
+   "membre": "Salim",
+   "txt": "a mis « Activer les déclencheurs » à 100 %"
   }
  ],
  "presences": [
@@ -1608,9 +1608,9 @@
   },
   "2026-11-16": {
    "total": 82,
-   "reste": 19.3,
+   "reste": 17.3,
    "pct": {
-    "Salim": 88,
+    "Salim": 100,
     "Irénée Parfait": 86,
     "Grégory": 25,
     "Alexandre": 100,
