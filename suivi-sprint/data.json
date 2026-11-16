@@ -65,19 +65,6 @@
    "maj": 1793889660968
   },
   {
-   "id": "01l6r51znyg",
-   "titre": "Gérer la transcription des réponses de l'étudiant dans le parcours étudiant",
-   "membre": "Salim",
-   "heures": 8,
-   "fichiers": [
-    "SherpaSpeechRecognizer.cs"
-   ],
-   "avancement": 100,
-   "bloquee": false,
-   "cree": 1793626639371,
-   "maj": 1794858169964
-  },
-  {
    "id": "x2gvird2gg5",
    "titre": "Corriger l'apparition des caméras",
    "membre": "Patrick",
@@ -245,11 +232,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793592577240,
-   "membre": "Salim",
-   "txt": "a ajouté « À propos » (10 h) pour Salim"
-  },
   {
    "t": 1793592634894,
    "membre": "Salim",
@@ -1494,6 +1476,11 @@
    "t": 1794858195623,
    "membre": "Salim",
    "txt": "a supprimé « Activer les déclencheurs »"
+  },
+  {
+   "t": 1794858205177,
+   "membre": "Salim",
+   "txt": "a supprimé « Gérer la transcription des réponses de l'étudiant dans le parcours étudiant »"
   }
  ],
  "presences": [
@@ -1596,10 +1583,10 @@
    }
   },
   "2026-11-16": {
-   "total": 74,
+   "total": 66,
    "reste": 8,
    "pct": {
-    "Salim": 100,
+    "Salim": 0,
     "Irénée Parfait": 100,
     "Grégory": 63,
     "Alexandre": 100,
