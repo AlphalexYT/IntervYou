@@ -39,6 +39,17 @@
    "bloquee": false,
    "cree": 1794858677102,
    "maj": 1794858677102
+  },
+  {
+   "id": "kizc1a1jz1l",
+   "titre": "Enlever les follow up questions des etudiants aux interviewers",
+   "membre": "Irénée Parfait",
+   "heures": 0.5,
+   "fichiers": [],
+   "avancement": 0,
+   "bloquee": false,
+   "cree": 1794858746626,
+   "maj": 1794858746626
   }
  ],
  "fichiers": [
@@ -107,11 +118,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793593491238,
-   "membre": "Salim",
-   "txt": "a mis « À propos » à 75 %"
-  },
   {
    "t": 1793593531409,
    "membre": "Salim",
@@ -1356,6 +1362,11 @@
    "t": 1794858677102,
    "membre": "Irénée Parfait",
    "txt": "a ajouté « Gerer la responsivite des interfaces » (8 h) pour Irénée Parfait"
+  },
+  {
+   "t": 1794858746626,
+   "membre": "Irénée Parfait",
+   "txt": "a ajouté « Enlever les follow up questions des etudiants aux interviewers » (0,5 h) pour Irénée Parfait"
   }
  ],
  "presences": [
@@ -1458,8 +1469,8 @@
    }
   },
   "2026-11-16": {
-   "total": 8,
-   "reste": 8,
+   "total": 8.5,
+   "reste": 8.5,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
