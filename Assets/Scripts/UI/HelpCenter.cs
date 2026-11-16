@@ -39,6 +39,10 @@ public class HelpCenter
     private Label screenMessage, nowTitle, nowDescription, timeLabel;
     private VisualElement progressFill;
     private Button playButton;
+    private Button sizeButton;               // "Larger video" / "Smaller video"
+    private VisualElement videoLayout;       // player + list (row, or column when the video is larger)
+    private VisualElement playerColumn;      // video, controls and title of the current video
+    private ScrollView helpScroll;
     private readonly List<Button> videoCards = new List<Button>();
     private GameObject playerObject;
     private VideoPlayer player;
@@ -100,14 +104,16 @@ public class HelpCenter
         page.Clear();
         ScrollView scroll = Add(page, new ScrollView(ScrollViewMode.Vertical) { name = "help-scroll" }, "help-scroll");
         scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+        helpScroll = scroll;
 
         // Video tutorials
         VisualElement videos = Add(scroll, new VisualElement { name = "help-videos" }, "help-section");
         Add(videos, new Label("Video tutorials"), "help-section-title");
         Add(videos, new Label("Short videos that show each task step by step, with the real screens of Interv_You."), "help-section-text");
         VisualElement layout = Add(videos, new VisualElement(), "help-video-layout");
+        videoLayout = layout;
 
-        VisualElement playerColumn = Add(layout, new VisualElement(), "help-player");
+        playerColumn = Add(layout, new VisualElement(), "help-player");
         screen = Add(playerColumn, new VisualElement { name = "help-video-screen" }, "help-video-screen");
         screenMessage = Add(screen, new Label("Choose a tutorial in the list."), "help-video-message");
         VisualElement controls = Add(playerColumn, new VisualElement(), "help-video-controls");
@@ -117,6 +123,9 @@ public class HelpCenter
         progressFill = Add(track, new VisualElement(), "help-video-fill");
         track.RegisterCallback<PointerDownEvent>(evt => Seek(track, evt.localPosition.x));
         timeLabel = Add(controls, new Label("0:00 / 0:00") { name = "help-video-time" }, "help-video-time");
+        // Larger video: the player takes the whole width and the list of tutorials goes below it
+        sizeButton = Add(controls, new Button(ToggleSize) { name = "help-video-size", text = "Larger video" }, "help-video-button");
+        sizeButton.AddToClassList("help-video-size");
         nowTitle = Add(playerColumn, new Label(string.Empty) { name = "help-video-now" }, "help-video-now");
         nowDescription = Add(playerColumn, new Label(string.Empty), "help-video-now-text");
 
@@ -278,6 +287,18 @@ public class HelpCenter
             return;
         if (player.isPlaying) player.Pause(); else player.Play();
         SetPlaying(player.isPlaying);
+    }
+
+    private void ToggleSize()
+    {
+        if (videoLayout == null)
+            return;
+        bool wide = !videoLayout.ClassListContains("help-video-layout--wide");
+        videoLayout.EnableInClassList("help-video-layout--wide", wide);
+        sizeButton.text = wide ? "Smaller video" : "Larger video";
+        // Once the new layout is computed, bring the video and its controls into view
+        if (helpScroll != null && playerColumn != null)
+            helpScroll.schedule.Execute(() => helpScroll.ScrollTo(playerColumn)).ExecuteLater(50);
     }
 
     private void SetPlaying(bool playing)
