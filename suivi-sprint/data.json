@@ -94,10 +94,10 @@
    "membre": "Grégory",
    "heures": 8,
    "fichiers": [],
-   "avancement": 25,
+   "avancement": 100,
    "bloquee": false,
    "cree": 1793626799984,
-   "maj": 1793901652759
+   "maj": 1794858188635
   },
   {
    "id": "8c7fs1f49p0",
@@ -256,11 +256,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793590694360,
-   "membre": "Salim",
-   "txt": "a mis à jour les réglages du sprint"
-  },
   {
    "t": 1793592506120,
    "membre": "Salim",
@@ -1505,6 +1500,11 @@
    "t": 1794858182676,
    "membre": "Salim",
    "txt": "a mis « Numéroter les questionnaires, triggers,....... » à 100 %"
+  },
+  {
+   "t": 1794858188635,
+   "membre": "Salim",
+   "txt": "a mis « Ajouter la section À propos dans les parcours » à 100 %"
   }
  ],
  "presences": [
@@ -1608,11 +1608,11 @@
   },
   "2026-11-16": {
    "total": 82,
-   "reste": 14,
+   "reste": 8,
    "pct": {
     "Salim": 100,
     "Irénée Parfait": 100,
-    "Grégory": 25,
+    "Grégory": 63,
     "Alexandre": 100,
     "Patrick": 88
    }
