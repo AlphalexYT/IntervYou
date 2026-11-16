@@ -171,6 +171,17 @@
    "bloquee": false,
    "cree": 1794861861017,
    "maj": 1794861861017
+  },
+  {
+   "id": "rj5kv72fg3r",
+   "titre": "Faire la faq dans le parcours etudiant",
+   "membre": "Patrick",
+   "heures": 4,
+   "fichiers": [],
+   "avancement": 0,
+   "bloquee": false,
+   "cree": 1794861894066,
+   "maj": 1794861894066
   }
  ],
  "fichiers": [
@@ -239,11 +250,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793624894871,
-   "membre": "Alexandre",
-   "txt": "a ajouté « Ajouter une troisième pièce » (3 h) pour Alexandre"
-  },
   {
    "t": 1793624977589,
    "membre": "Alexandre",
@@ -1488,6 +1494,11 @@
    "t": 1794861861017,
    "membre": "Patrick",
    "txt": "a ajouté « faire apparaître le curseur sur le curseur dans les champs » (3 h) pour Patrick"
+  },
+  {
+   "t": 1794861894066,
+   "membre": "Grégory",
+   "txt": "a ajouté « Faire la faq dans le parcours etudiant » (4 h) pour Patrick"
   }
  ],
  "presences": [
@@ -1590,8 +1601,8 @@
    }
   },
   "2026-11-16": {
-   "total": 61.5,
-   "reste": 61.5,
+   "total": 65.5,
+   "reste": 65.5,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
