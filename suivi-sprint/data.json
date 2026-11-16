@@ -50,6 +50,17 @@
    "bloquee": false,
    "cree": 1794858746626,
    "maj": 1794858746626
+  },
+  {
+   "id": "2s1ukz8uvtr",
+   "titre": "Déteminer la configuration requise pour l'application",
+   "membre": "Alexandre",
+   "heures": 5,
+   "fichiers": [],
+   "avancement": 0,
+   "bloquee": false,
+   "cree": 1794859254743,
+   "maj": 1794859254743
   }
  ],
  "fichiers": [
@@ -118,11 +129,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793593531409,
-   "membre": "Salim",
-   "txt": "est bloqué sur « À propos »"
-  },
   {
    "t": 1793593553323,
    "membre": "Salim",
@@ -1367,6 +1373,11 @@
    "t": 1794858746626,
    "membre": "Irénée Parfait",
    "txt": "a ajouté « Enlever les follow up questions des etudiants aux interviewers » (0,5 h) pour Irénée Parfait"
+  },
+  {
+   "t": 1794859254743,
+   "membre": "Alexandre",
+   "txt": "a ajouté « Déteminer la configuration requise pour l'application » (5 h) pour Alexandre"
   }
  ],
  "presences": [
@@ -1469,8 +1480,8 @@
    }
   },
   "2026-11-16": {
-   "total": 8.5,
-   "reste": 8.5,
+   "total": 13.5,
+   "reste": 13.5,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
