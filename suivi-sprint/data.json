@@ -72,6 +72,17 @@
    "bloquee": false,
    "cree": 1794859293120,
    "maj": 1794859293120
+  },
+  {
+   "id": "xtziahmwdxm",
+   "titre": "Trouver un moyen d'installer l'application",
+   "membre": "Alexandre",
+   "heures": 5,
+   "fichiers": [],
+   "avancement": 0,
+   "bloquee": false,
+   "cree": 1794859324997,
+   "maj": 1794859324997
   }
  ],
  "fichiers": [
@@ -140,11 +151,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793594414451,
-   "membre": "Salim",
-   "txt": "commence à travailler sur le projet"
-  },
   {
    "t": 1793595306914,
    "membre": "Salim",
@@ -1389,6 +1395,11 @@
    "t": 1794859293120,
    "membre": "Alexandre",
    "txt": "a ajouté « Remanier les animations de script vers des animations controller » (8 h) pour Alexandre"
+  },
+  {
+   "t": 1794859324997,
+   "membre": "Alexandre",
+   "txt": "a ajouté « Trouver un moyen d'installer l'application » (5 h) pour Alexandre"
   }
  ],
  "presences": [
@@ -1491,8 +1502,8 @@
    }
   },
   "2026-11-16": {
-   "total": 21.5,
-   "reste": 21.5,
+   "total": 26.5,
+   "reste": 26.5,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
