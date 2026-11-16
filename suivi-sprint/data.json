@@ -122,17 +122,6 @@
    "maj": 1794858086853
   },
   {
-   "id": "jh3dtsobbi9",
-   "titre": "Activer les déclencheurs",
-   "membre": "Salim",
-   "heures": 8,
-   "fichiers": [],
-   "avancement": 100,
-   "bloquee": false,
-   "cree": 1793627183176,
-   "maj": 1794858174673
-  },
-  {
    "id": "ewjpcvwdedy",
    "titre": "Modification de la logique du parcours enseignant",
    "membre": "Irénée Parfait",
@@ -256,11 +245,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793592506120,
-   "membre": "Salim",
-   "txt": "a ajouté « Ajouter section À propos dans le parcours Étudiant » (10 h) pour Salim"
-  },
   {
    "t": 1793592577240,
    "membre": "Salim",
@@ -1505,6 +1489,11 @@
    "t": 1794858188635,
    "membre": "Salim",
    "txt": "a mis « Ajouter la section À propos dans les parcours » à 100 %"
+  },
+  {
+   "t": 1794858195623,
+   "membre": "Salim",
+   "txt": "a supprimé « Activer les déclencheurs »"
   }
  ],
  "presences": [
@@ -1607,7 +1596,7 @@
    }
   },
   "2026-11-16": {
-   "total": 82,
+   "total": 74,
    "reste": 8,
    "pct": {
     "Salim": 100,
