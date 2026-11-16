@@ -116,6 +116,17 @@
    "bloquee": false,
    "cree": 1794861017938,
    "maj": 1794861017938
+  },
+  {
+   "id": "nrinizbz5jf",
+   "titre": "Vidéo explicative d'installation du logiciel",
+   "membre": "Salim",
+   "heures": 2,
+   "fichiers": [],
+   "avancement": 0,
+   "bloquee": false,
+   "cree": 1794861133797,
+   "maj": 1794861133797
   }
  ],
  "fichiers": [
@@ -184,11 +195,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793596884503,
-   "membre": "Salim",
-   "txt": "a mis « Hhhh » à 25 %"
-  },
   {
    "t": 1793596887802,
    "membre": "Salim",
@@ -1433,6 +1439,11 @@
    "t": 1794861017938,
    "membre": "Salim",
    "txt": "a ajouté « Sécurité des mots des passes(8 caractères) et mot de passe oublié » (5 h) pour Salim"
+  },
+  {
+   "t": 1794861133797,
+   "membre": "Salim",
+   "txt": "a ajouté « Vidéo explicative d'installation du logiciel » (2 h) pour Salim"
   }
  ],
  "presences": [
@@ -1535,8 +1546,8 @@
    }
   },
   "2026-11-16": {
-   "total": 41.5,
-   "reste": 41.5,
+   "total": 43.5,
+   "reste": 43.5,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
