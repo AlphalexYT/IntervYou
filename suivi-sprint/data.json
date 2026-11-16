@@ -50,19 +50,6 @@
    "bloquee": false,
    "cree": 1793626769614,
    "maj": 1793647516526
-  },
-  {
-   "id": "jjctbiwk0t7",
-   "titre": "Réduire le nombre d'assets inutilisés pour alléger le peojet",
-   "membre": "Alexandre",
-   "heures": 3,
-   "fichiers": [
-    "Assets/Scenes/Prototype.unity"
-   ],
-   "avancement": 100,
-   "bloquee": false,
-   "cree": 1794230571705,
-   "maj": 1794233981599
   }
  ],
  "fichiers": [
@@ -131,11 +118,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793593394570,
-   "membre": "Salim",
-   "txt": "est bloqué sur « A propos »"
-  },
   {
    "t": 1793593400775,
    "membre": "Salim",
@@ -1380,6 +1362,11 @@
    "t": 1794858305120,
    "membre": "Salim",
    "txt": "a supprimé « Intégrer la troisième scène au script controleur »"
+  },
+  {
+   "t": 1794858309250,
+   "membre": "Salim",
+   "txt": "a supprimé « Réduire le nombre d'assets inutilisés pour alléger le peojet »"
   }
  ],
  "presences": [
@@ -1482,13 +1469,13 @@
    }
   },
   "2026-11-16": {
-   "total": 19,
+   "total": 16,
    "reste": 2,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
     "Grégory": 0,
-    "Alexandre": 100,
+    "Alexandre": 0,
     "Patrick": 88
    }
   }
