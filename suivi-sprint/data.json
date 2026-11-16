@@ -30,17 +30,6 @@
  ],
  "taches": [
   {
-   "id": "7nd6hvoya4n",
-   "titre": "Ajouter une troisième pièce",
-   "membre": "Alexandre",
-   "heures": 3,
-   "fichiers": [],
-   "avancement": 100,
-   "bloquee": false,
-   "cree": 1793624894871,
-   "maj": 1793886384305
-  },
-  {
    "id": "g5ze49lphb5",
    "titre": "Corriger l'affichage des interviewers",
    "membre": "Alexandre",
@@ -166,11 +155,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793593381119,
-   "membre": "Salim",
-   "txt": "a mis « A propos » à 50 %"
-  },
   {
    "t": 1793593385388,
    "membre": "Salim",
@@ -1415,6 +1399,11 @@
    "t": 1794858293647,
    "membre": "Salim",
    "txt": "a supprimé « Ajouter la section À propos dans les parcours »"
+  },
+  {
+   "t": 1794858297888,
+   "membre": "Salim",
+   "txt": "a supprimé « Ajouter une troisième pièce »"
   }
  ],
  "presences": [
@@ -1517,7 +1506,7 @@
    }
   },
   "2026-11-16": {
-   "total": 26,
+   "total": 23,
    "reste": 2,
    "pct": {
     "Salim": 0,
