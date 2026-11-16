@@ -30,19 +30,6 @@
  ],
  "taches": [
   {
-   "id": "g5ze49lphb5",
-   "titre": "Corriger l'affichage des interviewers",
-   "membre": "Alexandre",
-   "heures": 3,
-   "fichiers": [
-    "Assets/Scenes/Prototype.unity"
-   ],
-   "avancement": 100,
-   "bloquee": false,
-   "cree": 1793626164212,
-   "maj": 1793892816532
-  },
-  {
    "id": "gi8g4uuy9d0",
    "titre": "Gérer l'enrégistrement de la vidéo dans le parcours étudiant",
    "membre": "Patrick",
@@ -155,11 +142,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793593385388,
-   "membre": "Salim",
-   "txt": "a mis « A propos » à 75 %"
-  },
   {
    "t": 1793593387841,
    "membre": "Salim",
@@ -1404,6 +1386,11 @@
    "t": 1794858297888,
    "membre": "Salim",
    "txt": "a supprimé « Ajouter une troisième pièce »"
+  },
+  {
+   "t": 1794858301599,
+   "membre": "Salim",
+   "txt": "a supprimé « Corriger l'affichage des interviewers »"
   }
  ],
  "presences": [
@@ -1506,7 +1493,7 @@
    }
   },
   "2026-11-16": {
-   "total": 23,
+   "total": 20,
    "reste": 2,
    "pct": {
     "Salim": 0,
