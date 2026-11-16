@@ -149,6 +149,17 @@
    "bloquee": false,
    "cree": 1794861814641,
    "maj": 1794861814641
+  },
+  {
+   "id": "uh28uttdqzs",
+   "titre": "Preparer le support visuel pour la formation de l'utilisateur",
+   "membre": "Grégory",
+   "heures": 8,
+   "fichiers": [],
+   "avancement": 0,
+   "bloquee": false,
+   "cree": 1794861820751,
+   "maj": 1794861820751
   }
  ],
  "fichiers": [
@@ -217,11 +228,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793624679830,
-   "membre": "Alexandre",
-   "txt": "a mis à jour les réglages du sprint"
-  },
   {
    "t": 1793624762230,
    "membre": "Alexandre",
@@ -1466,6 +1472,11 @@
    "t": 1794861814641,
    "membre": "Patrick",
    "txt": "a ajouté « trier les devoirs importés » (3 h) pour Patrick"
+  },
+  {
+   "t": 1794861820751,
+   "membre": "Grégory",
+   "txt": "a ajouté « Preparer le support visuel pour la formation de l'utilisateur » (8 h) pour Grégory"
   }
  ],
  "presences": [
@@ -1568,8 +1579,8 @@
    }
   },
   "2026-11-16": {
-   "total": 50.5,
-   "reste": 50.5,
+   "total": 58.5,
+   "reste": 58.5,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
