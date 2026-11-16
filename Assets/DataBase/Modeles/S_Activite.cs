@@ -17,14 +17,10 @@ public class S_Activite : MonoBehaviour
         
     }
 
-
-    
-    
         public int IdActivite;
         public string Titre;
         public string Description;
         public string DateCreation;
-
         public int IdEnseignant;
    
 }

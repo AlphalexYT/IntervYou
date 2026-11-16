@@ -5,6 +5,33 @@ using UnityEngine;
 //  - quand un intervieweur parle, la caméra se tourne doucement vers lui et resserre un peu le cadre ;
 //  - quand il a fini, elle revient lentement au plan large.
 // Tout part de la pose d'origine de la caméra et y revient quand elle n'est plus affichée.
+//
+// ===================== GUIDE POUR MODIFIER CE FICHIER =====================
+// QUI L'UTILISE
+//  - IntegrationScene3D.AfficherCamera() appelle Installer(camera) sur la caméra de la salle tirée.
+//  - ScenarioEntrevue écrit DecalageScenario / RotationScenario pendant l'entrée et la sortie
+//    (marcher jusqu'à la chaise, s'asseoir, se lever, se retourner vers la porte).
+//  - IntervieweurAnime.TeteDuParleur() indique vers qui se tourner.
+//
+// CALCUL DE LA POSE À CHAQUE IMAGE (LateUpdate)
+//  position = position d'origine
+//           + balancement de respiration (dans le repère de la caméra)
+//           + décalage du scénario (horizontal, dans la direction où regarde la caméra)
+//  rotation = rotation d'origine × rotation du scénario × tour vers le parleur (lissé) × petit tremblement
+//  champ de vision = champ d'origine × resserrement (lissé) quand quelqu'un parle
+//  Rien n'est cumulé d'une image à l'autre : tout est recalculé depuis la pose d'origine.
+//
+// POUR CHANGER LE COMPORTEMENT
+//  - Intensité : les champs [SerializeField] ci-dessous (visibles dans l'inspecteur de la caméra en Play).
+//    Mettre balancementPosition et balancementRotation à 0 pour une caméra parfaitement fixe ;
+//    angleVersParleur à 0 et resserrement à 1 pour ne jamais suivre l'intervieweur qui parle.
+//  - Vitesse du suivi : "vitesse" dans LateUpdate (0.9 en approche, 0.5 au retour ; plus grand = plus rapide).
+//
+// PIÈGES
+//  - La pose d'origine est mémorisée au premier OnEnable. Si quelqu'un déplace la caméra dans la scène
+//    pendant le Play, ce composant la remettra à sa pose mémorisée.
+//  - Ce script modifie localPosition/localRotation : si la caméra a un parent qui bouge, tout reste relatif à lui.
+// ==========================================================================
 [RequireComponent(typeof(Camera))]
 public class CameraVivante : MonoBehaviour
 {
@@ -12,7 +39,7 @@ public class CameraVivante : MonoBehaviour
     [SerializeField] private float balancementRotation = 0.35f;    // degrés
     [SerializeField] private float angleVersParleur = 0.35f;       // part de l'angle vers le parleur (0..1)
     [SerializeField] private float angleMaxVersParleur = 6f;       // degrés
-    [SerializeField] private float resserrement = 0.92f;           // champ de vision quand quelqu'un parle
+    [SerializeField] private float resserrement = 0.92f;           // champ de vision quand quelqu'un parle (0.92 = zoom de 8 %)
 
     // Déplacement imposé par l'entrée / la sortie (ScenarioEntrevue), dans le repère de la caméra d'origine :
     // position en mètres (x droite, y haut, z devant), rotation en degrés (x = tangage, y = lacet).
@@ -20,13 +47,13 @@ public class CameraVivante : MonoBehaviour
     public static Vector2 RotationScenario;
 
     private Camera cam;
-    private Vector3 positionBase;
+    private Vector3 positionBase;          // pose d'origine de la caméra (dans la scène Prototype)
     private Quaternion rotationBase;
-    private float champBase;
-    private bool baseConnue;
-    private float phase;
-    private Quaternion orientationLisse = Quaternion.identity;
-    private float champLisse = 1f;
+    private float champBase;               // champ de vision d'origine (degrés)
+    private bool baseConnue;               // la pose d'origine n'est lue qu'une fois
+    private float phase;                   // décalage aléatoire du bruit de balancement
+    private Quaternion orientationLisse = Quaternion.identity;   // tour vers le parleur, lissé (identity = aucun)
+    private float champLisse = 1f;                              // facteur de zoom lissé (1 = champ d'origine)
 
     // Ajoute (ou réactive) l'effet sur la caméra affichée
     public static void Installer(Camera camera)
@@ -37,6 +64,7 @@ public class CameraVivante : MonoBehaviour
         c.enabled = true;
     }
 
+    // Première activation : on mémorise la pose d'origine (point de départ de tous les calculs)
     private void OnEnable()
     {
         cam = GetComponent<Camera>();
@@ -55,6 +83,7 @@ public class CameraVivante : MonoBehaviour
         Restaurer();
     }
 
+    // Remet la caméra exactement comme dans la scène (position, rotation, champ de vision)
     private void Restaurer()
     {
         if (!baseConnue) return;
@@ -78,6 +107,8 @@ public class CameraVivante : MonoBehaviour
         float t = Time.time + phase;
 
         // 1. Balancement de respiration
+        //    x : dérive lente gauche/droite (bruit de Perlin) ; y : montée/descente régulière, une respiration
+        //    toutes les 4.5 s (sinus) ; le tout multiplié par balancementPosition (quelques millimètres).
         Vector3 decalage = new Vector3(
             (Mathf.PerlinNoise(t * 0.25f, 0f) - 0.5f) * 2f,
             Mathf.Sin(t * Mathf.PI * 2f / 4.5f),
@@ -88,6 +119,9 @@ public class CameraVivante : MonoBehaviour
             0f);
 
         // 2. Vers l'intervieweur qui parle
+        //    On calcule la rotation complète qui pointerait la caméra sur sa tête, puis on n'en garde
+        //    qu'une part (angleVersParleur, ex. 35 %) limitée à angleMaxVersParleur : la caméra "s'intéresse"
+        //    à celui qui parle sans le recadrer complètement (comme un regard, pas un zoom de télévision).
         Quaternion voulue = Quaternion.identity;
         float champVoulu = 1f;
         Transform teteParleur = IntervieweurAnime.TeteDuParleur();
@@ -115,6 +149,7 @@ public class CameraVivante : MonoBehaviour
         orientationLisse = Quaternion.Slerp(orientationLisse, voulue, 1f - Mathf.Exp(-vitesse * dt));
         champLisse = Mathf.Lerp(champLisse, champVoulu, 1f - Mathf.Exp(-vitesse * dt));
 
+        // 3. Pose finale, toujours recalculée depuis la pose d'origine (voir le guide en haut du fichier).
         // Le décalage du scénario suit la direction de la caméra, mais à l'horizontale (on marche, on ne vole pas)
         Vector3 devantPlat = rotationBase * Vector3.forward;
         devantPlat.y = 0f;
