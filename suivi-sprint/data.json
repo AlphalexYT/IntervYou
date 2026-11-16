@@ -30,17 +30,6 @@
  ],
  "taches": [
   {
-   "id": "gi8g4uuy9d0",
-   "titre": "Gérer l'enrégistrement de la vidéo dans le parcours étudiant",
-   "membre": "Patrick",
-   "heures": 8,
-   "fichiers": [],
-   "avancement": 75,
-   "bloquee": false,
-   "cree": 1793626573855,
-   "maj": 1793889660968
-  },
-  {
    "id": "x2gvird2gg5",
    "titre": "Corriger l'apparition des caméras",
    "membre": "Patrick",
@@ -118,11 +107,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793593400775,
-   "membre": "Salim",
-   "txt": "est débloqué sur « A propos »"
-  },
   {
    "t": 1793593405113,
    "membre": "Salim",
@@ -1367,6 +1351,11 @@
    "t": 1794858309250,
    "membre": "Salim",
    "txt": "a supprimé « Réduire le nombre d'assets inutilisés pour alléger le peojet »"
+  },
+  {
+   "t": 1794858312322,
+   "membre": "Salim",
+   "txt": "a supprimé « Gérer l'enrégistrement de la vidéo dans le parcours étudiant »"
   }
  ],
  "presences": [
@@ -1469,14 +1458,14 @@
    }
   },
   "2026-11-16": {
-   "total": 16,
-   "reste": 2,
+   "total": 8,
+   "reste": 0,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
     "Grégory": 0,
     "Alexandre": 0,
-    "Patrick": 88
+    "Patrick": 100
    }
   }
  },
