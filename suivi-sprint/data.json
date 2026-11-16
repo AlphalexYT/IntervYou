@@ -257,11 +257,6 @@
  ],
  "activite": [
   {
-   "t": 1793590192225,
-   "membre": "Salim",
-   "txt": "a mis à jour les réglages du sprint"
-  },
-  {
    "t": 1793590238532,
    "membre": "Salim",
    "txt": "a mis à jour les réglages du sprint"
@@ -1505,6 +1500,11 @@
    "t": 1794858086853,
    "membre": "Salim",
    "txt": "a mis « Corriger la logique des déclencheurs » à 100 %"
+  },
+  {
+   "t": 1794858093553,
+   "membre": "Salim",
+   "txt": "a travaillé 10 h 00"
   }
  ],
  "presences": [
@@ -1783,7 +1783,7 @@
    "id": "3col6r5otb0",
    "membre": "Salim",
    "debut": 1794230794332,
-   "fin": null,
+   "fin": 1794266794332,
    "note": "",
    "tache": ""
   },
