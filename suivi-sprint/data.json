@@ -127,6 +127,17 @@
    "bloquee": false,
    "cree": 1794861133797,
    "maj": 1794861133797
+  },
+  {
+   "id": "50n1r1s9znu",
+   "titre": "FAQ",
+   "membre": "Salim",
+   "heures": 8,
+   "fichiers": [],
+   "avancement": 0,
+   "bloquee": false,
+   "cree": 1794861639173,
+   "maj": 1794861639173
   }
  ],
  "fichiers": [
@@ -195,11 +206,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793596887802,
-   "membre": "Salim",
-   "txt": "a mis « Hhhh » à 50 %"
-  },
   {
    "t": 1793596896204,
    "membre": "Salim",
@@ -1444,6 +1450,11 @@
    "t": 1794861133797,
    "membre": "Salim",
    "txt": "a ajouté « Vidéo explicative d'installation du logiciel » (2 h) pour Salim"
+  },
+  {
+   "t": 1794861639173,
+   "membre": "Salim",
+   "txt": "a ajouté « FAQ » (8 h) pour Salim"
   }
  ],
  "presences": [
@@ -1546,8 +1557,8 @@
    }
   },
   "2026-11-16": {
-   "total": 43.5,
-   "reste": 43.5,
+   "total": 51.5,
+   "reste": 51.5,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
