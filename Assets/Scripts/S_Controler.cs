@@ -9,8 +9,6 @@ using UnityEngine.Windows.Speech;
 
 public class S_Controler : MonoBehaviour
 {
-    public delegate void InitInterview();
-    public InitInterview initInterview;
 
     // Les références aux interviewers sont définies dans l'éditeur
     [SerializeField]
@@ -48,14 +46,6 @@ public class S_Controler : MonoBehaviour
         {
             // ...on désactive
             Camera.GetComponent<Camera>().enabled = false;
-        }
-
-        initInterview += InitRooms;
-        initInterview += InitInterviewers;
-
-        if (initInterview != null)
-        {
-            initInterview();
         }
     }
     /// <summary>
@@ -110,6 +100,13 @@ public class S_Controler : MonoBehaviour
     /// </summary>
     public void InitInterviewers()
     {
+        // Tous les intervieweurs retournent d'abord à leur place d'origine 
+        foreach (GameObject i in interviewers)
+        {
+            i.transform.position = Vector3.zero;
+            i.transform.rotation = Quaternion.identity;
+        }
+
         // Détermination aléatoire du numéro de la salle, selon la longueur du vecteur de salleInt (le nombre de salles d'entrevue)
         numSalle = UnityEngine.Random.Range(0, salleInt.Length);
         // Détermination aléatoire du nombre d'intervieweurs, avec un minimum et 1 et un maximum égal au maximum d'intervieweurs de la salle déterminée aléatoirement
@@ -151,7 +148,7 @@ public class S_Controler : MonoBehaviour
             // ...et si on est dans la deuxiéme salle...
             if (numSalle == 1)
                 // On effectue une rotation du transform de cet intervieweur
-                intervs[i].transform.rotation = new Quaternion(0,90,0,0);
+                intervs[i].transform.eulerAngles = new (0,90,0);
         }
         // On active la caméra de la salle d'entrevue
         salleInt[numSalle].cameraITV.enabled = true;
