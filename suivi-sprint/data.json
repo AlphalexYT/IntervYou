@@ -72,10 +72,10 @@
    "fichiers": [
     "SherpaSpeechRecognizer.cs"
    ],
-   "avancement": 75,
+   "avancement": 100,
    "bloquee": false,
    "cree": 1793626639371,
-   "maj": 1793635586276
+   "maj": 1794858169964
   },
   {
    "id": "x2gvird2gg5",
@@ -256,11 +256,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793590238532,
-   "membre": "Salim",
-   "txt": "a mis à jour les réglages du sprint"
-  },
   {
    "t": 1793590304968,
    "membre": "Salim",
@@ -1505,6 +1500,11 @@
    "t": 1794858093553,
    "membre": "Salim",
    "txt": "a travaillé 10 h 00"
+  },
+  {
+   "t": 1794858169964,
+   "membre": "Salim",
+   "txt": "a mis « Gérer la transcription des réponses de l'étudiant dans le parcours étudiant » à 100 %"
   }
  ],
  "presences": [
@@ -1608,9 +1608,9 @@
   },
   "2026-11-16": {
    "total": 82,
-   "reste": 21.3,
+   "reste": 19.3,
    "pct": {
-    "Salim": 75,
+    "Salim": 88,
     "Irénée Parfait": 86,
     "Grégory": 25,
     "Alexandre": 100,
