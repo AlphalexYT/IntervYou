@@ -87,17 +87,6 @@
    "maj": 1794858188635
   },
   {
-   "id": "ewjpcvwdedy",
-   "titre": "Modification de la logique du parcours enseignant",
-   "membre": "Irénée Parfait",
-   "heures": 8,
-   "fichiers": [],
-   "avancement": 100,
-   "bloquee": false,
-   "cree": 1793627280225,
-   "maj": 1794858178599
-  },
-  {
    "id": "ytex3eteb49",
    "titre": "Numéroter les questionnaires, triggers,.......",
    "membre": "Irénée Parfait",
@@ -210,11 +199,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793592773376,
-   "membre": "Salim",
-   "txt": "a supprimé « Ajouter section À propos dans le parcours Étudiant »"
-  },
   {
    "t": 1793593350338,
    "membre": "Salim",
@@ -1459,6 +1443,11 @@
    "t": 1794858212138,
    "membre": "Salim",
    "txt": "a supprimé « Corriger la logique des déclencheurs »"
+  },
+  {
+   "t": 1794858215754,
+   "membre": "Salim",
+   "txt": "a supprimé « Modification de la logique du parcours enseignant »"
   }
  ],
  "presences": [
@@ -1561,7 +1550,7 @@
    }
   },
   "2026-11-16": {
-   "total": 55,
+   "total": 47,
    "reste": 8,
    "pct": {
     "Salim": 0,
