@@ -96,11 +96,6 @@
  ],
  "activite": [
   {
-   "t": 1793593462569,
-   "membre": "Salim",
-   "txt": "a ajouté « À propos » (3 h) pour Salim"
-  },
-  {
    "t": 1793593465574,
    "membre": "Salim",
    "txt": "a mis « À propos » à 25 %"
@@ -1344,6 +1339,11 @@
    "t": 1794858316277,
    "membre": "Salim",
    "txt": "a supprimé « Corriger l'apparition des caméras »"
+  },
+  {
+   "t": 1794858586257,
+   "membre": "Irénée Parfait",
+   "txt": "a travaillé 4 h 00"
   }
  ],
  "presences": [
@@ -1614,7 +1614,7 @@
    "id": "vcfbizki4as",
    "membre": "Irénée Parfait",
    "debut": 1794230481988,
-   "fin": null,
+   "fin": 1794244881988,
    "note": "",
    "tache": ""
   },
