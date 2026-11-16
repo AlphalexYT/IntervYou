@@ -160,6 +160,17 @@
    "bloquee": false,
    "cree": 1794861820751,
    "maj": 1794861820751
+  },
+  {
+   "id": "ar29o80eqmx",
+   "titre": "faire apparaître le curseur sur le curseur dans les champs",
+   "membre": "Patrick",
+   "heures": 3,
+   "fichiers": [],
+   "avancement": 0,
+   "bloquee": false,
+   "cree": 1794861861017,
+   "maj": 1794861861017
   }
  ],
  "fichiers": [
@@ -228,11 +239,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793624762230,
-   "membre": "Alexandre",
-   "txt": "a mis à jour les réglages du sprint"
-  },
   {
    "t": 1793624894871,
    "membre": "Alexandre",
@@ -1477,6 +1483,11 @@
    "t": 1794861820751,
    "membre": "Grégory",
    "txt": "a ajouté « Preparer le support visuel pour la formation de l'utilisateur » (8 h) pour Grégory"
+  },
+  {
+   "t": 1794861861017,
+   "membre": "Patrick",
+   "txt": "a ajouté « faire apparaître le curseur sur le curseur dans les champs » (3 h) pour Patrick"
   }
  ],
  "presences": [
@@ -1579,8 +1590,8 @@
    }
   },
   "2026-11-16": {
-   "total": 58.5,
-   "reste": 58.5,
+   "total": 61.5,
+   "reste": 61.5,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
