@@ -116,10 +116,10 @@
    "membre": "Irénée Parfait",
    "heures": 8,
    "fichiers": [],
-   "avancement": 75,
+   "avancement": 100,
    "bloquee": false,
    "cree": 1793626883309,
-   "maj": 1794230500627
+   "maj": 1794858086853
   },
   {
    "id": "jh3dtsobbi9",
@@ -256,11 +256,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793589402204,
-   "membre": "Salim",
-   "txt": "a mis à jour les réglages du sprint"
-  },
   {
    "t": 1793590192225,
    "membre": "Salim",
@@ -1505,6 +1500,11 @@
    "t": 1794858084628,
    "membre": "Salim",
    "txt": "a mis « export pdf pour la correction » à 100 %"
+  },
+  {
+   "t": 1794858086853,
+   "membre": "Salim",
+   "txt": "a mis « Corriger la logique des déclencheurs » à 100 %"
   }
  ],
  "presences": [
@@ -1608,10 +1608,10 @@
   },
   "2026-11-16": {
    "total": 82,
-   "reste": 23.3,
+   "reste": 21.3,
    "pct": {
     "Salim": 75,
-    "Irénée Parfait": 78,
+    "Irénée Parfait": 86,
     "Grégory": 25,
     "Alexandre": 100,
     "Patrick": 88
