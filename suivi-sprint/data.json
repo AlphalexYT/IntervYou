@@ -28,7 +28,19 @@
    "github": "Patrick Tchigui, tchigui"
   }
  ],
- "taches": [],
+ "taches": [
+  {
+   "id": "nfblqm7ih7l",
+   "titre": "Gerer la responsivite des interfaces",
+   "membre": "Irénée Parfait",
+   "heures": 8,
+   "fichiers": [],
+   "avancement": 0,
+   "bloquee": false,
+   "cree": 1794858677102,
+   "maj": 1794858677102
+  }
+ ],
  "fichiers": [
   {
    "id": "v3qkcsi0245",
@@ -95,11 +107,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793593469539,
-   "membre": "Salim",
-   "txt": "a mis « À propos » à 50 %"
-  },
   {
    "t": 1793593491238,
    "membre": "Salim",
@@ -1344,6 +1351,11 @@
    "t": 1794858591915,
    "membre": "Salim",
    "txt": "a mis à jour les réglages du sprint"
+  },
+  {
+   "t": 1794858677102,
+   "membre": "Irénée Parfait",
+   "txt": "a ajouté « Gerer la responsivite des interfaces » (8 h) pour Irénée Parfait"
   }
  ],
  "presences": [
@@ -1446,8 +1458,8 @@
    }
   },
   "2026-11-16": {
-   "total": 0,
-   "reste": 0,
+   "total": 8,
+   "reste": 8,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
