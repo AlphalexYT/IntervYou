@@ -138,10 +138,10 @@
    "membre": "Irénée Parfait",
    "heures": 8,
    "fichiers": [],
-   "avancement": 75,
+   "avancement": 100,
    "bloquee": false,
    "cree": 1793627280225,
-   "maj": 1794230502553
+   "maj": 1794858178599
   },
   {
    "id": "ytex3eteb49",
@@ -256,11 +256,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793590561878,
-   "membre": "Salim",
-   "txt": "a mis à jour les réglages du sprint"
-  },
   {
    "t": 1793590662938,
    "membre": "Salim",
@@ -1505,6 +1500,11 @@
    "t": 1794858174673,
    "membre": "Salim",
    "txt": "a mis « Activer les déclencheurs » à 100 %"
+  },
+  {
+   "t": 1794858178599,
+   "membre": "Salim",
+   "txt": "a mis « Modification de la logique du parcours enseignant » à 100 %"
   }
  ],
  "presences": [
@@ -1608,10 +1608,10 @@
   },
   "2026-11-16": {
    "total": 82,
-   "reste": 17.3,
+   "reste": 15.3,
    "pct": {
     "Salim": 100,
-    "Irénée Parfait": 86,
+    "Irénée Parfait": 95,
     "Grégory": 25,
     "Alexandre": 100,
     "Patrick": 88
