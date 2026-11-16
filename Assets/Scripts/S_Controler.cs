@@ -9,6 +9,9 @@ using UnityEngine.Windows.Speech;
 
 public class S_Controler : MonoBehaviour
 {
+    public delegate void InitInterview();
+    public InitInterview initInterview;
+
     // Les références aux interviewers sont définies dans l'éditeur
     [SerializeField]
     GameObject[] interviewers;
@@ -17,11 +20,11 @@ public class S_Controler : MonoBehaviour
     int numSalle;
     int nbIntervs;
 
-    
+
     GameObject[] intervs;
 
     // Construction des salles d'interview
-    struct SalleInterview
+    public struct SalleInterview
     {
         // Caméra de l'entretien
         public Camera cameraITV;
@@ -31,7 +34,7 @@ public class S_Controler : MonoBehaviour
         public int max_intervs;
         // Vecteur de vecteurs de position pré-réglés pour acceuillir les interviewers
         public Vector3[] pos_interv;
-        
+
     }
 
     // Vecteur pour utiliser la construction
@@ -47,19 +50,21 @@ public class S_Controler : MonoBehaviour
             Camera.GetComponent<Camera>().enabled = false;
         }
 
-        // Exécution de la fonction de remplissage des constructions de salle
-        ParamsSalles();
+        initInterview += InitRooms;
+        initInterview += InitInterviewers;
 
-        // Exécution de la fonction qui détermine la salle d'interview, le nombre d'interviewers et lesquels d'entre eux vont être présents
-        InitEntrevue();
+        if (initInterview != null)
+        {
+            initInterview();
+        }
     }
-     /// <summary>
-     /// Initialisation des paramètres des salles d'entrevue selon le vecteur salleInt de la construction SalleInterview
-     /// </summary>
-    void ParamsSalles()
+    /// <summary>
+    /// Initialisation des paramètres des salles d'entrevue selon le vecteur salleInt de la construction SalleInterview
+    /// </summary>
+    public void InitRooms()
     {
-        // Initialisation du nombre de salles (2)
-        salleInt = new SalleInterview[2];
+        // Initialisation du nombre de salles (3)
+        salleInt = new SalleInterview[3];
 
         // La première salle peut avoir 3 intervieweurs maximum
         salleInt[0].max_intervs = 3;
@@ -84,13 +89,26 @@ public class S_Controler : MonoBehaviour
         salleInt[1].cameraAtt = GameObject.Find("Cam_AttBure").GetComponent<Camera>();
         // Initiatilation des positions des interviewers
         salleInt[1].pos_interv[0] = new Vector3(86.308f, 0.507f, 56.537f);
-        salleInt[1].pos_interv[0] = new Vector3(86.308f, 0.507f, 57.849f);
+        salleInt[1].pos_interv[1] = new Vector3(86.308f, 0.507f, 57.849f);
+
+        // La troisième salle peut avoir 3 intervieweurs maximum
+        salleInt[2].max_intervs = 3;
+        // Initialisation du nombre de positions, égal au nombre d'intervieweurs maximum
+        salleInt[2].pos_interv = new Vector3[salleInt[2].max_intervs];
+        // Référence à la caméra de la troisième salle d'entrevue
+        salleInt[2].cameraITV = GameObject.Find("Cam_Planning").GetComponent<Camera>();
+        // Référence à la caméra de la troisième salle d'attente
+        salleInt[2].cameraAtt = GameObject.Find("Cam_AttPlan").GetComponent<Camera>();
+        // Initialisation des positions des intervieweurs
+        salleInt[2].pos_interv[0] = new Vector3(99.057f, 23f, 42.416f);
+        salleInt[2].pos_interv[1] = new Vector3(100.532f, 23f, 42.387f);
+        salleInt[2].pos_interv[2] = new Vector3(97.557f, 23f, 42.434f);
     }
 
     /// <summary>
     /// Initialisation de l'entrevue, détermination aléatoire de la salle, du nombre d'intervieweurs et lesquels d'entre eux vont être présents
     /// </summary>
-    public void InitEntrevue()
+    public void InitInterviewers()
     {
         // Détermination aléatoire du numéro de la salle, selon la longueur du vecteur de salleInt (le nombre de salles d'entrevue)
         numSalle = UnityEngine.Random.Range(0, salleInt.Length);
@@ -140,9 +158,6 @@ public class S_Controler : MonoBehaviour
         // On active la caméra de la salle d'attente
         salleInt[numSalle].cameraAtt.enabled = true;
     }
-
-<<<<<<< Updated upstream
-=======
     public void ResetInterviewersTransform()
     {
         foreach (GameObject i in interviewers)
@@ -150,9 +165,6 @@ public class S_Controler : MonoBehaviour
             i.transform.SetPositionAndRotation(new(0,0,0), Quaternion.identity);
         }
     }
-
->>>>>>> Stashed changes
-    // Update is called once per frame
     void Update()
     {
          
