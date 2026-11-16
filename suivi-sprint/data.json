@@ -4,7 +4,7 @@
   "debut": "2026-11-02",
   "fin": "2026-11-12",
   "objectif": "Corrigé les erreurs et les bugs",
-  "sm": "Salim"
+  "sm": "Grégory"
  },
  "membres": [
   {
@@ -95,11 +95,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793593465574,
-   "membre": "Salim",
-   "txt": "a mis « À propos » à 25 %"
-  },
   {
    "t": 1793593469539,
    "membre": "Salim",
@@ -1344,6 +1339,11 @@
    "t": 1794858586257,
    "membre": "Irénée Parfait",
    "txt": "a travaillé 4 h 00"
+  },
+  {
+   "t": 1794858591915,
+   "membre": "Salim",
+   "txt": "a mis à jour les réglages du sprint"
   }
  ],
  "presences": [
