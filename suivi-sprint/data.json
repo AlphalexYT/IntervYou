@@ -87,17 +87,6 @@
    "maj": 1794858188635
   },
   {
-   "id": "k6aqzmi4wbd",
-   "titre": "Corriger la logique des déclencheurs",
-   "membre": "Irénée Parfait",
-   "heures": 8,
-   "fichiers": [],
-   "avancement": 100,
-   "bloquee": false,
-   "cree": 1793626883309,
-   "maj": 1794858086853
-  },
-  {
    "id": "ewjpcvwdedy",
    "titre": "Modification de la logique du parcours enseignant",
    "membre": "Irénée Parfait",
@@ -221,11 +210,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793592699110,
-   "membre": "Salim",
-   "txt": "a mis « Ajouter section À propos dans le parcours Étudiant » à 25 %"
-  },
   {
    "t": 1793592773376,
    "membre": "Salim",
@@ -1470,6 +1454,11 @@
    "t": 1794858208892,
    "membre": "Salim",
    "txt": "a supprimé « export pdf pour la correction »"
+  },
+  {
+   "t": 1794858212138,
+   "membre": "Salim",
+   "txt": "a supprimé « Corriger la logique des déclencheurs »"
   }
  ],
  "presences": [
@@ -1572,7 +1561,7 @@
    }
   },
   "2026-11-16": {
-   "total": 63,
+   "total": 55,
    "reste": 8,
    "pct": {
     "Salim": 0,
