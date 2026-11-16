@@ -171,6 +171,17 @@
    "bloquee": false,
    "cree": 1794861861017,
    "maj": 1794861861017
+  },
+  {
+   "id": "wl4a373kory",
+   "titre": "Faire la FAQ cote étudiant (implementer et couvrir toutes les questions possibles)",
+   "membre": "Patrick",
+   "heures": 4,
+   "fichiers": [],
+   "avancement": 0,
+   "bloquee": false,
+   "cree": 1794862138423,
+   "maj": 1794862138423
   }
  ],
  "fichiers": [
@@ -239,11 +250,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793625046403,
-   "membre": "Alexandre",
-   "txt": "modifie Assets/Scripts/S_Controler.cs"
-  },
   {
    "t": 1793625248777,
    "membre": "Salim",
@@ -1488,6 +1494,11 @@
    "t": 1794861918822,
    "membre": "Patrick",
    "txt": "a supprimé « Faire la faq dans le parcours etudiant »"
+  },
+  {
+   "t": 1794862138423,
+   "membre": "Grégory",
+   "txt": "a ajouté « Faire la FAQ cote étudiant (implementer et couvrir toutes les questions possibles) » (4 h) pour Patrick"
   }
  ],
  "presences": [
@@ -1590,8 +1601,8 @@
    }
   },
   "2026-11-16": {
-   "total": 61.5,
-   "reste": 61.5,
+   "total": 65.5,
+   "reste": 65.5,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
