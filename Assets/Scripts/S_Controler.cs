@@ -141,6 +141,17 @@ public class S_Controler : MonoBehaviour
         salleInt[numSalle].cameraAtt.enabled = true;
     }
 
+<<<<<<< Updated upstream
+=======
+    public void ResetInterviewersTransform()
+    {
+        foreach (GameObject i in interviewers)
+        {
+            i.transform.SetPositionAndRotation(new(0,0,0), Quaternion.identity);
+        }
+    }
+
+>>>>>>> Stashed changes
     // Update is called once per frame
     void Update()
     {
