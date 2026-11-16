@@ -138,6 +138,17 @@
    "bloquee": false,
    "cree": 1794861639173,
    "maj": 1794861671622
+  },
+  {
+   "id": "o0zvj01dr5t",
+   "titre": "trier les devoirs importés",
+   "membre": "Patrick",
+   "heures": 3,
+   "fichiers": [],
+   "avancement": 0,
+   "bloquee": false,
+   "cree": 1794861814641,
+   "maj": 1794861814641
   }
  ],
  "fichiers": [
@@ -206,11 +217,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793597039152,
-   "membre": "Salim",
-   "txt": "a mis à jour les réglages du sprint"
-  },
   {
    "t": 1793624679830,
    "membre": "Alexandre",
@@ -1455,6 +1461,11 @@
    "t": 1794861671622,
    "membre": "Salim",
    "txt": "a modifié « FAQ »"
+  },
+  {
+   "t": 1794861814641,
+   "membre": "Patrick",
+   "txt": "a ajouté « trier les devoirs importés » (3 h) pour Patrick"
   }
  ],
  "presences": [
@@ -1557,8 +1568,8 @@
    }
   },
   "2026-11-16": {
-   "total": 47.5,
-   "reste": 47.5,
+   "total": 50.5,
+   "reste": 50.5,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
