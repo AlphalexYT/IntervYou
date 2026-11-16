@@ -1,8 +1,8 @@
 {
  "sprint": {
-  "nom": "Sprint 4",
-  "debut": "2026-11-02",
-  "fin": "2026-11-12",
+  "nom": "Sprint 5",
+  "debut": "2026-11-16",
+  "fin": "2026-11-30",
   "objectif": "Corrigé les erreurs et les bugs",
   "sm": "Grégory"
  },
@@ -162,11 +162,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793596874842,
-   "membre": "Salim",
-   "txt": "a ajouté « Hhhh » (3 h) pour Salim"
-  },
   {
    "t": 1793596877867,
    "membre": "Salim",
@@ -1411,6 +1406,11 @@
    "t": 1794859369476,
    "membre": "Alexandre",
    "txt": "a ajouté « Build le programme vers MacOS (et Linux) » (5 h) pour Alexandre"
+  },
+  {
+   "t": 1794860632065,
+   "membre": "Grégory",
+   "txt": "a mis à jour les réglages du sprint"
   }
  ],
  "presences": [
