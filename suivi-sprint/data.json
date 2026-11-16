@@ -87,17 +87,6 @@
    "maj": 1794858188635
   },
   {
-   "id": "8c7fs1f49p0",
-   "titre": "export pdf pour la correction",
-   "membre": "Irénée Parfait",
-   "heures": 3,
-   "fichiers": [],
-   "avancement": 100,
-   "bloquee": false,
-   "cree": 1793626853986,
-   "maj": 1794858084628
-  },
-  {
    "id": "k6aqzmi4wbd",
    "titre": "Corriger la logique des déclencheurs",
    "membre": "Irénée Parfait",
@@ -232,11 +221,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793592634894,
-   "membre": "Salim",
-   "txt": "est bloqué sur « Ajouter section À propos dans le parcours Étudiant »"
-  },
   {
    "t": 1793592699110,
    "membre": "Salim",
@@ -1481,6 +1465,11 @@
    "t": 1794858205177,
    "membre": "Salim",
    "txt": "a supprimé « Gérer la transcription des réponses de l'étudiant dans le parcours étudiant »"
+  },
+  {
+   "t": 1794858208892,
+   "membre": "Salim",
+   "txt": "a supprimé « export pdf pour la correction »"
   }
  ],
  "presences": [
@@ -1583,7 +1572,7 @@
    }
   },
   "2026-11-16": {
-   "total": 66,
+   "total": 63,
    "reste": 8,
    "pct": {
     "Salim": 0,
