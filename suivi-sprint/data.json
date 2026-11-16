@@ -132,12 +132,12 @@
    "id": "50n1r1s9znu",
    "titre": "FAQ",
    "membre": "Salim",
-   "heures": 8,
+   "heures": 4,
    "fichiers": [],
    "avancement": 0,
    "bloquee": false,
    "cree": 1794861639173,
-   "maj": 1794861639173
+   "maj": 1794861671622
   }
  ],
  "fichiers": [
@@ -206,11 +206,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793596896204,
-   "membre": "Salim",
-   "txt": "a supprimé « Hhhh »"
-  },
   {
    "t": 1793597039152,
    "membre": "Salim",
@@ -1455,6 +1450,11 @@
    "t": 1794861639173,
    "membre": "Salim",
    "txt": "a ajouté « FAQ » (8 h) pour Salim"
+  },
+  {
+   "t": 1794861671622,
+   "membre": "Salim",
+   "txt": "a modifié « FAQ »"
   }
  ],
  "presences": [
@@ -1557,8 +1557,8 @@
    }
   },
   "2026-11-16": {
-   "total": 51.5,
-   "reste": 51.5,
+   "total": 47.5,
+   "reste": 47.5,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
