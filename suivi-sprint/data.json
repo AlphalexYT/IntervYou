@@ -87,17 +87,6 @@
    "maj": 1794858188635
   },
   {
-   "id": "33a6cza5xgi",
-   "titre": "Ajouter le bouton quitter pour sortir de l’app",
-   "membre": "Grégory",
-   "heures": 8,
-   "fichiers": [],
-   "avancement": 25,
-   "bloquee": false,
-   "cree": 1793633650826,
-   "maj": 1793901656677
-  },
-  {
    "id": "lwq1kr50v2q",
    "titre": "Intégrer la troisième scène au script controleur",
    "membre": "Alexandre",
@@ -188,11 +177,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793593369956,
-   "membre": "Salim",
-   "txt": "a ajouté « A propos » (21 h) pour Salim"
-  },
   {
    "t": 1793593373367,
    "membre": "Salim",
@@ -1437,6 +1421,11 @@
    "t": 1794858219605,
    "membre": "Salim",
    "txt": "a supprimé « Numéroter les questionnaires, triggers,....... »"
+  },
+  {
+   "t": 1794858223711,
+   "membre": "Salim",
+   "txt": "a supprimé « Ajouter le bouton quitter pour sortir de l’app »"
   }
  ],
  "presences": [
@@ -1539,12 +1528,12 @@
    }
   },
   "2026-11-16": {
-   "total": 42,
-   "reste": 8,
+   "total": 34,
+   "reste": 2,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
-    "Grégory": 63,
+    "Grégory": 100,
     "Alexandre": 100,
     "Patrick": 88
    }
