@@ -83,6 +83,17 @@
    "bloquee": false,
    "cree": 1794859324997,
    "maj": 1794859324997
+  },
+  {
+   "id": "0n64layxcfo",
+   "titre": "Build le programme vers MacOS (et Linux)",
+   "membre": "Alexandre",
+   "heures": 5,
+   "fichiers": [],
+   "avancement": 0,
+   "bloquee": false,
+   "cree": 1794859369476,
+   "maj": 1794859369476
   }
  ],
  "fichiers": [
@@ -151,11 +162,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793595306914,
-   "membre": "Salim",
-   "txt": "a travaillé 15 min"
-  },
   {
    "t": 1793596874842,
    "membre": "Salim",
@@ -1400,6 +1406,11 @@
    "t": 1794859324997,
    "membre": "Alexandre",
    "txt": "a ajouté « Trouver un moyen d'installer l'application » (5 h) pour Alexandre"
+  },
+  {
+   "t": 1794859369476,
+   "membre": "Alexandre",
+   "txt": "a ajouté « Build le programme vers MacOS (et Linux) » (5 h) pour Alexandre"
   }
  ],
  "presences": [
@@ -1502,8 +1513,8 @@
    }
   },
   "2026-11-16": {
-   "total": 26.5,
-   "reste": 26.5,
+   "total": 31.5,
+   "reste": 31.5,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
