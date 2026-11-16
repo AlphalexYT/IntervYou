@@ -130,14 +130,14 @@
   },
   {
    "id": "50n1r1s9znu",
-   "titre": "FAQ",
+   "titre": "Faire la FAQ cote étudiant (interface et design)",
    "membre": "Salim",
    "heures": 4,
    "fichiers": [],
    "avancement": 0,
    "bloquee": false,
    "cree": 1794861639173,
-   "maj": 1794861671622
+   "maj": 1794862228078
   },
   {
    "id": "o0zvj01dr5t",
@@ -250,11 +250,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793625248777,
-   "membre": "Salim",
-   "txt": "a mis à jour les réglages du sprint"
-  },
   {
    "t": 1793625340241,
    "membre": "Grégory",
@@ -1499,6 +1494,11 @@
    "t": 1794862138423,
    "membre": "Grégory",
    "txt": "a ajouté « Faire la FAQ cote étudiant (implementer et couvrir toutes les questions possibles) » (4 h) pour Patrick"
+  },
+  {
+   "t": 1794862228078,
+   "membre": "Grégory",
+   "txt": "a modifié « Faire la FAQ cote étudiant (interface et design) »"
   }
  ],
  "presences": [
