@@ -87,17 +87,6 @@
    "maj": 1794858188635
   },
   {
-   "id": "ytex3eteb49",
-   "titre": "Numéroter les questionnaires, triggers,.......",
-   "membre": "Irénée Parfait",
-   "heures": 5,
-   "fichiers": [],
-   "avancement": 100,
-   "bloquee": false,
-   "cree": 1793627322344,
-   "maj": 1794858182676
-  },
-  {
    "id": "33a6cza5xgi",
    "titre": "Ajouter le bouton quitter pour sortir de l’app",
    "membre": "Grégory",
@@ -199,11 +188,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793593350338,
-   "membre": "Salim",
-   "txt": "a supprimé « À propos »"
-  },
   {
    "t": 1793593369956,
    "membre": "Salim",
@@ -1448,6 +1432,11 @@
    "t": 1794858215754,
    "membre": "Salim",
    "txt": "a supprimé « Modification de la logique du parcours enseignant »"
+  },
+  {
+   "t": 1794858219605,
+   "membre": "Salim",
+   "txt": "a supprimé « Numéroter les questionnaires, triggers,....... »"
   }
  ],
  "presences": [
@@ -1550,11 +1539,11 @@
    }
   },
   "2026-11-16": {
-   "total": 47,
+   "total": 42,
    "reste": 8,
    "pct": {
     "Salim": 0,
-    "Irénée Parfait": 100,
+    "Irénée Parfait": 0,
     "Grégory": 63,
     "Alexandre": 100,
     "Patrick": 88
