@@ -94,6 +94,17 @@
    "bloquee": false,
    "cree": 1794859369476,
    "maj": 1794859369476
+  },
+  {
+   "id": "s1nkzwosqcg",
+   "titre": "Videos explicatives Parcours étudiant dans la section Help",
+   "membre": "Grégory",
+   "heures": 5,
+   "fichiers": [],
+   "avancement": 0,
+   "bloquee": false,
+   "cree": 1794860834071,
+   "maj": 1794860834071
   }
  ],
  "fichiers": [
@@ -162,11 +173,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793596877867,
-   "membre": "Salim",
-   "txt": "a mis « Hhhh » à 25 %"
-  },
   {
    "t": 1793596880823,
    "membre": "Salim",
@@ -1411,6 +1417,11 @@
    "t": 1794860632065,
    "membre": "Grégory",
    "txt": "a mis à jour les réglages du sprint"
+  },
+  {
+   "t": 1794860834071,
+   "membre": "Grégory",
+   "txt": "a ajouté « Videos explicatives Parcours étudiant dans la section Help » (5 h) pour Grégory"
   }
  ],
  "presences": [
@@ -1513,8 +1524,8 @@
    }
   },
   "2026-11-16": {
-   "total": 31.5,
-   "reste": 31.5,
+   "total": 36.5,
+   "reste": 36.5,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
