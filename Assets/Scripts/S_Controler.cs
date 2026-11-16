@@ -48,6 +48,18 @@ public class S_Controler : MonoBehaviour
             Camera.GetComponent<Camera>().enabled = false;
         }
     }
+
+    /// <summary>
+    /// Mise à zéro de la position et de la rotation des intervieweurs
+    /// </summary>
+    public void ResetInterviewersTransform()
+    {
+        foreach (GameObject i in interviewers)
+        {
+            i.transform.SetPositionAndRotation(new(0, 0, 0), Quaternion.identity);
+        }
+    }
+
     /// <summary>
     /// Initialisation des paramètres des salles d'entrevue selon le vecteur salleInt de la construction SalleInterview
     /// </summary>
@@ -100,12 +112,7 @@ public class S_Controler : MonoBehaviour
     /// </summary>
     public void InitInterviewers()
     {
-        // Tous les intervieweurs retournent d'abord à leur place d'origine 
-        foreach (GameObject i in interviewers)
-        {
-            i.transform.position = Vector3.zero;
-            i.transform.rotation = Quaternion.identity;
-        }
+        ResetInterviewersTransform();
 
         // Détermination aléatoire du numéro de la salle, selon la longueur du vecteur de salleInt (le nombre de salles d'entrevue)
         numSalle = UnityEngine.Random.Range(0, salleInt.Length);
@@ -154,13 +161,6 @@ public class S_Controler : MonoBehaviour
         salleInt[numSalle].cameraITV.enabled = true;
         // On active la caméra de la salle d'attente
         salleInt[numSalle].cameraAtt.enabled = true;
-    }
-    public void ResetInterviewersTransform()
-    {
-        foreach (GameObject i in interviewers)
-        {
-            i.transform.SetPositionAndRotation(new(0,0,0), Quaternion.identity);
-        }
     }
     void Update()
     {
