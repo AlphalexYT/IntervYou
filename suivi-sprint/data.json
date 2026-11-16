@@ -28,19 +28,7 @@
    "github": "Patrick Tchigui, tchigui"
   }
  ],
- "taches": [
-  {
-   "id": "x2gvird2gg5",
-   "titre": "Corriger l'apparition des caméras",
-   "membre": "Patrick",
-   "heures": 8,
-   "fichiers": [],
-   "avancement": 100,
-   "bloquee": false,
-   "cree": 1793626769614,
-   "maj": 1793647516526
-  }
- ],
+ "taches": [],
  "fichiers": [
   {
    "id": "v3qkcsi0245",
@@ -107,11 +95,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793593405113,
-   "membre": "Salim",
-   "txt": "a supprimé « A propos »"
-  },
   {
    "t": 1793593462569,
    "membre": "Salim",
@@ -1356,6 +1339,11 @@
    "t": 1794858312322,
    "membre": "Salim",
    "txt": "a supprimé « Gérer l'enrégistrement de la vidéo dans le parcours étudiant »"
+  },
+  {
+   "t": 1794858316277,
+   "membre": "Salim",
+   "txt": "a supprimé « Corriger l'apparition des caméras »"
   }
  ],
  "presences": [
@@ -1458,14 +1446,14 @@
    }
   },
   "2026-11-16": {
-   "total": 8,
+   "total": 0,
    "reste": 0,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
     "Grégory": 0,
     "Alexandre": 0,
-    "Patrick": 100
+    "Patrick": 0
    }
   }
  },
