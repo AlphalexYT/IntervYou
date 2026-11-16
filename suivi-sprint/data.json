@@ -149,10 +149,10 @@
    "membre": "Irénée Parfait",
    "heures": 5,
    "fichiers": [],
-   "avancement": 75,
+   "avancement": 100,
    "bloquee": false,
    "cree": 1793627322344,
-   "maj": 1794230504293
+   "maj": 1794858182676
   },
   {
    "id": "33a6cza5xgi",
@@ -256,11 +256,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793590662938,
-   "membre": "Salim",
-   "txt": "a mis à jour les réglages du sprint"
-  },
   {
    "t": 1793590694360,
    "membre": "Salim",
@@ -1505,6 +1500,11 @@
    "t": 1794858178599,
    "membre": "Salim",
    "txt": "a mis « Modification de la logique du parcours enseignant » à 100 %"
+  },
+  {
+   "t": 1794858182676,
+   "membre": "Salim",
+   "txt": "a mis « Numéroter les questionnaires, triggers,....... » à 100 %"
   }
  ],
  "presences": [
@@ -1608,10 +1608,10 @@
   },
   "2026-11-16": {
    "total": 82,
-   "reste": 15.3,
+   "reste": 14,
    "pct": {
     "Salim": 100,
-    "Irénée Parfait": 95,
+    "Irénée Parfait": 100,
     "Grégory": 25,
     "Alexandre": 100,
     "Patrick": 88
