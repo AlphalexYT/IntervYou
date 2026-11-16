@@ -76,17 +76,6 @@
    "maj": 1793647516526
   },
   {
-   "id": "x6d9oxj3404",
-   "titre": "Ajouter la section À propos dans les parcours",
-   "membre": "Grégory",
-   "heures": 8,
-   "fichiers": [],
-   "avancement": 100,
-   "bloquee": false,
-   "cree": 1793626799984,
-   "maj": 1794858188635
-  },
-  {
    "id": "lwq1kr50v2q",
    "titre": "Intégrer la troisième scène au script controleur",
    "membre": "Alexandre",
@@ -177,11 +166,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793593373367,
-   "membre": "Salim",
-   "txt": "a mis « A propos » à 25 %"
-  },
   {
    "t": 1793593381119,
    "membre": "Salim",
@@ -1426,6 +1410,11 @@
    "t": 1794858223711,
    "membre": "Salim",
    "txt": "a supprimé « Ajouter le bouton quitter pour sortir de l’app »"
+  },
+  {
+   "t": 1794858293647,
+   "membre": "Salim",
+   "txt": "a supprimé « Ajouter la section À propos dans les parcours »"
   }
  ],
  "presences": [
@@ -1528,12 +1517,12 @@
    }
   },
   "2026-11-16": {
-   "total": 34,
+   "total": 26,
    "reste": 2,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
-    "Grégory": 100,
+    "Grégory": 0,
     "Alexandre": 100,
     "Patrick": 88
    }
