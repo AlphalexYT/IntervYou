@@ -251,11 +251,6 @@
  ],
  "activite": [
   {
-   "t": 1793625433476,
-   "membre": "Alexandre",
-   "txt": "a mis à jour les réglages du sprint"
-  },
-  {
    "t": 1793625549520,
    "membre": "Irénée Parfait",
    "txt": "a mis à jour les réglages du sprint"
@@ -1499,6 +1494,11 @@
    "t": 1795055568967,
    "membre": "Grégory",
    "txt": "a modifié « Faire la FAQ cote étudiant (interface et design) »"
+  },
+  {
+   "t": 1795091248683,
+   "membre": "Grégory",
+   "txt": "commence à travailler sur le projet"
   }
  ],
  "presences": [
@@ -1612,6 +1612,17 @@
    }
   },
   "2026-11-18": {
+   "total": 65.5,
+   "reste": 65.5,
+   "pct": {
+    "Salim": 0,
+    "Irénée Parfait": 0,
+    "Grégory": 0,
+    "Alexandre": 0,
+    "Patrick": 0
+   }
+  },
+  "2026-11-19": {
    "total": 65.5,
    "reste": 65.5,
    "pct": {
@@ -1805,6 +1816,14 @@
    "membre": "Patrick",
    "debut": 1794251605775,
    "fin": 1794257425775,
+   "note": "",
+   "tache": ""
+  },
+  {
+   "id": "tvhz0pbzc4r",
+   "membre": "Grégory",
+   "debut": 1795091248683,
+   "fin": null,
    "note": "",
    "tache": ""
   }
