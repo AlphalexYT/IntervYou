@@ -124,9 +124,10 @@ public class ScenarioEntrevue : MonoBehaviour
         yield return Bouger(new Vector3(0f, hauteurDebout, 0f), Vector3.zero, Vector2.zero, new Vector2(4f, 0f), 1.3f);
         CameraVivante.RotationScenario = Vector2.zero;
 
-        // Attendre qu'ils soient tous revenus dans un état assis (tag "Seated"), 4 s au plus
+        // Attendre qu'ils soient tous revenus dans un état assis (tag "Seated"), 6 s au plus
+        // (les clips "Stand to Sit" des femmes sont plus longs que ceux des hommes)
         float attente = 0f;
-        while (!passer && attente < 4f && debout.Exists(a => a != null && a.isActiveAndEnabled && !EstAssis(a)))
+        while (!passer && attente < 6f && debout.Exists(a => a != null && a.isActiveAndEnabled && !EstAssis(a)))
         {
             attente += Time.deltaTime;
             yield return null;
