@@ -46,10 +46,10 @@
    "membre": "Irénée Parfait",
    "heures": 0.5,
    "fichiers": [],
-   "avancement": 0,
+   "avancement": 100,
    "bloquee": false,
    "cree": 1794858746626,
-   "maj": 1794858746626
+   "maj": 1795097602093
   },
   {
    "id": "2s1ukz8uvtr",
@@ -250,11 +250,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793626573855,
-   "membre": "Salim",
-   "txt": "a ajouté « Gérer l'enrégistrement de la vidéo dans le parcours étudiant » (3 h) pour Patrick"
-  },
   {
    "t": 1793626639371,
    "membre": "Salim",
@@ -1499,6 +1494,11 @@
    "t": 1795097589311,
    "membre": "Irénée Parfait",
    "txt": "a mis « Gerer la responsivite des interfaces » à 100 %"
+  },
+  {
+   "t": 1795097602093,
+   "membre": "Irénée Parfait",
+   "txt": "a mis « Enlever les follow up questions des etudiants aux interviewers » à 100 %"
   }
  ],
  "presences": [
@@ -1624,10 +1624,10 @@
   },
   "2026-11-19": {
    "total": 65.5,
-   "reste": 49.5,
+   "reste": 49,
    "pct": {
     "Salim": 0,
-    "Irénée Parfait": 94,
+    "Irénée Parfait": 100,
     "Grégory": 44,
     "Alexandre": 17,
     "Patrick": 0
