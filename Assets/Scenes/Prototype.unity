@@ -15283,6 +15283,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 17c8ed00f9f3a454eb41806a11efdae7, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2011712328}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 17c8ed00f9f3a454eb41806a11efdae7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2011712329}
   m_SourcePrefab: {fileID: 100100000, guid: 17c8ed00f9f3a454eb41806a11efdae7, type: 3}
 --- !u!4 &2011712326 stripped
 Transform:
@@ -15294,6 +15297,20 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 17c8ed00f9f3a454eb41806a11efdae7, type: 3}
   m_PrefabInstance: {fileID: 2011712325}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2011712329
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2011712327}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70b5601cfa8c55945b015f3cbadf1700, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IntervieweurVoix
+  Genre: 1
+  Hauteur: 0
 --- !u!95 &2011712328
 Animator:
   serializedVersion: 7
