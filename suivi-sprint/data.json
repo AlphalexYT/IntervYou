@@ -174,14 +174,14 @@
   },
   {
    "id": "wl4a373kory",
-   "titre": "Faire la FAQ cote étudiant (implementer et couvrir toutes les questions possibles)",
+   "titre": "Videos explicatives Parcours étudiant dans la section Help",
    "membre": "Patrick",
-   "heures": 4,
+   "heures": 5,
    "fichiers": [],
    "avancement": 50,
    "bloquee": false,
    "cree": 1794862138423,
-   "maj": 1795097682079
+   "maj": 1795097694290
   }
  ],
  "fichiers": [
@@ -250,11 +250,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793626853986,
-   "membre": "Salim",
-   "txt": "a ajouté « export pdf pour la correction » (3 h) pour Irénée Parfait"
-  },
   {
    "t": 1793626883309,
    "membre": "Salim",
@@ -1499,6 +1494,11 @@
    "t": 1795097687236,
    "membre": "Patrick",
    "txt": "a mis « faire apparaître le curseur sur le curseur dans les champs » à 50 %"
+  },
+  {
+   "t": 1795097694290,
+   "membre": "Grégory",
+   "txt": "a modifié « Videos explicatives Parcours étudiant dans la section Help »"
   }
  ],
  "presences": [
@@ -1623,14 +1623,14 @@
    }
   },
   "2026-11-19": {
-   "total": 65.5,
-   "reste": 45.5,
+   "total": 66.5,
+   "reste": 46,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 100,
     "Grégory": 44,
     "Alexandre": 17,
-    "Patrick": 35
+    "Patrick": 36
    }
   }
  },
