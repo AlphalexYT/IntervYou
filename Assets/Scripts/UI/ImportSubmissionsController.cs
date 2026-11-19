@@ -360,16 +360,32 @@ public class ImportSubmissionsController : MonoBehaviour
 
     private void RenderGroupChoices()
     {
+        // Les étudiants choisissent leur groupe eux-mêmes : cette section n'apparaît que pour les fichiers
+        // qui seront importés SANS groupe (étudiant sans choix, fichier d'une ancienne version) et dont
+        // l'étudiant n'a pas encore de groupe. Sinon l'enseignant n'a rien à faire.
         List<int> levels = new List<int>();
+        int withoutGroup = 0;
         foreach (ImportCandidate candidate in candidates)
-            if (candidate.Status != ImportCandidateStatus.Error && candidate.LevelId > 0 && !levels.Contains(candidate.LevelId))
+        {
+            if (!candidate.WillBeImported || candidate.LevelId <= 0 || candidate.ChosenGroupId > 0
+                || !string.IsNullOrEmpty(candidate.CurrentGroupName))
+                continue;
+            withoutGroup++;
+            if (!levels.Contains(candidate.LevelId))
                 levels.Add(candidate.LevelId);
+        }
         if (levels.Count == 0)
             return;
 
-        Label title = new Label("Group for students who did not choose one");
+        Label title = new Label(withoutGroup == 1
+            ? "1 student did not choose a group"
+            : withoutGroup + " students did not choose a group");
         title.AddToClassList("imp-section-title");
         body.Add(title);
+        Label hint = new Label("Their file has no group (older version of the app, or the exam was exported before the groups existed). "
+            + "Choose a group for them, or leave \"No group\" and place them later.");
+        hint.AddToClassList("imp-group-note");
+        body.Add(hint);
         foreach (int levelId in levels)
         {
             ImportCandidate sample = candidates.Find(c => c.LevelId == levelId);
@@ -444,9 +460,6 @@ public class ImportSubmissionsController : MonoBehaviour
                     newGroupError = null;
                     Render();
                 }));
-                Label keep = new Label("Students who already have a group keep it.");
-                keep.AddToClassList("imp-level-text");
-                row.Add(keep);
             }
             body.Add(row);
         }
@@ -533,7 +546,8 @@ public class ImportSubmissionsController : MonoBehaviour
                 {
                     Label chosen = new Label(string.IsNullOrEmpty(candidate.CurrentGroupName)
                         ? "Will join \"" + candidate.ChosenGroupName + "\" (chosen by the student)"
-                        : "Group chosen by the student: " + candidate.ChosenGroupName) { name = "imp-group-chosen-" + i };
+                        : "Group chosen by the student: " + candidate.ChosenGroupName)
+                    { name = "imp-group-chosen-" + i };
                     chosen.AddToClassList("imp-group-note");
                     student.Add(chosen);
                 }
