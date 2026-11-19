@@ -68,10 +68,10 @@
    "membre": "Alexandre",
    "heures": 8,
    "fichiers": [],
-   "avancement": 25,
+   "avancement": 50,
    "bloquee": false,
    "cree": 1794859293120,
-   "maj": 1795095374499
+   "maj": 1795095376389
   },
   {
    "id": "xtziahmwdxm",
@@ -250,11 +250,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793625703831,
-   "membre": "Patrick",
-   "txt": "a mis à jour les réglages du sprint"
-  },
   {
    "t": 1793625731151,
    "membre": "Salim",
@@ -1499,6 +1494,11 @@
    "t": 1795095374499,
    "membre": "Alexandre",
    "txt": "a mis « Remanier les animations de script vers des animations controller » à 25 %"
+  },
+  {
+   "t": 1795095376389,
+   "membre": "Alexandre",
+   "txt": "a mis « Remanier les animations de script vers des animations controller » à 50 %"
   }
  ],
  "presences": [
@@ -1624,12 +1624,12 @@
   },
   "2026-11-19": {
    "total": 65.5,
-   "reste": 62.5,
+   "reste": 60.5,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
     "Grégory": 11,
-    "Alexandre": 9,
+    "Alexandre": 17,
     "Patrick": 0
    }
   }
