@@ -90,10 +90,10 @@
    "membre": "Alexandre",
    "heures": 5,
    "fichiers": [],
-   "avancement": 75,
+   "avancement": 100,
    "bloquee": false,
    "cree": 1794859369476,
-   "maj": 1795103971076
+   "maj": 1795118276639
   },
   {
    "id": "s1nkzwosqcg",
@@ -250,11 +250,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793628429446,
-   "membre": "Salim",
-   "txt": "a modifié « Ajouter la section À propos dans les parcours »"
-  },
   {
    "t": 1793628442345,
    "membre": "Salim",
@@ -1499,6 +1494,11 @@
    "t": 1795118272911,
    "membre": "Alexandre",
    "txt": "a mis « Trouver un moyen d'installer l'application » à 100 %"
+  },
+  {
+   "t": 1795118276639,
+   "membre": "Alexandre",
+   "txt": "a mis « Build le programme vers MacOS (et Linux) » à 100 %"
   }
  ],
  "presences": [
@@ -1634,12 +1634,12 @@
   },
   "2026-11-19": {
    "total": 65.5,
-   "reste": 28.5,
+   "reste": 27.3,
    "pct": {
     "Salim": 33,
     "Irénée Parfait": 100,
     "Grégory": 58,
-    "Alexandre": 64,
+    "Alexandre": 70,
     "Patrick": 35
    }
   }
