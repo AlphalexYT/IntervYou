@@ -11,6 +11,7 @@
             <ui:Label text="Waiting Room" name="MenuSalleAttente" class="menu-item" />
             <ui:Label text="History" name="MenuHistorique" class="menu-item" />
             <ui:Label text="My Account" name="MenuMonCompte" class="menu-item" />
+            <ui:Label text="Help" name="MenuAide" class="menu-item" />
             <ui:VisualElement style="flex-grow: 1;" />
             <ui:Label text="Logout" name="MenuDeconnexion" class="menu-item menu-item-danger" />
         </ui:VisualElement>

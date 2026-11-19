@@ -1,0 +1,126 @@
+{
+    "categories": [
+        {
+            "title": "Account and sign-in",
+            "items": [
+                {
+                    "question": "How do I create my student account?",
+                    "answer": "On the home screen, choose \"Student space\", then \"Sign Up\". Enter your first name, your last name, your e-mail address and a password of at least 4 characters. Use an address from gmail.com, cegeplapocatiere.qc.ca or cegep-la-pocatiere.qc.ca. Then sign in with this e-mail and password."
+                },
+                {
+                    "question": "I forgot my password. What can I do?",
+                    "answer": "In this version, a student password cannot be reset from the app. Talk to your teacher. To change a password you still know, open My Account, section Password: enter your current password, then the new one."
+                },
+                {
+                    "question": "Can I read the help without signing in?",
+                    "answer": "Yes. Use \"Help\" on the home screen, or \"Need help?\" on the sign-in screen. Once you are signed in, \"Help\" is also in the menu on the left."
+                }
+            ]
+        },
+        {
+            "title": "Your assignment",
+            "items": [
+                {
+                    "question": "How do I get my interview assignment?",
+                    "answer": "Your teacher shares a .zip file, for example in a Microsoft Teams assignment. Download it. On your Dashboard, click \"Import teacher file (.zip)\" and choose the file. A message tells you how many questionnaires and glossary words were imported, and the assignment appears in the list."
+                },
+                {
+                    "question": "What is the window \"Which group are you in?\"",
+                    "answer": "If your teacher created groups, this window opens right after the import. Choose your group: your teacher receives your interview in this group. You can click \"Choose later\", but you must choose a group before starting the interview. To change it, click \"Change\" in the GROUP column of the Dashboard."
+                },
+                {
+                    "question": "The import says \"No valid JSON file found.\"",
+                    "answer": "The file you chose is not an Interv_You assignment, or it is damaged. Download your teacher's file again and import it. Choose the .zip file itself, not a video or another document."
+                }
+            ]
+        },
+        {
+            "title": "Before the interview",
+            "items": [
+                {
+                    "question": "How do I start an interview?",
+                    "answer": "On the Dashboard, click \"Start\" next to the assignment. The Waiting Room opens: read the key words, warm up your voice, then click \"I'm ready - start the interview\"."
+                },
+                {
+                    "question": "What are the key words?",
+                    "answer": "They are words chosen by your teacher. Using them in your answers can earn points. In the Waiting Room, click a word to read its full definition."
+                },
+                {
+                    "question": "How do I warm up my voice?",
+                    "answer": "In \"Warm up your voice\", click \"Record\" and say two key words out loud, then click \"Play\" to listen to yourself. This practice recording is only for you."
+                },
+                {
+                    "question": "The interview does not start. Why?",
+                    "answer": "The interview starts only when an assignment is chosen and a camera is connected. The Camera and Microphone indicators of the Waiting Room show what is ready. If your camera is used by another app (Teams, Zoom, a web browser), close that app and try again."
+                }
+            ]
+        },
+        {
+            "title": "During the interview",
+            "items": [
+                {
+                    "question": "What happens when I start?",
+                    "answer": "The screen \"Preparing your interview\" checks the 3D room, the interviewers, your camera and your microphone. Then you enter the room and the interviewers welcome you: you can click \"Skip\". The video recording starts after this scene."
+                },
+                {
+                    "question": "How do I answer a question?",
+                    "answer": "An interviewer reads each question out loud, and the question appears on the screen. Answer out loud in English. When you are done, click \"Finish my answer\". Your recognized answer appears as text in the panel \"Your answer\"."
+                },
+                {
+                    "question": "I did not understand the question.",
+                    "answer": "Click \"Repeat the question\". You can do it twice for each question. The answer you started is cancelled: answer again after the question is read."
+                },
+                {
+                    "question": "Why did the interviewer ask an extra question?",
+                    "answer": "When your answer contains certain words chosen by your teacher, the interviewer asks a follow-up question. It is normal: it means your answer was heard."
+                },
+                {
+                    "question": "My answer was not recognized.",
+                    "answer": "Speak clearly, close to the microphone, in a quiet room. Even if nothing is recognized, the interview continues: click \"Finish my answer\". Your teacher can still watch and listen to the video."
+                },
+                {
+                    "question": "The screen says \"Something is not ready\".",
+                    "answer": "It lists what is missing: the 3D room, the interviewers, the webcam or the microphone. Nothing was recorded. Check your camera and microphone, then click \"Try again\", or go back to the Waiting Room."
+                },
+                {
+                    "question": "How do I stop before the end?",
+                    "answer": "Click \"End interview\" and confirm. A card then lets you send the interview to your teacher, try again, or go back to the Dashboard."
+                }
+            ]
+        },
+        {
+            "title": "Sending your interview",
+            "items": [
+                {
+                    "question": "How do I send my interview to my teacher?",
+                    "answer": "At the end of the interview, click \"Send to my teacher\". The Export page shows a summary. Click \"Export (.zip)\" and choose where to save the file (your Documents folder is proposed). Then add this .zip file to your teacher's assignment, for example in Microsoft Teams."
+                },
+                {
+                    "question": "What is inside the .zip file?",
+                    "answer": "Your interview video (screen and webcam), your information, the questions asked with your recognized answers, the glossary and a summary. Your teacher imports this file to watch and grade your interview."
+                },
+                {
+                    "question": "What happens to a video I do not send?",
+                    "answer": "If you click \"Try again\" or leave without sending, the video of this attempt is deleted from this computer. The attempt stays in your History as \"Practice (not sent)\"."
+                },
+                {
+                    "question": "Can I delete the video after sending it?",
+                    "answer": "Yes. On the Export page, \"Delete video from this PC\" removes the recording from this computer. The .zip file you exported is kept."
+                }
+            ]
+        },
+        {
+            "title": "History and your data",
+            "items": [
+                {
+                    "question": "What does the History page show?",
+                    "answer": "All your interview attempts on this computer, with the date, the time, the questionnaire and the duration. \"Practice (not sent)\" means you did not export it. \"Sent - pending\" means you exported it: your teacher gives you the result."
+                },
+                {
+                    "question": "Where is my data stored?",
+                    "answer": "On this computer only: your account, your attempts and your videos. No internet connection is needed for the interview. Your teacher only receives the .zip files you send."
+                }
+            ]
+        }
+    ]
+}

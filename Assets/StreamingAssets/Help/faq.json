@@ -34,7 +34,7 @@
                 },
                 {
                     "question": "I changed a questionnaire. Do the students see the change?",
-                    "answer": "No. Students work with the exam file you exported. After a change, export the exam again from \"Export an exam\" and share the new file. Keep the same questionnaire title: the import of the submissions finds the questionnaire by its title."
+                    "answer": "No. Students work with the exam file you exported. After a change to the questions or to the groups of the level, export the exam again from \"Export an exam\" and share the new file. Keep the same questionnaire title: the import of the submissions finds the questionnaire by its title."
                 }
             ]
         },
@@ -43,7 +43,7 @@
             "items": [
                 {
                     "question": "How do students get the interview questions?",
-                    "answer": "Open \"Export an exam\" and choose \"Export (.zip)\" for the level. A message confirms where the file was saved. Add this ZIP file to a Microsoft Teams assignment: students import it in their space before the interview."
+                    "answer": "Open \"Export an exam\" and choose \"Export (.zip)\" for the level. A message confirms where the file was saved. The file contains the questionnaires, your glossary and the groups of this level. Add it to a Microsoft Teams assignment: students import it in their space and choose their group before the interview."
                 },
                 {
                     "question": "Which folder do I choose on the Import screen?",
@@ -58,8 +58,16 @@
                     "answer": "The questionnaire of the submission no longer exists at this level, or it was renamed. Create a questionnaire with exactly the same title at the same level, then import the folder again. Interv_You never creates a questionnaire automatically."
                 },
                 {
-                    "question": "Can I put students into groups during the import?",
-                    "answer": "Yes. On the review step, choose a group for each level, or create one with \"+ New group\". Only new students without a group are placed in it."
+                    "question": "How are students placed in groups?",
+                    "answer": "Students choose their group themselves. Create the groups of a level first (Evaluations, choose the level, \"Manage groups\"), then export the exam: the groups are included in the file. Right after importing the exam, the student picks their group (it must be chosen before the interview starts), and can change it from their dashboard. When you import the submissions, each student who has no group yet is placed in the group they chose. Nothing to do on your side."
+                },
+                {
+                    "question": "A student chose a different group from the one I gave them. What happens?",
+                    "answer": "The student stays in the group you chose. On the review step of the import, a line shows: Chose \"Group B\" · currently in \"Group A\", with a \"Move to Group B\" box. Tick it only if the student's choice is right."
+                },
+                {
+                    "question": "What does \"students did not choose a group\" mean on the review step?",
+                    "answer": "This section appears only for files that have no group and for students who are not in a group yet: a file made with an older version of the app, or an exam exported before the level had groups. Choose a group for them in \"Put them in\", create one with \"+ New group\", or leave \"No group\" and place them later. When every student chose a group, this section does not appear."
                 }
             ]
         },
@@ -71,6 +79,10 @@
                     "answer": "The evaluation grid has 20 criteria in 5 sections. Each criterion is scored from 1 to 5, for a total out of 100. The total and each section subtotal are updated as you click."
                 },
                 {
+                    "question": "Can I jump to a question in the video?",
+                    "answer": "Yes. On the grading screen, under \"Keywords detected\", the panel \"Questions in the video\" lists every question with the time it starts in the recording. Click the time to play the video from there. Each question also shows the answer recognized by the app and how many times the student asked to repeat it. Submissions made with an older version of the app have no question timeline."
+                },
+                {
                     "question": "Can I save a grading that is not finished?",
                     "answer": "No. All 20 criteria must be scored before saving. When you choose \"Save evaluation\", a message tells you how many criteria are left."
                 },
@@ -80,7 +92,7 @@
                 },
                 {
                     "question": "How do I see all the interviews of a student?",
-                    "answer": "Open Evaluations, choose the level, then the \"Students\" tab, and click the student's name. The history page lists every interview you received from this student, at every level, with the score, the keywords detected and the change since the previous interview. Practice attempts made on the student's own computer are not included: only the interviews the student sent you appear."
+                    "answer": "Open Evaluations, choose the level, then the \"Students\" tab, and click the student's name. The history page lists every interview you received from this student, at every level, with the score, the keywords detected and the change since the previous interview. Practice attempts made on the student's own computer are not included: only the interviews the student sent you appear. The grading screen tells you how many attempts the student made before sending this one."
                 },
                 {
                     "question": "Does deleting a group delete students or results?",

@@ -1,7 +1,6 @@
 using System;
 using UnityEngine;
 
-
 [Serializable]
 public class S_Etudiant : MonoBehaviour
 {
@@ -10,7 +9,6 @@ public class S_Etudiant : MonoBehaviour
     public string Nom;
     public string Courriel;
     public string DateCreation;
-
     public int IdClasse;
 }
 
