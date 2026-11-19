@@ -57,10 +57,10 @@
    "membre": "Alexandre",
    "heures": 5,
    "fichiers": [],
-   "avancement": 0,
+   "avancement": 75,
    "bloquee": false,
    "cree": 1794859254743,
-   "maj": 1794859254743
+   "maj": 1795118287787
   },
   {
    "id": "p02xp45voz6",
@@ -250,11 +250,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793628468858,
-   "membre": "Salim",
-   "txt": "a modifié « Ajouter une troisième pièce »"
-  },
   {
    "t": 1793628481242,
    "membre": "Salim",
@@ -1499,6 +1494,11 @@
    "t": 1795118280545,
    "membre": "Alexandre",
    "txt": "a mis « Build le programme vers MacOS (et Linux) » à 75 %"
+  },
+  {
+   "t": 1795118287787,
+   "membre": "Alexandre",
+   "txt": "a mis « Déteminer la configuration requise pour l'application » à 75 %"
   }
  ],
  "presences": [
@@ -1634,12 +1634,12 @@
   },
   "2026-11-19": {
    "total": 65.5,
-   "reste": 28.5,
+   "reste": 24.8,
    "pct": {
     "Salim": 33,
     "Irénée Parfait": 100,
     "Grégory": 58,
-    "Alexandre": 64,
+    "Alexandre": 80,
     "Patrick": 35
    }
   }
