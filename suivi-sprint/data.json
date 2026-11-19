@@ -251,11 +251,6 @@
  ],
  "activite": [
   {
-   "t": 1793625566364,
-   "membre": "Salim",
-   "txt": "a mis à jour les réglages du sprint"
-  },
-  {
    "t": 1793625613785,
    "membre": "Salim",
    "txt": "a mis à jour les réglages du sprint"
@@ -1499,6 +1494,11 @@
    "t": 1795091258072,
    "membre": "Grégory",
    "txt": "a mis « Faire la FAQ cote étudiant (interface et design) » à 25 %"
+  },
+  {
+   "t": 1795095368085,
+   "membre": "Alexandre",
+   "txt": "commence à travailler sur le projet"
   }
  ],
  "presences": [
@@ -1823,6 +1823,14 @@
    "id": "tvhz0pbzc4r",
    "membre": "Grégory",
    "debut": 1795091248683,
+   "fin": null,
+   "note": "",
+   "tache": ""
+  },
+  {
+   "id": "kzrikrhfmol",
+   "membre": "Alexandre",
+   "debut": 1795095368085,
    "fin": null,
    "note": "",
    "tache": ""
