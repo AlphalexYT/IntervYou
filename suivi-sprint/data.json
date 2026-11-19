@@ -68,10 +68,10 @@
    "membre": "Alexandre",
    "heures": 8,
    "fichiers": [],
-   "avancement": 50,
+   "avancement": 75,
    "bloquee": false,
    "cree": 1794859293120,
-   "maj": 1795095376389
+   "maj": 1795103978956
   },
   {
    "id": "xtziahmwdxm",
@@ -250,11 +250,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793628293544,
-   "membre": "Salim",
-   "txt": "a modifié « Gérer la transcription des réponses de l'étudiant dans le parcours étudiant »"
-  },
   {
    "t": 1793628405460,
    "membre": "Salim",
@@ -1499,6 +1494,11 @@
    "t": 1795103971076,
    "membre": "Alexandre",
    "txt": "a mis « Build le programme vers MacOS (et Linux) » à 75 %"
+  },
+  {
+   "t": 1795103978956,
+   "membre": "Alexandre",
+   "txt": "a mis « Remanier les animations de script vers des animations controller » à 75 %"
   }
  ],
  "presences": [
@@ -1634,12 +1634,12 @@
   },
   "2026-11-19": {
    "total": 65.5,
-   "reste": 35.5,
+   "reste": 33.5,
    "pct": {
     "Salim": 33,
     "Irénée Parfait": 100,
     "Grégory": 58,
-    "Alexandre": 34,
+    "Alexandre": 42,
     "Patrick": 35
    }
   }
