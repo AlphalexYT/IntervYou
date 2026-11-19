@@ -156,10 +156,10 @@
    "membre": "Grégory",
    "heures": 4,
    "fichiers": [],
-   "avancement": 25,
+   "avancement": 100,
    "bloquee": false,
    "cree": 1794861820751,
-   "maj": 1795091258072
+   "maj": 1795097512366
   },
   {
    "id": "ar29o80eqmx",
@@ -250,11 +250,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793625963044,
-   "membre": "Salim",
-   "txt": "a mis à jour les réglages du sprint"
-  },
   {
    "t": 1793626040765,
    "membre": "Salim",
@@ -1499,6 +1494,11 @@
    "t": 1795096125606,
    "membre": "Salim",
    "txt": "commence à travailler sur le projet"
+  },
+  {
+   "t": 1795097512366,
+   "membre": "Grégory",
+   "txt": "a mis « Faire la FAQ cote étudiant (interface et design) » à 100 %"
   }
  ],
  "presences": [
@@ -1624,11 +1624,11 @@
   },
   "2026-11-19": {
    "total": 65.5,
-   "reste": 60.5,
+   "reste": 57.5,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
-    "Grégory": 11,
+    "Grégory": 44,
     "Alexandre": 17,
     "Patrick": 0
    }
