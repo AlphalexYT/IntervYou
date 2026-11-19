@@ -546,7 +546,8 @@ public class ImportSubmissionsController : MonoBehaviour
                 {
                     Label chosen = new Label(string.IsNullOrEmpty(candidate.CurrentGroupName)
                         ? "Will join \"" + candidate.ChosenGroupName + "\" (chosen by the student)"
-                        : "Group chosen by the student: " + candidate.ChosenGroupName) { name = "imp-group-chosen-" + i };
+                        : "Group chosen by the student: " + candidate.ChosenGroupName)
+                    { name = "imp-group-chosen-" + i };
                     chosen.AddToClassList("imp-group-note");
                     student.Add(chosen);
                 }

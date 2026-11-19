@@ -11,7 +11,18 @@ using UnityEngine;
 /// </summary>
 public sealed class EtudiantAuthService
 {
-    private const int MinimumPasswordLength = 4;
+    // Minimum length of a password (sign-up and password change). Existing shorter passwords still sign in.
+    public const int MinimumPasswordLength = 8;
+
+    /// <summary>Returns an English error if the password is too weak, otherwise an empty string.</summary>
+    public static string VerifierMotDePasse(string motDePasse)
+    {
+        if (string.IsNullOrEmpty(motDePasse) || motDePasse.Length < MinimumPasswordLength)
+            return "The password must have at least " + MinimumPasswordLength + " characters.";
+        if (motDePasse.Trim().Length != motDePasse.Length)
+            return "The password cannot start or end with a space.";
+        return string.Empty;
+    }
     private readonly string connectionString;
 
     private static readonly string[] AllowedEmailDomains =
@@ -87,8 +98,9 @@ public sealed class EtudiantAuthService
             return "Use a valid email address from gmail.com, cegeplapocatiere.qc.ca, or cegep-la-pocatiere.qc.ca.";
         }
 
-        if (motDePasse.Length < MinimumPasswordLength)
-            return "The password must have at least 4 characters.";
+        string faible = VerifierMotDePasse(motDePasse);
+        if (faible != string.Empty)
+            return faible;
 
         int newStudentId;
         try
@@ -195,6 +207,10 @@ public sealed class EtudiantAuthService
     {
         if (idEtudiant <= 0 || string.IsNullOrEmpty(ancien) || string.IsNullOrEmpty(nouveau))
             return "Complete all password fields.";
+
+        string faible = VerifierMotDePasse(nouveau);
+        if (faible != string.Empty)
+            return faible;
 
         try
         {
