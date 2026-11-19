@@ -101,10 +101,10 @@
    "membre": "Grégory",
    "heures": 5,
    "fichiers": [],
-   "avancement": 0,
+   "avancement": 25,
    "bloquee": false,
    "cree": 1794860834071,
-   "maj": 1794860834071
+   "maj": 1795100509777
   },
   {
    "id": "sfmgtjjwo3p",
@@ -250,11 +250,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793626989522,
-   "membre": "Alexandre",
-   "txt": "a mis à jour les réglages du sprint"
-  },
   {
    "t": 1793627183176,
    "membre": "Salim",
@@ -1499,6 +1494,11 @@
    "t": 1795100313994,
    "membre": "Salim",
    "txt": "a mis « Sécurité des mots des passes(8 caractères) et mot de passe oublié » à 100 %"
+  },
+  {
+   "t": 1795100509777,
+   "membre": "Grégory",
+   "txt": "a mis « Videos explicatives Parcours étudiant dans la section Help » à 25 %"
   }
  ],
  "presences": [
@@ -1624,11 +1624,11 @@
   },
   "2026-11-19": {
    "total": 65.5,
-   "reste": 40.5,
+   "reste": 39.3,
    "pct": {
     "Salim": 33,
     "Irénée Parfait": 100,
-    "Grégory": 44,
+    "Grégory": 58,
     "Alexandre": 17,
     "Patrick": 35
    }
