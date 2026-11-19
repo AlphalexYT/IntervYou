@@ -90,10 +90,10 @@
    "membre": "Alexandre",
    "heures": 5,
    "fichiers": [],
-   "avancement": 0,
+   "avancement": 25,
    "bloquee": false,
    "cree": 1794859369476,
-   "maj": 1794859369476
+   "maj": 1795101906670
   },
   {
    "id": "s1nkzwosqcg",
@@ -250,11 +250,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793627700420,
-   "membre": "Salim",
-   "txt": "a ajouté « Ajouter un bouton \"Quitter\" pour sortir définitivement de l'app » (3 h) pour Grégory"
-  },
   {
    "t": 1793627741992,
    "membre": "Alexandre",
@@ -1499,6 +1494,11 @@
    "t": 1795101899810,
    "membre": "Alexandre",
    "txt": "commence à travailler sur le projet"
+  },
+  {
+   "t": 1795101906670,
+   "membre": "Alexandre",
+   "txt": "a mis « Build le programme vers MacOS (et Linux) » à 25 %"
   }
  ],
  "presences": [
@@ -1624,12 +1624,12 @@
   },
   "2026-11-19": {
    "total": 65.5,
-   "reste": 39.3,
+   "reste": 38,
    "pct": {
     "Salim": 33,
     "Irénée Parfait": 100,
     "Grégory": 58,
-    "Alexandre": 17,
+    "Alexandre": 23,
     "Patrick": 35
    }
   }
