@@ -251,11 +251,6 @@
  ],
  "activite": [
   {
-   "t": 1793627741992,
-   "membre": "Alexandre",
-   "txt": "a mis « Corriger l'affichage des interviewers » à 100 %"
-  },
-  {
    "t": 1793627772278,
    "membre": "Alexandre",
    "txt": "a mis « Corriger l'affichage des interviewers » à 100 %"
@@ -1499,6 +1494,11 @@
    "t": 1795101906670,
    "membre": "Alexandre",
    "txt": "a mis « Build le programme vers MacOS (et Linux) » à 25 %"
+  },
+  {
+   "t": 1795103919056,
+   "membre": "Alexandre",
+   "txt": "se signale : En retard (arrivée vers 08 h 05) (jeu. 19 nov.)"
   }
  ],
  "presences": [
@@ -1531,6 +1531,16 @@
    "raison": "",
    "par": "Irénée Parfait",
    "t": 1793902758126
+  },
+  {
+   "id": "emx0ityiw1c",
+   "membre": "Alexandre",
+   "date": "2026-11-19",
+   "statut": "retard",
+   "heure": "08:05",
+   "raison": "",
+   "par": "Alexandre",
+   "t": 1795103918256
   }
  ],
  "historique": {
