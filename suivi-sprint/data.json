@@ -251,11 +251,6 @@
  ],
  "activite": [
   {
-   "t": 1793625731151,
-   "membre": "Salim",
-   "txt": "a mis à jour les réglages du sprint"
-  },
-  {
    "t": 1793625963044,
    "membre": "Salim",
    "txt": "a mis à jour les réglages du sprint"
@@ -1499,6 +1494,11 @@
    "t": 1795095376389,
    "membre": "Alexandre",
    "txt": "a mis « Remanier les animations de script vers des animations controller » à 50 %"
+  },
+  {
+   "t": 1795096125606,
+   "membre": "Salim",
+   "txt": "commence à travailler sur le projet"
   }
  ],
  "presences": [
@@ -1831,6 +1831,14 @@
    "id": "kzrikrhfmol",
    "membre": "Alexandre",
    "debut": 1795095368085,
+   "fin": null,
+   "note": "",
+   "tache": ""
+  },
+  {
+   "id": "rq3jovovv6u",
+   "membre": "Salim",
+   "debut": 1795096125606,
    "fin": null,
    "note": "",
    "tache": ""
