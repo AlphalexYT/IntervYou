@@ -251,11 +251,6 @@
  ],
  "activite": [
   {
-   "t": 1793627322344,
-   "membre": "Salim",
-   "txt": "a ajouté « Numéroter les questionnaires, triggers,....... » (3 h) pour Irénée Parfait"
-  },
-  {
    "t": 1793627700420,
    "membre": "Salim",
    "txt": "a ajouté « Ajouter un bouton \"Quitter\" pour sortir définitivement de l'app » (3 h) pour Grégory"
@@ -1499,6 +1494,11 @@
    "t": 1795101556404,
    "membre": "Alexandre",
    "txt": "a travaillé 1 h 43 sur « Remanier les animations de script vers des animations controller » : J'ai ajouté les animations controller pour les intervieweurs"
+  },
+  {
+   "t": 1795101899810,
+   "membre": "Alexandre",
+   "txt": "commence à travailler sur le projet"
   }
  ],
  "presences": [
@@ -1855,6 +1855,14 @@
    "id": "mca54issy3t",
    "membre": "Patrick",
    "debut": 1795097669033,
+   "fin": null,
+   "note": "",
+   "tache": ""
+  },
+  {
+   "id": "rncy80qbmle",
+   "membre": "Alexandre",
+   "debut": 1795101899810,
    "fin": null,
    "note": "",
    "tache": ""
