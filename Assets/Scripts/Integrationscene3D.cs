@@ -11,8 +11,39 @@ using UnityEngine.EventSystems;
 //                                           puis camera d'attente de cette salle (Cam_Att...)
 //  - EcranEntrevue     (mode Entrevue)     : camera d'entrevue de la MEME salle
 // Si S_Controler est absent, on garde l'ancien tirage local (liste "salles").
+//
+// ===================== GUIDE POUR MODIFIER CE FICHIER =====================
+// COMMENT LA 3D ARRIVE DANS L'INTERFACE ÉTUDIANT
+//  1. La scène "Prototype" (les salles 3D d'Alexandre) est chargée EN PLUS de Parcours_Etudiant
+//     (LoadSceneMode.Additive), une seule fois.
+//  2. S_Controler (dans Prototype) tire au sort la salle et les intervieweurs (TirerSalle).
+//  3. La caméra de cette salle dessine dans une RenderTexture (champ renderTexture) au lieu de l'écran.
+//  4. Cette texture est posée comme image de fond du VisualElement "Viewport3D" de l'interface (AfficherCamera).
+//  5. Les intervieweurs présents reçoivent IntervieweurAnime, la caméra reçoit CameraVivante.
+//
+// DEUX INSTANCES DE CE SCRIPT
+//  - Sur EcranSalleAttente (mode SalleAttente) : fait un NOUVEAU tirage et montre la caméra d'attente.
+//  - Sur EcranEntrevue (mode Entrevue) : garde la même salle et montre la caméra d'entrevue.
+//    NouveauTirage() (bouton "Try again" de la carte de fin) force un nouveau tirage en mode Entrevue.
+//
+// AJOUTER UNE SALLE
+//  Tout se fait dans S_Controler.InitRooms() (tableau salleInt : caméras, positions, nombre maximal
+//  d'intervieweurs). Ce script lit les caméras directement dans salleInt : rien à changer ici. La liste
+//  "salles" ci-dessous ne sert qu'en secours, si S_Controler est introuvable.
+//
+// PIÈGE IMPORTANT (dépendance à S_Controler)
+//  numSalle, intervs et salleInt sont PRIVÉS dans S_Controler : on les lit par réflexion (par leur nom).
+//  Si quelqu'un les renomme dans S_Controler, le code compile toujours mais la 3D ne trouve plus la salle :
+//  la console affiche alors "[3D] Champ 'numSalle' introuvable" et le tirage de secours est utilisé.
+//
+// AUTRES PRÉCAUTIONS
+//  - Prototype contient son propre EventSystem et ses AudioListener : on les désactive pour ne pas
+//    perturber les clics de l'interface ni entendre le son en double.
+//  - Une seule caméra de Prototype reste active (celle affichée) pour ne pas calculer d'images inutiles.
+// ==========================================================================
 public class IntegrationScene3D : MonoBehaviour
 {
+    // SalleAttente = caméra de la salle d'attente ; Entrevue = caméra face aux intervieweurs
     public enum ModeEcran { SalleAttente, Entrevue }
 
     [System.Serializable]
@@ -33,9 +64,9 @@ public class IntegrationScene3D : MonoBehaviour
     }
 
     [SerializeField] private ModeEcran mode = ModeEcran.Entrevue;
-    [SerializeField] private string nomScenePrototype = "Prototype";
-    [SerializeField] private string nomViewport = "Viewport3D";
-    public RenderTexture renderTexture;
+    [SerializeField] private string nomScenePrototype = "Prototype";     // nom de la scène 3D (doit être dans Build Settings)
+    [SerializeField] private string nomViewport = "Viewport3D";          // nom du VisualElement qui affiche la 3D
+    public RenderTexture renderTexture;                                  // image où la caméra 3D dessine (assignée dans l'inspecteur)
 
     // Secours seulement (si S_Controler est introuvable). Meme ordre que S_Controler.
     [SerializeField]
@@ -59,6 +90,7 @@ public class IntegrationScene3D : MonoBehaviour
     // true = on force un nouveau tirage de salle meme en mode Entrevue (bouton "Retry")
     private bool forcerTirage;
 
+    // Appelée quand l'écran s'affiche (NavigationEtudiant) : lance Sequence() (chargement, tirage, affichage)
     public void Demarrer()
     {
         AjouterSalleManquante();
@@ -99,11 +131,14 @@ public class IntegrationScene3D : MonoBehaviour
         return presents.ToArray();
     }
 
+    // Arrête un chargement / affichage en cours (quand on quitte l'écran)
     public void Arreter()
     {
         StopAllCoroutines();
     }
 
+    // Coroutine : 1. charger Prototype si besoin, 2. lire (ou tirer) la salle dans S_Controler,
+    // 3. trouver sa caméra, 4. l'afficher dans le Viewport3D.
     private IEnumerator Sequence()
     {
         // 1. Charger Prototype si besoin

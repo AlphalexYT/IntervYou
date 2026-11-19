@@ -31,6 +31,7 @@
                 <ui:Label text="New to Interv_You?" class="texte-lien login-footer-prompt" />
                 <ui:Button text="Create an account" name="go-to-register-link" class="lien-connexion login-register-link-button login-footer-action" focusable="true" tabindex="4" picking-mode="Position" />
             </ui:VisualElement>
+            <ui:Button text="Need help?" name="login-help-link" class="bouton-lien secondary-button login-back-button" focusable="true" tabindex="6" picking-mode="Position" />
             <ui:Button text="← Back to credits" name="back-to-credits-login-btn" class="bouton-lien secondary-button login-back-button" focusable="true" tabindex="5" picking-mode="Position" />
         </ui:VisualElement>
 

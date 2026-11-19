@@ -36,6 +36,7 @@
                 <ui:Label text="Already have an account?" class="texte-lien" />
                 <ui:Label text="Sign In" name="LienConnexion" class="lien-connexion" />
             </ui:VisualElement>
+            <ui:Button text="Need help?" name="BoutonAide" class="bouton-lien" />
         </ui:VisualElement>
         <ui:Label text="A Lykos Innovation project" class="pied-connexion" picking-mode="Ignore" />
     </ui:VisualElement>

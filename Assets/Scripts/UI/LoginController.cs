@@ -136,6 +136,11 @@ public class LoginController : MonoBehaviour
             backCreditsLogin.clicked -= LoadCreditsScene;
             backCreditsLogin.clicked += LoadCreditsScene;
         }
+
+        // "Need help?" : centre d'aide (onglet enseignant) consultable avant de se connecter
+        Button helpLink = root.Q<Button>("login-help-link");
+        if (helpLink != null)
+            helpLink.clicked += () => HelpWindow.Open(root, HelpWindow.Audience.Teacher);
         if (backCreditsRegister != null)
         {
             backCreditsRegister.clicked -= LoadCreditsScene;

@@ -17,6 +17,48 @@ using UnityEngine.UIElements;
 // C'est le code de la partie "questions" de l'ancien EntrevueController2 (de l'équipe),
 // mis dans un script à part pour ne pas toucher à EntrevueController (webcam, micro, vidéo).
 // À mettre sur EcranEntrevue (EntrevueController l'ajoute tout seul s'il manque).
+//
+// ===================== GUIDE POUR MODIFIER CE FICHIER =====================
+// ATTENTION : ce fichier est encodé en Windows-1252 (et non UTF-8). Certains éditeurs le
+// convertissent en l'enregistrant : vérifier que les accents restent corrects après modification.
+//
+// DÉROULEMENT DES QUESTIONS
+//  1. EntrevueController appelle Demarrer(devoir) quand l'enregistrement commence.
+//  2. Preparer() : un questionnaire est tiré au hasard dans le devoir importé ; on repère les
+//     questions de suivi (RepererRebonds) ; on attend S_Controler2 (voix + reconnaissance vocale).
+//  3. ProchaineQuestion() : d'abord les questions de suivi en attente, sinon la question principale
+//     suivante (un nouvel intervieweur au hasard à chaque question principale). Plus rien : TerminerEntretien().
+//  4. AfficherQuestion() note la question (pour l'export) puis LireQuestionPuisEcouter() : l'intervieweur
+//     la lit (avec une petite phrase devant, voir DialogueEntrevue), puis la dictée démarre.
+//  5. L'étudiant clique "Finish my answer" -> TerminerReponse() : on récupère le texte reconnu,
+//     on cherche les mots-clés (AjouterRebonds), puis question suivante.
+//  6. TerminerEntretien() -> DireConclusion() -> ScenarioEntrevue.Sortie() -> carte de fin.
+//
+// QUESTIONS PRINCIPALES ET QUESTIONS DE SUIVI
+//  Une question qui est la DESTINATION d'un déclencheur (IdQuestionDestination) est une question de suivi :
+//  elle n'est jamais posée dans l'ordre normal, seulement juste après la réponse où son mot-clé a été dit,
+//  et une seule fois. Le compteur affiché ("Question 2/5") ne compte que les questions principales.
+//
+// LE COMPTEUR numeroPresentation (important)
+//  La lecture vocale et la dictée sont asynchrones (async/await) : leur résultat peut arriver APRÈS que
+//  l'étudiant a changé de question, demandé une répétition ou quitté. Chaque nouvelle présentation
+//  incrémente numeroPresentation ; chaque tâche asynchrone garde le numéro de départ et ne fait plus rien
+//  si le numéro a changé entre-temps. Ne jamais supprimer ces vérifications.
+//
+// CE QUI EST GARDÉ POUR L'EXPORT (lu par ExportController et EntrevueController)
+//  QuestionsPosees (texte, réponse reconnue, nombre de répétitions, seconde de début dans la vidéo)
+//  et DeclencheursDetectes (mots-clés trouvés et leurs points).
+//
+// POUR CHANGER LE COMPORTEMENT
+//  - Nombre de répétitions permises par question : MaxRepetitions.
+//  - Détection des mots-clés : classe MotCle (bas de ce fichier) ; phrases dites : interview_phrases.json.
+//  - Désactiver la reconnaissance vocale : décocher utiliserDictee dans l'inspecteur (plus de déclencheurs).
+//
+// REMARQUE DE LECTURE
+//  Plusieurs lignes s'écrivent :  if (boutonTerminer != null) boutonTerminer.SetEnabled(x); MettreAJourRepeter(x);
+//  Seul SetEnabled dépend du "if" : MettreAJourRepeter est TOUJOURS appelé (c'est voulu, il vérifie lui-même
+//  que son bouton existe).
+// ==========================================================================
 public class EntrevueQuestions : MonoBehaviour
 {
     // Décocher pour désactiver la reconnaissance vocale (les déclencheurs ne marcheront plus)
@@ -30,27 +72,27 @@ public class EntrevueQuestions : MonoBehaviour
     private Label labelStatut;
     private Button boutonTerminer;
     private Button boutonRepeter;                 // "Repeat the question"
-    private int repetitionsQuestion;
-    private const int MaxRepetitions = 2;
+    private int repetitionsQuestion;              // répétitions déjà demandées pour la question actuelle
+    private const int MaxRepetitions = 2;         // répétitions permises par question
 
-    private S_Controler2 controleur;
-    private DevoirImporte devoirActuel;
-    private QuestionnaireJson questionnaireActuel;
-    private readonly Queue<QuestionJson> rebondsEnAttente = new Queue<QuestionJson>();
-    private readonly HashSet<int> rebondsDejaProgrammes = new HashSet<int>();
-    private int indexQuestion;
+    private S_Controler2 controleur;              // voix des intervieweurs + reconnaissance vocale (Assets/Scripts/UI/S_Controller.cs)
+    private DevoirImporte devoirActuel;           // devoir importé choisi dans le tableau de bord
+    private QuestionnaireJson questionnaireActuel;   // questionnaire tiré au hasard dans ce devoir
+    private readonly Queue<QuestionJson> rebondsEnAttente = new Queue<QuestionJson>();   // questions de suivi à poser avant la suivante
+    private readonly HashSet<int> rebondsDejaProgrammes = new HashSet<int>();            // évite de programmer deux fois le même suivi
+    private int indexQuestion;                    // position dans la liste des questions du questionnaire
     // Questions de suivi (destination d'un déclencheur) : jamais posées dans l'ordre normal
     private readonly HashSet<int> idsRebond = new HashSet<int>();
-    private int nbPrincipales;
-    private int principalesPosees;
-    private int numeroPresentation;
-    private bool actif;
-    private bool traitementReponse;
+    private int nbPrincipales;                    // nombre de questions principales (dénominateur de "Question 2/5")
+    private int principalesPosees;                // questions principales déjà posées
+    private int numeroPresentation;               // voir "LE COMPTEUR numeroPresentation" dans le guide
+    private bool actif;                           // false dès que l'entrevue est arrêtée ou terminée
+    private bool traitementReponse;               // true pendant le traitement d'une réponse (évite un double clic)
     private QuestionJson questionActuelle;
-    private GameObject intervieweur;
+    private GameObject intervieweur;              // intervieweur 3D qui pose la question actuelle
     private string derniereReponse = "";   // pour choisir la petite reaction avant la question suivante
-    private CancellationTokenSource lectureCts;
-    private Task arretDictee = Task.CompletedTask;
+    private CancellationTokenSource lectureCts;   // permet d'interrompre la lecture vocale en cours
+    private Task arretDictee = Task.CompletedTask;   // arrêt de la dictée précédente (attendu avant de recommencer)
     private Coroutine preparation;
 
     // ---------------- Pour la page Export (lu par ExportController) ----------------
@@ -74,6 +116,7 @@ public class EntrevueQuestions : MonoBehaviour
 
     // ---------------- Démarrer / arrêter ----------------
 
+    // Démarre les questions de ce devoir (appelée par EntrevueController quand l'enregistrement commence)
     public void Demarrer(DevoirImporte devoir)
     {
         Arreter();
@@ -95,6 +138,7 @@ public class EntrevueQuestions : MonoBehaviour
         preparation = StartCoroutine(Preparer());
     }
 
+    // Arrête tout : voix, dictée, préparation. Appelée au début de Demarrer et quand on quitte l'entrevue.
     public void Arreter()
     {
         actif = false;
@@ -130,6 +174,8 @@ public class EntrevueQuestions : MonoBehaviour
         Arreter();
     }
 
+    // Coroutine de préparation : interface, choix du questionnaire, attente de S_Controler2 (au plus 8 s),
+    // abonnement aux événements de la dictée, puis première question.
     private IEnumerator Preparer()
     {
         document = GetComponent<UIDocument>();
@@ -186,6 +232,7 @@ public class EntrevueQuestions : MonoBehaviour
 
     // ---------------- Choix du questionnaire ----------------
 
+    // Un questionnaire au hasard parmi ceux du devoir qui ont au moins une question non vide
     private QuestionnaireJson ChoisirQuestionnaire(DevoirImporte devoir)
     {
         if (devoir == null || devoir.Catalogues == null)
@@ -238,6 +285,7 @@ public class EntrevueQuestions : MonoBehaviour
 
     // ---------------- Les questions ----------------
 
+    // Choisit et affiche la question suivante (suivis en attente d'abord), ou termine l'entrevue
     private void ProchaineQuestion()
     {
         // D'abord les questions de suivi (déclencheurs)
@@ -272,6 +320,8 @@ public class EntrevueQuestions : MonoBehaviour
         TerminerEntretien();
     }
 
+    // Affiche une question, la note pour l'export (avec sa seconde de début dans la vidéo), met à jour
+    // la progression, puis la fait lire par l'intervieweur. estRebond = true pour une question de suivi.
     private void AfficherQuestion(QuestionJson question, bool estRebond)
     {
         questionActuelle = question;
@@ -380,6 +430,8 @@ public class EntrevueQuestions : MonoBehaviour
         }
     }
 
+    // Bouton "Finish my answer" : arrête la dictée, garde la réponse reconnue, cherche les mots-clés,
+    // puis passe à la question suivante.
     private async void TerminerReponse()
     {
         if (!actif || traitementReponse || questionActuelle == null)
@@ -463,6 +515,8 @@ public class EntrevueQuestions : MonoBehaviour
         DeclencheursDetectes.Add(new S_TriggerLog { IdQuestion = idQuestion, MotCle = mot, Points = declencheur.Points });
     }
 
+    // Cherche une question par son identifiant dans TOUS les questionnaires du devoir
+    // (la question de suivi d'un déclencheur peut être rangée dans un autre questionnaire)
     private QuestionJson TrouverQuestion(int idQuestion)
     {
         foreach (CatalogueJson catalogue in devoirActuel.Catalogues)
@@ -483,6 +537,7 @@ public class EntrevueQuestions : MonoBehaviour
         return null;
     }
 
+    // Plus de question : on coupe la dictée, la conclusion est dite, puis la sortie de la salle commence
     private void TerminerEntretien()
     {
         actif = false;
@@ -494,7 +549,7 @@ public class EntrevueQuestions : MonoBehaviour
             controleur.DictationStatusUpdated -= MettreAJourStatut;
             arretDictee = controleur.StopAnswerDictationAsync();
 
-            // Conclusion dite par le dernier intervieweur (coupee si l'etudiant clique "Stop & export")
+            // Conclusion dite par le dernier intervieweur (coupée si l'étudiant clique "End interview")
             if (intervieweur != null)
                 DireConclusion(intervieweur);
         }
@@ -511,9 +566,10 @@ public class EntrevueQuestions : MonoBehaviour
             boutonTerminer.SetEnabled(false); MettreAJourRepeter(false);
     }
 
+    // Lit la conclusion (DialogueEntrevue.Conclusion), puis lance la scène de sortie si l'étudiant est encore là
     private async void DireConclusion(GameObject parleur)
     {
-        int presentation = numeroPresentation;   // change si l'etudiant quitte ou clique "Stop & export"
+        int presentation = numeroPresentation;   // change si l'etudiant quitte ou clique "End interview"
         try
         {
             await controleur.SpeakForInterviewerAsync(parleur, DialogueEntrevue.Conclusion());
@@ -532,6 +588,8 @@ public class EntrevueQuestions : MonoBehaviour
 
     // ---------------- Repeter la question ----------------
 
+    // Bouton "Repeat the question" : la réponse commencée est abandonnée, l'intervieweur relit la question
+    // (avec une phrase de DialogueEntrevue.Repetition devant). Au plus MaxRepetitions fois par question.
     private async void RepeterQuestion()
     {
         if (!actif || traitementReponse || questionActuelle == null || repetitionsQuestion >= MaxRepetitions)
@@ -566,6 +624,7 @@ public class EntrevueQuestions : MonoBehaviour
         LireQuestionPuisEcouter(DialogueEntrevue.Repetition() + " " + questionActuelle.Texte, intervieweur, presentation);
     }
 
+    // Active le bouton de répétition seulement pendant le tour de l'étudiant et s'il reste des répétitions
     private void MettreAJourRepeter(bool tourDeRepondre)
     {
         if (boutonRepeter == null) return;
@@ -578,18 +637,21 @@ public class EntrevueQuestions : MonoBehaviour
 
     // ---------------- Affichage ----------------
 
+    // Texte reconnu en direct pendant que l'étudiant parle (événement DictationUpdated de S_Controler2)
     private void MettreAJourReponse(string texte)
     {
         if (labelReponse != null)
             labelReponse.text = string.IsNullOrWhiteSpace(texte) ? "No answer recognized." : texte;
     }
 
+    // Message d'état de la reconnaissance vocale (événement DictationStatusUpdated de S_Controler2)
     private void MettreAJourStatut(string statut)
     {
         if (actif && labelStatut != null && !string.IsNullOrWhiteSpace(statut))
             labelStatut.text = statut;
     }
 
+    // Affiche un message d'attente ou d'erreur à la place de la question
     private void AfficherEtat(string message)
     {
         if (labelQuestion != null) labelQuestion.text = "...";

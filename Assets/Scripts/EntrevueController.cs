@@ -8,10 +8,47 @@ using UnityEngine.UIElements;
 // - affiche la vraie webcam de l'étudiant
 // - fait réagir le niveau micro au vrai volume du son
 // - gère le minuteur global de l'entrevue
-// - enregistre la vidéo automatiquement dès qu'on clique sur "Start interview"
-// - bouton rouge : "Stop & export" : la vidéo est sauvegardée, puis la page Export du jeu s'ouvre (ExportController)
-// - fenêtre de confirmation quand on quitte
+// - enregistre la vidéo automatiquement quand l'entrevue commence (après la scène d'entrée)
+// - voyant d'enregistrement ("● Recording 01:23"), cliquable seulement pour relancer après une erreur
+// - bouton "End interview" : confirmation, puis carte de fin (envoyer, recommencer, tableau de bord)
 // À attacher à l'objet EcranEntrevue.
+//
+// ===================== GUIDE POUR MODIFIER CE FICHIER =====================
+// DÉROULEMENT D'UNE ENTREVUE (ordre réel des appels)
+//  1. NavigationEtudiant affiche l'écran d'entrevue et appelle Demarrer().
+//  2. Demarrer() : remet tout à zéro, démarre webcam + micro, puis lance VerifierPuisDemarrer().
+//  3. VerifierPuisDemarrer() (coroutine) : écran "Preparing your interview" avec 4 vérifications
+//     (salle 3D affichée, intervieweurs visibles, webcam, micro). Au bout de delaiVerification
+//     secondes sans succès : message d'échec + boutons "Back to waiting room" / "Try again".
+//  4. Tout est prêt -> ScenarioEntrevue.Entree() (le candidat entre, rien n'est enregistré).
+//  5. Dernière vérification silencieuse, puis EN MÊME TEMPS : chronomètre, enregistrement vidéo
+//     (DemarrerEnregistrementVideo) et questions (EntrevueQuestions.Demarrer).
+//  6. Fin normale : EntrevueQuestions lit la conclusion, ScenarioEntrevue fait la sortie, puis
+//     FinNaturelle() affiche la carte de fin. Fin demandée : bouton "End interview" -> DemanderFin().
+//  7. Carte de fin : "Send to my teacher" (page Export), "Try again" (Recommencer : nouvelle salle,
+//     même devoir) ou "Back to dashboard". Une vidéo non envoyée est supprimée du PC ; la tentative
+//     reste dans l'historique (EnregistrerTentative, appelée par ArreterMinuteur).
+//
+// QUI APPELLE CE SCRIPT (branchements faits par NavigationEtudiant)
+//  - Demarrer(), ArreterMinuteur() ; le bouton "BoutonQuitter" (renommé "End interview") -> DemanderFin.
+//  - Les actions RetourTableauBord, DemandeExport, RetourSalleAttente pointent vers la navigation.
+//  - ExportController lit CheminVideo, DureeSecondes, IdTentativeActuelle et appelle MarquerExportee().
+//  - IntervieweurAnime lit MicClip / MicDevice (écoute active des intervieweurs).
+//
+// POUR CHANGER LE COMPORTEMENT
+//  - Qualité vidéo : largeurVideo, hauteurVideo, imagesParSeconde (inspecteur de EcranEntrevue).
+//  - Temps maximal de préparation : delaiVerification (secondes).
+//  - Textes affichés à l'étudiant : directement dans les chaînes en anglais de ce fichier.
+//  - Toute l'interface ajoutée ici (écran de préparation, carte de fin, fenêtres) est créée par le code :
+//    pas besoin de toucher au UXML ; couleurs : rouge, vert, gris, marine en haut de la classe.
+//
+// PIÈGES
+//  - Une seule WebCamTexture est créée et réutilisée : en recréer une pendant que l'autre tourne bloque
+//    la caméra (voir DemarrerWebcam).
+//  - La vidéo est assemblée par ffmpeg en arrière-plan (EnregistreurVideo) : après "Stop", elle passe
+//    par l'état "Sauvegarde" avant "Termine". Ne jamais supprimer ou exporter le fichier avant "Termine".
+//  - Les fichiers vidéo sont dans persistentDataPath/Enregistrements (LocalLow sous Windows).
+// ==========================================================================
 public class EntrevueController : MonoBehaviour
 {
     // Qualité de la vidéo (modifiable dans l'inspecteur)
@@ -104,6 +141,7 @@ public class EntrevueController : MonoBehaviour
         }
     }
 
+    // L'écran d'entrevue devient actif : on prépare l'interface dès que UI Toolkit est prêt
     private void OnEnable()
     {
         StartCoroutine(InitialiserQuandPret());
@@ -119,6 +157,7 @@ public class EntrevueController : MonoBehaviour
         Initialiser();
     }
 
+    // Retrouve les éléments du UXML (barres du micro "Barre1".."Barre5", minuteur "Timer") et crée le voyant d'enregistrement
     private void Initialiser()
     {
         racine = GetComponent<UIDocument>().rootVisualElement;
@@ -328,6 +367,7 @@ public class EntrevueController : MonoBehaviour
         return micClip != null && !string.IsNullOrEmpty(micDevice) && Microphone.IsRecording(micDevice);
     }
 
+    // Affiche l'écran "Preparing your interview" (créé la première fois), sans boutons
     private void AfficherVerification()
     {
         if (panneauVerification == null)
@@ -341,6 +381,7 @@ public class EntrevueController : MonoBehaviour
         panneauVerification.BringToFront();
     }
 
+    // Cache l'écran de préparation (la salle 3D devient visible)
     private void CacherVerification()
     {
         if (panneauVerification != null)
@@ -349,9 +390,11 @@ public class EntrevueController : MonoBehaviour
 
     // Écran de préparation plein cadre (créé par le code, pas besoin de toucher au UXML) :
     // il couvre tout l'écran d'entrevue, la salle n'apparaît qu'avec la scène d'entrée.
-    private VisualElement[] pastillesVerification;
-    private VisualElement barreVerification;
+    private VisualElement[] pastillesVerification;   // pastille de couleur de chaque vérification
+    private VisualElement barreVerification;         // barre de progression (part des vérifications réussies)
 
+    // Construit l'écran : une carte blanche avec un titre, un message, une ligne par vérification
+    // (nomsVerification), une barre de progression et une rangée de boutons (cachée au départ).
     private void CreerVerification()
     {
         panneauVerification = new VisualElement();
@@ -442,6 +485,8 @@ public class EntrevueController : MonoBehaviour
         racine.Add(panneauVerification);
     }
 
+    // Met à jour chaque ligne : "ready" (vert), "checking..." (pastille qui clignote) ou, si termine = true,
+    // "not ready" (rouge). La barre avance selon le nombre de vérifications réussies.
     private void MettreAJourVerification(bool[] ok, bool termine)
     {
         if (lignesVerification == null) return;
@@ -462,6 +507,8 @@ public class EntrevueController : MonoBehaviour
             barreVerification.style.width = Length.Percent(100f * prets / Mathf.Max(1, ok.Length));
     }
 
+    // Échec de la préparation : explique ce qui manque (dans l'ordre des vérifications) et propose
+    // "Back to waiting room" ou "Try again". Rien n'a été enregistré à ce stade.
     private void AfficherEchecVerification(bool[] ok)
     {
         titreVerification.text = "Something is not ready";
@@ -496,6 +543,7 @@ public class EntrevueController : MonoBehaviour
         coroutineVerification = StartCoroutine(VerifierPuisDemarrer());
     }
 
+    // Bouton "Back to waiting room" de l'échec : arrête tout et retourne à la salle d'attente
     private void RetourAttente()
     {
         CacherVerification();
@@ -504,7 +552,9 @@ public class EntrevueController : MonoBehaviour
             RetourSalleAttente();
     }
 
-    // Attend que la caméra soit prête (1-2 secondes parfois), puis lance la vidéo
+    // Attend que la caméra soit prête (1-2 secondes parfois), puis lance la vidéo.
+    // REMARQUE : plus lancée nulle part depuis que l'enregistrement démarre dans VerifierPuisDemarrer()
+    // (les vérifications attendent déjà la webcam). Gardée pour référence ; peut être supprimée.
     private IEnumerator DemarrerEnregistrementAuto()
     {
         attenteEnregistrement = true;
@@ -660,6 +710,8 @@ public class EntrevueController : MonoBehaviour
         AfficherCarteFin(true);
     }
 
+    // Affiche la carte de fin par-dessus la vue 3D. complete = true après la conclusion normale
+    // ("Interview complete"), false si l'étudiant a arrêté ("Interview ended").
     private void AfficherCarteFin(bool complete)
     {
         if (carteFin == null) CreerCarteFin();
@@ -695,6 +747,7 @@ public class EntrevueController : MonoBehaviour
             : "No video was recorded for this attempt. It stays in your History.";
     }
 
+    // Cache la carte de fin (début d'une nouvelle entrevue, ou départ vers une autre page)
     private void CacherCarteFin()
     {
         carteFinVisible = false;
@@ -711,6 +764,7 @@ public class EntrevueController : MonoBehaviour
         Demarrer();
     }
 
+    // Bouton "Back to dashboard" de la carte de fin (la vidéo non envoyée est supprimée)
     private void RetourAuTableauBord()
     {
         SupprimerVideoNonEnvoyee();
@@ -718,6 +772,7 @@ public class EntrevueController : MonoBehaviour
         if (RetourTableauBord != null) RetourTableauBord();
     }
 
+    // Bouton "Send to my teacher" : ouvre la page Export (création du fichier ZIP à remettre dans Teams)
     private void EnvoyerAuProfesseur()
     {
         CacherCarteFin();
@@ -734,8 +789,11 @@ public class EntrevueController : MonoBehaviour
             supprimerVideoQuandPrete = true;
     }
 
+    // Enregistreur d'une entrevue PRÉCÉDENTE dont la vidéo doit être supprimée dès qu'elle est assemblée
+    // ("Try again" cliqué pendant la sauvegarde) ; traité dans Update().
     private EnregistreurVideo enregistreurASupprimer;
 
+    // Supprime le fichier vidéo du PC (une erreur est seulement signalée dans la console)
     private void SupprimerFichierVideo(string chemin)
     {
         try
@@ -814,6 +872,7 @@ public class EntrevueController : MonoBehaviour
         parent.Add(carteFin);
     }
 
+    // Style commun des boutons de la carte de fin (couleur de fond, texte blanc, coins arrondis)
     private void StyliserBoutonFin(Button b, Color couleur)
     {
         b.style.backgroundColor = couleur;
@@ -866,6 +925,8 @@ public class EntrevueController : MonoBehaviour
 
     // ---------------- Webcam et micro ----------------
 
+    // Démarre la première webcam de l'ordinateur et l'affiche dans "ZoneWebcam" (petite vue de soi).
+    // L'image passe par webcamRT (320 x 240), copiée à chaque image dans Update().
     private void DemarrerWebcam()
     {
         zoneWebcam = racine.Q<VisualElement>("ZoneWebcam");
@@ -893,6 +954,7 @@ public class EntrevueController : MonoBehaviour
             texte.style.display = DisplayStyle.None;
     }
 
+    // Démarre le premier micro de l'ordinateur (44 100 Hz) dans un AudioClip en boucle
     private void DemarrerMicro()
     {
         if (Microphone.devices.Length == 0)
@@ -922,6 +984,7 @@ public class EntrevueController : MonoBehaviour
             audioJeu = ecouteur.gameObject.AddComponent<CaptureAudioJeu>();
     }
 
+    // Libère la webcam, le micro et la copie du son du jeu (pour que d'autres applications puissent les utiliser)
     private void ArreterCaptures()
     {
         if (audioJeu != null)
@@ -961,6 +1024,7 @@ public class EntrevueController : MonoBehaviour
         quitter.parent.Insert(quitter.parent.IndexOf(quitter), boutonEnregistrer);
     }
 
+    // Clic sur le voyant d'enregistrement (il n'est actif qu'après une erreur, voir MettreAJourBoutonEnregistrer)
     private void BoutonEnregistrerClique()
     {
         if (enregistreur == null)
@@ -1067,6 +1131,9 @@ public class EntrevueController : MonoBehaviour
         }
     }
 
+    // Crée un EnregistreurVideo (webcam + micro + son du jeu + image de l'écran, assemblés par ffmpeg)
+    // et le démarre. Le fichier final s'appelle Prenom-Nom_AAAAMMJJ_HHMMSS dans "Enregistrements".
+    // Sans micro qui fonctionne, la vidéo est enregistrée sans la voix de l'étudiant.
     private void DemarrerEnregistrementVideo()
     {
         if (webcam == null || !webcam.isPlaying)
@@ -1109,6 +1176,7 @@ public class EntrevueController : MonoBehaviour
         }
     }
 
+    // Chemin de ffmpeg livré avec l'application, selon le système (StreamingAssets/ffmpeg/win|mac|linux)
     private string TrouverFFmpeg()
     {
         string dossier = Path.Combine(Application.streamingAssetsPath, "ffmpeg");
@@ -1189,6 +1257,7 @@ public class EntrevueController : MonoBehaviour
         boutonEnregistrer.SetEnabled(actif);
     }
 
+    // Couleur du voyant d'enregistrement (fond et bordures)
     private void ColorerBouton(Color couleur)
     {
         boutonEnregistrer.style.backgroundColor = couleur;
@@ -1261,6 +1330,7 @@ public class EntrevueController : MonoBehaviour
         return rangee;
     }
 
+    // Ajoute un bouton à une rangée de la fenêtre ; action = null : le bouton ferme simplement la fenêtre
     private void AjouterBoutonPopup(VisualElement rangee, string texte, Color couleur, System.Action action)
     {
         var bouton = new Button(() =>
@@ -1289,12 +1359,14 @@ public class EntrevueController : MonoBehaviour
         rangee.Add(bouton);
     }
 
+    // Ferme la fenêtre de confirmation si elle est ouverte
     private void FermerPopup()
     {
         if (popup != null)
             popup.style.display = DisplayStyle.None;
     }
 
+    // Arrondit les 4 coins d'un élément (rayon en pixels)
     private void Arrondir(VisualElement element, float rayon)
     {
         element.style.borderTopLeftRadius = rayon;
@@ -1373,11 +1445,13 @@ public class EntrevueController : MonoBehaviour
             UnityEngine.Cursor.visible = true;
     }
 
+    // true si l'écran de préparation est affiché
     private bool VerificationVisible()
     {
         return panneauVerification != null && panneauVerification.style.display.value == DisplayStyle.Flex;
     }
 
+    // Affiche le temps écoulé au format MM:SS dans le label "Timer"
     private void MettreAJourMinuteur()
     {
         if (labelTimer == null) return;
@@ -1387,6 +1461,8 @@ public class EntrevueController : MonoBehaviour
         labelTimer.text = $"{minutes:00}:{secondes:00}";
     }
 
+    // Volume actuel du micro (RMS des 128 derniers échantillons × 10) pour les 5 barres du niveau micro :
+    // la barre i s'allume quand le volume dépasse i/5.
     private float VolumeMicro()
     {
         int position = Microphone.GetPosition(micDevice) - 128;
@@ -1402,6 +1478,7 @@ public class EntrevueController : MonoBehaviour
         return Mathf.Sqrt(somme / echantillons.Length) * 10f;
     }
 
+    // Écran désactivé (changement de page, fermeture) : on libère la webcam et le micro
     private void OnDisable()
     {
         ArreterCaptures();

@@ -560,7 +560,7 @@
     align-items: flex-start;
 }
 #root #dashboard-view #content #help-page .help-player {
-    flex-grow: 3;
+    flex-grow: 7;
     flex-basis: 0;
     min-width: 0;
     margin-right: 20px;
@@ -632,9 +632,9 @@
     white-space: normal;
 }
 #root #dashboard-view #content #help-page .help-video-list {
-    flex-grow: 2;
+    flex-grow: 3;
     flex-basis: 0;
-    min-width: 260px;
+    min-width: 240px;
 }
 #root #dashboard-view #content #help-page .help-video-card {
     flex-direction: row;
@@ -745,12 +745,45 @@
     flex-direction: column;
 }
 .rl-narrow #root #dashboard-view #content #help-page .help-player {
+    flex-basis: auto;
+    flex-grow: 0;
     width: 100%;
     margin: 0 0 16px 0;
 }
 .rl-narrow #root #dashboard-view #content #help-page .help-video-list {
+    flex-basis: auto;
+    flex-grow: 0;
     width: 100%;
 }
+
+/* "Larger video" button (HelpCenter.cs): the video takes the whole width, the list goes below it */
+#root #dashboard-view #content #help-page .help-video-layout--wide {
+    flex-direction: column;
+}
+#root #dashboard-view #content #help-page .help-video-layout--wide .help-player {
+    flex-basis: auto;
+    flex-grow: 0;
+    width: 100%;
+    margin: 0 0 16px 0;
+}
+#root #dashboard-view #content #help-page .help-video-layout--wide .help-video-list {
+    flex-basis: auto;
+    flex-grow: 0;
+    width: 100%;
+}
+#root #dashboard-view #content #help-page .help-video-size {
+    width: auto;
+    padding: 0 14px;
+    margin: 0 0 0 12px;
+    color: #1C376B;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #C9D3E3;
+}
+#root #dashboard-view #content #help-page .help-video-size:hover {
+    background-color: #EEF3FB;
+}
+
 
 /* ==========================================================================
    Student history (StudentHistoryPage.cs) and the name link in the Students tab

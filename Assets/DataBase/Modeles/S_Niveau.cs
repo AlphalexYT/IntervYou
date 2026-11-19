@@ -1,7 +1,6 @@
 using System;
 using UnityEngine;
 
-
 [Serializable]
 public class S_Niveau 
 {
@@ -9,7 +8,6 @@ public class S_Niveau
     public string Nom;
     public string Description;
     public int Ordre;
-
     public int IdActivite;
 }
 
