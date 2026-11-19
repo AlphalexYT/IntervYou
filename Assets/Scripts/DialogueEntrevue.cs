@@ -11,8 +11,37 @@ using UnityEngine;
 //  - une conclusion à la fin.
 // Les phrases sont dans StreamingAssets/interview_phrases.json (modifiables sans toucher au code).
 // Si le fichier manque ou est illisible, on utilise les phrases ci-dessous.
+//
+// ===================== GUIDE POUR MODIFIER CE FICHIER =====================
+// AJOUTER OU CHANGER DES PHRASES (sans programmer)
+//  Ouvrir Assets/StreamingAssets/interview_phrases.json et modifier les listes. Chaque liste est un
+//  tableau de phrases en anglais ; une phrase est choisie au hasard à chaque fois (jamais deux fois de suite
+//  la même). Les noms des listes doivent rester exactement ceux de la classe Phrases ci-dessous.
+//  Exemple :  "Acknowledgements": ["Thank you.", "Great, thank you.", "I see, thank you."]
+//  Une liste vide ou absente du fichier reprend les phrases par défaut écrites dans Charger().
+//
+// QUI UTILISE QUELLE LISTE
+//  Greetings        : avant la 1re question (EntrevueQuestions, via TexteParle)
+//  Acknowledgements : avant la question suivante, si l'étudiant a répondu
+//  NoAnswer         : avant la question suivante, si aucune réponse n'a été reconnue
+//  FollowUps        : avant une question de suivi (déclencheur)
+//  Closings         : conclusion après la dernière question (Conclusion)
+//  Welcomes         : accueil pendant la scène d'entrée (ScenarioEntrevue, via Accueil)
+//  Goodbyes         : au revoir pendant la scène de sortie (ScenarioEntrevue, via AuRevoir)
+//  Repeats          : quand l'étudiant clique pour faire répéter la question (Repetition)
+//
+// AJOUTER UNE NOUVELLE LISTE (par le code)
+//  1. Ajouter un champ List<string> dans Phrases (même nom que dans le JSON).
+//  2. Lui donner une valeur par défaut dans Charger() et la ligne "liste vide -> défaut".
+//  3. Ajouter une méthode publique qui retourne Choisir(Charger().NouvelleListe).
+//
+// PIÈGE
+//  Le fichier est lu une seule fois (au premier appel) puis gardé en mémoire : après une modification
+//  du JSON, il faut relancer le mode Play (ou l'application) pour voir les nouvelles phrases.
+// ==========================================================================
 public static class DialogueEntrevue
 {
+    // Structure du fichier JSON (JsonUtility exige [Serializable] et des champs publics du même nom)
     [Serializable]
     private class Phrases
     {
@@ -26,10 +55,13 @@ public static class DialogueEntrevue
         public List<string> Repeats = new List<string>();    // l'étudiant demande de répéter la question
     }
 
-    private static Phrases phrases;
-    private static readonly Dictionary<List<string>, int> derniers = new Dictionary<List<string>, int>();
+    private static Phrases phrases;                                                          // phrases chargées (null avant le 1er appel)
+    private static readonly Dictionary<List<string>, int> derniers = new Dictionary<List<string>, int>();   // dernier indice tiré par liste
 
-    // Texte lu à voix haute pour une question (le texte affiché à l'écran reste la question seule)
+    // Texte lu à voix haute pour une question (le texte affiché à l'écran reste la question seule).
+    // On ajoute devant la question une petite phrase choisie selon la situation, par ordre de priorité :
+    // 1re question -> Greetings ; question de suivi -> FollowUps ; pas de réponse -> NoAnswer ; sinon -> Acknowledgements.
+    // Exemple : "Okay, thank you. Tell me about yourself."
     public static string TexteParle(string question, bool estSuivi, bool premiere, string reponsePrecedente)
     {
         Phrases p = Charger();
@@ -77,6 +109,8 @@ public static class DialogueEntrevue
         return liste[i];
     }
 
+    // Lit interview_phrases.json une seule fois ; en cas de problème, les phrases par défaut ci-dessous
+    // sont utilisées et un avertissement [Entrevue] est écrit dans la console (l'entrevue continue).
     private static Phrases Charger()
     {
         if (phrases != null) return phrases;

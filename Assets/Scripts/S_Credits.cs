@@ -35,9 +35,9 @@ public class S_Credits : MonoBehaviour
     private bool introTerminee;   // pour arrêter le clignotement / la pulsation
     private bool enChargement;
 
-    // Boutons « About » et « Quit » de l'écran de choix
+    // Boutons « About », « Help » et « Quit » de l'écran de choix
     private CreditsAboutPanel aPropos;
-    private Button boutonAPropos, boutonQuitter;
+    private Button boutonAPropos, boutonAide, boutonQuitter;
 
     private void OnEnable()
     {
@@ -122,12 +122,25 @@ public class S_Credits : MonoBehaviour
             boutonQuitter.clicked -= Quitter;
             boutonQuitter.clicked += Quitter;
         }
+        // « Help » : centre d'aide (étudiant et enseignant), consultable sans se connecter
+        boutonAide = root.Q<Button>("btn-help");
+        if (boutonAide != null)
+        {
+            boutonAide.clicked -= OuvrirAide;
+            boutonAide.clicked += OuvrirAide;
+        }
     }
 
     private void OuvrirAPropos()
     {
         if (!enChargement)
             aPropos?.Open();
+    }
+
+    private void OuvrirAide()
+    {
+        if (!enChargement)
+            HelpWindow.Open(root, HelpWindow.Audience.Student);
     }
 
     private void Quitter()
@@ -279,7 +292,7 @@ public class S_Credits : MonoBehaviour
 
     private void Choisir(bool etudiant)
     {
-        if (enChargement || (aPropos != null && aPropos.IsOpen)) return;
+        if (enChargement || (aPropos != null && aPropos.IsOpen) || HelpWindow.IsOpen) return;
 
         string nomScene = etudiant ? sceneEtudiant : sceneEnseignant;
         if (!Application.CanStreamedLevelBeLoaded(nomScene))

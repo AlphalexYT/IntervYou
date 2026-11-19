@@ -1,0 +1,350 @@
+/* ==========================================================================
+   Help window (HelpWindow.cs): help center shown over any screen, without signing in.
+   Loaded by code with Resources.Load("HelpWindow"): keep this file in a Resources folder.
+   The ".helpw-page" rules are a copy of the teacher Help page rules (Responsive.uss,
+   section "Help page"): change both if the help must look different.
+   ========================================================================== */
+.helpw-overlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    background-color: rgba(8, 14, 30, 0.72);
+}
+.helpw-window {
+    width: 100%;
+    max-width: 1240px;
+    height: 100%;
+    max-height: 860px;
+    padding: 22px 26px 18px 26px;
+    background-color: #F3F6FA;
+    border-radius: 16px;
+}
+.helpw-head {
+    flex-direction: row;
+    align-items: flex-start;
+    flex-shrink: 0;
+}
+.helpw-titles {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+}
+.helpw-title {
+    font-size: 26px;
+    -unity-font-style: bold;
+    color: #1C376B;
+}
+.helpw-subtitle {
+    margin-top: 2px;
+    font-size: 14px;
+    color: #55627A;
+    white-space: normal;
+}
+.helpw-close {
+    height: 38px;
+    margin: 0 0 0 16px;
+    padding: 0 18px;
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: #FFFFFF;
+    background-color: #1C376B;
+    border-width: 0;
+    border-radius: 8px;
+}
+.helpw-close:hover {
+    background-color: #2F5FA7;
+}
+.helpw-tabs {
+    flex-direction: row;
+    flex-shrink: 0;
+    margin: 16px 0 14px 0;
+}
+.helpw-tab {
+    height: 38px;
+    margin: 0 8px 0 0;
+    padding: 0 18px;
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: #1C376B;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #D5DDEA;
+    border-radius: 19px;
+}
+.helpw-tab:hover {
+    border-color: #2F5FA7;
+}
+.helpw-tab--on {
+    color: #FFFFFF;
+    background-color: #2F5FA7;
+    border-color: #2F5FA7;
+}
+.helpw-body {
+    flex-grow: 1;
+    min-height: 0;
+}
+.helpw-page {
+    flex-grow: 1;
+    min-height: 0;
+}
+.helpw-overlay .helpw-page .help-scroll {
+    flex-grow: 1;
+    min-height: 0;
+}
+.helpw-overlay .helpw-page .help-scroll .unity-scroll-view__content-container {
+    padding-right: 12px;
+}
+.helpw-overlay .helpw-page .help-section {
+    flex-shrink: 0;
+    margin-bottom: 20px;
+    padding: 22px 24px;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #E3E8F0;
+    border-radius: 12px;
+}
+.helpw-overlay .helpw-page .help-section-title {
+    font-size: 20px;
+    -unity-font-style: bold;
+    color: #1C376B;
+}
+.helpw-overlay .helpw-page .help-section-text {
+    margin: 4px 0 16px 0;
+    font-size: 14px;
+    color: #55627A;
+    white-space: normal;
+}
+.helpw-overlay .helpw-page .help-video-layout {
+    flex-direction: row;
+    align-items: flex-start;
+}
+.helpw-overlay .helpw-page .help-player {
+    flex-grow: 7;
+    flex-basis: 0;
+    min-width: 0;
+    margin-right: 20px;
+}
+.helpw-overlay .helpw-page .help-video-screen {
+    aspect-ratio: 1.7778;
+    width: 100%;
+    justify-content: center;
+    align-items: center;
+    background-color: #0F1A33;
+    border-radius: 10px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+.helpw-overlay .helpw-page .help-video-message {
+    font-size: 15px;
+    color: #E6EBF5;
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+.helpw-overlay .helpw-page .help-video-controls {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 10px;
+}
+.helpw-overlay .helpw-page .help-video-button {
+    width: 84px;
+    height: 34px;
+    margin: 0 12px 0 0;
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: #FFFFFF;
+    background-color: #2F5FA7;
+    border-width: 0;
+    border-radius: 8px;
+}
+.helpw-overlay .helpw-page .help-video-button:hover {
+    background-color: #26508F;
+}
+.helpw-overlay .helpw-page .help-video-track {
+    flex-grow: 1;
+    height: 8px;
+    border-radius: 4px;
+    background-color: #E2E8F0;
+    overflow: hidden;
+    cursor: link;
+}
+.helpw-overlay .helpw-page .help-video-fill {
+    height: 100%;
+    width: 0;
+    background-color: #2F5FA7;
+}
+.helpw-overlay .helpw-page .help-video-time {
+    width: 92px;
+    margin-left: 12px;
+    font-size: 13px;
+    color: #55627A;
+    -unity-text-align: middle-right;
+}
+.helpw-overlay .helpw-page .help-video-now {
+    margin-top: 12px;
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: #14213D;
+}
+.helpw-overlay .helpw-page .help-video-now-text {
+    margin-top: 2px;
+    font-size: 14px;
+    color: #55627A;
+    white-space: normal;
+}
+.helpw-overlay .helpw-page .help-video-list {
+    flex-grow: 3;
+    flex-basis: 0;
+    min-width: 240px;
+}
+.helpw-overlay .helpw-page .help-video-card {
+    flex-direction: row;
+    align-items: flex-start;
+    height: auto;
+    margin: 0 0 8px 0;
+    padding: 12px 14px;
+    background-color: #F7F9FC;
+    border-width: 1px;
+    border-color: #E3E8F0;
+    border-radius: 10px;
+    -unity-text-align: upper-left;
+}
+.helpw-overlay .helpw-page .help-video-card:hover {
+    border-color: #2F5FA7;
+    background-color: #EEF3FB;
+}
+.helpw-overlay .helpw-page .help-video-card--on {
+    border-color: #2F5FA7;
+    background-color: #E7EEF9;
+}
+.helpw-overlay .helpw-page .help-video-card:disabled {
+    opacity: 0.7;
+}
+.helpw-overlay .helpw-page .help-video-number {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    margin-right: 12px;
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: #FFFFFF;
+    background-color: #2F5FA7;
+    border-radius: 14px;
+    -unity-text-align: middle-center;
+}
+.helpw-overlay .helpw-page .help-video-texts {
+    flex-shrink: 1;
+    min-width: 0;
+}
+.helpw-overlay .helpw-page .help-video-title {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: #14213D;
+    white-space: normal;
+}
+.helpw-overlay .helpw-page .help-video-text {
+    margin-top: 2px;
+    font-size: 13px;
+    color: #55627A;
+    white-space: normal;
+}
+.helpw-overlay .helpw-page .help-search {
+    margin: 12px 0 8px 0;
+}
+.helpw-overlay .helpw-page .help-search > .unity-base-text-field__input {
+    height: 42px;
+    padding: 0 14px;
+    font-size: 15px;
+    border-radius: 9px;
+    -unity-text-align: middle-left;
+}
+.helpw-overlay .helpw-page .help-faq-category {
+    margin-top: 14px;
+}
+.helpw-overlay .helpw-page .help-faq-category-title {
+    margin-bottom: 6px;
+    font-size: 13px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+    color: #55627A;
+}
+.helpw-overlay .helpw-page .help-faq-item {
+    border-top-width: 1px;
+    border-top-color: #EEF1F6;
+}
+.helpw-overlay .helpw-page .help-faq-question {
+    height: auto;
+    min-height: 44px;
+    margin: 0;
+    padding: 10px 4px;
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: #1C376B;
+    background-color: transparent;
+    border-width: 0;
+    border-radius: 0;
+    white-space: normal;
+    -unity-text-align: middle-left;
+}
+.helpw-overlay .helpw-page .help-faq-question:hover {
+    color: #2F5FA7;
+    background-color: #F5F8FD;
+}
+.helpw-overlay .helpw-page .help-faq-answer {
+    margin: 0 4px 14px 22px;
+    font-size: 14px;
+    color: #14213D;
+    white-space: normal;
+}
+.helpw-overlay .helpw-page .help-empty {
+    margin-top: 8px;
+    font-size: 14px;
+    color: #55627A;
+    white-space: normal;
+}
+.helpw-narrow .helpw-page .help-video-layout {
+    flex-direction: column;
+}
+.helpw-narrow .helpw-page .help-player {
+    flex-basis: auto;
+    flex-grow: 0;
+    width: 100%;
+    margin: 0 0 16px 0;
+}
+.helpw-narrow .helpw-page .help-video-list {
+    flex-basis: auto;
+    flex-grow: 0;
+    width: 100%;
+}
+
+/* "Larger video" button (HelpCenter.cs): the video takes the whole width, the list goes below it */
+.helpw-overlay .helpw-page .help-video-layout--wide {
+    flex-direction: column;
+}
+.helpw-overlay .helpw-page .help-video-layout--wide .help-player {
+    flex-basis: auto;
+    flex-grow: 0;
+    width: 100%;
+    margin: 0 0 16px 0;
+}
+.helpw-overlay .helpw-page .help-video-layout--wide .help-video-list {
+    flex-basis: auto;
+    flex-grow: 0;
+    width: 100%;
+}
+.helpw-overlay .helpw-page .help-video-size {
+    width: auto;
+    padding: 0 14px;
+    margin: 0 0 0 12px;
+    color: #1C376B;
+    background-color: #FFFFFF;
+    border-width: 1px;
+    border-color: #C9D3E3;
+}
+.helpw-overlay .helpw-page .help-video-size:hover {
+    background-color: #EEF3FB;
+}
+

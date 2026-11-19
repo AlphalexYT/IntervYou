@@ -64,6 +64,7 @@
             <!-- About / Quit (S_Credits + CreditsAboutPanel) -->
             <ui:VisualElement name="credits-actions" class="credits-actions">
                 <ui:Button name="btn-about" text="About" class="credits-action" />
+                <ui:Button name="btn-help" text="Help" class="credits-action" />
                 <ui:Button name="btn-quit" text="Quit" class="credits-action credits-action--quit" />
             </ui:VisualElement>
         </ui:VisualElement>

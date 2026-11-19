@@ -11,6 +11,41 @@ using UnityEngine.UIElements;
 //          se tourne vers la sortie, marche, et l'image s'assombrit.
 // Un bouton "Skip" permet de passer l'entrée. Rien n'est enregistré pendant l'entrée.
 // À mettre sur EcranEntrevue (EntrevueController l'ajoute tout seul). La scène n'est pas modifiée.
+//
+// ===================== GUIDE POUR MODIFIER CE FICHIER =====================
+// DÉROULEMENT COMPLET D'UNE ENTREVUE (qui appelle quoi)
+//  1. EntrevueController.Demarrer() -> écran "Preparing your interview" (vérifications caméra, micro...)
+//  2. EntrevueController lance la coroutine Entree() de ce fichier (scène d'entrée, voir ci-dessous).
+//  3. Enregistrement vidéo + chronomètre, puis EntrevueQuestions pose les questions une à une.
+//  4. Après la dernière question, EntrevueQuestions lit la conclusion puis appelle Sortie().
+//  5. À la fin de la sortie, ApresSortie() est appelé : EntrevueController affiche la carte de fin
+//     ("Send to my teacher", "Try again", "Back to dashboard").
+//  6. Quitter l'entrevue (ou en recommencer une) appelle Reinitialiser() : tout revient comme avant.
+//
+// COMMENT LA CAMÉRA "MARCHE"
+//  Ce script ne déplace pas la caméra lui-même : il écrit CameraVivante.DecalageScenario (mètres :
+//  x droite, y haut, z devant) et CameraVivante.RotationScenario (degrés : x tangage, y lacet), et
+//  CameraVivante les applique par-dessus la pose d'origine. Exemple : (0, hauteurDebout, -recul) =
+//  debout, "recul" mètres derrière la chaise. Remettre les deux à zéro = assis à sa place.
+//
+// LES COROUTINES
+//  Entree() et SortieCoroutine() sont des coroutines Unity : chaque "yield return null" attend l'image
+//  suivante, ce qui permet d'écrire une animation pas à pas (une boucle for sur le temps). Le bouton
+//  "Skip" met "passer" à true : chaque boucle s'arrête alors et la suite saute directement à la fin.
+//
+// POUR CHANGER LE COMPORTEMENT
+//  - Hauteur des yeux debout, distance et vitesse de marche : champs [SerializeField] ci-dessous.
+//  - Phrases dites (accueil, au revoir) : StreamingAssets/interview_phrases.json (voir DialogueEntrevue).
+//  - Durées : les nombres dans Bouger(...) / Fondu(...) / les boucles for sont des secondes
+//    (ex. 1.3 s pour s'asseoir, 2 s pour se retourner, 1.6 s de fondu au noir à la sortie).
+//  - Animation de se lever / s'asseoir : asset AnimationsEntrevue (voir AnimationsEntrevue.cs).
+//
+// PIÈGES
+//  - DistanceLibre() lance un rayon physique derrière la caméra pour ne pas "entrer" à travers un mur :
+//    un mur sans Collider ne sera pas vu ; la marche sera alors de distanceEntree mètres.
+//  - Les intervieweurs sans squelette humanoïde ne se lèvent pas (ils restent assis, sans erreur).
+//  - Rien n'est enregistré pendant l'entrée : l'enregistrement vidéo commence après Entree().
+// ==========================================================================
 public class ScenarioEntrevue : MonoBehaviour
 {
     [SerializeField] private float hauteurDebout = 0.45f;     // différence entre les yeux debout et assis (m)
@@ -18,11 +53,11 @@ public class ScenarioEntrevue : MonoBehaviour
     [SerializeField] private float vitesseMarche = 1.1f;      // m/s
 
     private VisualElement voile;        // fondu au noir sur la vue 3D
-    private Label texteVoile;
-    private Button boutonPasser;
-    private bool passer;
-    private Coroutine sortie;
-    private readonly List<PostureIntervieweur> debout = new List<PostureIntervieweur>();
+    private Label texteVoile;           // texte optionnel au centre du voile (caché par défaut)
+    private Button boutonPasser;        // bouton "Skip" de l'entrée
+    private bool passer;                // true quand "Skip" a été cliqué
+    private Coroutine sortie;           // coroutine de sortie en cours (null sinon)
+    private readonly List<PostureIntervieweur> debout = new List<PostureIntervieweur>();   // intervieweurs actuellement levés
 
     public bool SortieTerminee { get; private set; }
 
@@ -31,6 +66,9 @@ public class ScenarioEntrevue : MonoBehaviour
 
     // ---------------- Entrée ----------------
 
+    // Scène d'entrée, lancée par EntrevueController avec StartCoroutine / yield return.
+    // Étapes : fondu depuis le noir -> les intervieweurs se lèvent -> le candidat marche jusqu'à la chaise
+    // -> accueil à voix haute -> tout le monde s'assoit -> retour à l'animation assise d'origine.
     public IEnumerator Entree()
     {
         Reinitialiser();
@@ -57,6 +95,8 @@ public class ScenarioEntrevue : MonoBehaviour
                 Lever(g, clips.DeboutVersAssis);
 
         // Le candidat marche jusqu'à sa chaise
+        // u = avancement 0..1 avec SmoothStep (démarre et s'arrête en douceur) ;
+        // "pas" = petit balancement vertical de 1.8 pas par seconde, 1.8 cm, qui diminue en arrivant.
         float duree = recul / vitesseMarche;
         for (float t = 0f; t < duree && !passer; t += Time.deltaTime)
         {
@@ -71,7 +111,7 @@ public class ScenarioEntrevue : MonoBehaviour
         GameObject accueillant = presents.Length > 0 ? presents[Random.Range(0, presents.Length)] : null;
         yield return Dire(accueillant, DialogueEntrevue.Accueil());
 
-        // Tout le monde s'assoit
+        // Tout le monde s'assoit (le candidat descend de hauteurDebout en 1.3 s, avec un petit mouvement de tête)
         if (clips != null)
             foreach (PostureIntervieweur p in debout)
                 p.SAsseoir(clips.DeboutVersAssis);
@@ -87,18 +127,22 @@ public class ScenarioEntrevue : MonoBehaviour
         }
         Assis();
         MontrerPasser(false);
+        // Après un "Skip", le voile a pu rester à mi-chemin : on finit de l'enlever
         if (passer) yield return Fondu(VoileOpacite(), 0f, 0.3f);
     }
 
     // ---------------- Sortie ----------------
 
-    // Appelée après la conclusion de l'intervieweur
+    // Appelée après la conclusion de l'intervieweur (EntrevueQuestions). Ne fait rien si une sortie est
+    // déjà en cours ou si l'écran d'entrevue n'est plus actif.
     public void Sortie()
     {
         if (!isActiveAndEnabled || sortie != null) return;
         sortie = StartCoroutine(SortieCoroutine());
     }
 
+    // Étapes : les intervieweurs se lèvent -> le candidat se lève -> au revoir à voix haute
+    // -> demi-tour (165°) -> quelques pas pendant le fondu au noir -> ApresSortie().
     private IEnumerator SortieCoroutine()
     {
         PreparerInterface();
@@ -125,6 +169,9 @@ public class ScenarioEntrevue : MonoBehaviour
             CameraVivante.RotationScenario = new Vector2(0f, demiTour * u);
             yield return null;
         }
+        // Après le demi-tour, on marche vers l'arrière de la caméra d'origine (-z, ce qui est maintenant devant
+        // le candidat), au plus 1.2 m et moins s'il y a un mur. Le fondu au noir tourne en parallèle
+        // (StartCoroutine sans attendre sa fin).
         Camera cam = CameraAffichee();
         float avance = Mathf.Min(1.2f, DistanceLibre(cam, -1f));
         StartCoroutine(Fondu(0f, 1f, 1.6f));
@@ -158,6 +205,7 @@ public class ScenarioEntrevue : MonoBehaviour
         SortieTerminee = false;
     }
 
+    // L'écran d'entrevue est caché ou détruit : on ne laisse rien en plan (caméra, intervieweurs debout, voile)
     private void OnDisable()
     {
         Reinitialiser();
@@ -165,6 +213,7 @@ public class ScenarioEntrevue : MonoBehaviour
 
     // ---------------- Outils ----------------
 
+    // Fait lever un intervieweur et le note dans "debout" (pour le rasseoir ensuite)
     private void Lever(GameObject g, AnimationClip clip)
     {
         if (g == null || clip == null) return;
@@ -174,6 +223,7 @@ public class ScenarioEntrevue : MonoBehaviour
         if (!debout.Contains(p)) debout.Add(p);
     }
 
+    // Rend la main à l'animation assise d'origine pour tous les intervieweurs qui étaient levés
     private void Assis()
     {
         foreach (PostureIntervieweur p in debout)
@@ -181,7 +231,9 @@ public class ScenarioEntrevue : MonoBehaviour
         debout.Clear();
     }
 
-    // Lit une phrase avec la voix de l'intervieweur (ou attend un peu s'il n'y a pas de voix)
+    // Lit une phrase avec la voix de l'intervieweur (ou attend un peu s'il n'y a pas de voix).
+    // La synthèse vocale est asynchrone (Task) : on attend qu'elle finisse, au plus 15 s,
+    // ou qu'on clique sur "Skip" (la voix est alors coupée).
     private IEnumerator Dire(GameObject qui, string texte)
     {
         if (passer || string.IsNullOrEmpty(texte)) yield break;
@@ -206,6 +258,9 @@ public class ScenarioEntrevue : MonoBehaviour
         yield return new WaitForSeconds(passer ? 0f : 0.3f);
     }
 
+    // Déplace la caméra du candidat de "de" à "vers" (mètres, voir CameraVivante.DecalageScenario) en "duree" s.
+    // La rotation va de rotDe à rotMilieu puis revient (sin(u * PI) : 0 -> 1 -> 0) : un mouvement de tête
+    // qui accompagne le geste de s'asseoir ou de se lever.
     private IEnumerator Bouger(Vector3 de, Vector3 vers, Vector2 rotDe, Vector2 rotMilieu, float duree)
     {
         for (float t = 0f; t < duree && !passer; t += Time.deltaTime)
@@ -218,6 +273,7 @@ public class ScenarioEntrevue : MonoBehaviour
         CameraVivante.DecalageScenario = passer ? Vector3.zero : vers;
     }
 
+    // Opacité du voile noir de "de" à "vers" (0 = transparent, 1 = noir) en "duree" secondes
     private IEnumerator Fondu(float de, float vers, float duree)
     {
         if (voile == null) yield break;
@@ -248,6 +304,7 @@ public class ScenarioEntrevue : MonoBehaviour
         return distanceEntree;
     }
 
+    // Caméra de la salle tirée au sort (choisie par IntegrationScene3D)
     private Camera CameraAffichee()
     {
         IntegrationScene3D scene3D = GetComponent<IntegrationScene3D>();

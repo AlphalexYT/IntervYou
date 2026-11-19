@@ -13,7 +13,7 @@
         {
             "file": "03_import_submissions.mp4",
             "title": "Import the students' interviews",
-            "description": "Choose the Teams folder, review the submissions, place the students in groups and import."
+            "description": "Choose the Teams folder, review the submissions and import them: each student joins the group they chose."
         },
         {
             "file": "04_grade_interview.mp4",
@@ -23,7 +23,7 @@
         {
             "file": "05_student_groups.mp4",
             "title": "Organize students in groups",
-            "description": "Create groups for a level and filter the submissions by group."
+            "description": "Create the groups of a level and export the exam: each student chooses their group, then filter the submissions by group."
         },
         {
             "file": "07_student_history.mp4",
