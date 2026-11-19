@@ -251,11 +251,6 @@
  ],
  "activite": [
   {
-   "t": 1793627183176,
-   "membre": "Salim",
-   "txt": "a ajouté « Activer les déclencheurs » (3 h) pour Salim"
-  },
-  {
    "t": 1793627280226,
    "membre": "Salim",
    "txt": "a ajouté « Modification de la logique du parcours enseignant » (3 h) pour Irénée Parfait"
@@ -1499,6 +1494,11 @@
    "t": 1795100509777,
    "membre": "Grégory",
    "txt": "a mis « Videos explicatives Parcours étudiant dans la section Help » à 25 %"
+  },
+  {
+   "t": 1795101522693,
+   "membre": "Salim",
+   "txt": "a travaillé 1 h 30"
   }
  ],
  "presences": [
@@ -1839,7 +1839,7 @@
    "id": "rq3jovovv6u",
    "membre": "Salim",
    "debut": 1795096125606,
-   "fin": null,
+   "fin": 1795101525606,
    "note": "",
    "tache": ""
   },
