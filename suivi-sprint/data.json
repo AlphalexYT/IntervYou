@@ -251,11 +251,6 @@
  ],
  "activite": [
   {
-   "t": 1793627280226,
-   "membre": "Salim",
-   "txt": "a ajouté « Modification de la logique du parcours enseignant » (3 h) pour Irénée Parfait"
-  },
-  {
    "t": 1793627322344,
    "membre": "Salim",
    "txt": "a ajouté « Numéroter les questionnaires, triggers,....... » (3 h) pour Irénée Parfait"
@@ -1499,6 +1494,11 @@
    "t": 1795101522693,
    "membre": "Salim",
    "txt": "a travaillé 1 h 30"
+  },
+  {
+   "t": 1795101556404,
+   "membre": "Alexandre",
+   "txt": "a travaillé 1 h 43 sur « Remanier les animations de script vers des animations controller » : J'ai ajouté les animations controller pour les intervieweurs"
   }
  ],
  "presences": [
@@ -1831,9 +1831,9 @@
    "id": "kzrikrhfmol",
    "membre": "Alexandre",
    "debut": 1795095368085,
-   "fin": null,
-   "note": "",
-   "tache": ""
+   "fin": 1795101548085,
+   "note": "J'ai ajouté les animations controller pour les intervieweurs",
+   "tache": "p02xp45voz6"
   },
   {
    "id": "rq3jovovv6u",
