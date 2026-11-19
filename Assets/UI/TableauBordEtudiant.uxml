@@ -37,10 +37,10 @@
                     <ui:Label text="0" name="StatEntrevues" class="carte-chiffre" />
                     <ui:Label text="Completed Interviews" class="carte-label" />
                 </ui:VisualElement>
-                <ui:VisualElement class="carte-stat carte-stat-orange">
+                <!-- <ui:VisualElement class="carte-stat carte-stat-orange">
                     <ui:Label text="-" name="StatScore" class="carte-chiffre" />
                     <ui:Label text="Best Score" class="carte-label" />
-                </ui:VisualElement>
+                </ui:VisualElement> --> 
                 <ui:VisualElement class="carte-stat carte-stat-vert">
                     <ui:Label text="Level 1" name="StatNiveau" class="carte-chiffre" />
                     <ui:Label text="Current Level" class="carte-label" />
