@@ -112,10 +112,10 @@
    "membre": "Salim",
    "heures": 5,
    "fichiers": [],
-   "avancement": 0,
+   "avancement": 100,
    "bloquee": false,
    "cree": 1794861017938,
-   "maj": 1794861017938
+   "maj": 1795100313994
   },
   {
    "id": "nrinizbz5jf",
@@ -250,11 +250,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793626917297,
-   "membre": "Alexandre",
-   "txt": "a mis « Corriger l'affichage des interviewers » à 75 %"
-  },
   {
    "t": 1793626989522,
    "membre": "Alexandre",
@@ -1499,6 +1494,11 @@
    "t": 1795097724156,
    "membre": "Grégory",
    "txt": "a modifié « Faire la FAQ cote étudiant (implementer et couvrir toutes les questions possibles) »"
+  },
+  {
+   "t": 1795100313994,
+   "membre": "Salim",
+   "txt": "a mis « Sécurité des mots des passes(8 caractères) et mot de passe oublié » à 100 %"
   }
  ],
  "presences": [
@@ -1624,9 +1624,9 @@
   },
   "2026-11-19": {
    "total": 65.5,
-   "reste": 45.5,
+   "reste": 40.5,
    "pct": {
-    "Salim": 0,
+    "Salim": 33,
     "Irénée Parfait": 100,
     "Grégory": 44,
     "Alexandre": 17,
