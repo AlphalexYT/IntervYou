@@ -251,11 +251,6 @@
  ],
  "activite": [
   {
-   "t": 1793626639371,
-   "membre": "Salim",
-   "txt": "a ajouté « Gérer la transcription des réponses de l'étudiant dans le parcours étudiant » (3 h) pour Salim"
-  },
-  {
    "t": 1793626769614,
    "membre": "Salim",
    "txt": "a ajouté « Corriger l'apparition des caméras » (3 h) pour Patrick"
@@ -1499,6 +1494,11 @@
    "t": 1795097602093,
    "membre": "Irénée Parfait",
    "txt": "a mis « Enlever les follow up questions des etudiants aux interviewers » à 100 %"
+  },
+  {
+   "t": 1795097669033,
+   "membre": "Patrick",
+   "txt": "commence à travailler sur le projet"
   }
  ],
  "presences": [
@@ -1847,6 +1847,14 @@
    "id": "vvoxsgur2sy",
    "membre": "Irénée Parfait",
    "debut": 1795097581810,
+   "fin": null,
+   "note": "",
+   "tache": ""
+  },
+  {
+   "id": "mca54issy3t",
+   "membre": "Patrick",
+   "debut": 1795097669033,
    "fin": null,
    "note": "",
    "tache": ""
