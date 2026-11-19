@@ -90,10 +90,10 @@
    "membre": "Alexandre",
    "heures": 5,
    "fichiers": [],
-   "avancement": 25,
+   "avancement": 75,
    "bloquee": false,
    "cree": 1794859369476,
-   "maj": 1795101906670
+   "maj": 1795103971076
   },
   {
    "id": "s1nkzwosqcg",
@@ -250,11 +250,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793627772278,
-   "membre": "Alexandre",
-   "txt": "a mis « Corriger l'affichage des interviewers » à 100 %"
-  },
   {
    "t": 1793628293544,
    "membre": "Salim",
@@ -1499,6 +1494,11 @@
    "t": 1795103919056,
    "membre": "Alexandre",
    "txt": "se signale : En retard (arrivée vers 08 h 05) (jeu. 19 nov.)"
+  },
+  {
+   "t": 1795103971076,
+   "membre": "Alexandre",
+   "txt": "a mis « Build le programme vers MacOS (et Linux) » à 75 %"
   }
  ],
  "presences": [
@@ -1634,12 +1634,12 @@
   },
   "2026-11-19": {
    "total": 65.5,
-   "reste": 38,
+   "reste": 35.5,
    "pct": {
     "Salim": 33,
     "Irénée Parfait": 100,
     "Grégory": 58,
-    "Alexandre": 23,
+    "Alexandre": 34,
     "Patrick": 35
    }
   }
