@@ -178,10 +178,10 @@
    "membre": "Patrick",
    "heures": 4,
    "fichiers": [],
-   "avancement": 0,
+   "avancement": 50,
    "bloquee": false,
    "cree": 1794862138423,
-   "maj": 1794862138423
+   "maj": 1795097682079
   }
  ],
  "fichiers": [
@@ -250,11 +250,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793626769614,
-   "membre": "Salim",
-   "txt": "a ajouté « Corriger l'apparition des caméras » (3 h) pour Patrick"
-  },
   {
    "t": 1793626799984,
    "membre": "Salim",
@@ -1499,6 +1494,11 @@
    "t": 1795097669033,
    "membre": "Patrick",
    "txt": "commence à travailler sur le projet"
+  },
+  {
+   "t": 1795097682079,
+   "membre": "Patrick",
+   "txt": "a mis « Faire la FAQ cote étudiant (implementer et couvrir toutes les questions possibles) » à 50 %"
   }
  ],
  "presences": [
@@ -1624,13 +1624,13 @@
   },
   "2026-11-19": {
    "total": 65.5,
-   "reste": 49,
+   "reste": 47,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 100,
     "Grégory": 44,
     "Alexandre": 17,
-    "Patrick": 0
+    "Patrick": 20
    }
   }
  },
