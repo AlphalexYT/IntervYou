@@ -79,10 +79,10 @@
    "membre": "Alexandre",
    "heures": 5,
    "fichiers": [],
-   "avancement": 0,
+   "avancement": 100,
    "bloquee": false,
    "cree": 1794859324997,
-   "maj": 1794859324997
+   "maj": 1795118272911
   },
   {
    "id": "0n64layxcfo",
@@ -250,11 +250,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793628416091,
-   "membre": "Salim",
-   "txt": "a modifié « Activer les déclencheurs »"
-  },
   {
    "t": 1793628429446,
    "membre": "Salim",
@@ -1499,6 +1494,11 @@
    "t": 1795106336754,
    "membre": "Alexandre",
    "txt": "a travaillé 1 h 13 sur « Déteminer la configuration requise pour l'application » : J'ai utilisé le profileur pour prendre une capture, je vais étudier les données plus tard."
+  },
+  {
+   "t": 1795118272911,
+   "membre": "Alexandre",
+   "txt": "a mis « Trouver un moyen d'installer l'application » à 100 %"
   }
  ],
  "presences": [
@@ -1634,12 +1634,12 @@
   },
   "2026-11-19": {
    "total": 65.5,
-   "reste": 33.5,
+   "reste": 28.5,
    "pct": {
     "Salim": 33,
     "Irénée Parfait": 100,
     "Grégory": 58,
-    "Alexandre": 42,
+    "Alexandre": 64,
     "Patrick": 35
    }
   }
