@@ -174,14 +174,14 @@
   },
   {
    "id": "wl4a373kory",
-   "titre": "Videos explicatives Parcours étudiant dans la section Help",
+   "titre": "Faire la FAQ cote étudiant (implementer et couvrir toutes les questions possibles)",
    "membre": "Patrick",
-   "heures": 5,
+   "heures": 4,
    "fichiers": [],
    "avancement": 50,
    "bloquee": false,
    "cree": 1794862138423,
-   "maj": 1795097694290
+   "maj": 1795097724156
   }
  ],
  "fichiers": [
@@ -250,11 +250,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793626883309,
-   "membre": "Salim",
-   "txt": "a ajouté « Corriger la logique des déclencheurs » (3 h) pour Irénée Parfait"
-  },
   {
    "t": 1793626917297,
    "membre": "Alexandre",
@@ -1499,6 +1494,11 @@
    "t": 1795097694290,
    "membre": "Grégory",
    "txt": "a modifié « Videos explicatives Parcours étudiant dans la section Help »"
+  },
+  {
+   "t": 1795097724156,
+   "membre": "Grégory",
+   "txt": "a modifié « Faire la FAQ cote étudiant (implementer et couvrir toutes les questions possibles) »"
   }
  ],
  "presences": [
@@ -1623,14 +1623,14 @@
    }
   },
   "2026-11-19": {
-   "total": 66.5,
-   "reste": 46,
+   "total": 65.5,
+   "reste": 45.5,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 100,
     "Grégory": 44,
     "Alexandre": 17,
-    "Patrick": 36
+    "Patrick": 35
    }
   }
  },
