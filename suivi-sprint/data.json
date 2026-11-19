@@ -130,14 +130,14 @@
   },
   {
    "id": "50n1r1s9znu",
-   "titre": "Faire la FAQ cote étudiant (interface et design)",
+   "titre": "Preparer le support visuel pour la formation de l'utilisateur",
    "membre": "Salim",
-   "heures": 4,
+   "heures": 8,
    "fichiers": [],
    "avancement": 0,
    "bloquee": false,
    "cree": 1794861639173,
-   "maj": 1794862228078
+   "maj": 1795055552718
   },
   {
    "id": "o0zvj01dr5t",
@@ -250,11 +250,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793625340241,
-   "membre": "Grégory",
-   "txt": "a mis à jour les réglages du sprint"
-  },
   {
    "t": 1793625356216,
    "membre": "Salim",
@@ -1499,6 +1494,11 @@
    "t": 1794862228078,
    "membre": "Grégory",
    "txt": "a modifié « Faire la FAQ cote étudiant (interface et design) »"
+  },
+  {
+   "t": 1795055552718,
+   "membre": "Grégory",
+   "txt": "a modifié « Preparer le support visuel pour la formation de l'utilisateur »"
   }
  ],
  "presences": [
@@ -1603,6 +1603,17 @@
   "2026-11-16": {
    "total": 65.5,
    "reste": 65.5,
+   "pct": {
+    "Salim": 0,
+    "Irénée Parfait": 0,
+    "Grégory": 0,
+    "Alexandre": 0,
+    "Patrick": 0
+   }
+  },
+  "2026-11-18": {
+   "total": 69.5,
+   "reste": 69.5,
    "pct": {
     "Salim": 0,
     "Irénée Parfait": 0,
