@@ -251,11 +251,6 @@
  ],
  "activite": [
   {
-   "t": 1793628405460,
-   "membre": "Salim",
-   "txt": "a modifié « Gérer la transcription des réponses de l'étudiant dans le parcours étudiant »"
-  },
-  {
    "t": 1793628416091,
    "membre": "Salim",
    "txt": "a modifié « Activer les déclencheurs »"
@@ -1499,6 +1494,11 @@
    "t": 1795103978956,
    "membre": "Alexandre",
    "txt": "a mis « Remanier les animations de script vers des animations controller » à 75 %"
+  },
+  {
+   "t": 1795106336754,
+   "membre": "Alexandre",
+   "txt": "a travaillé 1 h 13 sur « Déteminer la configuration requise pour l'application » : J'ai utilisé le profileur pour prendre une capture, je vais étudier les données plus tard."
   }
  ],
  "presences": [
@@ -1873,9 +1873,9 @@
    "id": "rncy80qbmle",
    "membre": "Alexandre",
    "debut": 1795101899810,
-   "fin": null,
-   "note": "",
-   "tache": ""
+   "fin": 1795106279810,
+   "note": "J'ai utilisé le profileur pour prendre une capture, je vais étudier les données plus tard.",
+   "tache": "2s1ukz8uvtr"
   }
  ],
  "melees": [
