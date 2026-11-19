@@ -251,11 +251,6 @@
  ],
  "activite": [
   {
-   "t": 1793626040765,
-   "membre": "Salim",
-   "txt": "a mis à jour les réglages du sprint"
-  },
-  {
    "t": 1793626164212,
    "membre": "Salim",
    "txt": "a ajouté « Corriger l'affichage des interviewers » (3 h) pour Alexandre"
@@ -1499,6 +1494,11 @@
    "t": 1795097512366,
    "membre": "Grégory",
    "txt": "a mis « Faire la FAQ cote étudiant (interface et design) » à 100 %"
+  },
+  {
+   "t": 1795097581810,
+   "membre": "Irénée Parfait",
+   "txt": "commence à travailler sur le projet"
   }
  ],
  "presences": [
@@ -1839,6 +1839,14 @@
    "id": "rq3jovovv6u",
    "membre": "Salim",
    "debut": 1795096125606,
+   "fin": null,
+   "note": "",
+   "tache": ""
+  },
+  {
+   "id": "vvoxsgur2sy",
+   "membre": "Irénée Parfait",
+   "debut": 1795097581810,
    "fin": null,
    "note": "",
    "tache": ""
