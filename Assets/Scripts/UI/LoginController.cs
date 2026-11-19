@@ -140,7 +140,9 @@ public class LoginController : MonoBehaviour
         // "Need help?" : centre d'aide (onglet enseignant) consultable avant de se connecter
         Button helpLink = root.Q<Button>("login-help-link");
         if (helpLink != null)
-            helpLink.clicked += () => HelpWindow.Open(root, HelpWindow.Audience.Teacher);
+            helpLink.clicked += () => HelpWindow.Open(root, HelpWindow.Audience.Teacher, "teacher sign-in");
+        else
+            Debug.LogWarning("[HELP] Teacher sign-in: button 'login-help-link' not found in LoginView.uxml (old version of the file?).");
         if (backCreditsRegister != null)
         {
             backCreditsRegister.clicked -= LoadCreditsScene;
