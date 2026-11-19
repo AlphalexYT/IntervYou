@@ -149,6 +149,9 @@ public class NavigationEtudiant : MonoBehaviour
         // "Need help?" : centre d'aide consultable avant de se connecter (HelpWindow)
         BrancherAide(racineConnexion.Q<Button>("BoutonAide"), racineConnexion);
 
+        // Lien "Forgot your password?" (question de sécurité)
+        RecuperationMotDePasse.AjouterLienOublie(racineConnexion, () => authEtudiant);
+
         // --- Écran d'inscription ---
         var racineInscription = ecranInscription.rootVisualElement;
 
@@ -161,6 +164,9 @@ public class NavigationEtudiant : MonoBehaviour
             lienConnexion.RegisterCallback<ClickEvent>(evt => AfficherConnexion());
 
         BrancherAide(racineInscription.Q<Button>("BoutonAide"), racineInscription);
+
+        // Champs "Security question" + "Answer" sous le mot de passe
+        RecuperationMotDePasse.AjouterChampsInscription(racineInscription);
 
         // --- Menus des écrans internes ---
         BrancherMenus(ecranTableauBord);
@@ -356,10 +362,22 @@ public class NavigationEtudiant : MonoBehaviour
             return;
         }
 
-        string erreur = authEtudiant.Inscrire(prenom, nom, courriel, motDePasse);
+        RecuperationMotDePasse.LireChampsInscription(racine, out string question, out string reponse);
+        if (question != null)
+        {
+            string invalide = EtudiantAuthService.VerifierQuestionSecurite(question, reponse);
+            if (invalide != "")
+            {
+                messageErreur.text = invalide;
+                return;
+            }
+        }
+
+        string erreur = authEtudiant.Inscrire(prenom, nom, courriel, motDePasse, question, reponse);
         if (erreur == "")
         {
             messageErreur.text = "";
+            RecuperationMotDePasse.ViderChampsInscription(racine);
             AllerAuTableauBord();   // compte créé -> on connecte direct
         }
         else

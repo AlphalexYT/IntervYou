@@ -45,6 +45,251 @@ public sealed class EtudiantAuthService
         {
             connection.OpenWithForeignKeys();
             TenantSchema.Initialize(connection);
+            AjouterColonnesSecurite(connection);
+        }
+    }
+
+    // ---------------- Security question (forgotten password) ----------------
+
+    /// <summary>Questions offered at sign-up and in My Account.</summary>
+    public static readonly string[] QuestionsSecurite =
+    {
+        "What was the name of your first pet?",
+        "In which city were you born?",
+        "What is the name of your favorite teacher?",
+        "What was the name of your first school?",
+        "What is your favorite food?"
+    };
+
+    private const int MinimumAnswerLength = 2;
+    private const int MaxAttempts = 5;
+    private static readonly TimeSpan LockDuration = TimeSpan.FromMinutes(5);
+    // email -> (wrong answers, locked until). Kept in memory: limits guessing the answer.
+    private static readonly System.Collections.Generic.Dictionary<string, int> wrongAnswers =
+        new System.Collections.Generic.Dictionary<string, int>();
+    private static readonly System.Collections.Generic.Dictionary<string, DateTime> lockedUntil =
+        new System.Collections.Generic.Dictionary<string, DateTime>();
+
+    // Adds the 2 columns to the Etudiant table if they do not exist yet (older databases).
+    private static void AjouterColonnesSecurite(SqliteConnection connection)
+    {
+        foreach (string column in new[] { "questionSecurite", "reponseSecuriteHash" })
+        {
+            using (SqliteCommand check = connection.CreateCommand())
+            {
+                check.CommandText = "SELECT COUNT(*) FROM pragma_table_info('Etudiant') WHERE name = @name;";
+                check.Parameters.AddWithValue("@name", column);
+                if (Convert.ToInt64(check.ExecuteScalar()) > 0)
+                    continue;
+            }
+            using (SqliteCommand add = connection.CreateCommand())
+            {
+                add.CommandText = "ALTER TABLE Etudiant ADD COLUMN " + column + " TEXT;";
+                add.ExecuteNonQuery();
+            }
+        }
+    }
+
+    // The answer is compared without capitals, accents, punctuation or extra spaces ("Paris" = "paris ").
+    private static string NormaliserReponse(string reponse)
+    {
+        if (string.IsNullOrWhiteSpace(reponse))
+            return string.Empty;
+        string decomposed = reponse.Trim().ToLowerInvariant().Normalize(NormalizationForm.FormD);
+        StringBuilder sb = new StringBuilder();
+        bool space = false;
+        foreach (char c in decomposed)
+        {
+            if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) == System.Globalization.UnicodeCategory.NonSpacingMark)
+                continue;
+            if (char.IsLetterOrDigit(c)) { sb.Append(c); space = false; }
+            else if (!space && sb.Length > 0) { sb.Append(' '); space = true; }
+        }
+        return sb.ToString().Trim();
+    }
+
+    // The email is mixed in, so two students with the same answer never have the same code.
+    private string HacherReponse(string courriel, string reponse)
+    {
+        return Hacher(courriel.Trim().ToLowerInvariant() + "|" + NormaliserReponse(reponse));
+    }
+
+    /// <summary>Returns an English error if the question/answer pair is not valid, otherwise an empty string.</summary>
+    public static string VerifierQuestionSecurite(string question, string reponse)
+    {
+        if (string.IsNullOrWhiteSpace(question) || Array.IndexOf(QuestionsSecurite, question) < 0)
+            return "Choose a security question.";
+        if (NormaliserReponse(reponse).Length < MinimumAnswerLength)
+            return "Write an answer to your security question (at least " + MinimumAnswerLength + " characters).";
+        return string.Empty;
+    }
+
+    /// <summary>The security question of this account, or null if there is none (or no account).</summary>
+    public string QuestionDe(string courriel)
+    {
+        if (string.IsNullOrWhiteSpace(courriel))
+            return null;
+        try
+        {
+            using (SqliteConnection connection = new SqliteConnection(connectionString))
+            {
+                connection.OpenWithForeignKeys();
+                using (SqliteCommand command = connection.CreateCommand())
+                {
+                    command.CommandText = "SELECT questionSecurite FROM Etudiant WHERE lower(courriel) = lower(@email) LIMIT 1;";
+                    command.Parameters.AddWithValue("@email", courriel.Trim());
+                    object value = command.ExecuteScalar();
+                    return value == null || value == DBNull.Value ? null : Convert.ToString(value);
+                }
+            }
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError("[STUDENT AUTH] Could not read the security question: " + exception);
+            return null;
+        }
+    }
+
+    /// <summary>The security question of a signed-in student, or null.</summary>
+    public string QuestionDe(int idEtudiant)
+    {
+        try
+        {
+            using (SqliteConnection connection = new SqliteConnection(connectionString))
+            {
+                connection.OpenWithForeignKeys();
+                using (SqliteCommand command = connection.CreateCommand())
+                {
+                    command.CommandText = "SELECT questionSecurite FROM Etudiant WHERE idEtudiant = @id;";
+                    command.Parameters.AddWithValue("@id", idEtudiant);
+                    object value = command.ExecuteScalar();
+                    return value == null || value == DBNull.Value ? null : Convert.ToString(value);
+                }
+            }
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError("[STUDENT AUTH] Could not read the security question: " + exception);
+            return null;
+        }
+    }
+
+    /// <summary>Forgotten password: checks the answer, then sets the new password.</summary>
+    /// <returns>An empty string on success, otherwise an English user-facing error.</returns>
+    public string ReinitialiserMotDePasse(string courriel, string reponse, string nouveau)
+    {
+        if (string.IsNullOrWhiteSpace(courriel) || string.IsNullOrWhiteSpace(reponse) || string.IsNullOrEmpty(nouveau))
+            return "Please complete all fields.";
+
+        string email = courriel.Trim().ToLowerInvariant();
+        if (lockedUntil.TryGetValue(email, out DateTime until) && DateTime.Now < until)
+            return "Too many wrong answers. Try again in a few minutes.";
+
+        string faible = VerifierMotDePasse(nouveau);
+        if (faible != string.Empty)
+            return faible;
+
+        try
+        {
+            using (SqliteConnection connection = new SqliteConnection(connectionString))
+            {
+                connection.OpenWithForeignKeys();
+
+                int studentId;
+                string storedAnswer;
+                using (SqliteCommand read = connection.CreateCommand())
+                {
+                    read.CommandText = "SELECT idEtudiant, reponseSecuriteHash FROM Etudiant WHERE lower(courriel) = @email LIMIT 1;";
+                    read.Parameters.AddWithValue("@email", email);
+                    using (SqliteDataReader reader = read.ExecuteReader())
+                    {
+                        if (!reader.Read())
+                            return "No account was found with this email address.";
+                        studentId = reader.GetInt32(0);
+                        storedAnswer = reader.IsDBNull(1) ? null : reader.GetString(1);
+                    }
+                }
+
+                if (string.IsNullOrEmpty(storedAnswer))
+                    return "This account has no security question. Ask your teacher for help.";
+
+                if (storedAnswer != HacherReponse(email, reponse))
+                {
+                    int count = wrongAnswers.TryGetValue(email, out int previous) ? previous + 1 : 1;
+                    wrongAnswers[email] = count;
+                    if (count >= MaxAttempts)
+                    {
+                        wrongAnswers[email] = 0;
+                        lockedUntil[email] = DateTime.Now + LockDuration;
+                        return "Too many wrong answers. Try again in a few minutes.";
+                    }
+                    return "The answer is not correct. " + (MaxAttempts - count) + " attempt(s) left.";
+                }
+
+                using (SqliteCommand update = connection.CreateCommand())
+                {
+                    update.CommandText = "UPDATE Etudiant SET motDePasseHash = @hash WHERE idEtudiant = @id;";
+                    update.Parameters.AddWithValue("@hash", Hacher(nouveau));
+                    update.Parameters.AddWithValue("@id", studentId);
+                    if (update.ExecuteNonQuery() != 1)
+                        return "Could not change the password. Please try again.";
+                }
+            }
+
+            wrongAnswers.Remove(email);
+            lockedUntil.Remove(email);
+            return string.Empty;
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError("[STUDENT AUTH] Password reset failed: " + exception);
+            return "Could not change the password. Please try again.";
+        }
+    }
+
+    /// <summary>Sets or changes the security question (My Account). Needs the current password.</summary>
+    public string DefinirQuestionSecurite(int idEtudiant, string motDePasseActuel, string question, string reponse)
+    {
+        if (idEtudiant <= 0 || string.IsNullOrEmpty(motDePasseActuel))
+            return "Enter your current password.";
+
+        string invalide = VerifierQuestionSecurite(question, reponse);
+        if (invalide != string.Empty)
+            return invalide;
+
+        try
+        {
+            using (SqliteConnection connection = new SqliteConnection(connectionString))
+            {
+                connection.OpenWithForeignKeys();
+
+                string email;
+                using (SqliteCommand verify = connection.CreateCommand())
+                {
+                    verify.CommandText = "SELECT courriel FROM Etudiant WHERE idEtudiant = @id AND motDePasseHash = @hash;";
+                    verify.Parameters.AddWithValue("@id", idEtudiant);
+                    verify.Parameters.AddWithValue("@hash", Hacher(motDePasseActuel));
+                    object value = verify.ExecuteScalar();
+                    if (value == null || value == DBNull.Value)
+                        return "Current password is incorrect.";
+                    email = Convert.ToString(value);
+                }
+
+                using (SqliteCommand update = connection.CreateCommand())
+                {
+                    update.CommandText = "UPDATE Etudiant SET questionSecurite = @question, reponseSecuriteHash = @answer WHERE idEtudiant = @id;";
+                    update.Parameters.AddWithValue("@question", question);
+                    update.Parameters.AddWithValue("@answer", HacherReponse(email, reponse));
+                    update.Parameters.AddWithValue("@id", idEtudiant);
+                    update.ExecuteNonQuery();
+                }
+            }
+            return string.Empty;
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError("[STUDENT AUTH] Could not save the security question: " + exception);
+            return "Could not save the security question. Please try again.";
         }
     }
 
@@ -86,6 +331,12 @@ public sealed class EtudiantAuthService
     /// <returns>An empty string on success, otherwise an English user-facing error.</returns>
     public string Inscrire(string prenom, string nom, string courriel, string motDePasse)
     {
+        return Inscrire(prenom, nom, courriel, motDePasse, null, null);
+    }
+
+    /// <summary>Same, with the security question chosen at sign-up (used to recover a forgotten password).</summary>
+    public string Inscrire(string prenom, string nom, string courriel, string motDePasse, string question, string reponse)
+    {
         if (string.IsNullOrWhiteSpace(prenom) || string.IsNullOrWhiteSpace(nom) ||
             string.IsNullOrWhiteSpace(courriel) || string.IsNullOrEmpty(motDePasse))
         {
@@ -102,6 +353,13 @@ public sealed class EtudiantAuthService
         if (faible != string.Empty)
             return faible;
 
+        if (question != null)
+        {
+            string invalide = VerifierQuestionSecurite(question, reponse);
+            if (invalide != string.Empty)
+                return invalide;
+        }
+
         int newStudentId;
         try
         {
@@ -116,13 +374,15 @@ public sealed class EtudiantAuthService
                         insert.Transaction = transaction;
                         insert.CommandText = @"
                             INSERT INTO Etudiant
-                                (prenom, nom, courriel, motDePasseHash, idEnseignant, idNiveau_Actuel)
+                                (prenom, nom, courriel, motDePasseHash, idEnseignant, idNiveau_Actuel, questionSecurite, reponseSecuriteHash)
                             VALUES
-                                (@firstName, @lastName, @email, @passwordHash, NULL, NULL);";
+                                (@firstName, @lastName, @email, @passwordHash, NULL, NULL, @question, @answer);";
                         insert.Parameters.AddWithValue("@firstName", prenom.Trim());
                         insert.Parameters.AddWithValue("@lastName", nom.Trim());
                         insert.Parameters.AddWithValue("@email", normalizedEmail);
                         insert.Parameters.AddWithValue("@passwordHash", Hacher(motDePasse));
+                        insert.Parameters.AddWithValue("@question", question == null ? (object)DBNull.Value : question);
+                        insert.Parameters.AddWithValue("@answer", question == null ? (object)DBNull.Value : HacherReponse(normalizedEmail, reponse));
 
                         if (insert.ExecuteNonQuery() != 1)
                         {

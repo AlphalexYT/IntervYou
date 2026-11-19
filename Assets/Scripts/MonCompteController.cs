@@ -51,6 +51,16 @@ public class MonCompteController : MonoBehaviour
         motsDePasseVisibles = false;
         ViderFormulaire(racine);
         AppliquerVisibilite(racine);
+
+        // Section "Security question" (sert à récupérer un mot de passe oublié)
+        RecuperationMotDePasse.AjouterSectionCompte(racine, Service, () => SessionEtudiant.Id);
+    }
+
+    private EtudiantAuthService Service()
+    {
+        if (authEtudiant == null)
+            authEtudiant = new EtudiantAuthService();
+        return authEtudiant;
     }
 
     // ---------------- Mot de passe ----------------
