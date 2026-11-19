@@ -51,6 +51,16 @@ public class MonCompteController : MonoBehaviour
         motsDePasseVisibles = false;
         ViderFormulaire(racine);
         AppliquerVisibilite(racine);
+
+        // Section "Security question" (sert à récupérer un mot de passe oublié)
+        RecuperationMotDePasse.AjouterSectionCompte(racine, Service, () => SessionEtudiant.Id);
+    }
+
+    private EtudiantAuthService Service()
+    {
+        if (authEtudiant == null)
+            authEtudiant = new EtudiantAuthService();
+        return authEtudiant;
     }
 
     // ---------------- Mot de passe ----------------
@@ -76,11 +86,11 @@ public class MonCompteController : MonoBehaviour
         AppliquerVisibilite(document.rootVisualElement);
     }
 
-    // Montre ou cache le mot de passe actuel et les 3 champs
+    // Montre ou cache ce qu'on tape dans les 3 champs.
+    // Sécurité : le mot de passe ACTUEL n'est jamais affiché en clair (quelqu'un pourrait le lire par-dessus l'épaule).
     private void AppliquerVisibilite(VisualElement racine)
     {
-        string actuel = string.IsNullOrEmpty(SessionEtudiant.MotDePasse) ? "" : SessionEtudiant.MotDePasse;
-        Ecrire(racine, "CompteMotDePasse", motsDePasseVisibles ? actuel : "********");
+        Ecrire(racine, "CompteMotDePasse", "********");
 
         foreach (string nom in new[] { "ChampAncienMotDePasse", "ChampNouveauMotDePasse", "ChampConfirmerMotDePasse" })
         {
@@ -108,9 +118,10 @@ public class MonCompteController : MonoBehaviour
             return;
         }
 
-        if (nouveau.Length < 4)
+        string faible = EtudiantAuthService.VerifierMotDePasse(nouveau);
+        if (faible != "")
         {
-            AfficherMessage("The new password must have at least 4 characters.", true);
+            AfficherMessage(faible, true);
             return;
         }
 
