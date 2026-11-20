@@ -251,11 +251,6 @@
  ],
  "activite": [
   {
-   "t": 1793628481242,
-   "membre": "Salim",
-   "txt": "a modifié « Gérer l'enrégistrement de la vidéo dans le parcours étudiant »"
-  },
-  {
    "t": 1793628490919,
    "membre": "Salim",
    "txt": "a modifié « Corriger l'apparition des caméras »"
@@ -1499,6 +1494,11 @@
    "t": 1795118287787,
    "membre": "Alexandre",
    "txt": "a mis « Déteminer la configuration requise pour l'application » à 75 %"
+  },
+  {
+   "t": 1795195284813,
+   "membre": "Patrick",
+   "txt": "a travaillé 10 h 00"
   }
  ],
  "presences": [
@@ -1633,6 +1633,17 @@
    }
   },
   "2026-11-19": {
+   "total": 65.5,
+   "reste": 24.8,
+   "pct": {
+    "Salim": 33,
+    "Irénée Parfait": 100,
+    "Grégory": 58,
+    "Alexandre": 80,
+    "Patrick": 35
+   }
+  },
+  "2026-11-20": {
    "total": 65.5,
    "reste": 24.8,
    "pct": {
@@ -1865,7 +1876,7 @@
    "id": "mca54issy3t",
    "membre": "Patrick",
    "debut": 1795097669033,
-   "fin": null,
+   "fin": 1795133669033,
    "note": "",
    "tache": ""
   },
