@@ -177,8 +177,10 @@ public class TableauBordController : MonoBehaviour
                 return;
             }
 
-            // 4. Sauvegarder le travail
-            string destination = Path.Combine(Application.persistentDataPath,
+            // 4. Sauvegarder le travail (dans le dossier de l'étudiant connecté)
+            string dossier = DossierDevoirs();
+            Directory.CreateDirectory(dossier);
+            string destination = Path.Combine(dossier,
                 PrefixeFichier + NomFichierValide(devoir.NomDevoir) + ".json");
             File.WriteAllText(destination, JsonUtility.ToJson(devoir, true));
             Debug.Log("[IMPORT] Travail sauvegardé : " + destination);
@@ -231,19 +233,23 @@ public class TableauBordController : MonoBehaviour
         return contenus;
     }
 
-    // Lit tous les travaux importés (utilisable ailleurs, ex. salle d'attente)
+    // Chaque étudiant a son propre dossier de devoirs : il ne voit que ce qu'il a importé
+    // (avant, tous les comptes du même PC voyaient les mêmes devoirs)
+    public static string DossierDevoirs()
+    {
+        return Path.Combine(Application.persistentDataPath, "Devoirs", "etudiant_" + SessionEtudiant.Id);
+    }
+
+    // Lit les travaux importés par l'étudiant connecté (utilisable ailleurs, ex. salle d'attente)
     public static List<DevoirImporte> ChargerDevoirs()
     {
         var resultats = new List<DevoirImporte>();
 
-        if (!Directory.Exists(Application.persistentDataPath))
+        string dossier = DossierDevoirs();
+        if (!SessionEtudiant.EstConnecte || !Directory.Exists(dossier))
             return resultats;
 
-        // Le devoir importé le plus récemment en premier (date d'écriture du fichier = date de l'import)
-        string[] fichiers = Directory.GetFiles(Application.persistentDataPath, PrefixeFichier + "*.json");
-        System.Array.Sort(fichiers, (a, b) => File.GetLastWriteTimeUtc(b).CompareTo(File.GetLastWriteTimeUtc(a)));
-
-        foreach (string fichier in fichiers)
+        foreach (string fichier in Directory.GetFiles(dossier, PrefixeFichier + "*.json"))
         {
             try
             {
@@ -344,7 +350,7 @@ public class TableauBordController : MonoBehaviour
             zone.Add(nom);
         }
         var bouton = new Button(() => ChoixGroupeEtudiant.OuvrirFenetre(document.rootVisualElement, devoir, g => Rafraichir()))
-            { text = choisi != null ? "Change" : "Choose my group" };
+        { text = choisi != null ? "Change" : "Choose my group" };
         bouton.AddToClassList(choisi != null ? "bouton-secondaire" : "bouton");
         bouton.AddToClassList("bouton-petit");
         bouton.style.marginTop = 2;
