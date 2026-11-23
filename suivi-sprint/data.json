@@ -251,11 +251,6 @@
  ],
  "activite": [
   {
-   "t": 1793629263425,
-   "membre": "Alexandre",
-   "txt": "a mis « Ajouter une troisième pièce » à 25 %"
-  },
-  {
    "t": 1793629738754,
    "membre": "Salim",
    "txt": "commence à travailler sur le projet"
@@ -1499,6 +1494,11 @@
    "t": 1795439231088,
    "membre": "Salim",
    "txt": "commence à travailler sur le projet"
+  },
+  {
+   "t": 1795439242413,
+   "membre": "Patrick",
+   "txt": "commence à travailler sur le projet"
   }
  ],
  "presences": [
@@ -1911,6 +1911,14 @@
    "id": "8nypq3d5t2o",
    "membre": "Salim",
    "debut": 1795439231088,
+   "fin": null,
+   "note": "",
+   "tache": ""
+  },
+  {
+   "id": "fg2t3a261t9",
+   "membre": "Patrick",
+   "debut": 1795439242413,
    "fin": null,
    "note": "",
    "tache": ""
