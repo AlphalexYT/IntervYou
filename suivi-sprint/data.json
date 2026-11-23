@@ -182,6 +182,17 @@
    "bloquee": false,
    "cree": 1795432029532,
    "maj": 1795432040498
+  },
+  {
+   "id": "p0nmockh55m",
+   "titre": "Soutien a Alexandre dans la tache d'animation",
+   "membre": "Irénée Parfait",
+   "heures": 4,
+   "fichiers": [],
+   "avancement": 0,
+   "bloquee": false,
+   "cree": 1795439761007,
+   "maj": 1795439761007
   }
  ],
  "fichiers": [
@@ -250,11 +261,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793629948977,
-   "membre": "Patrick",
-   "txt": "commence à travailler sur le projet"
-  },
   {
    "t": 1793629969937,
    "membre": "Grégory",
@@ -1499,6 +1505,11 @@
    "t": 1795439348004,
    "membre": "Alexandre",
    "txt": "commence à travailler sur le projet"
+  },
+  {
+   "t": 1795439761007,
+   "membre": "Grégory",
+   "txt": "a ajouté « Soutien a Alexandre dans la tache d'animation » (4 h) pour Irénée Parfait"
   }
  ],
  "presences": [
@@ -1655,11 +1666,11 @@
    }
   },
   "2026-11-23": {
-   "total": 65.5,
-   "reste": 21.3,
+   "total": 69.5,
+   "reste": 25.3,
    "pct": {
     "Salim": 93,
-    "Irénée Parfait": 100,
+    "Irénée Parfait": 68,
     "Grégory": 43,
     "Alexandre": 80,
     "Patrick": 35
