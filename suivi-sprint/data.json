@@ -134,10 +134,10 @@
    "membre": "Patrick",
    "heures": 3,
    "fichiers": [],
-   "avancement": 50,
+   "avancement": 75,
    "bloquee": false,
    "cree": 1794861814641,
-   "maj": 1795460083088
+   "maj": 1795463426253
   },
   {
    "id": "uh28uttdqzs",
@@ -261,11 +261,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793630573192,
-   "membre": "Salim",
-   "txt": "est débloqué sur « Gérer la transcription des réponses de l'étudiant dans le parcours étudiant »"
-  },
   {
    "t": 1793630616011,
    "membre": "Irénée Parfait",
@@ -1510,6 +1505,11 @@
    "t": 1795460375354,
    "membre": "Grégory",
    "txt": "est bloqué sur « Preparer le support visuel pour la formation de l'utilisateur »"
+  },
+  {
+   "t": 1795463426254,
+   "membre": "Patrick",
+   "txt": "a mis « trier les devoirs importés » à 75 %"
   }
  ],
  "presences": [
@@ -1667,13 +1667,13 @@
   },
   "2026-11-23": {
    "total": 69.5,
-   "reste": 20.3,
+   "reste": 19.5,
    "pct": {
     "Salim": 93,
     "Irénée Parfait": 84,
     "Grégory": 43,
     "Alexandre": 80,
-    "Patrick": 65
+    "Patrick": 73
    }
   }
  },
