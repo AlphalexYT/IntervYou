@@ -251,11 +251,6 @@
  ],
  "activite": [
   {
-   "t": 1793628527730,
-   "membre": "Salim",
-   "txt": "a modifié « Modification de la logique du parcours enseignant »"
-  },
-  {
    "t": 1793628537750,
    "membre": "Salim",
    "txt": "a modifié « Numéroter les questionnaires, triggers,....... »"
@@ -1499,6 +1494,11 @@
    "t": 1795439165249,
    "membre": "Irénée Parfait",
    "txt": "a travaillé 4 h 00"
+  },
+  {
+   "t": 1795439168262,
+   "membre": "Irénée Parfait",
+   "txt": "commence à travailler sur le projet"
   }
  ],
  "presences": [
@@ -1898,6 +1898,14 @@
    "fin": 1795106279810,
    "note": "J'ai utilisé le profileur pour prendre une capture, je vais étudier les données plus tard.",
    "tache": "2s1ukz8uvtr"
+  },
+  {
+   "id": "eim03h44gli",
+   "membre": "Irénée Parfait",
+   "debut": 1795439168262,
+   "fin": null,
+   "note": "",
+   "tache": ""
   }
  ],
  "melees": [
