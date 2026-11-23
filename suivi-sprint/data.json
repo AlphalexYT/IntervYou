@@ -251,11 +251,6 @@
  ],
  "activite": [
   {
-   "t": 1793629816265,
-   "membre": "Irénée Parfait",
-   "txt": "commence à travailler sur le projet"
-  },
-  {
    "t": 1793629948977,
    "membre": "Patrick",
    "txt": "commence à travailler sur le projet"
@@ -1499,6 +1494,11 @@
    "t": 1795439249901,
    "membre": "Salim",
    "txt": "a mis « Vidéo explicative d'installation du logiciel » à 75 %"
+  },
+  {
+   "t": 1795439348004,
+   "membre": "Alexandre",
+   "txt": "commence à travailler sur le projet"
   }
  ],
  "presences": [
@@ -1919,6 +1919,14 @@
    "id": "fg2t3a261t9",
    "membre": "Patrick",
    "debut": 1795439242413,
+   "fin": null,
+   "note": "",
+   "tache": ""
+  },
+  {
+   "id": "p6jmkng8bac",
+   "membre": "Alexandre",
+   "debut": 1795439348004,
    "fin": null,
    "note": "",
    "tache": ""
