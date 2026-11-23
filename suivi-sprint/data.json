@@ -178,10 +178,10 @@
    "membre": "Grégory",
    "heures": 8,
    "fichiers": [],
-   "avancement": 0,
+   "avancement": 25,
    "bloquee": false,
    "cree": 1795432029532,
-   "maj": 1795460359373
+   "maj": 1795460366756
   },
   {
    "id": "p0nmockh55m",
@@ -261,11 +261,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793630442779,
-   "membre": "Salim",
-   "txt": "a ajouté « Ajouter le bouton quitter pour sortir définitivement de l’app » (8 h) pour Grégory"
-  },
   {
    "t": 1793630541064,
    "membre": "Irénée Parfait",
@@ -1510,6 +1505,11 @@
    "t": 1795460359373,
    "membre": "Grégory",
    "txt": "a mis « Preparer le support visuel pour la formation de l'utilisateur » à 0 %"
+  },
+  {
+   "t": 1795460366756,
+   "membre": "Grégory",
+   "txt": "a mis « Preparer le support visuel pour la formation de l'utilisateur » à 25 %"
   }
  ],
  "presences": [
@@ -1667,11 +1667,11 @@
   },
   "2026-11-23": {
    "total": 69.5,
-   "reste": 22.3,
+   "reste": 20.3,
    "pct": {
     "Salim": 93,
     "Irénée Parfait": 84,
-    "Grégory": 31,
+    "Grégory": 43,
     "Alexandre": 80,
     "Patrick": 65
    }
