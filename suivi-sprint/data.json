@@ -262,11 +262,6 @@
  ],
  "activite": [
   {
-   "t": 1793629987625,
-   "membre": "Alexandre",
-   "txt": "a mis à jour les réglages du sprint"
-  },
-  {
    "t": 1793629990687,
    "membre": "Alexandre",
    "txt": "commence à travailler sur le projet"
@@ -1510,6 +1505,11 @@
    "t": 1795440346794,
    "membre": "Grégory",
    "txt": "a travaillé 4 min sur « Faire la FAQ cote étudiant (interface et design) »"
+  },
+  {
+   "t": 1795440349125,
+   "membre": "Grégory",
+   "txt": "commence à travailler sur le projet"
   }
  ],
  "presences": [
@@ -1938,6 +1938,14 @@
    "id": "p6jmkng8bac",
    "membre": "Alexandre",
    "debut": 1795439348004,
+   "fin": null,
+   "note": "",
+   "tache": ""
+  },
+  {
+   "id": "zwhnghstrr9",
+   "membre": "Grégory",
+   "debut": 1795440349125,
    "fin": null,
    "note": "",
    "tache": ""
