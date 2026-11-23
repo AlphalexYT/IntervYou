@@ -134,10 +134,10 @@
    "membre": "Patrick",
    "heures": 3,
    "fichiers": [],
-   "avancement": 0,
+   "avancement": 50,
    "bloquee": false,
    "cree": 1794861814641,
-   "maj": 1794861814641
+   "maj": 1795460083088
   },
   {
    "id": "uh28uttdqzs",
@@ -261,11 +261,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793630103971,
-   "membre": "Alexandre",
-   "txt": "a travaillé 2 min sur « Ajouter une troisième pièce » : j'ai navigué dans l'interface"
-  },
   {
    "t": 1793630259922,
    "membre": "Salim",
@@ -1510,6 +1505,11 @@
    "t": 1795442529246,
    "membre": "Alexandre",
    "txt": "a travaillé 52 min sur « Déteminer la configuration requise pour l'application » : J'ai mesuré l'impact de l'application sur mon ordinateur, mais je ne peux pas faire un diagnostic complet sans caméra."
+  },
+  {
+   "t": 1795460083088,
+   "membre": "Patrick",
+   "txt": "a mis « trier les devoirs importés » à 50 %"
   }
  ],
  "presences": [
@@ -1667,13 +1667,13 @@
   },
   "2026-11-23": {
    "total": 69.5,
-   "reste": 23.8,
+   "reste": 22.3,
    "pct": {
     "Salim": 93,
     "Irénée Parfait": 68,
     "Grégory": 43,
     "Alexandre": 80,
-    "Patrick": 50
+    "Patrick": 65
    }
   }
  },
