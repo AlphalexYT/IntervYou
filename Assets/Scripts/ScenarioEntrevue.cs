@@ -38,12 +38,16 @@ using UnityEngine.UIElements;
 //  - Phrases dites (accueil, au revoir) : StreamingAssets/interview_phrases.json (voir DialogueEntrevue).
 //  - Durées : les nombres dans Bouger(...) / Fondu(...) / les boucles for sont des secondes
 //    (ex. 1.3 s pour s'asseoir, 2 s pour se retourner, 1.6 s de fondu au noir à la sortie).
-//  - Animation de se lever / s'asseoir : asset AnimationsEntrevue (voir AnimationsEntrevue.cs).
+//  - Se lever / s'asseoir / parler : ce sont les Animator Controllers des intervieweurs
+//    (Assets/Animations/Anim_*.controller) qui jouent les animations. Ce script ne fait que les déclencher :
+//    trigger "Standing" (se lever), trigger "Sitting" (s'asseoir). Le bool "Talking" (parler, assis ou debout)
+//    est mis par IntervieweurAnime quand l'intervieweur parle. Les états assis portent le tag "Seated".
+//    Pour changer un clip, une durée ou un fondu : ouvrir le controller dans la fenêtre Animator.
 //
 // PIÈGES
 //  - DistanceLibre() lance un rayon physique derrière la caméra pour ne pas "entrer" à travers un mur :
 //    un mur sans Collider ne sera pas vu ; la marche sera alors de distanceEntree mètres.
-//  - Les intervieweurs sans squelette humanoïde ne se lèvent pas (ils restent assis, sans erreur).
+//  - Un intervieweur dont l'Animator n'a pas les triggers "Standing"/"Sitting" ne se lève pas (il reste assis, sans erreur).
 //  - Rien n'est enregistré pendant l'entrée : l'enregistrement vidéo commence après Entree().
 // ==========================================================================
 public class ScenarioEntrevue : MonoBehaviour
@@ -57,7 +61,11 @@ public class ScenarioEntrevue : MonoBehaviour
     private Button boutonPasser;        // bouton "Skip" de l'entrée
     private bool passer;                // true quand "Skip" a été cliqué
     private Coroutine sortie;           // coroutine de sortie en cours (null sinon)
-    private readonly List<PostureIntervieweur> debout = new List<PostureIntervieweur>();   // intervieweurs actuellement levés
+    private readonly List<Animator> debout = new List<Animator>();   // Animators des intervieweurs actuellement levés
+
+    // Paramètres des Animator Controllers des intervieweurs (Assets/Animations/Anim_*.controller)
+    private static readonly int TriggerSeLever = Animator.StringToHash("Standing");
+    private static readonly int TriggerSAsseoir = Animator.StringToHash("Sitting");
 
     public bool SortieTerminee { get; private set; }
 
@@ -78,7 +86,6 @@ public class ScenarioEntrevue : MonoBehaviour
 
         Camera cam = CameraAffichee();
         GameObject[] presents = IntegrationScene3D.IntervieweursPresents();
-        AnimationsEntrevue clips = AnimationsEntrevue.Charger();
 
         // Distance libre derrière la chaise (on ne traverse pas un mur)
         float recul = DistanceLibre(cam, -1f);
@@ -89,10 +96,9 @@ public class ScenarioEntrevue : MonoBehaviour
         MontrerPasser(true);
         yield return Fondu(1f, 0f, 0.6f);
 
-        // Les intervieweurs se lèvent quand le candidat entre
-        if (clips != null)
-            foreach (GameObject g in presents)
-                Lever(g, clips.DeboutVersAssis);
+        // Les intervieweurs se lèvent quand le candidat entre (état "Sit to Stand" de leur controller)
+        foreach (GameObject g in presents)
+            Lever(g);
 
         // Le candidat marche jusqu'à sa chaise
         // u = avancement 0..1 avec SmoothStep (démarre et s'arrête en douceur) ;
@@ -112,20 +118,22 @@ public class ScenarioEntrevue : MonoBehaviour
         yield return Dire(accueillant, DialogueEntrevue.Accueil());
 
         // Tout le monde s'assoit (le candidat descend de hauteurDebout en 1.3 s, avec un petit mouvement de tête)
-        if (clips != null)
-            foreach (PostureIntervieweur p in debout)
-                p.SAsseoir(clips.DeboutVersAssis);
+        foreach (Animator a in debout)
+            if (a != null && a.isActiveAndEnabled)
+                a.SetTrigger(TriggerSAsseoir);
         yield return Bouger(new Vector3(0f, hauteurDebout, 0f), Vector3.zero, Vector2.zero, new Vector2(4f, 0f), 1.3f);
         CameraVivante.RotationScenario = Vector2.zero;
 
-        // Attendre la fin de "s'asseoir", puis rendre la main à l'animation assise d'origine
+        // Attendre qu'ils soient tous revenus dans un état assis (tag "Seated"), 6 s au plus
+        // (les clips "Stand to Sit" des femmes sont plus longs que ceux des hommes)
         float attente = 0f;
-        while (!passer && attente < 3f && debout.Exists(p => p != null && !p.Termine))
+        while (!passer && attente < 6f && debout.Exists(a => a != null && a.isActiveAndEnabled && !EstAssis(a)))
         {
             attente += Time.deltaTime;
             yield return null;
         }
-        Assis();
+        if (passer) RasseoirTout();   // "Skip" : on ne laisse personne debout
+        debout.Clear();
         MontrerPasser(false);
         // Après un "Skip", le voile a pu rester à mi-chemin : on finit de l'enlever
         if (passer) yield return Fondu(VoileOpacite(), 0f, 0.3f);
@@ -147,12 +155,10 @@ public class ScenarioEntrevue : MonoBehaviour
     {
         PreparerInterface();
         passer = false;
-        AnimationsEntrevue clips = AnimationsEntrevue.Charger();
         GameObject[] presents = IntegrationScene3D.IntervieweursPresents();
 
-        if (clips != null)
-            foreach (GameObject g in presents)
-                Lever(g, clips.DeboutVersAssis);
+        foreach (GameObject g in presents)
+            Lever(g);
 
         // Le candidat se lève
         yield return Bouger(Vector3.zero, new Vector3(0f, hauteurDebout, 0f), Vector2.zero, Vector2.zero, 1.3f);
@@ -196,8 +202,7 @@ public class ScenarioEntrevue : MonoBehaviour
         if (sortie != null) { StopCoroutine(sortie); sortie = null; }
         CameraVivante.DecalageScenario = Vector3.zero;
         CameraVivante.RotationScenario = Vector2.zero;
-        foreach (PostureIntervieweur p in FindObjectsByType<PostureIntervieweur>(FindObjectsSortMode.None))
-            p.RevenirTout();
+        RasseoirTout();
         debout.Clear();
         if (voile != null) voile.style.opacity = 0f;
         if (texteVoile != null) texteVoile.style.display = DisplayStyle.None;
@@ -213,22 +218,48 @@ public class ScenarioEntrevue : MonoBehaviour
 
     // ---------------- Outils ----------------
 
-    // Fait lever un intervieweur et le note dans "debout" (pour le rasseoir ensuite)
-    private void Lever(GameObject g, AnimationClip clip)
+    // Fait lever un intervieweur (trigger "Standing" de son controller) et le note dans "debout"
+    private void Lever(GameObject g)
     {
-        if (g == null || clip == null) return;
-        PostureIntervieweur p = PostureIntervieweur.De(g);
-        if (!p.Disponible) return;   // squelette non humanoïde : il reste assis
-        p.SeLever(clip);
-        if (!debout.Contains(p)) debout.Add(p);
+        Animator a = AnimatorDe(g);
+        if (a == null) return;   // pas de controller avec "Standing"/"Sitting" : il reste assis
+        a.ResetTrigger(TriggerSAsseoir);
+        a.SetTrigger(TriggerSeLever);
+        if (!debout.Contains(a)) debout.Add(a);
     }
 
-    // Rend la main à l'animation assise d'origine pour tous les intervieweurs qui étaient levés
-    private void Assis()
+    // Animator de l'intervieweur, seulement si son controller a les triggers "Standing" et "Sitting"
+    private static Animator AnimatorDe(GameObject g)
     {
-        foreach (PostureIntervieweur p in debout)
-            if (p != null) p.Revenir();
-        debout.Clear();
+        if (g == null) return null;
+        Animator a = g.GetComponentInChildren<Animator>();
+        if (a == null || !a.isActiveAndEnabled || a.runtimeAnimatorController == null) return null;
+        bool lever = false, asseoir = false;
+        foreach (AnimatorControllerParameter p in a.parameters)
+        {
+            if (p.nameHash == TriggerSeLever) lever = true;
+            if (p.nameHash == TriggerSAsseoir) asseoir = true;
+        }
+        return lever && asseoir ? a : null;
+    }
+
+    // true quand l'intervieweur est dans un état assis de son controller (tag "Seated") et pas en transition
+    private static bool EstAssis(Animator a)
+    {
+        return !a.IsInTransition(0) && a.GetCurrentAnimatorStateInfo(0).IsTag("Seated");
+    }
+
+    // Remet tout de suite tous les intervieweurs dans l'état de départ de leur controller ("Sitting Idle")
+    // (fin d'entrevue, "Skip", changement de salle). Rebind() efface aussi les triggers en attente.
+    private void RasseoirTout()
+    {
+        foreach (GameObject g in IntegrationScene3D.IntervieweursPresents())
+        {
+            Animator a = AnimatorDe(g);
+            if (a == null || EstAssis(a)) continue;
+            a.Rebind();
+            a.Update(0f);
+        }
     }
 
     // Lit une phrase avec la voix de l'intervieweur (ou attend un peu s'il n'y a pas de voix).

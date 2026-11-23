@@ -157,6 +157,9 @@ public class NavigationEtudiant : MonoBehaviour
         // "Need help?" : centre d'aide consultable avant de se connecter (HelpWindow)
         BrancherAide(racineConnexion.Q<Button>("BoutonAide"), racineConnexion);
 
+        // Lien "Forgot your password?" (question de sécurité)
+        RecuperationMotDePasse.AjouterLienOublie(racineConnexion, () => authEtudiant);
+
         // --- Écran d'inscription ---
         var racineInscription = ecranInscription.rootVisualElement;
 
@@ -169,6 +172,9 @@ public class NavigationEtudiant : MonoBehaviour
             lienConnexion.RegisterCallback<ClickEvent>(evt => AfficherConnexion());
 
         BrancherAide(racineInscription.Q<Button>("BoutonAide"), racineInscription);
+
+        // Champs "Security question" + "Answer" sous le mot de passe
+        RecuperationMotDePasse.AjouterChampsInscription(racineInscription);
 
         // --- Menus des écrans internes ---
         BrancherMenus(ecranTableauBord);
@@ -269,17 +275,36 @@ public class NavigationEtudiant : MonoBehaviour
         if (menuDeconnexion != null)
             menuDeconnexion.RegisterCallback<ClickEvent>(evt => Deconnexion());
 
+        // "FAQ" : page de questions fréquentes, ajoutée au menu juste au-dessus de "Help" (StudentFaqPage)
+        StudentFaqPage.AddMenuItem(racine);
+
         // "Help" : centre d'aide (onglet étudiant), ouvert par-dessus la page actuelle
         Label menuAide = racine.Q<Label>("MenuAide");
+        string page = ecran.gameObject.name;
         if (menuAide != null)
-            menuAide.RegisterCallback<ClickEvent>(evt => HelpWindow.Open(racine, HelpWindow.Audience.Student));
+        {
+            menuAide.RegisterCallback<ClickEvent>(evt => HelpWindow.Open(racine, HelpWindow.Audience.Student, "student menu (" + page + ")"));
+            // DIAGNOSTIC: a press over "Help" says which element really received it (something may cover the menu)
+            racine.RegisterCallback<PointerDownEvent>(evt =>
+            {
+                if (!menuAide.worldBound.Contains(evt.position)) return;
+                VisualElement picked = racine.panel?.Pick(evt.position);
+                Debug.Log("[HELP] Student menu (" + page + "): press over Help. Element under the pointer: "
+                    + (picked == null ? "none" : picked.GetType().Name + " '" + picked.name + "'")
+                    + (picked == menuAide ? " (the Help item: OK)" : " (NOT the Help item: something covers it)"));
+            }, TrickleDown.TrickleDown);
+        }
+        else
+            Debug.LogWarning("[HELP] Student page " + page + ": menu item 'MenuAide' not found in its UXML (old version of the file?).");
     }
 
     // Bouton "Need help?" des écrans de connexion et d'inscription
     private static void BrancherAide(Button bouton, VisualElement racine)
     {
         if (bouton != null)
-            bouton.clicked += () => HelpWindow.Open(racine, HelpWindow.Audience.Student);
+            bouton.clicked += () => HelpWindow.Open(racine, HelpWindow.Audience.Student, "student sign-in / sign-up");
+        else
+            Debug.LogWarning("[HELP] Student sign-in or sign-up: button 'BoutonAide' not found in its UXML (old version of the file?).");
     }
 
     // --- Déconnexion : vide la session et revient à la connexion ---
@@ -369,10 +394,22 @@ public class NavigationEtudiant : MonoBehaviour
             return;
         }
 
-        string erreur = authEtudiant.Inscrire(prenom, nom, courriel, motDePasse);
+        RecuperationMotDePasse.LireChampsInscription(racine, out string question, out string reponse);
+        if (question != null)
+        {
+            string invalide = EtudiantAuthService.VerifierQuestionSecurite(question, reponse);
+            if (invalide != "")
+            {
+                messageErreur.text = invalide;
+                return;
+            }
+        }
+
+        string erreur = authEtudiant.Inscrire(prenom, nom, courriel, motDePasse, question, reponse);
         if (erreur == "")
         {
             messageErreur.text = "";
+            RecuperationMotDePasse.ViderChampsInscription(racine);
             AllerAuTableauBord();   // compte créé -> on connecte direct
         }
         else
@@ -536,6 +573,7 @@ public class NavigationEtudiant : MonoBehaviour
     {
         // Le centre d'aide appartient à la page qui l'a ouvert : on le ferme quand on change de page
         HelpWindow.Close();
+        StudentFaqPage.Close();
 
         foreach (UIDocument ecran in tousLesEcrans)
         {
