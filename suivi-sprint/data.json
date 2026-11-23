@@ -251,11 +251,6 @@
  ],
  "activite": [
   {
-   "t": 1793628537750,
-   "membre": "Salim",
-   "txt": "a modifié « Numéroter les questionnaires, triggers,....... »"
-  },
-  {
    "t": 1793629263425,
    "membre": "Alexandre",
    "txt": "a mis « Ajouter une troisième pièce » à 25 %"
@@ -1499,6 +1494,11 @@
    "t": 1795439168262,
    "membre": "Irénée Parfait",
    "txt": "commence à travailler sur le projet"
+  },
+  {
+   "t": 1795439231088,
+   "membre": "Salim",
+   "txt": "commence à travailler sur le projet"
   }
  ],
  "presences": [
@@ -1903,6 +1903,14 @@
    "id": "eim03h44gli",
    "membre": "Irénée Parfait",
    "debut": 1795439168262,
+   "fin": null,
+   "note": "",
+   "tache": ""
+  },
+  {
+   "id": "8nypq3d5t2o",
+   "membre": "Salim",
+   "debut": 1795439231088,
    "fin": null,
    "note": "",
    "tache": ""
