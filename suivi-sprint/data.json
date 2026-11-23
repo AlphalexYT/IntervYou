@@ -192,7 +192,7 @@
    "avancement": 50,
    "bloquee": false,
    "cree": 1795439761007,
-   "maj": 1795460269115
+   "maj": 1795460270763
   }
  ],
  "fichiers": [
@@ -261,11 +261,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793630316608,
-   "membre": "Grégory",
-   "txt": "a mis « Ajouter la section À propos dans les parcours » à 50 %"
-  },
   {
    "t": 1793630390144,
    "membre": "Salim",
@@ -1508,6 +1503,11 @@
   },
   {
    "t": 1795460269115,
+   "membre": "Irénée Parfait",
+   "txt": "a mis « Soutien a Alexandre dans la tache d'animation » à 50 %"
+  },
+  {
+   "t": 1795460270763,
    "membre": "Irénée Parfait",
    "txt": "a mis « Soutien a Alexandre dans la tache d'animation » à 50 %"
   }
