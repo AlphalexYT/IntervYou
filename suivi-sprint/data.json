@@ -178,10 +178,10 @@
    "membre": "Grégory",
    "heures": 8,
    "fichiers": [],
-   "avancement": 25,
+   "avancement": 0,
    "bloquee": false,
    "cree": 1795432029532,
-   "maj": 1795432040498
+   "maj": 1795460359373
   },
   {
    "id": "p0nmockh55m",
@@ -261,11 +261,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793630390144,
-   "membre": "Salim",
-   "txt": "a mis « Ajouter la section À propos dans les parcours » à 0 %"
-  },
   {
    "t": 1793630442779,
    "membre": "Salim",
@@ -1510,6 +1505,11 @@
    "t": 1795460270763,
    "membre": "Irénée Parfait",
    "txt": "a mis « Soutien a Alexandre dans la tache d'animation » à 50 %"
+  },
+  {
+   "t": 1795460359373,
+   "membre": "Grégory",
+   "txt": "a mis « Preparer le support visuel pour la formation de l'utilisateur » à 0 %"
   }
  ],
  "presences": [
@@ -1667,11 +1667,11 @@
   },
   "2026-11-23": {
    "total": 69.5,
-   "reste": 20.3,
+   "reste": 22.3,
    "pct": {
     "Salim": 93,
     "Irénée Parfait": 84,
-    "Grégory": 43,
+    "Grégory": 31,
     "Alexandre": 80,
     "Patrick": 65
    }
