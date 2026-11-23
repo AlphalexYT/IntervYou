@@ -189,10 +189,10 @@
    "membre": "Irénée Parfait",
    "heures": 4,
    "fichiers": [],
-   "avancement": 0,
+   "avancement": 50,
    "bloquee": false,
    "cree": 1795439761007,
-   "maj": 1795439761007
+   "maj": 1795460269115
   }
  ],
  "fichiers": [
@@ -261,11 +261,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793630259922,
-   "membre": "Salim",
-   "txt": "a mis à jour les réglages du sprint"
-  },
   {
    "t": 1793630316608,
    "membre": "Grégory",
@@ -1510,6 +1505,11 @@
    "t": 1795460083088,
    "membre": "Patrick",
    "txt": "a mis « trier les devoirs importés » à 50 %"
+  },
+  {
+   "t": 1795460269115,
+   "membre": "Irénée Parfait",
+   "txt": "a mis « Soutien a Alexandre dans la tache d'animation » à 50 %"
   }
  ],
  "presences": [
@@ -1667,10 +1667,10 @@
   },
   "2026-11-23": {
    "total": 69.5,
-   "reste": 22.3,
+   "reste": 20.3,
    "pct": {
     "Salim": 93,
-    "Irénée Parfait": 68,
+    "Irénée Parfait": 84,
     "Grégory": 43,
     "Alexandre": 80,
     "Patrick": 65
