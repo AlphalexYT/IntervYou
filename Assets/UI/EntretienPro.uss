@@ -62,6 +62,13 @@
     color: #FFFFFF;
     -unity-font-style: bold;
 }
+/* Menu grisé (ex. "Waiting Room" : on y va seulement avec le bouton Start d'un devoir) */
+.menu-item-desactive,
+.menu-item-desactive:hover {
+    opacity: 0.4;
+    background-color: rgba(0, 0, 0, 0);
+    color: #C9D5EB;
+}
 .menu-item-danger { color: #F28B82; }
 .menu-item-danger:hover {
     background-color: rgba(242, 139, 130, 0.15);

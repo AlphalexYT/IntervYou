@@ -239,7 +239,11 @@ public class TableauBordController : MonoBehaviour
         if (!Directory.Exists(Application.persistentDataPath))
             return resultats;
 
-        foreach (string fichier in Directory.GetFiles(Application.persistentDataPath, PrefixeFichier + "*.json"))
+        // Le devoir importé le plus récemment en premier (date d'écriture du fichier = date de l'import)
+        string[] fichiers = Directory.GetFiles(Application.persistentDataPath, PrefixeFichier + "*.json");
+        System.Array.Sort(fichiers, (a, b) => File.GetLastWriteTimeUtc(b).CompareTo(File.GetLastWriteTimeUtc(a)));
+
+        foreach (string fichier in fichiers)
         {
             try
             {
