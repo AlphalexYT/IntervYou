@@ -262,11 +262,6 @@
  ],
  "activite": [
   {
-   "t": 1793630101549,
-   "membre": "Grégory",
-   "txt": "a mis « Ajouter la section À propos dans les parcours » à 25 %"
-  },
-  {
    "t": 1793630103971,
    "membre": "Alexandre",
    "txt": "a travaillé 2 min sur « Ajouter une troisième pièce » : j'ai navigué dans l'interface"
@@ -1510,6 +1505,11 @@
    "t": 1795442499891,
    "membre": "Patrick",
    "txt": "a mis « faire apparaître le curseur sur le curseur dans les champs » à 100 %"
+  },
+  {
+   "t": 1795442529246,
+   "membre": "Alexandre",
+   "txt": "a travaillé 52 min sur « Déteminer la configuration requise pour l'application » : J'ai mesuré l'impact de l'application sur mon ordinateur, mais je ne peux pas faire un diagnostic complet sans caméra."
   }
  ],
  "presences": [
@@ -1938,9 +1938,9 @@
    "id": "p6jmkng8bac",
    "membre": "Alexandre",
    "debut": 1795439348004,
-   "fin": null,
-   "note": "",
-   "tache": ""
+   "fin": 1795442468004,
+   "note": "J'ai mesuré l'impact de l'application sur mon ordinateur, mais je ne peux pas faire un diagnostic complet sans caméra.",
+   "tache": "2s1ukz8uvtr"
   },
   {
    "id": "zwhnghstrr9",
