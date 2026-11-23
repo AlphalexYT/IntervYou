@@ -251,11 +251,6 @@
  ],
  "activite": [
   {
-   "t": 1793628516947,
-   "membre": "Salim",
-   "txt": "a mis « Modification de la logique du parcours enseignant » à 0 %"
-  },
-  {
    "t": 1793628527730,
    "membre": "Salim",
    "txt": "a modifié « Modification de la logique du parcours enseignant »"
@@ -1499,6 +1494,11 @@
    "t": 1795432040498,
    "membre": "Grégory",
    "txt": "a mis « Preparer le support visuel pour la formation de l'utilisateur » à 25 %"
+  },
+  {
+   "t": 1795439165249,
+   "membre": "Irénée Parfait",
+   "txt": "a travaillé 4 h 00"
   }
  ],
  "presences": [
@@ -1879,7 +1879,7 @@
    "id": "vvoxsgur2sy",
    "membre": "Irénée Parfait",
    "debut": 1795097581810,
-   "fin": null,
+   "fin": 1795111981810,
    "note": "",
    "tache": ""
   },
