@@ -149,6 +149,7 @@
     margin: 0 0 14px 0;
 }
 .nuit .champ .unity-base-text-field__input {
+    --unity-cursor-color: rgb(255, 255, 255);   /* curseur blanc (il clignote grace a CurseurClignotant.cs) */
     background-color: rgb(15, 36, 80);
     color: rgb(235, 242, 255);
     border-width: 1px;

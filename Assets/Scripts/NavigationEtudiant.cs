@@ -138,6 +138,14 @@ public class NavigationEtudiant : MonoBehaviour
         if (boutonConnexion != null)
             boutonConnexion.clicked += Connexion;
 
+        // Touche Entrée = "Sign In" (dans Email comme dans Password)
+        racineConnexion.RegisterCallback<KeyDownEvent>(evt =>
+        {
+            if (evt.keyCode != KeyCode.Return && evt.keyCode != KeyCode.KeypadEnter) return;
+            evt.StopPropagation();
+            Connexion();
+        }, TrickleDown.TrickleDown);
+
         Button boutonRetour = racineConnexion.Q<Button>("BoutonRetour");
         if (boutonRetour != null)
             boutonRetour.clicked += RetourAccueil;
@@ -246,9 +254,14 @@ public class NavigationEtudiant : MonoBehaviour
         if (menuTableauBord != null)
             menuTableauBord.RegisterCallback<ClickEvent>(evt => AllerAuTableauBord());
 
+        // "Waiting Room" n'est plus cliquable : on y entre seulement avec le bouton Start d'un devoir.
+        // Grisé partout, sauf sur l'écran de la salle d'attente où il reste en surbrillance (page actuelle).
         Label menuSalleAttente = racine.Q<Label>("MenuSalleAttente");
         if (menuSalleAttente != null)
-            menuSalleAttente.RegisterCallback<ClickEvent>(evt => AllerALaSalleAttente());
+        {
+            if (ecran != ecranSalleAttente)
+                menuSalleAttente.AddToClassList("menu-item-desactive");
+        }
 
         Label menuHistorique = racine.Q<Label>("MenuHistorique");
         if (menuHistorique != null)
