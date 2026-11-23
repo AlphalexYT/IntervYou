@@ -178,10 +178,10 @@
    "membre": "Grégory",
    "heures": 8,
    "fichiers": [],
-   "avancement": 0,
+   "avancement": 25,
    "bloquee": false,
    "cree": 1795432029532,
-   "maj": 1795432029532
+   "maj": 1795432040498
   }
  ],
  "fichiers": [
@@ -250,11 +250,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793628513386,
-   "membre": "Salim",
-   "txt": "a mis « Modification de la logique du parcours enseignant » à 75 %"
-  },
   {
    "t": 1793628516947,
    "membre": "Salim",
@@ -1499,6 +1494,11 @@
    "t": 1795432037330,
    "membre": "Grégory",
    "txt": "a supprimé « Preparer le support visuel pour la formation de l'utilisateur »"
+  },
+  {
+   "t": 1795432040498,
+   "membre": "Grégory",
+   "txt": "a mis « Preparer le support visuel pour la formation de l'utilisateur » à 25 %"
   }
  ],
  "presences": [
@@ -1656,11 +1656,11 @@
   },
   "2026-11-23": {
    "total": 65.5,
-   "reste": 24.8,
+   "reste": 22.8,
    "pct": {
     "Salim": 71,
     "Irénée Parfait": 100,
-    "Grégory": 31,
+    "Grégory": 43,
     "Alexandre": 80,
     "Patrick": 35
    }
