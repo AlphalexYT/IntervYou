@@ -1,9 +1,9 @@
 {
-    "Welcomes": [
-        "Hello, welcome! Please, have a seat.",
-        "Good morning, come in. Please, take a seat.",
-        "Hi, nice to meet you. Please, sit down."
-    ],
+  "Welcomes": [
+    "Hello, welcome! Please, have a seat.",
+    "Good morning, come in. Please, take a seat.",
+    "Hi, nice to meet you. Please, sit down."
+  ],
     "Greetings": [
         "Thank you for coming in today. Let's get started.",
         "Thank you for taking the time to meet with us. Let's begin.",
