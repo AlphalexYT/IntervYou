@@ -134,7 +134,7 @@ public class S_Controler : MonoBehaviour
     {
         foreach (GameObject i in interviewers)
         {
-            i.transform.position = new Vector3(0, 0, 0);
+            i.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
         }
     }
 
