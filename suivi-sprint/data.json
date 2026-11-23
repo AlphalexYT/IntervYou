@@ -129,17 +129,6 @@
    "maj": 1794861133797
   },
   {
-   "id": "50n1r1s9znu",
-   "titre": "Preparer le support visuel pour la formation de l'utilisateur",
-   "membre": "Salim",
-   "heures": 8,
-   "fichiers": [],
-   "avancement": 0,
-   "bloquee": false,
-   "cree": 1794861639173,
-   "maj": 1795055552718
-  },
-  {
    "id": "o0zvj01dr5t",
    "titre": "trier les devoirs importés",
    "membre": "Patrick",
@@ -261,11 +250,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793628509136,
-   "membre": "Salim",
-   "txt": "a modifié « Corriger la logique des déclencheurs »"
-  },
   {
    "t": 1793628513386,
    "membre": "Salim",
@@ -1510,6 +1494,11 @@
    "t": 1795432029532,
    "membre": "Grégory",
    "txt": "a ajouté « Preparer le support visuel pour la formation de l'utilisateur » (8 h) pour Grégory"
+  },
+  {
+   "t": 1795432037330,
+   "membre": "Grégory",
+   "txt": "a supprimé « Preparer le support visuel pour la formation de l'utilisateur »"
   }
  ],
  "presences": [
@@ -1666,10 +1655,10 @@
    }
   },
   "2026-11-23": {
-   "total": 73.5,
-   "reste": 32.8,
+   "total": 65.5,
+   "reste": 24.8,
    "pct": {
-    "Salim": 33,
+    "Salim": 71,
     "Irénée Parfait": 100,
     "Grégory": 31,
     "Alexandre": 80,
