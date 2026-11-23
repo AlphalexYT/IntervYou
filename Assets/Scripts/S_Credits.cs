@@ -157,7 +157,8 @@ public class S_Credits : MonoBehaviour
             Debug.Log("[HELP] Credits: Help clicked while a space is loading: ignored.");
             return;
         }
-        HelpWindow.Open(root, HelpWindow.Audience.Student, "home screen (Credits)");
+        // Home screen: the only place where both helps are offered (two tabs)
+        HelpWindow.Open(root, HelpWindow.Audience.Student, "home screen (Credits)", bothTabs: true);
     }
 
     private void Quitter()

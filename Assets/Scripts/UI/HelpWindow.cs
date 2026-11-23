@@ -3,14 +3,13 @@ using UnityEngine.UIElements;
 
 /// <summary>
 /// Help window (video tutorials + FAQ) shown over any screen, WITHOUT signing in.
-/// Two tabs: "For students" (StreamingAssets/Help/student) and "For teachers" (StreamingAssets/Help).
-///
-/// Opened from:
-///  - the home screen (Credits): "Help" button next to About and Quit (S_Credits);
-///  - the student sign-in and sign-up screens: "Need help?" (NavigationEtudiant);
-///  - the student menu of every signed-in page: "Help" (NavigationEtudiant);
-///  - the teacher sign-in screen: "Need help?" (LoginController).
-/// The teacher space keeps its own Help page in the menu (NavigationController, same content).
+/// Content: "For students" (StreamingAssets/Help/student) and "For teachers" (StreamingAssets/Help).
+/// Each path only sees its own help; only the home screen shows both, as two tabs:
+///  - the home screen (Credits): "Help" button next to About and Quit (S_Credits) -> both tabs;
+///  - the student sign-in and sign-up screens: "Need help?" (NavigationEtudiant) -> students only;
+///  - the student menu of every signed-in page: "Help" (NavigationEtudiant) -> students only;
+///  - the teacher sign-in screen: "Need help?" (LoginController) -> teachers only.
+/// The teacher space keeps its own Help page in the menu (NavigationController, teacher content only).
 ///
 /// How it works: the window is built in code and added on top of the screen's root element; each tab is
 /// a HelpCenter built inside its own container. Styles: Assets/Resources/HelpWindow.uss, loaded with
@@ -31,13 +30,16 @@ public static class HelpWindow
     /// <summary>true while the window is on screen (the home screen ignores clicks on its cards then).</summary>
     public static bool IsOpen => overlay != null && overlay.panel != null;
 
-    /// <summary>Opens the window over "root" (the screen's root element), on the given tab.</summary>
+    /// <summary>
+    /// Opens the window over "root" (the screen's root element) with the help of one audience only.
+    /// bothTabs = true (home screen only) shows the two tabs, starting on "audience".
+    /// </summary>
     /// <param name="from">Where the click came from (written in the Console to find a problem).</param>
-    public static void Open(VisualElement root, Audience audience, string from = "?")
+    public static void Open(VisualElement root, Audience audience, string from = "?", bool bothTabs = false)
     {
         // DIAGNOSTIC: every opening writes one "[HELP]" line in the Console (and in the Player.log of a build).
         // If the help does not appear on a computer, filter the Console with "[HELP]" and read the lines below.
-        Debug.Log("[HELP] Open requested from " + from + " (tab " + audience + ", Unity " + Application.unityVersion + ")");
+        Debug.Log("[HELP] Open requested from " + from + " (" + (bothTabs ? "both tabs, on " : "only ") + audience + ", Unity " + Application.unityVersion + ")");
         if (root == null)
         {
             Debug.LogError("[HELP] Cannot open the help: the screen's root element is null (" + from + ").");
@@ -45,7 +47,7 @@ public static class HelpWindow
         }
         try
         {
-            Build(root, audience, from);
+            Build(root, audience, from, bothTabs);
         }
         catch (System.Exception exception)
         {
@@ -54,7 +56,7 @@ public static class HelpWindow
         }
     }
 
-    private static void Build(VisualElement root, Audience audience, string from)
+    private static void Build(VisualElement root, Audience audience, string from, bool bothTabs)
     {
         Close();
 
@@ -63,8 +65,10 @@ public static class HelpWindow
         if (styles == null)
             Debug.LogWarning("[HELP] Resources/HelpWindow.uss was not found: the help window has no styles. "
                 + "Check that Assets/Resources/HelpWindow.uss and its .meta file were pulled, then reopen Unity.");
-        CheckContent(HelpCenter.StudentHelpFolder, "student");
-        CheckContent(HelpCenter.TeacherHelpFolder, "teacher");
+        bool withStudent = bothTabs || audience == Audience.Student;
+        bool withTeacher = bothTabs || audience == Audience.Teacher;
+        if (withStudent) CheckContent(HelpCenter.StudentHelpFolder, "student");
+        if (withTeacher) CheckContent(HelpCenter.TeacherHelpFolder, "teacher");
         if (root.panel == null)
             Debug.LogWarning("[HELP] The screen's root element is not attached to a panel (" + from + "): the window will not be visible.");
         else if (root.resolvedStyle.display == DisplayStyle.None)
@@ -90,21 +94,31 @@ public static class HelpWindow
         // Header: title, tabs, close button
         VisualElement head = Add(window, new VisualElement(), "helpw-head");
         VisualElement titles = Add(head, new VisualElement(), "helpw-titles");
-        Add(titles, new Label("Help center"), "helpw-title");
+        Add(titles, new Label(bothTabs ? "Help center" : audience == Audience.Student ? "Help for students" : "Help for teachers"), "helpw-title");
         Add(titles, new Label("Video tutorials and answers to frequent questions. No sign-in needed."), "helpw-subtitle");
         Button close = Add(head, new Button(Close) { name = "help-window-close", text = "Close" }, "helpw-close");
         close.tooltip = "Close the help (Esc)";
 
-        VisualElement tabs = Add(window, new VisualElement(), "helpw-tabs");
-        studentTab = Add(tabs, new Button(() => Show(Audience.Student)) { name = "help-window-tab-student", text = "For students" }, "helpw-tab");
-        teacherTab = Add(tabs, new Button(() => Show(Audience.Teacher)) { name = "help-window-tab-teacher", text = "For teachers" }, "helpw-tab");
+        // Tabs only on the home screen; a path's own screens show its help alone (no tab bar)
+        if (bothTabs)
+        {
+            VisualElement tabs = Add(window, new VisualElement(), "helpw-tabs");
+            studentTab = Add(tabs, new Button(() => Show(Audience.Student)) { name = "help-window-tab-student", text = "For students" }, "helpw-tab");
+            teacherTab = Add(tabs, new Button(() => Show(Audience.Teacher)) { name = "help-window-tab-teacher", text = "For teachers" }, "helpw-tab");
+        }
 
-        // One container per tab; each HelpCenter builds itself the first time its tab is shown
+        // One container per audience shown; each HelpCenter builds itself the first time it is shown
         VisualElement body = Add(window, new VisualElement(), "helpw-body");
-        studentPage = Add(body, new VisualElement { name = "help-window-student" }, "helpw-page");
-        teacherPage = Add(body, new VisualElement { name = "help-window-teacher" }, "helpw-page");
-        studentHelp = new HelpCenter(studentPage, HelpCenter.StudentHelpFolder, "camera, group, export");
-        teacherHelp = new HelpCenter(teacherPage, HelpCenter.TeacherHelpFolder, "password, import, PDF");
+        if (withStudent)
+        {
+            studentPage = Add(body, new VisualElement { name = "help-window-student" }, "helpw-page");
+            studentHelp = new HelpCenter(studentPage, HelpCenter.StudentHelpFolder, "camera, group, export");
+        }
+        if (withTeacher)
+        {
+            teacherPage = Add(body, new VisualElement { name = "help-window-teacher" }, "helpw-page");
+            teacherHelp = new HelpCenter(teacherPage, HelpCenter.TeacherHelpFolder, "password, import, PDF");
+        }
 
         root.Add(overlay);
         overlay.BringToFront();
@@ -160,10 +174,10 @@ public static class HelpWindow
         if (overlay == null)
             return;
         bool student = audience == Audience.Student;
-        studentPage.style.display = student ? DisplayStyle.Flex : DisplayStyle.None;
-        teacherPage.style.display = student ? DisplayStyle.None : DisplayStyle.Flex;
-        studentTab.EnableInClassList("helpw-tab--on", student);
-        teacherTab.EnableInClassList("helpw-tab--on", !student);
+        if (studentPage != null) studentPage.style.display = student ? DisplayStyle.Flex : DisplayStyle.None;
+        if (teacherPage != null) teacherPage.style.display = student ? DisplayStyle.None : DisplayStyle.Flex;
+        studentTab?.EnableInClassList("helpw-tab--on", student);
+        teacherTab?.EnableInClassList("helpw-tab--on", !student);
         try
         {
             (student ? teacherHelp : studentHelp)?.OnHidden();
