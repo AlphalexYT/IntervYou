@@ -236,17 +236,23 @@ public static class RecuperationMotDePasse
             section = new VisualElement();
             section.name = "SectionQuestionSecurite";
             section.style.marginTop = 18;
+            // Full width, own line: the parent may be a wrapping row (USS), where
+            // anything narrower would sit beside the buttons.
+            section.style.width = Length.Percent(100);
+            section.style.flexBasis = Length.Percent(100);
+            section.style.flexShrink = 0;
+            section.style.flexGrow = 0;
 
             Label titre = new Label("Security question");
-            titre.style.fontSize = 16;
-            titre.style.unityFontStyleAndWeight = FontStyle.Bold;
-            titre.style.marginBottom = 2;
+            titre.AddToClassList("panneau-titre");
+            titre.style.marginBottom = 4;
             section.Add(titre);
 
             Label etat = new Label();
             etat.name = "EtatQuestionSecurite";
+            etat.AddToClassList("etiquette-champ");
             etat.style.whiteSpace = WhiteSpace.Normal;
-            etat.style.marginBottom = 6;
+            etat.style.marginBottom = 10;
             section.Add(etat);
 
             section.Add(CreerEtiquette("Question", modele));
@@ -262,8 +268,9 @@ public static class RecuperationMotDePasse
             message.style.marginTop = 4;
 
             Button enregistrer = new Button { text = "Save security question" };
-            enregistrer.style.marginTop = 8;
-            StyliserBouton(enregistrer);
+            enregistrer.AddToClassList("bouton");
+            enregistrer.style.marginTop = 4;
+            enregistrer.style.alignSelf = Align.FlexStart;
             enregistrer.clicked += () =>
             {
                 EtudiantAuthService service = auth == null ? null : auth();
@@ -285,12 +292,57 @@ public static class RecuperationMotDePasse
             section.Add(enregistrer);
             section.Add(message);
 
-            VisualElement parent = repere.parent;
-            int apres = parent.IndexOf(repere) + 1;
-            Label messageMdp = racine.Q<Label>("MessageMotDePasse");
-            if (messageMdp != null && messageMdp.parent == parent && parent.IndexOf(messageMdp) >= apres)
-                apres = parent.IndexOf(messageMdp) + 1;
-            parent.Insert(apres, section);
+            // Same size for "Update password" and "Show/Hide passwords"
+            Button voir = racine.Q<Button>("BoutonVoirMotDePasse");
+            if (voir != null)
+            {
+                foreach (Button b in new[] { repere, voir })
+                {
+                    // Same look as "Save security question" (.bouton): fixed height so the
+                    // row cannot squash them, bold 14px text, 8px corners.
+                    b.style.height = 38;
+                    b.style.minHeight = 38;
+                    b.style.flexShrink = 0;
+                    b.style.paddingTop = 0; b.style.paddingBottom = 0;
+                    b.style.paddingLeft = 18; b.style.paddingRight = 18;
+                    b.style.fontSize = 14;
+                    b.style.unityFontStyleAndWeight = FontStyle.Bold;
+                    b.style.unityTextAlign = TextAnchor.MiddleCenter;
+                    Arrondir(b, 8);
+                }
+                if (repere.parent != null)
+                {
+                    repere.parent.style.flexShrink = 0;
+                    repere.parent.style.minHeight = 38;
+                    repere.parent.style.marginBottom = 8;
+                }
+            }
+
+            // The password button sits in a horizontal row (with "Show passwords"):
+            // put the section below that row, not inside it.
+            VisualElement rangee = repere.parent;
+
+            // Nearest ancestor holding both the password field and the button,
+            // then the direct child of it that contains the button (the buttons' block).
+            VisualElement conteneur = modele != null ? modele.parent : null;
+            while (conteneur != null && !conteneur.Contains(repere))
+                conteneur = conteneur.parent;
+            VisualElement bloc = repere;
+            while (conteneur != null && bloc.parent != null && bloc.parent != conteneur)
+                bloc = bloc.parent;
+
+            if (conteneur != null && bloc != null && bloc.parent == conteneur)
+            {
+                conteneur.Insert(conteneur.IndexOf(bloc) + 1, section);
+            }
+            else
+            {
+                int apres = rangee.IndexOf(repere) + 1;
+                Label messageMdp = racine.Q<Label>("MessageMotDePasse");
+                if (messageMdp != null && messageMdp.parent == rangee && rangee.IndexOf(messageMdp) >= apres)
+                    apres = rangee.IndexOf(messageMdp) + 1;
+                rangee.Insert(apres, section);
+            }
         }
 
         Label msg = section.Q<Label>("MessageQuestionSecurite");
@@ -326,6 +378,23 @@ public static class RecuperationMotDePasse
         DropdownField liste = new DropdownField(choix, 0);
         liste.name = NomChampQuestion;
         CopierClasses(modele, liste);
+        liste.style.height = 40;
+        liste.style.marginBottom = 14;
+        liste.style.maxWidth = 420;
+        VisualElement entree = liste.Q(className: "unity-base-popup-field__input");
+        if (entree != null)
+        {
+            entree.style.backgroundColor = new Color(0.976f, 0.980f, 0.988f);
+            entree.style.color = new Color(0.110f, 0.216f, 0.420f);
+            entree.style.borderTopWidth = 1; entree.style.borderBottomWidth = 1;
+            entree.style.borderLeftWidth = 1; entree.style.borderRightWidth = 1;
+            Color bordure = new Color(0.780f, 0.816f, 0.878f);
+            entree.style.borderTopColor = bordure; entree.style.borderBottomColor = bordure;
+            entree.style.borderLeftColor = bordure; entree.style.borderRightColor = bordure;
+            entree.style.paddingLeft = 12;
+            entree.style.fontSize = 14;
+            Arrondir(entree, 8);
+        }
         return liste;
     }
 
