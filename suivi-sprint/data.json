@@ -182,6 +182,17 @@
    "bloquee": false,
    "cree": 1794862138423,
    "maj": 1795097724156
+  },
+  {
+   "id": "f73zzmbvfhj",
+   "titre": "Preparer le support visuel pour la formation de l'utilisateur",
+   "membre": "Grégory",
+   "heures": 8,
+   "fichiers": [],
+   "avancement": 0,
+   "bloquee": false,
+   "cree": 1795432029532,
+   "maj": 1795432029532
   }
  ],
  "fichiers": [
@@ -250,11 +261,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793628490919,
-   "membre": "Salim",
-   "txt": "a modifié « Corriger l'apparition des caméras »"
-  },
   {
    "t": 1793628509136,
    "membre": "Salim",
@@ -1499,6 +1505,11 @@
    "t": 1795195284813,
    "membre": "Patrick",
    "txt": "a travaillé 10 h 00"
+  },
+  {
+   "t": 1795432029532,
+   "membre": "Grégory",
+   "txt": "a ajouté « Preparer le support visuel pour la formation de l'utilisateur » (8 h) pour Grégory"
   }
  ],
  "presences": [
@@ -1650,6 +1661,17 @@
     "Salim": 33,
     "Irénée Parfait": 100,
     "Grégory": 58,
+    "Alexandre": 80,
+    "Patrick": 35
+   }
+  },
+  "2026-11-23": {
+   "total": 73.5,
+   "reste": 32.8,
+   "pct": {
+    "Salim": 33,
+    "Irénée Parfait": 100,
+    "Grégory": 31,
     "Alexandre": 80,
     "Patrick": 35
    }
