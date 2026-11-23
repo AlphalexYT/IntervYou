@@ -156,10 +156,10 @@
    "membre": "Patrick",
    "heures": 3,
    "fichiers": [],
-   "avancement": 50,
+   "avancement": 100,
    "bloquee": false,
    "cree": 1794861861017,
-   "maj": 1795097687236
+   "maj": 1795442499891
   },
   {
    "id": "wl4a373kory",
@@ -261,11 +261,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793629990687,
-   "membre": "Alexandre",
-   "txt": "commence à travailler sur le projet"
-  },
   {
    "t": 1793630101549,
    "membre": "Grégory",
@@ -1510,6 +1505,11 @@
    "t": 1795440349125,
    "membre": "Grégory",
    "txt": "commence à travailler sur le projet"
+  },
+  {
+   "t": 1795442499891,
+   "membre": "Patrick",
+   "txt": "a mis « faire apparaître le curseur sur le curseur dans les champs » à 100 %"
   }
  ],
  "presences": [
@@ -1667,13 +1667,13 @@
   },
   "2026-11-23": {
    "total": 69.5,
-   "reste": 25.3,
+   "reste": 23.8,
    "pct": {
     "Salim": 93,
     "Irénée Parfait": 68,
     "Grégory": 43,
     "Alexandre": 80,
-    "Patrick": 35
+    "Patrick": 50
    }
   }
  },
