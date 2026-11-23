@@ -229,3 +229,39 @@
     color: #CBD5E1;
     white-space: normal;
 }
+
+/* Security question (DropdownField): same look as the text fields above */
+#register-box .register-question > .unity-base-field__label {
+    align-self: flex-start;
+    min-width: 0;
+    margin: 0 0 4px 0;
+    color: #94A3B8;
+    font-size: 12px;
+    -unity-font-style: normal;
+}
+
+#register-box .register-question > .unity-base-popup-field__input {
+    flex-grow: 0;
+    width: 100%;
+    height: 36px;
+    min-height: 36px;
+    min-width: 0;
+    margin: 0;
+    padding-left: 10px;
+    padding-right: 10px;
+    color: #FFFFFF;
+    background-color: #0B132B;
+    border-width: 1px;
+    border-color: rgba(56, 189, 248, 0.40);
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+#register-box .register-question > .unity-base-popup-field__input:hover,
+#register-box .register-question:focus > .unity-base-popup-field__input {
+    border-color: #06B6D4;
+}
+
+#register-box .register-question .unity-base-popup-field__text {
+    color: #FFFFFF;
+}

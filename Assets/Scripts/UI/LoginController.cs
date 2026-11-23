@@ -116,7 +116,7 @@ public class LoginController : MonoBehaviour
 
         authService = new AuthService();
         levelService = new LevelService();
-        passwordResetPanel = new PasswordResetPanel(root, () => SetLoginError(string.Empty));
+        passwordResetPanel = new PasswordResetPanel(root, () => SetLoginError(string.Empty), SetLoginSuccess);
 
         BindSubmitKey(emailField);
         BindSubmitKey(passwordField);
@@ -249,8 +249,19 @@ public class LoginController : MonoBehaviour
         if (errorLabel != null)
         {
             errorLabel.text = message;
+            errorLabel.style.color = StyleKeyword.Null;
             errorLabel.EnableInClassList("status-error", !string.IsNullOrEmpty(message));
         }
+    }
+
+    // Same label as the errors, in green: used after a successful password reset.
+    private void SetLoginSuccess(string message)
+    {
+        if (errorLabel == null)
+            return;
+        errorLabel.text = message;
+        errorLabel.EnableInClassList("status-error", false);
+        errorLabel.style.color = (Color)new Color32(74, 222, 128, 255);
     }
 
     private void LoadCreditsScene()

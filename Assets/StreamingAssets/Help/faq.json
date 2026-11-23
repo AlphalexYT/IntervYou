@@ -5,19 +5,19 @@
             "items": [
                 {
                     "question": "How do I create a teacher account?",
-                    "answer": "On the sign-in screen, choose \"Create an account\". Enter your name, your e-mail address, a password of at least 8 characters and the teacher access code given by your school. Students cannot create a teacher account without this code."
+                    "answer": "On the sign-in screen, choose \"Create an account\". Enter your name, your e-mail address, a password of at least 8 characters, a security question with its answer, and the teacher access code given by your school. Students cannot create a teacher account without this code."
                 },
                 {
                     "question": "I forgot my password. What can I do?",
-                    "answer": "On the sign-in screen, choose \"Forgot password?\". Enter your e-mail address and your recovery key, then choose a new password. If you lost your recovery key, choose \"School access code\" and use the teacher access code of your school instead. No e-mail is sent: everything happens on this computer."
+                    "answer": "On the sign-in screen, choose \"Forgot password?\". Enter your e-mail address: your security question appears. Write your answer, then choose a new password. If you forgot the answer, or never chose a question, choose \"School access code\" and use the teacher access code of your school instead. No e-mail is sent: everything happens on this computer."
                 },
                 {
-                    "question": "Where do I find my recovery key?",
-                    "answer": "The key is shown once, when you create your account. Write it down or keep it in a safe place. If you lost it, go to My account, section Recovery key, enter your current password and create a new key. The previous key then stops working."
+                    "question": "How do I choose or change my security question?",
+                    "answer": "You choose it when you create your account. To change it, go to My account, section Security question: pick a question, write the answer, enter your current password and choose \"Save security question\". Capitals and accents in the answer are ignored."
                 },
                 {
                     "question": "What happens after five wrong attempts?",
-                    "answer": "When the access code or the recovery key is wrong five times in a row, the form is locked for 60 seconds. Wait, then try again with the right value."
+                    "answer": "When the access code or the answer is wrong five times in a row, the form is locked for 60 seconds. Wait, then try again with the right value."
                 }
             ]
         },

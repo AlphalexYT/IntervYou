@@ -1,49 +1,55 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 /// <summary>
-/// "Recovery key" block of My account. Creating a key requires the current password; the rule is enforced
-/// by TeacherRecoveryService.CreateKeyWithPassword, not by this form.
+/// "Security question" block of My account. Setting or changing the question requires the current password;
+/// the rules are enforced by TeacherRecoveryService.SetQuestionWithPassword, not by this form.
 /// </summary>
 public class AccountRecoverySection
 {
+    private const string ChooseQuestionText = "Choose a question...";
     private static readonly Color OkColor = new Color32(22, 101, 52, 255);
     private static readonly Color MissingColor = new Color32(146, 64, 14, 255);
     private static readonly Color ErrorColor = new Color32(153, 27, 27, 255);
 
-    private readonly VisualElement root;
     private readonly Label stateLabel;
     private readonly Label statusLabel;
+    private readonly DropdownField questionField;
+    private readonly TextField answerField;
     private readonly TextField passwordField;
-    private readonly Button createButton;
+    private readonly Button saveButton;
     private readonly TeacherRecoveryService service = new TeacherRecoveryService();
 
     public AccountRecoverySection(VisualElement root)
     {
-        this.root = root;
         stateLabel = root.Q<Label>("account-recovery-state");
         statusLabel = root.Q<Label>("recovery-status-label");
+        questionField = root.Q<DropdownField>("recovery-question-field");
+        answerField = root.Q<TextField>("recovery-answer-field");
         passwordField = root.Q<TextField>("recovery-password-field");
-        createButton = root.Q<Button>("btn-create-recovery-key");
-        if (createButton == null || passwordField == null)
+        saveButton = root.Q<Button>("btn-save-security-question");
+        if (saveButton == null || passwordField == null || questionField == null || answerField == null)
         {
-            Debug.LogError("[ACCOUNT] AccountView.uxml: the recovery key section was not found.");
+            Debug.LogError("[ACCOUNT] AccountView.uxml: the security question section was not found.");
+            saveButton = null;
             return;
         }
-        createButton.clicked += Create;
-        passwordField.RegisterCallback<KeyDownEvent>(evt =>
-        {
-            if (evt.keyCode != KeyCode.Return && evt.keyCode != KeyCode.KeypadEnter)
-                return;
-            evt.StopPropagation();
-            Create();
-        }, TrickleDown.TrickleDown);
+        questionField.choices = new List<string>(TeacherRecoveryService.Questions);
+        saveButton.clicked += Save;
+        foreach (TextField field in new[] { answerField, passwordField })
+            field.RegisterCallback<KeyDownEvent>(evt =>
+            {
+                if (evt.keyCode != KeyCode.Return && evt.keyCode != KeyCode.KeypadEnter)
+                    return;
+                evt.StopPropagation();
+                Save();
+            }, TrickleDown.TrickleDown);
         if (statusLabel != null)
         {
             statusLabel.style.whiteSpace = WhiteSpace.Normal;
             statusLabel.style.marginTop = 8;
-            statusLabel.style.color = ErrorColor;
         }
         if (stateLabel != null)
         {
@@ -63,48 +69,62 @@ public class AccountRecoverySection
 
     public void Refresh()
     {
-        if (createButton == null)
+        if (saveButton == null)
             return;
+        Refresh(clearStatus: true);
+    }
+
+    private void Refresh(bool clearStatus)
+    {
+        answerField.SetValueWithoutNotify(string.Empty);
         passwordField.SetValueWithoutNotify(string.Empty);
-        SetStatus(string.Empty);
+        if (clearStatus)
+            SetStatus(string.Empty, false);
         int teacherId = TeacherSession.CurrentTeacherId;
-        createButton.SetEnabled(teacherId > 0);
-        if (stateLabel == null)
-            return;
-        string createdAt = null;
+        saveButton.SetEnabled(teacherId > 0);
+
+        string question = null;
+        string setOn = null;
         try
         {
             if (teacherId > 0)
-                createdAt = service.KeyCreatedAt(teacherId);
+                question = service.QuestionOf(teacherId, out setOn);
         }
         catch (Exception exception)
         {
-            Debug.LogError("[ACCOUNT] Recovery key state could not be read: " + exception.Message);
+            Debug.LogError("[ACCOUNT] Security question could not be read: " + exception.Message);
         }
-        stateLabel.text = createdAt != null
-            ? "A recovery key is active (created " + createdAt + ")."
-            : "You have no recovery key yet. Create one now so you can reset a forgotten password.";
-        stateLabel.style.color = createdAt != null ? OkColor : MissingColor;
+        questionField.SetValueWithoutNotify(question ?? ChooseQuestionText);
+        if (stateLabel == null)
+            return;
+        stateLabel.text = question != null
+            ? "Your security question is set" + (string.IsNullOrEmpty(setOn) ? "." : " (since " + setOn + ").") + " Write a new answer to change it."
+            : "You have no security question yet. Choose one now so you can reset a forgotten password.";
+        stateLabel.style.color = question != null ? OkColor : MissingColor;
     }
 
-    private void Create()
+    private void Save()
     {
-        RecoveryResult result = service.CreateKeyWithPassword(TeacherSession.CurrentTeacherId, passwordField.value);
+        if (saveButton == null)
+            return;
+        RecoveryResult result = service.SetQuestionWithPassword(
+            TeacherSession.CurrentTeacherId, passwordField.value, questionField.value, answerField.value);
         passwordField.SetValueWithoutNotify(string.Empty);
         if (!result.Success)
         {
-            SetStatus(result.Error);
+            SetStatus(result.Error, false);
             return;
         }
-        RecoveryKeyDialog.Show(root, result.NewRecoveryKey,
-            "Your new recovery key is ready. The previous key no longer works.", Refresh);
+        Refresh(clearStatus: false);
+        SetStatus("Your security question has been saved.", true);
     }
 
-    private void SetStatus(string message)
+    private void SetStatus(string message, bool success)
     {
         if (statusLabel == null)
             return;
         statusLabel.text = message ?? string.Empty;
+        statusLabel.style.color = success ? OkColor : ErrorColor;
         statusLabel.style.display = string.IsNullOrEmpty(statusLabel.text) ? DisplayStyle.None : DisplayStyle.Flex;
     }
 }

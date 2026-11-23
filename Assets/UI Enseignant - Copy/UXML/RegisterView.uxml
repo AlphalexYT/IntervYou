@@ -29,18 +29,22 @@
                     <ui:TextField label="Password" name="reg-password-field" class="champ register-input register-half" password="true" focusable="true" tabindex="4" />
                     <ui:TextField label="Confirm password" name="reg-confirm-field" class="champ register-input register-half register-half--last" password="true" focusable="true" tabindex="5" />
                 </ui:VisualElement>
-                <ui:TextField label="Teacher access code" name="reg-access-code-field" class="champ register-input" password="true" focusable="true" tabindex="6" />
+                <!-- Security question (TeacherRecoveryService): lets the teacher reset a forgotten password without e-mail. -->
+                <ui:DropdownField label="Security question" name="reg-question-field" class="champ register-input register-question" focusable="true" tabindex="6" />
+                <ui:TextField label="Answer" name="reg-answer-field" class="champ register-input" focusable="true" tabindex="7" />
+                <ui:Label text="Used if you forget your password. Capitals and accents are ignored." class="register-access-hint" />
+                <ui:TextField label="Teacher access code" name="reg-access-code-field" class="champ register-input" password="true" focusable="true" tabindex="8" />
                 <ui:Label text="Provided by your school. Only teachers can create an account here." name="reg-access-code-hint" class="register-access-hint" />
             </ui:VisualElement>
 
             <ui:Label text="" name="reg-error-label" class="message-erreur auth-error register-error" />
-            <ui:Button text="Create my account" name="register-action-button" class="bouton bouton-pleine-largeur primary-button" focusable="true" tabindex="7" picking-mode="Position" />
+            <ui:Button text="Create my account" name="register-action-button" class="bouton bouton-pleine-largeur primary-button" focusable="true" tabindex="9" picking-mode="Position" />
 
             <ui:VisualElement class="ligne-lien auth-link-row">
                 <ui:Label text="Already have an account?" class="texte-lien auth-link-prompt" picking-mode="Ignore" />
-                <ui:Label text="Sign in" name="go-to-login-link" class="lien-connexion register-login-link" focusable="true" tabindex="8" picking-mode="Position" />
+                <ui:Label text="Sign in" name="go-to-login-link" class="lien-connexion register-login-link" focusable="true" tabindex="10" picking-mode="Position" />
             </ui:VisualElement>
-            <ui:Button text="← Back to credits" name="back-to-credits-register-btn" class="bouton-lien secondary-button register-back-button" focusable="true" tabindex="9" picking-mode="Position" />
+            <ui:Button text="← Back to credits" name="back-to-credits-register-btn" class="bouton-lien secondary-button register-back-button" focusable="true" tabindex="11" picking-mode="Position" />
         </ui:VisualElement>
         </ui:ScrollView>
     </ui:VisualElement>

@@ -1,7 +1,6 @@
 using System;
 using System.Globalization;
 using System.IO;
-using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Data.Sqlite;
 using UnityEngine;
@@ -10,23 +9,28 @@ public sealed class RecoveryResult
 {
     public bool Success;
     public string Error;
-    public string NewRecoveryKey;   // shown once to the teacher; only its hash is stored
 }
 
 /// <summary>
-/// Teacher password recovery without e-mail (the app works offline):
-///  A. Recovery key: a random key shown once at sign-up (or created in My account) and stored as a PBKDF2 hash.
-///     With e-mail + key the teacher sets a new password; a new key is then issued and the old one stops working.
-///  B. Fallback: e-mail + the school's teacher access code (TeacherAccessCode), when the key is lost.
-/// Keys live in their own table (CleRecuperation), created on demand; no existing table is modified.
-/// Repeated failures lock resets for a short time. Messages never reveal whether an e-mail exists.
+/// Teacher password recovery without e-mail (the app works offline), like the student path:
+///  A. Security question: chosen at sign-up (or in My account); only a PBKDF2 hash of the normalized answer is stored.
+///     With e-mail + answer the teacher sets a new password.
+///  B. Fallback: e-mail + the school's teacher access code (TeacherAccessCode), when the answer is forgotten
+///     or the account has no question yet.
+/// Questions live in their own table (QuestionSecuriteEnseignant), created on demand; no existing table is modified.
+/// The old CleRecuperation table (recovery keys) is no longer used but is left untouched.
+/// Repeated failures lock resets for a short time. Messages never reveal whether an e-mail exists:
+/// an unknown e-mail gets a stable decoy question and the same error as a wrong answer.
 /// </summary>
 public class TeacherRecoveryService
 {
     public const int MinimumPasswordLength = 8;
+    public const int MinimumAnswerLength = 2;
     public const int MaxFailedAttempts = 5;
     public static readonly TimeSpan LockDuration = TimeSpan.FromSeconds(60);
-    private const string KeyAlphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O, 1/I/L
+
+    /// <summary>Same questions as the student path.</summary>
+    public static string[] Questions => EtudiantAuthService.QuestionsSecurite;
 
     internal static Func<DateTime> UtcNow = () => DateTime.UtcNow;
     private static int failedAttempts;
@@ -53,63 +57,62 @@ public class TeacherRecoveryService
         using (SqliteCommand command = connection.CreateCommand())
         {
             command.Transaction = transaction;
-            command.CommandText = @"CREATE TABLE IF NOT EXISTS CleRecuperation(
+            command.CommandText = @"CREATE TABLE IF NOT EXISTS QuestionSecuriteEnseignant(
                 idEnseignant INTEGER PRIMARY KEY REFERENCES Enseignant(idEnseignant),
-                cleHash TEXT NOT NULL,
-                dateCreation TEXT NOT NULL);";
+                question TEXT NOT NULL,
+                reponseHash TEXT NOT NULL,
+                dateModification TEXT NOT NULL);";
             command.ExecuteNonQuery();
         }
     }
 
-    /// <summary>New random key, formatted XXXX-XXXX-XXXX-XXXX (about 79 bits).</summary>
-    public static string NewKey()
+    // ---------------- Questions ----------------
+
+    /// <summary>English error when the question/answer pair is not valid, otherwise an empty string.</summary>
+    public static string ValidateQuestion(string question, string answer)
     {
-        byte[] random = new byte[16];
-        using (RandomNumberGenerator rng = RandomNumberGenerator.Create())
-            rng.GetBytes(random);
-        StringBuilder key = new StringBuilder(19);
-        for (int i = 0; i < 16; i++)
-        {
-            if (i > 0 && i % 4 == 0)
-                key.Append('-');
-            key.Append(KeyAlphabet[random[i] % KeyAlphabet.Length]);
-        }
-        return key.ToString();
+        if (string.IsNullOrWhiteSpace(question) || Array.IndexOf(Questions, question) < 0)
+            return "Choose a security question.";
+        if (NormalizeAnswer(answer).Length < MinimumAnswerLength)
+            return "Write an answer to your security question (at least " + MinimumAnswerLength + " characters).";
+        return string.Empty;
     }
 
-    // Spaces, dashes and letter case are ignored when the teacher types the key.
-    private static string NormalizeKey(string key)
-    {
-        StringBuilder normalized = new StringBuilder();
-        foreach (char c in (key ?? string.Empty).ToUpperInvariant())
-            if (char.IsLetterOrDigit(c))
-                normalized.Append(c);
-        return normalized.ToString();
-    }
-
-    // ---------------- Keys ----------------
-
-    /// <summary>Creates (or replaces) the key of a teacher who has just signed up or proved their password. Returns the key once.</summary>
-    public string CreateKey(int teacherId)
+    /// <summary>
+    /// Saves (or replaces) the question of a teacher inside the caller's transaction, so sign-up creates
+    /// the account and its question together. The pair must have passed ValidateQuestion.
+    /// </summary>
+    public static void SaveQuestion(SqliteConnection connection, SqliteTransaction tx, int teacherId, string question, string answer)
     {
         if (teacherId <= 0)
             throw new ArgumentOutOfRangeException(nameof(teacherId));
-        using (SqliteConnection connection = Open())
-        using (SqliteTransaction tx = connection.BeginTransaction())
+        string invalid = ValidateQuestion(question, answer);
+        if (invalid.Length > 0)
+            throw new ArgumentException(invalid);
+        EnsureSchema(connection, tx);
+        using (SqliteCommand upsert = connection.CreateCommand())
         {
-            if (Scalar(connection, tx, "SELECT 1 FROM Enseignant WHERE idEnseignant=@id;", teacherId) == null)
-                throw new InvalidOperationException("Unknown teacher.");
-            string key = StoreNewKey(connection, tx, teacherId);
-            tx.Commit();
-            return key;
+            upsert.Transaction = tx;
+            upsert.CommandText = @"INSERT INTO QuestionSecuriteEnseignant(idEnseignant, question, reponseHash, dateModification)
+                VALUES(@id, @question, @hash, @date)
+                ON CONFLICT(idEnseignant) DO UPDATE SET question=excluded.question, reponseHash=excluded.reponseHash,
+                    dateModification=excluded.dateModification;";
+            upsert.Parameters.AddWithValue("@id", teacherId);
+            upsert.Parameters.AddWithValue("@question", question);
+            upsert.Parameters.AddWithValue("@hash", PasswordSecurity.Hash(NormalizeAnswer(answer)));
+            upsert.Parameters.AddWithValue("@date", DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+            upsert.ExecuteNonQuery();
         }
     }
 
-    /// <summary>My account: a new key requires the current password (an unlocked computer is not enough).</summary>
-    public RecoveryResult CreateKeyWithPassword(int teacherId, string currentPassword)
+    /// <summary>My account: setting or changing the question requires the current password.</summary>
+    public RecoveryResult SetQuestionWithPassword(int teacherId, string currentPassword, string question, string answer)
     {
         if (teacherId <= 0)
-            return Fail("Sign in again to create a recovery key.");
+            return Fail("Sign in again to set your security question.");
+        string invalid = ValidateQuestion(question, answer);
+        if (invalid.Length > 0)
+            return Fail(invalid);
         if (string.IsNullOrEmpty(currentPassword))
             return Fail("Enter your current password.");
         try
@@ -120,44 +123,87 @@ public class TeacherRecoveryService
                 object stored = Scalar(connection, tx, "SELECT motDePasseHash FROM Enseignant WHERE idEnseignant=@id;", teacherId);
                 if (stored == null || stored is DBNull || !PasswordSecurity.Verify(currentPassword, Convert.ToString(stored, CultureInfo.InvariantCulture)))
                     return Fail("Your current password is not correct.");
-                string key = StoreNewKey(connection, tx, teacherId);
+                SaveQuestion(connection, tx, teacherId, question, answer);
                 tx.Commit();
-                return new RecoveryResult { Success = true, NewRecoveryKey = key };
+                return new RecoveryResult { Success = true };
             }
         }
         catch (Exception exception)
         {
-            Debug.LogError("[RECOVERY] Key creation failed: " + exception.Message);
-            return Fail("The recovery key could not be created. Try again.");
+            Debug.LogError("[RECOVERY] Security question could not be saved: " + exception.Message);
+            return Fail("The security question could not be saved. Try again.");
         }
     }
 
-    /// <summary>Date the teacher's key was created, or null when there is none.</summary>
-    public string KeyCreatedAt(int teacherId)
+    /// <summary>Question of a signed-in teacher and the date it was set, or null when there is none.</summary>
+    public string QuestionOf(int teacherId, out string setOn)
     {
+        setOn = null;
         using (SqliteConnection connection = Open())
+        using (SqliteCommand command = connection.CreateCommand())
         {
-            object value = Scalar(connection, null, "SELECT dateCreation FROM CleRecuperation WHERE idEnseignant=@id;", teacherId);
-            return value == null || value is DBNull ? null : Convert.ToString(value, CultureInfo.InvariantCulture);
+            command.CommandText = "SELECT question, dateModification FROM QuestionSecuriteEnseignant WHERE idEnseignant=@id;";
+            command.Parameters.AddWithValue("@id", teacherId);
+            using (SqliteDataReader reader = command.ExecuteReader())
+            {
+                if (!reader.Read())
+                    return null;
+                setOn = reader.IsDBNull(1) ? null : reader.GetString(1);
+                return reader.IsDBNull(0) ? null : reader.GetString(0);
+            }
         }
+    }
+
+    /// <summary>
+    /// Sign-in screen: the question to show for this e-mail. An unknown e-mail, or an account without a question,
+    /// gets a stable decoy question, so the screen never tells whether an account exists.
+    /// Returns null only when the e-mail is empty.
+    /// </summary>
+    public string QuestionForEmail(string email)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+            return null;
+        string normalized = email.Trim().ToLowerInvariant();
+        try
+        {
+            using (SqliteConnection connection = Open())
+            using (SqliteCommand command = connection.CreateCommand())
+            {
+                command.CommandText = @"SELECT q.question FROM QuestionSecuriteEnseignant q
+                    JOIN Enseignant e ON e.idEnseignant = q.idEnseignant
+                    WHERE lower(e.courriel) = @email AND e.idEnseignant > 0;";
+                command.Parameters.AddWithValue("@email", normalized);
+                object value = command.ExecuteScalar();
+                if (value != null && !(value is DBNull))
+                    return Convert.ToString(value, CultureInfo.InvariantCulture);
+            }
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError("[RECOVERY] Security question could not be read: " + exception.Message);
+        }
+        return DecoyQuestion(normalized);
     }
 
     // ---------------- Resets ----------------
 
-    /// <summary>A. E-mail + recovery key + new password. Issues a new key (the old one stops working).</summary>
-    public RecoveryResult ResetWithRecoveryKey(string email, string recoveryKey, string newPassword, string confirmPassword)
+    /// <summary>A. E-mail + answer to the security question + new password.</summary>
+    public RecoveryResult ResetWithSecurityAnswer(string email, string answer, string newPassword, string confirmPassword)
     {
-        return Reset(email, newPassword, confirmPassword, "The e-mail or recovery key is not correct.",
+        return Reset(email, newPassword, confirmPassword, "The e-mail or the answer is not correct.",
             (connection, tx, teacherId) =>
             {
-                object stored = Scalar(connection, tx, "SELECT cleHash FROM CleRecuperation WHERE idEnseignant=@id;", teacherId);
-                string normalized = NormalizeKey(recoveryKey);
-                return stored != null && !(stored is DBNull) && normalized.Length > 0 &&
+                string normalized = NormalizeAnswer(answer);
+                if (teacherId <= 0 || normalized.Length == 0)
+                    return false;
+                EnsureSchema(connection, tx);
+                object stored = Scalar(connection, tx, "SELECT reponseHash FROM QuestionSecuriteEnseignant WHERE idEnseignant=@id;", teacherId);
+                return stored != null && !(stored is DBNull) &&
                        PasswordSecurity.Verify(normalized, Convert.ToString(stored, CultureInfo.InvariantCulture));
             });
     }
 
-    /// <summary>B. Fallback: e-mail + the school's teacher access code + new password. Also issues a new key.</summary>
+    /// <summary>B. Fallback: e-mail + the school's teacher access code + new password.</summary>
     public RecoveryResult ResetWithAccessCode(string email, string accessCode, string newPassword, string confirmPassword)
     {
         if (!TeacherAccessCode.IsConfigured)
@@ -192,7 +238,7 @@ public class TeacherRecoveryService
                     id = find.ExecuteScalar();
                 }
                 int teacherId = id == null || id is DBNull ? 0 : Convert.ToInt32(id);
-                // The proof is always checked, so an unknown e-mail looks exactly like a wrong key or code.
+                // The proof is always checked, so an unknown e-mail looks exactly like a wrong answer or code.
                 bool proven = proof(connection, tx, teacherId) && teacherId > 0;
                 if (!proven)
                 {
@@ -208,10 +254,9 @@ public class TeacherRecoveryService
                     update.Parameters.AddWithValue("@id", teacherId);
                     update.ExecuteNonQuery();
                 }
-                string key = StoreNewKey(connection, tx, teacherId);
                 tx.Commit();
                 failedAttempts = 0;
-                return new RecoveryResult { Success = true, NewRecoveryKey = key };
+                return new RecoveryResult { Success = true };
             }
         }
         catch (Exception exception)
@@ -222,6 +267,33 @@ public class TeacherRecoveryService
     }
 
     // ---------------- Helpers ----------------
+
+    // The answer is compared without capitals, accents, punctuation or extra spaces ("Paris" = "paris ").
+    private static string NormalizeAnswer(string answer)
+    {
+        if (string.IsNullOrWhiteSpace(answer))
+            return string.Empty;
+        string decomposed = answer.Trim().ToLowerInvariant().Normalize(NormalizationForm.FormD);
+        StringBuilder sb = new StringBuilder();
+        bool space = false;
+        foreach (char c in decomposed)
+        {
+            if (CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark)
+                continue;
+            if (char.IsLetterOrDigit(c)) { sb.Append(c); space = false; }
+            else if (!space && sb.Length > 0) { sb.Append(' '); space = true; }
+        }
+        return sb.ToString().Trim();
+    }
+
+    // Same e-mail -> same decoy question on every computer and every run (string.GetHashCode is not stable).
+    private static string DecoyQuestion(string normalizedEmail)
+    {
+        uint hash = 2166136261;
+        foreach (char c in normalizedEmail)
+            hash = (hash ^ c) * 16777619;
+        return Questions[(int)(hash % (uint)Questions.Length)];
+    }
 
     private static RecoveryResult Failed(string message)
     {
@@ -236,22 +308,6 @@ public class TeacherRecoveryService
     }
 
     private static RecoveryResult Fail(string message) => new RecoveryResult { Success = false, Error = message };
-
-    private static string StoreNewKey(SqliteConnection connection, SqliteTransaction tx, int teacherId)
-    {
-        string key = NewKey();
-        using (SqliteCommand upsert = connection.CreateCommand())
-        {
-            upsert.Transaction = tx;
-            upsert.CommandText = @"INSERT INTO CleRecuperation(idEnseignant, cleHash, dateCreation) VALUES(@id, @hash, @date)
-                ON CONFLICT(idEnseignant) DO UPDATE SET cleHash=excluded.cleHash, dateCreation=excluded.dateCreation;";
-            upsert.Parameters.AddWithValue("@id", teacherId);
-            upsert.Parameters.AddWithValue("@hash", PasswordSecurity.Hash(NormalizeKey(key)));
-            upsert.Parameters.AddWithValue("@date", DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
-            upsert.ExecuteNonQuery();
-        }
-        return key;
-    }
 
     private SqliteConnection Open()
     {

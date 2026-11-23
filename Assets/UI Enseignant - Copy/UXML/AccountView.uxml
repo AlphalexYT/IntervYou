@@ -49,16 +49,24 @@
 
             <ui:Button text="Update password" name="btn-update-password" class="primary-button btn-update-password" />
 
-            <!-- Recovery key (AccountRecoverySection): lets the teacher reset a forgotten password without e-mail. -->
+            <!-- Security question (AccountRecoverySection): lets the teacher reset a forgotten password without e-mail. -->
             <ui:VisualElement name="account-recovery-section" class="account-recovery-section">
-                <ui:Label text="Recovery key" class="panel-heading account-recovery-heading" />
+                <ui:Label text="Security question" class="panel-heading account-recovery-heading" />
                 <ui:Label text="" name="account-recovery-state" class="account-recovery-state" />
-                <ui:Label text="If you forget your password, your e-mail and this key let you set a new one from the sign-in screen. Creating a new key makes the previous one stop working." class="account-security-description" />
+                <ui:Label text="If you forget your password, your e-mail and the answer to this question let you set a new one from the sign-in screen. Capitals and accents are ignored." class="account-security-description" />
+                <ui:VisualElement class="account-password-group">
+                    <ui:Label text="Question" class="account-password-label" />
+                    <ui:DropdownField name="recovery-question-field" class="account-password-field account-question-field" />
+                </ui:VisualElement>
+                <ui:VisualElement class="account-password-group">
+                    <ui:Label text="Answer" class="account-password-label" />
+                    <ui:TextField value="" name="recovery-answer-field" class="account-password-field" />
+                </ui:VisualElement>
                 <ui:VisualElement class="account-password-group">
                     <ui:Label text="Current password" class="account-password-label" />
                     <ui:TextField value="" name="recovery-password-field" password="true" class="account-password-field" />
                 </ui:VisualElement>
-                <ui:Button text="Create a new recovery key" name="btn-create-recovery-key" class="primary-button btn-update-password" />
+                <ui:Button text="Save security question" name="btn-save-security-question" class="primary-button btn-update-password" />
                 <ui:Label text="" name="recovery-status-label" class="account-recovery-error" />
             </ui:VisualElement>
         </ui:VisualElement>

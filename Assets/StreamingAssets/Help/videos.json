@@ -33,7 +33,7 @@
         {
             "file": "06_forgot_password.mp4",
             "title": "Reset a forgotten password",
-            "description": "Use your recovery key, or the school access code, to choose a new password."
+            "description": "Use the answer to your security question, or the school access code, to choose a new password."
         }
     ]
 }

@@ -17,6 +17,8 @@ public class RegisterController : MonoBehaviour
     private TextField passwordField;
     private TextField confirmPasswordField;
     private TextField accessCodeField;
+    private DropdownField questionField;
+    private TextField answerField;
     private Label errorLabel;
     private Button registerButton;
     private VisualElement registerView;
@@ -25,6 +27,7 @@ public class RegisterController : MonoBehaviour
     private LoginController loginController;
     private string connectionString;
     private bool isRegistering;
+    private const string ChooseQuestionText = "Choose a question...";
 
     public void Initialize(VisualElement root, NavigationController nav)
     {
@@ -42,6 +45,13 @@ public class RegisterController : MonoBehaviour
         passwordField = root.Q<TextField>("reg-password-field");
         confirmPasswordField = root.Q<TextField>("reg-confirm-field");
         accessCodeField = root.Q<TextField>("reg-access-code-field");
+        questionField = root.Q<DropdownField>("reg-question-field");
+        answerField = root.Q<TextField>("reg-answer-field");
+        if (questionField != null)
+        {
+            questionField.choices = new System.Collections.Generic.List<string>(TeacherRecoveryService.Questions);
+            questionField.SetValueWithoutNotify(ChooseQuestionText);
+        }
         errorLabel = root.Q<Label>("reg-error-label");
         registerButton = root.Q<Button>("register-action-button");
         registerView = root.Q<VisualElement>("register-view");
@@ -61,6 +71,7 @@ public class RegisterController : MonoBehaviour
         BindSubmitKey(emailField);
         BindSubmitKey(passwordField);
         BindSubmitKey(confirmPasswordField);
+        BindSubmitKey(answerField);
         BindSubmitKey(accessCodeField);
         SetError(string.Empty);
     }
@@ -128,6 +139,18 @@ public class RegisterController : MonoBehaviour
         {
             SetError("Passwords do not match.");
             confirmPasswordField.Focus();
+            return;
+        }
+
+        // The security question is what lets the teacher reset a forgotten password later (rule checked by the service).
+        string question = questionField != null ? questionField.value : null;
+        string answer = answerField != null ? answerField.value ?? string.Empty : string.Empty;
+        string invalidQuestion = TeacherRecoveryService.ValidateQuestion(question, answer);
+        if (invalidQuestion.Length > 0)
+        {
+            SetError(invalidQuestion);
+            if (Array.IndexOf(TeacherRecoveryService.Questions, question) < 0) questionField?.Focus();
+            else answerField?.Focus();
             return;
         }
 
@@ -214,6 +237,9 @@ public class RegisterController : MonoBehaviour
                         teacherId = Convert.ToInt32(getTeacherId.ExecuteScalar());
                     }
 
+                    // Same transaction: the account never exists without its security question.
+                    TeacherRecoveryService.SaveQuestion(connection, transaction, teacherId, question, answer);
+
                     transaction.Commit();
                     accountCreated = true;
                 }
@@ -232,7 +258,6 @@ public class RegisterController : MonoBehaviour
             if (registerView != null)
                 registerView.style.display = DisplayStyle.None;
             ClearForm();
-            ShowNewRecoveryKey(teacherId);
         }
         catch (SqliteException exception)
         {
@@ -259,25 +284,6 @@ public class RegisterController : MonoBehaviour
                 registerButton.SetEnabled(true);
             }
         }
-    }
-
-    // The account already exists at this point: if the key cannot be created, sign-up still succeeds
-    // and the teacher can create one later in My account.
-    private void ShowNewRecoveryKey(int teacherId)
-    {
-        string key;
-        try
-        {
-            key = new TeacherRecoveryService().CreateKey(teacherId);
-        }
-        catch (Exception exception)
-        {
-            Debug.LogError("[REGISTER] Recovery key could not be created: " + exception.Message);
-            return;
-        }
-        RecoveryKeyDialog.Show(rootVisualElement, key,
-            "Your account is ready. If you ever forget your password, this recovery key lets you set a new one without e-mail.",
-            null);
     }
 
     private void FocusFirstEmptyField(string firstName, string lastName, string email, string password, string confirmPassword)
@@ -308,6 +314,8 @@ public class RegisterController : MonoBehaviour
         if (passwordField != null) passwordField.value = string.Empty;
         if (confirmPasswordField != null) confirmPasswordField.value = string.Empty;
         if (accessCodeField != null) accessCodeField.value = string.Empty;
+        questionField?.SetValueWithoutNotify(ChooseQuestionText);
+        if (answerField != null) answerField.value = string.Empty;
         SetError(string.Empty);
     }
 }

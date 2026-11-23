@@ -38,19 +38,20 @@
         <!-- Forgot password: hidden until "Forgot password?" is clicked (PasswordResetPanel). -->
         <ui:VisualElement name="reset-box" class="auth-card carte-connexion" style="display: none;">
             <ui:Label text="Reset your password" name="reset-title" class="titre-connexion auth-heading reset-title" />
-            <ui:Label text="No e-mail is needed. Prove it is you with your recovery key, or with your school's teacher access code if you lost the key." class="reset-intro" />
+            <ui:Label text="No e-mail is needed. Prove it is you with the answer to your security question, or with your school's teacher access code." class="reset-intro" />
 
             <ui:Label text="Email address" class="etiquette-champ field-label" />
             <ui:TextField name="reset-email-field" class="champ" focusable="true" />
 
             <ui:VisualElement name="reset-method" class="reset-method">
-                <ui:Button text="Recovery key" name="reset-method-key" class="reset-method-option reset-method-option--active" focusable="true" />
+                <ui:Button text="Security question" name="reset-method-question" class="reset-method-option reset-method-option--active" focusable="true" />
                 <ui:Button text="School access code" name="reset-method-code" class="reset-method-option" focusable="true" />
             </ui:VisualElement>
 
-            <ui:Label text="Recovery key" name="reset-secret-label" class="etiquette-champ field-label" />
+            <ui:Label text="Your security question" name="reset-secret-label" class="etiquette-champ field-label" />
+            <ui:Label text="" name="reset-question-text" class="reset-question-text" />
             <ui:TextField name="reset-secret-field" class="champ" focusable="true" />
-            <ui:Label text="The key you saved when you created your account, for example ABCD-EFGH-JKLM-NPQR." name="reset-secret-hint" class="reset-hint" />
+            <ui:Label text="Capitals and accents are ignored. If you never chose a question, use the school access code." name="reset-secret-hint" class="reset-hint" />
 
             <ui:Label text="New password" class="etiquette-champ field-label" />
             <ui:TextField name="reset-new-password-field" class="champ" password="true" focusable="true" />

@@ -307,3 +307,20 @@
     display: none;
     white-space: normal;
 }
+
+/* Security question dropdown: same box as the password fields, with the text inside */
+#account-security-card .account-question-field > .unity-base-popup-field__input {
+    flex-grow: 1;
+    min-height: 40px;
+    margin: 0;
+    padding: 0 12px;
+    color: #0F172A;
+    background-color: transparent;
+    border-width: 0;
+    font-size: 14px;
+    -unity-font-style: normal;
+}
+
+#account-security-card .account-question-field .unity-base-popup-field__text {
+    color: #0F172A;
+}
