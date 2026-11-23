@@ -262,11 +262,6 @@
  ],
  "activite": [
   {
-   "t": 1793629969937,
-   "membre": "Grégory",
-   "txt": "a supprimé « Ajouter un bouton \"Quitter\" pour sortir définitivement de l'app »"
-  },
-  {
    "t": 1793629987625,
    "membre": "Alexandre",
    "txt": "a mis à jour les réglages du sprint"
@@ -1510,6 +1505,11 @@
    "t": 1795439761007,
    "membre": "Grégory",
    "txt": "a ajouté « Soutien a Alexandre dans la tache d'animation » (4 h) pour Irénée Parfait"
+  },
+  {
+   "t": 1795440346794,
+   "membre": "Grégory",
+   "txt": "a travaillé 4 min sur « Faire la FAQ cote étudiant (interface et design) »"
   }
  ],
  "presences": [
@@ -1866,9 +1866,9 @@
    "id": "tvhz0pbzc4r",
    "membre": "Grégory",
    "debut": 1795091248683,
-   "fin": null,
+   "fin": 1795091488683,
    "note": "",
-   "tache": ""
+   "tache": "uh28uttdqzs"
   },
   {
    "id": "kzrikrhfmol",
