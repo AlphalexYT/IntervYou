@@ -179,7 +179,7 @@
    "heures": 8,
    "fichiers": [],
    "avancement": 25,
-   "bloquee": false,
+   "bloquee": true,
    "cree": 1795432029532,
    "maj": 1795460366756
   },
@@ -261,11 +261,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793630541064,
-   "membre": "Irénée Parfait",
-   "txt": "est bloqué sur « Gérer la transcription des réponses de l'étudiant dans le parcours étudiant »"
-  },
   {
    "t": 1793630573192,
    "membre": "Salim",
@@ -1510,6 +1505,11 @@
    "t": 1795460366756,
    "membre": "Grégory",
    "txt": "a mis « Preparer le support visuel pour la formation de l'utilisateur » à 25 %"
+  },
+  {
+   "t": 1795460375354,
+   "membre": "Grégory",
+   "txt": "est bloqué sur « Preparer le support visuel pour la formation de l'utilisateur »"
   }
  ],
  "presences": [
