@@ -134,10 +134,10 @@
    "membre": "Patrick",
    "heures": 3,
    "fichiers": [],
-   "avancement": 75,
+   "avancement": 100,
    "bloquee": false,
    "cree": 1794861814641,
-   "maj": 1795463426253
+   "maj": 1795554881185
   },
   {
    "id": "uh28uttdqzs",
@@ -261,11 +261,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793630619231,
-   "membre": "Irénée Parfait",
-   "txt": "a mis « Ajouter le bouton quitter pour sortir définitivement de l’app » à 25 %"
-  },
   {
    "t": 1793630649201,
    "membre": "Irénée Parfait",
@@ -1510,6 +1505,11 @@
    "t": 1795554879018,
    "membre": "Patrick",
    "txt": "a travaillé 10 h 00"
+  },
+  {
+   "t": 1795554881185,
+   "membre": "Patrick",
+   "txt": "a mis « trier les devoirs importés » à 100 %"
   }
  ],
  "presences": [
@@ -1678,13 +1678,13 @@
   },
   "2026-11-24": {
    "total": 69.5,
-   "reste": 19.5,
+   "reste": 18.8,
    "pct": {
     "Salim": 93,
     "Irénée Parfait": 84,
     "Grégory": 43,
     "Alexandre": 80,
-    "Patrick": 73
+    "Patrick": 80
    }
   }
  },
