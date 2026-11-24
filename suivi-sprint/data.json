@@ -262,11 +262,6 @@
  ],
  "activite": [
   {
-   "t": 1793630616011,
-   "membre": "Irénée Parfait",
-   "txt": "a mis « Ajouter la section À propos dans les parcours » à 25 %"
-  },
-  {
    "t": 1793630619231,
    "membre": "Irénée Parfait",
    "txt": "a mis « Ajouter le bouton quitter pour sortir définitivement de l’app » à 25 %"
@@ -1510,6 +1505,11 @@
    "t": 1795463426254,
    "membre": "Patrick",
    "txt": "a mis « trier les devoirs importés » à 75 %"
+  },
+  {
+   "t": 1795554879018,
+   "membre": "Patrick",
+   "txt": "a travaillé 10 h 00"
   }
  ],
  "presences": [
@@ -1666,6 +1666,17 @@
    }
   },
   "2026-11-23": {
+   "total": 69.5,
+   "reste": 19.5,
+   "pct": {
+    "Salim": 93,
+    "Irénée Parfait": 84,
+    "Grégory": 43,
+    "Alexandre": 80,
+    "Patrick": 73
+   }
+  },
+  "2026-11-24": {
    "total": 69.5,
    "reste": 19.5,
    "pct": {
@@ -1930,7 +1941,7 @@
    "id": "fg2t3a261t9",
    "membre": "Patrick",
    "debut": 1795439242413,
-   "fin": null,
+   "fin": 1795475242413,
    "note": "",
    "tache": ""
   },
