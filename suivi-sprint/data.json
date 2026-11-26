@@ -262,11 +262,6 @@
  ],
  "activite": [
   {
-   "t": 1793631283515,
-   "membre": "Salim",
-   "txt": "a mis à jour les réglages du sprint"
-  },
-  {
    "t": 1793632169728,
    "membre": "Grégory",
    "txt": "a supprimé « Ajouter le bouton quitter pour sortir définitivement de l’app »"
@@ -1510,6 +1505,11 @@
    "t": 1795705598560,
    "membre": "Salim",
    "txt": "commence à travailler sur le projet"
+  },
+  {
+   "t": 1795707508069,
+   "membre": "Salim",
+   "txt": "a travaillé 32 min"
   }
  ],
  "presences": [
@@ -1986,7 +1986,7 @@
    "id": "tnx8yvuqzj4",
    "membre": "Salim",
    "debut": 1795705598560,
-   "fin": null,
+   "fin": 1795707518560,
    "note": "",
    "tache": ""
   }
