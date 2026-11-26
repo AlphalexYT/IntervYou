@@ -101,10 +101,10 @@
    "membre": "Grégory",
    "heures": 5,
    "fichiers": [],
-   "avancement": 25,
+   "avancement": 100,
    "bloquee": false,
    "cree": 1794860834071,
-   "maj": 1795100509777
+   "maj": 1795691403425
   },
   {
    "id": "sfmgtjjwo3p",
@@ -261,11 +261,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793630651540,
-   "membre": "Irénée Parfait",
-   "txt": "a mis « Ajouter le bouton quitter pour sortir définitivement de l’app » à 0 %"
-  },
   {
    "t": 1793630868749,
    "membre": "Salim",
@@ -1510,6 +1505,11 @@
    "t": 1795691397401,
    "membre": "Grégory",
    "txt": "est débloqué sur « Preparer le support visuel pour la formation de l'utilisateur »"
+  },
+  {
+   "t": 1795691403425,
+   "membre": "Grégory",
+   "txt": "a mis « Videos explicatives Parcours étudiant dans la section Help » à 100 %"
   }
  ],
  "presences": [
@@ -1689,11 +1689,11 @@
   },
   "2026-11-26": {
    "total": 69.5,
-   "reste": 18.8,
+   "reste": 15,
    "pct": {
     "Salim": 93,
     "Irénée Parfait": 84,
-    "Grégory": 43,
+    "Grégory": 65,
     "Alexandre": 80,
     "Patrick": 80
    }
