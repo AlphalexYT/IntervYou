@@ -243,3 +243,24 @@
 #questionnaires-grid .empty-state-action:active {
     background-color: #3730A3;
 }
+
+/* Edit / Delete buttons of a questionnaire card (Cards.Questionnaire) */
+.questionnaire-actions {
+    flex-direction: row;
+}
+
+.questionnaire-actions .questionnaire-btn {
+    margin-left: 8px;
+    background-color: #E8EEF7;
+    color: #1F3A5F;
+}
+
+.questionnaire-actions .btn-open {
+    background-color: var(--secondary);
+    color: white;
+}
+
+.questionnaire-actions .btn-delete {
+    background-color: #FDECEC;
+    color: #B42318;
+}

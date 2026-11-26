@@ -374,9 +374,7 @@ GameObject:
   - component: {fileID: 1956578221}
   - component: {fileID: 1956578223}
   - component: {fileID: 1956578226}
-  - component: {fileID: 1956578225}
   - component: {fileID: 1956578224}
-  - component: {fileID: 1956578227}
   - component: {fileID: 1956578228}
   - component: {fileID: 1956578229}
   - component: {fileID: 1956578230}
@@ -455,18 +453,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5541107b35f4fbd46911492b16d7c623, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::QuestionnaireController
---- !u!114 &1956578225
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1956578220}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 225aab4d051490346ab443f97b725b46, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::QuestionController
 --- !u!114 &1956578226
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -479,18 +465,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5a0a269ab1071894db676fc5cf02a400, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NavigationController
---- !u!114 &1956578227
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1956578220}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 990061a860b965049ae0facec8bf3c0e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TriggerController
 --- !u!114 &1956578228
 MonoBehaviour:
   m_ObjectHideFlags: 0

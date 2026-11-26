@@ -1,215 +1,113 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
+// "Questionnaires" page of a level: list, create, edit, delete, and open the interview flow editor.
 public class QuestionnaireController : MonoBehaviour
 {
-    private VisualElement rootVisualElement;
-    private VisualElement questionnairesGrid;
-    private VisualElement cardActionsOverlay;
-    private QuestionnaireService questionnaireService;
-    private NavigationController navigationController;
-    private QuestionController questionController;
-    private QuestionFlowController questionFlowController;
+    private VisualElement grid;
+    private NavigationController navigation;
+    private QuestionFlowController flowEditor;
+    private readonly QuestionnaireService service = new QuestionnaireService();
     private S_Niveau currentLevel;
 
-    public void Initialize(VisualElement root, NavigationController nav, QuestionController questionCtrl)
+    public void Initialize(VisualElement root, NavigationController navigation)
     {
-        if (root == null || rootVisualElement == root)
-            return;
+        this.navigation = navigation;
+        grid = root.Q<VisualElement>("questionnaires-grid");
 
-        rootVisualElement = root;
-        navigationController = nav;
-        questionController = questionCtrl;
-        questionnaireService = new QuestionnaireService();
-        questionnairesGrid = root.Q<VisualElement>("questionnaires-grid");
-        cardActionsOverlay = root.Q<VisualElement>("card-actions-overlay");
-        if (cardActionsOverlay == null && root.panel != null)
-            cardActionsOverlay = root.panel.visualTree.Q<VisualElement>("card-actions-overlay");
+        Button back = root.Q<Button>("back-to-dashboard-button");
+        if (back != null)
+            back.clicked += navigation.ShowLevelsPage;
 
-        Button backButton = root.Q<Button>("back-to-dashboard-button");
-        if (backButton != null)
-        {
-            backButton.clicked -= BackToLevels;
-            backButton.clicked += BackToLevels;
-        }
-
-        questionController?.SetQuestionnaireController(this);
-        questionFlowController = new QuestionFlowController(
-            root,
-            navigationController,
-            onBack: () => LoadQuestionnaires(currentLevel));
+        flowEditor = new QuestionFlowController(root, navigation, onBack: () => LoadQuestionnaires(currentLevel));
     }
 
     public void LoadQuestionnaires(S_Niveau level)
     {
-        if (level == null)
-            return;
-
         currentLevel = level;
-        navigationController?.ShowQuestionnaires(level.Nom);
-        navigationController?.ConfigureHeaderButton("+ Add Questionnaire", OpenCreateQuestionnaireModal);
+        navigation.ShowQuestionnaires(level.Nom);
+        navigation.ConfigureHeaderButton("+ Add Questionnaire", OpenCreateForm);
 
-        if (questionnairesGrid == null || questionnaireService == null)
-            return;
-
-        questionnairesGrid.Clear();
-        List<S_Questionnaire> questionnaires = questionnaireService.GetQuestionnairesByLevel(level.IdNiveau);
-
-        for (int index = 0; index < questionnaires.Count; index++)
+        grid.Clear();
+        List<S_Questionnaire> questionnaires = service.GetQuestionnairesByLevel(level.IdNiveau);
+        for (int i = 0; i < questionnaires.Count; i++)
         {
-            S_Questionnaire questionnaire = questionnaires[index];
-            int questionCount = questionnaireService.GetQuestionCountByQuestionnaire(questionnaire.IdQuestionnaire);
-            VisualElement card = QuestionnaireCardFactory.Create(
-                questionnaire,
-                index + 1,
-                questionCount,
-                onOpen: () => OpenQuestionnaire(questionnaire),
-                onEdit: () => OpenEditQuestionnaireModal(questionnaire),
-                onDelete: () => ConfirmDeleteQuestionnaire(questionnaire),
-                actionMenuHost: cardActionsOverlay);
-            questionnairesGrid.Add(card);
+            S_Questionnaire q = questionnaires[i];
+            grid.Add(Cards.Questionnaire(q, i + 1, service.GetQuestionCountByQuestionnaire(q.IdQuestionnaire),
+                onOpen: () => flowEditor.Open(currentLevel, q),
+                onEdit: () => OpenEditForm(q),
+                onDelete: () => ConfirmDelete(q)));
         }
 
         if (questionnaires.Count == 0)
-        {
-            questionnairesGrid.Add(UIEmptyStateFactory.Create(
-                "No questionnaires available yet",
+            grid.Add(UI.EmptyState("No questionnaires yet",
                 "Create a questionnaire to organize the interview questions for this level.",
-                "+ Create your first questionnaire",
-                OpenCreateQuestionnaireModal));
-        }
+                "+ Create your first questionnaire", OpenCreateForm));
     }
 
-    private void OpenCreateQuestionnaireModal()
+    private void OpenCreateForm()
     {
-        if (currentLevel == null)
-            return;
-
-        Debug.Log("[QUESTIONNAIRE UI] Opening create form for level " + currentLevel.IdNiveau + ".");
-        List<string> fields = new List<string> { "Title", "Description" };
-        ModalWindowFactory.OpenFormWithResult(
-            rootVisualElement,
-            "New questionnaire",
-            fields,
-            null,
-            results =>
+        Modal.Open("New questionnaire", new List<string> { "Title", "Description" }, null,
+            values =>
             {
-                if (!results.TryGetValue("Title", out string title) || string.IsNullOrWhiteSpace(title))
-                    return "Enter a questionnaire title before saving.";
-
-                results.TryGetValue("Description", out string description);
-                bool created = questionnaireService.AddQuestionnaire(
-                    title.Trim(),
-                    description ?? string.Empty,
-                    currentLevel.IdNiveau);
-                if (!created)
-                {
-                    Debug.LogWarning("[QUESTIONNAIRE] Create returned no saved row for the active teacher.");
-                    return "The questionnaire could not be created. Please try again.";
-                }
-
-                LoadQuestionnaires(currentLevel);
-                return null;
-            });
-    }
-
-    private void OpenEditQuestionnaireModal(S_Questionnaire questionnaire)
-    {
-        if (questionnaire == null)
-            return;
-
-        Debug.Log("[QUESTIONNAIRE UI] Opening edit form for questionnaire " + questionnaire.IdQuestionnaire + ".");
-        List<string> fields = new List<string> { "Title", "Description" };
-        Dictionary<string, string> existingData = new Dictionary<string, string>
-        {
-            { "Title", questionnaire.Titre ?? string.Empty },
-            { "Description", questionnaire.Description ?? string.Empty }
-        };
-
-        ModalWindowFactory.OpenFormWithResult(
-            rootVisualElement,
-            "Edit questionnaire",
-            fields,
-            existingData,
-            results =>
-            {
-                if (!results.TryGetValue("Title", out string title) || string.IsNullOrWhiteSpace(title))
-                    return "Enter a questionnaire title before saving.";
-
-                results.TryGetValue("Description", out string description);
-                bool updated = questionnaireService.UpdateQuestionnaire(
-                    questionnaire.IdQuestionnaire,
-                    title.Trim(),
-                    description ?? string.Empty);
-                if (!updated)
-                {
-                    Debug.LogWarning("[QUESTIONNAIRE] Update did not affect a questionnaire owned by the active teacher.");
-                    return "The changes could not be saved. Refresh the page and try again.";
-                }
-
-                LoadQuestionnaires(currentLevel);
-                return null;
-            });
-    }
-    private void ConfirmDeleteQuestionnaire(S_Questionnaire questionnaire)
-    {
-        // Student results are never deleted: a questionnaire with submissions cannot be deleted
-        // (the service enforces the same rule).
-        int submissions = 0;
-        try
-        {
-            submissions = questionnaireService.CountStudentSubmissions(questionnaire.IdQuestionnaire);
-        }
-        catch (Exception exception)
-        {
-            Debug.LogWarning("[QUESTIONNAIRE UI] Could not count submissions: " + exception.Message);
-        }
-
-        if (submissions > 0)
-        {
-            ModalWindowFactory.OpenForm(
-                rootVisualElement,
-                // Short title: the shared modal shows the title on one line.
-                $"Can't delete: {submissions} student submission{(submissions == 1 ? " uses" : "s use")} it",
-                new List<string>(),
-                null,
-                results => { },
-                "OK");
-            return;
-        }
-
-        ModalWindowFactory.OpenFormWithResult(
-            rootVisualElement,
-            $"Delete '{questionnaire.Titre}'?",
-            new List<string>(),
-            null,
-            results =>
-            {
-                string error = questionnaireService.TryDeleteQuestionnaire(questionnaire.IdQuestionnaire);
+                string error = ReadForm(values, out string title, out string description);
                 if (error != null)
                     return error;
+                if (!service.AddQuestionnaire(title, description, currentLevel.IdNiveau))
+                    return "The questionnaire could not be created. Please try again.";
                 LoadQuestionnaires(currentLevel);
                 return null;
-            },
-            "Delete");
+            });
     }
 
-    // Opening a questionnaire shows its workspace (questions, triggers and follow-up questions).
-    private void OpenQuestionnaire(S_Questionnaire questionnaire)
+    private void OpenEditForm(S_Questionnaire questionnaire)
     {
-        if (questionFlowController == null)
+        var current = new Dictionary<string, string>
         {
-            Debug.LogError("[QUESTIONNAIRES] The questionnaire workspace is not available.");
+            { "Title", questionnaire.Titre },
+            { "Description", questionnaire.Description }
+        };
+        Modal.Open("Edit questionnaire", new List<string> { "Title", "Description" }, current,
+            values =>
+            {
+                string error = ReadForm(values, out string title, out string description);
+                if (error != null)
+                    return error;
+                if (!service.UpdateQuestionnaire(questionnaire.IdQuestionnaire, title, description))
+                    return "The changes could not be saved. Please try again.";
+                LoadQuestionnaires(currentLevel);
+                return null;
+            });
+    }
+
+    private static string ReadForm(Dictionary<string, string> values, out string title, out string description)
+    {
+        values.TryGetValue("Title", out title);
+        values.TryGetValue("Description", out description);
+        title = title?.Trim();
+        description = description ?? string.Empty;
+        return string.IsNullOrWhiteSpace(title) ? "Enter a questionnaire title before saving." : null;
+    }
+
+    // A questionnaire used by student submissions can't be deleted (the service checks it too).
+    private void ConfirmDelete(S_Questionnaire questionnaire)
+    {
+        int submissions = service.CountStudentSubmissions(questionnaire.IdQuestionnaire);
+        if (submissions > 0)
+        {
+            Modal.Message("Can't delete: " + UI.Count(submissions, "student submission") + " use it");
             return;
         }
 
-        questionFlowController.Open(currentLevel, questionnaire);
-    }
-
-    private void BackToLevels()
-    {
-        navigationController?.ShowLevelsPage();
+        Modal.Open("Delete '" + questionnaire.Titre + "'?", new List<string>(), null,
+            values =>
+            {
+                string error = service.TryDeleteQuestionnaire(questionnaire.IdQuestionnaire);
+                if (error == null)
+                    LoadQuestionnaires(currentLevel);
+                return error;
+            },
+            "Delete");
     }
 }

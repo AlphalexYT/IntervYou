@@ -1,4 +1,4 @@
-﻿/* STYLE SHEET BUNDLE */
+/* STYLE SHEET BUNDLE */
 @import url("Shared.uss");
 @import url("Glossary.uss");
 @import url("Login.uss");
@@ -67,9 +67,12 @@
 
 #overlay-container {
     display: none;
+    position: absolute; /* over the current screen (Modal.cs) */
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
     flex-direction: column;
-    flex-grow: 1;
-    flex-shrink: 1;
     width: 100%;
     min-width: 0;
     min-height: 0;

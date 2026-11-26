@@ -1,25 +1,12 @@
 ﻿using Microsoft.Data.Sqlite;
-using System;
-using System.IO;
 using UnityEngine;
 
+// Creates the database tables when a scene starts (on the DataBaseManager object of both paths).
 public class S_DataBaseManager : MonoBehaviour
 {
     private void Start()
     {
-        try
-        {
-            string dbPath = Path.Combine(Application.persistentDataPath, "InterviewSimulator.db");
-            using (SqliteConnection connection = new SqliteConnection("Data Source=" + dbPath))
-            {
-                connection.OpenWithForeignKeys();
-                TenantSchema.Initialize(connection);
-            }
-            Debug.Log("Database initialized with tenant isolation and SQLite foreign keys enabled.");
-        }
-        catch (Exception exception)
-        {
-            Debug.LogError("[Database] Initialization failed:\n" + exception);
-        }
+        using (SqliteConnection db = Db.Open())
+            TenantSchema.Initialize(db);
     }
 }
