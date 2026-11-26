@@ -201,7 +201,12 @@ public class QuestionFlowController
         else
         {
             screen.Add(Header(kind, "“" + trigger.Keyword + "”", () => ShowForm("edit-trigger")));
-            screen.Add(UI.Label("Points: " + trigger.Points, "qf-prop-value"));
+            VisualElement points = UI.Box("qf-props");
+            VisualElement column = UI.Box();
+            column.Add(UI.Label("Points", "qf-prop-label"));
+            column.Add(UI.Label(trigger.Points.ToString(), "qf-prop-value"));
+            points.Add(column);
+            screen.Add(points);
         }
 
         screen.Add(Section("Follow-up question", null, null));
