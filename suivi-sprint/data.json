@@ -262,11 +262,6 @@
  ],
  "activite": [
   {
-   "t": 1793630868749,
-   "membre": "Salim",
-   "txt": "a mis à jour les réglages du sprint"
-  },
-  {
    "t": 1793631031638,
    "membre": "Alexandre",
    "txt": "a mis à jour les réglages du sprint"
@@ -1510,6 +1505,11 @@
    "t": 1795691403425,
    "membre": "Grégory",
    "txt": "a mis « Videos explicatives Parcours étudiant dans la section Help » à 100 %"
+  },
+  {
+   "t": 1795704656727,
+   "membre": "Salim",
+   "txt": "a travaillé 3 h 00"
   }
  ],
  "presences": [
@@ -1944,7 +1944,7 @@
    "id": "8nypq3d5t2o",
    "membre": "Salim",
    "debut": 1795439231088,
-   "fin": null,
+   "fin": 1795450031088,
    "note": "",
    "tache": ""
   },
