@@ -1,0 +1,605 @@
+<title>Interv_You décortiqué</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: technical reference — sticky table of contents on the left (desktop), one reading column; each feature = same 4 blocks (fichiers, appels, logique, données) */
+:root {
+  --bg: #f6f8fa;
+  --panel: #ffffff;
+  --fg: #17202b;
+  --muted: #4a5a6c;
+  --line: #d5dde6;
+  --accent: #0b6e78;
+  --accent-soft: #e0f1f2;
+  --teacher: #1f5fae;
+  --teacher-soft: #e3edf9;
+  --student: #2b7a3d;
+  --student-soft: #e3f3e6;
+  --warn: #9a5b00;
+  --warn-soft: #fff1d9;
+  --code-bg: #eef2f6;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f151c; --panel: #161f29; --fg: #e6edf3; --muted: #a9b6c4; --line: #2a3644;
+    --accent: #4cc3cd; --accent-soft: #123a3e; --teacher: #7fb2f0; --teacher-soft: #16273d;
+    --student: #7fd492; --student-soft: #15301c; --warn: #f0b45c; --warn-soft: #3a2a10; --code-bg: #1d2834;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f151c; --panel: #161f29; --fg: #e6edf3; --muted: #a9b6c4; --line: #2a3644;
+  --accent: #4cc3cd; --accent-soft: #123a3e; --teacher: #7fb2f0; --teacher-soft: #16273d;
+  --student: #7fd492; --student-soft: #15301c; --warn: #f0b45c; --warn-soft: #3a2a10; --code-bg: #1d2834;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16px; line-height: 1.6; }
+.wrap { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 40px; max-width: 1280px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 32px 64px; }
+nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); align-self: start; max-height: calc(100vh - 32px); overflow-y: auto;
+  font-size: 14px; border-right: 1px solid var(--line); padding-right: 16px; }
+nav.toc h2 { font-family: var(--f-display); font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 18px 0 6px; }
+nav.toc a { display: block; color: var(--fg); text-decoration: none; padding: 3px 0; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--accent); }
+main { min-width: 0; }
+header.top { border-bottom: 2px solid var(--fg); padding-bottom: 18px; margin-bottom: 28px; }
+header.top .eyebrow { font-family: var(--f-mono); font-size: 13px; color: var(--accent); letter-spacing: .04em; }
+h1 { font-family: var(--f-display); font-size: 40px; line-height: 1.1; margin: 6px 0 10px; text-wrap: balance; }
+h2.sec { font-family: var(--f-display); font-size: 28px; margin: 56px 0 8px; padding-top: 8px; border-top: 1px solid var(--line); text-wrap: balance; }
+h3 { font-family: var(--f-display); font-size: 21px; margin: 36px 0 6px; text-wrap: balance; }
+h4 { font-family: var(--f-display); font-size: 14px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 18px 0 4px; }
+p, li { max-width: 72ch; }
+.lead { font-size: 18px; color: var(--muted); max-width: 70ch; }
+code, .mono { font-family: var(--f-mono); font-size: 13.5px; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre.flow { font-family: var(--f-mono); font-size: 13px; background: var(--code-bg); padding: 14px 16px; border-radius: 6px; overflow-x: auto; line-height: 1.55; margin: 8px 0; white-space: pre; }
+.tag { display: inline-block; font-family: var(--f-mono); font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; vertical-align: middle; margin-left: 6px; }
+.tag.t { background: var(--teacher-soft); color: var(--teacher); }
+.tag.s { background: var(--student-soft); color: var(--student); }
+.tag.x { background: var(--accent-soft); color: var(--accent); }
+.feature { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 22px 18px; margin: 18px 0; }
+.feature > h3 { margin-top: 16px; }
+.tbl { overflow-x: auto; margin: 10px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--f-display); font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; }
+td code { white-space: nowrap; }
+.note { border-left: 4px solid var(--warn); background: var(--warn-soft); padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 12px 0; max-width: 80ch; }
+.note b { color: var(--warn); }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; min-width: 0; }
+.box h4 { margin-top: 2px; }
+pre.mermaid { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow-x: auto; }
+ul.tight li { margin: 2px 0; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 900px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  nav.toc { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); padding: 0 0 12px; columns: 2; }
+  nav.toc h2 { break-after: avoid; }
+  h1 { font-size: 30px; }
+}
+@media (max-width: 480px) { nav.toc { columns: 1; } .feature { padding: 4px 14px 14px; } }
+</style>
+
+<div class="wrap">
+<nav class="toc" aria-label="Sommaire">
+  <h2>Bases</h2>
+  <a href="#vue">Vue d'ensemble</a>
+  <a href="#packages">Packages et outils</a>
+  <a href="#scenes">Scènes et démarrage</a>
+  <a href="#donnees">Où sont les données</a>
+  <a href="#bdd">Base SQLite : tables</a>
+  <a href="#transferts">Transferts enseignant ↔ étudiant</a>
+  <h2>Enseignant</h2>
+  <a href="#t-auth">Connexion, inscription, code d'accès</a>
+  <a href="#t-recup">Mot de passe oublié</a>
+  <a href="#t-nav">Navigation et tableau de bord</a>
+  <a href="#t-quest">Niveaux, questionnaires, déclencheurs</a>
+  <a href="#t-glos">Glossaire</a>
+  <a href="#t-export">Exporter un devoir</a>
+  <a href="#t-import">Importer les remises</a>
+  <a href="#t-groupes">Groupes d'étudiants</a>
+  <a href="#t-eval">Correction, grille et PDF</a>
+  <a href="#t-hist">Historique d'un étudiant</a>
+  <a href="#t-compte">Mon compte</a>
+  <h2>Étudiant</h2>
+  <a href="#s-auth">Compte et mot de passe</a>
+  <a href="#s-tdb">Tableau de bord et devoirs</a>
+  <a href="#s-attente">Salle d'attente</a>
+  <a href="#s-entrevue">L'entrevue (pas à pas)</a>
+  <a href="#s-3d">3D, intervieweurs, animations</a>
+  <a href="#s-voix">Voix : synthèse et reconnaissance</a>
+  <a href="#s-motscles">Mots-clés et questions de suivi</a>
+  <a href="#s-video">Enregistrement vidéo</a>
+  <a href="#s-exportzip">Envoyer à l'enseignant</a>
+  <a href="#s-hist">Historique et mon compte</a>
+  <h2>Commun</h2>
+  <a href="#c-accueil">Accueil, About, Help, Quit</a>
+  <a href="#c-ui">Interface : responsive, curseur</a>
+  <a href="#audit">Constats de l'audit</a>
+</nav>
+
+<main>
+<header class="top">
+  <div class="eyebrow">Interv_You · Unity 6000.6 · branche development · audit du 2026-11-23</div>
+  <h1>Interv_You décortiqué</h1>
+  <p class="lead">Chaque fonctionnalité du logiciel : les fichiers en jeu, l'ordre des appels, la logique, les packages nécessaires, où et comment les données sont stockées, et ce qui circule entre les fichiers et entre les deux parcours.</p>
+  <p>Légende : <span class="tag t">enseignant</span> <span class="tag s">étudiant</span> <span class="tag x">commun</span>. Les chemins partent du dossier <code>Assets/</code> sauf mention contraire. Environ 27 000 lignes de code écrites par l'équipe, hors packs 3D et plugins.</p>
+</header>
+
+<!-- ================= VUE ================= -->
+<h2 class="sec" id="vue">Vue d'ensemble</h2>
+<p>Interv_You est un simulateur d'entrevue d'embauche en anglais (ESL). Il tourne <b>hors ligne</b> sur Windows et contient deux parcours dans le même exécutable :</p>
+<ul class="tight">
+  <li><b>Enseignant</b> : crée des niveaux, des questionnaires, des questions avec des mots-clés déclencheurs et un glossaire, exporte un devoir en .zip, importe les remises des étudiants, les corrige avec une grille et produit un PDF.</li>
+  <li><b>Étudiant</b> : importe le devoir, passe une entrevue dans une salle 3D avec des intervieweurs qui parlent (synthèse vocale), répond à voix haute (reconnaissance vocale), est filmé (écran + webcam), puis exporte un .zip pour l'enseignant.</li>
+</ul>
+<p>Il n'y a <b>pas de serveur</b>. Les deux parcours communiquent uniquement par des <b>fichiers .zip</b> transmis à la main (Teams, clé USB…). Chaque PC a sa propre base SQLite.</p>
+
+<pre class="mermaid">
+flowchart LR
+  subgraph PCE[PC enseignant]
+    E1[Parcours_Enseignant] --> DBE[(InterviewSimulator.db)]
+  end
+  subgraph PCS[PC étudiant]
+    S1[Parcours_Etudiant] --> DBS[(InterviewSimulator.db)]
+    S1 --> P3D[Prototype : salles 3D]
+  end
+  E1 -- "devoir .zip (exam_catalog.json)" --> S1
+  S1 -- "remise .zip (vidéo + JSON)" --> E1
+</pre>
+
+<p>Les couches du code, du haut vers le bas :</p>
+<div class="grid2">
+  <div class="box"><h4>1. Interface (UI Toolkit)</h4>Fichiers <code>.uxml</code> (structure) et <code>.uss</code> (style). Enseignant : <code>UI Enseignant - Copy/</code>. Étudiant : <code>UI/</code>. Beaucoup d'écrans sont aussi construits directement en C#.</div>
+  <div class="box"><h4>2. Contrôleurs</h4><code>Scripts/UI/*Controller.cs</code> (enseignant) et <code>Scripts/*.cs</code> (étudiant). Ils lisent les champs, réagissent aux clics et appellent les services.</div>
+  <div class="box"><h4>3. Services (règles métier)</h4><code>DataBase/Services/*.cs</code>, <code>EtudiantAuthService</code>, <code>TentativeService</code>. Ils valident, vérifient que l'enseignant est propriétaire et écrivent dans SQLite.</div>
+  <div class="box"><h4>4. Données</h4>SQLite <code>InterviewSimulator.db</code>, fichiers JSON de <code>StreamingAssets/</code> (contenu modifiable sans code), dossiers de vidéos.</div>
+</div>
+
+<!-- ================= PACKAGES ================= -->
+<h2 class="sec" id="packages">Packages et outils</h2>
+<p>Déclarés dans <code>Packages/manifest.json</code> (packages Unity) et <code>Assets/packages.config</code> (paquets NuGet installés par NuGetForUnity).</p>
+<div class="tbl"><table>
+<thead><tr><th>Package / outil</th><th>Rôle</th><th>Utilisé par</th></tr></thead>
+<tbody>
+<tr><td><code>Microsoft.Data.Sqlite</code> 10.0.12 + <code>SQLitePCLRaw.*</code> 2.1.12 (NuGet)</td><td>Base de données locale SQLite</td><td>Tous les services de <code>DataBase/</code>, <code>EtudiantAuthService</code>, <code>TentativeService</code></td></tr>
+<tr><td><code>com.github-glitchenzo.nugetforunity</code></td><td>Installe les paquets NuGet ci-dessus dans Unity</td><td>Éditeur seulement</td></tr>
+<tr><td><code>com.ponyudev.sherpa-onnx</code> (Unity-Sherpa-ONNX)</td><td>Moteur IA hors ligne : synthèse vocale (TTS) et reconnaissance vocale (STT)</td><td><code>TextToSpeechService</code>, <code>SherpaSpeechRecognizer</code></td></tr>
+<tr><td><code>com.cysharp.unitask</code></td><td>Tâches asynchrones adaptées à Unity</td><td>3 scripts (voix et entrevue)</td></tr>
+<tr><td><code>com.unity.render-pipelines.universal</code> 17.6 (URP)</td><td>Rendu 3D des salles</td><td>Scène Prototype</td></tr>
+<tr><td><code>com.unity.modules.uielements</code> (UI Toolkit)</td><td>Toute l'interface (UXML/USS)</td><td>Tous les écrans</td></tr>
+<tr><td><code>com.unity.modules.video</code>, <code>audio</code>, <code>animation</code></td><td>Vidéos d'aide, micro et voix, Animator des intervieweurs</td><td><code>HelpCenter</code>, entrevue, <code>IntervieweurAnime</code></td></tr>
+<tr><td><code>com.unity.ugui</code>, TextMesh Pro</td><td>Ancienne interface (Canvas)</td><td>Pack 3D et échantillons</td></tr>
+<tr><td><code>StandaloneFileBrowser</code> (dossier <code>Assets/StandaloneFileBrowser</code>)</td><td>Fenêtres Windows « Ouvrir / Enregistrer sous »</td><td>Import/export de devoirs, remises, PDF, vidéo</td></tr>
+<tr><td><code>ffmpeg.exe</code> (<code>StreamingAssets/ffmpeg/win</code>)</td><td>Encode la vidéo de l'entrevue en .mp4</td><td><code>EnregistreurVideo</code></td></tr>
+<tr><td>Modèles ONNX (<code>StreamingAssets/SherpaOnnx</code>)</td><td>Voix Amy et Ryan (Piper VITS), STT Zipformer 20M en direct, Whisper base (texte final), Titanet small (empreinte vocale)</td><td>Voir <a href="#s-voix">Voix</a></td></tr>
+<tr><td><code>com.unity.memoryprofiler</code>, <code>performance.profile-analyzer</code>, <code>test-framework</code>, IDE Rider/VS</td><td>Outils de développement</td><td>Éditeur seulement</td></tr>
+<tr><td><code>ai.navigation</code>, <code>inputsystem</code>, <code>visualscripting</code>, <code>timeline</code>, <code>collab-proxy</code></td><td>Aucun script du projet ne les utilise</td><td>Candidats au retrait (voir <a href="#audit">audit</a>)</td></tr>
+</tbody></table></div>
+<p>Packs d'assets : <code>Brick Project Studio</code> et <code>Enviroment/</code> (décors), personnages des intervieweurs, <code>Clock</code> (horloge de la salle).</p>
+
+<!-- ================= SCENES ================= -->
+<h2 class="sec" id="scenes">Scènes et démarrage</h2>
+<p>Ordre dans <code>ProjectSettings/EditorBuildSettings.asset</code> : <b>Credits</b> (scène 0, s'ouvre au lancement), <b>Parcours_Etudiant</b>, <b>Parcours_Enseignant</b>, <b>Prototype</b>.</p>
+<pre class="mermaid">
+flowchart TD
+  C[Credits : choix du parcours] -->|"S_Credits : LoadSceneAsync"| ET[Parcours_Etudiant]
+  C -->|"S_Credits : LoadSceneAsync"| EN[Parcours_Enseignant]
+  ET -->|"IntegrationScene3D : LoadScene Additive"| PR[Prototype : salles 3D]
+  ET -->|"NavigationEtudiant : retour"| C
+  EN -->|"LoginController : retour"| C
+</pre>
+<div class="tbl"><table>
+<thead><tr><th>Scène</th><th>Objet</th><th>Scripts posés dessus</th></tr></thead>
+<tbody>
+<tr><td>Credits</td><td>CreditsManager, UIDocument_Credits</td><td><code>S_Credits</code></td></tr>
+<tr><td rowspan="8">Parcours_Etudiant</td><td>DataBaseManager</td><td><code>S_DataBaseManager</code> (crée/migre la base au démarrage)</td></tr>
+<tr><td>EcranConnexion</td><td><code>NavigationEtudiant</code> (chef d'orchestre des écrans)</td></tr>
+<tr><td>EcranTableauBord</td><td><code>TableauBordController</code></td></tr>
+<tr><td>EcranSalleAttente</td><td><code>SalleAttenteControler</code>, <code>IntegrationScene3D</code> (mode SalleAttente)</td></tr>
+<tr><td>EcranEntrevue</td><td><code>EntrevueController</code>, <code>IntegrationScene3D</code> (mode Entrevue), <code>EntrevueLogique</code> (ancien, voir audit). Ajoutés par code : <code>EntrevueQuestions</code>, <code>ScenarioEntrevue</code></td></tr>
+<tr><td>EcranExport</td><td><code>ExportController</code></td></tr>
+<tr><td>EcranHistorique</td><td><code>HistoriqueController</code></td></tr>
+<tr><td>EcranMonCompte</td><td><code>MonCompteController</code></td></tr>
+<tr><td>Parcours_Enseignant</td><td>UI_ROOT (+ GameObject, TtsManager)</td><td><code>NavigationController</code>, <code>LoginController</code>, <code>RegisterController</code>, <code>DashboardController</code>, <code>QuestionnaireController</code>, <code>QuestionController</code>, <code>TriggerController</code>, <code>GlossaryController</code>, <code>ExportExamController</code>, <code>ImportSubmissionsController</code>, <code>EvaluationController</code>, <code>EvaluationWorkspaceController</code>, <code>AccountController</code>, <code>TextToSpeechService</code>, <code>S_DataBaseManager</code></td></tr>
+<tr><td>Prototype</td><td>Controller, personnages</td><td><code>S_Controler</code> (tirage), <code>S_Controller</code> = classe <code>S_Controler2</code> (voix + dictée), <code>IntervieweurVoix</code> sur chaque intervieweur, <code>Clock</code></td></tr>
+</tbody></table></div>
+<p><b>Démarrage de la base</b> : <code>S_DataBaseManager.Start()</code> ouvre <code>InterviewSimulator.db</code> avec les clés étrangères activées (<code>OpenWithForeignKeys</code>) puis appelle <code>TenantSchema.Initialize()</code> dans <code>DataBase/TenantSecurity.cs</code>. Cette méthode crée les tables manquantes et fait les migrations (ajout de colonnes, reconstruction de tables en <code>*_new</code>). Une migration est bloquée si des données n'ont pas de propriétaire.</p>
+
+<!-- ================= DONNEES ================= -->
+<h2 class="sec" id="donnees">Où sont les données</h2>
+<p><code>persistentDataPath</code> = <code>%USERPROFILE%\AppData\LocalLow\Lykos Innovations\Interv_You\</code> (nom tiré de <code>companyName</code> et <code>productName</code> du projet). Ce dossier est hors du jeu : il survit à une nouvelle version de l'exécutable.</p>
+<div class="tbl"><table>
+<thead><tr><th>Emplacement</th><th>Contenu</th><th>Écrit par</th></tr></thead>
+<tbody>
+<tr><td><code>persistentDataPath/InterviewSimulator.db</code></td><td>La base SQLite : comptes, niveaux, questionnaires, tentatives, remises, notes…</td><td>Tous les services</td></tr>
+<tr><td><code>persistentDataPath/Devoirs/etudiant_&lt;id&gt;/*.json</code></td><td>Devoirs importés par chaque étudiant (copie de <code>exam_catalog.json</code>)</td><td><code>TableauBordController</code></td></tr>
+<tr><td><code>persistentDataPath/Enregistrements/</code></td><td>Vidéos des entrevues de l'étudiant (.mp4) et fichiers temporaires</td><td><code>EnregistreurVideo</code>, <code>EntrevueController</code></td></tr>
+<tr><td><code>persistentDataPath/ImportedStudentVideos/</code></td><td>Vidéos des remises importées par l'enseignant</td><td><code>EvaluationService</code></td></tr>
+<tr><td><code>StreamingAssets/evaluation_rubric.json</code></td><td>Grille de correction (critères, niveaux, guide, observations)</td><td>L'équipe, à la main</td></tr>
+<tr><td><code>StreamingAssets/official_levels.json</code></td><td>Niveaux officiels créés dans chaque compte enseignant</td><td>L'équipe</td></tr>
+<tr><td><code>StreamingAssets/interview_phrases.json</code></td><td>Phrases des intervieweurs (accueil, « Thank you », conclusion…)</td><td>L'équipe</td></tr>
+<tr><td><code>StreamingAssets/teacher_access.json</code></td><td>Hash PBKDF2 du code d'accès enseignant (jamais le code en clair)</td><td>Menu éditeur <i>Interv_You &gt; Teacher access code</i></td></tr>
+<tr><td><code>StreamingAssets/about.json</code></td><td>Texte et noms de la fenêtre About</td><td>L'équipe</td></tr>
+<tr><td><code>StreamingAssets/Help/</code> et <code>Help/student/</code></td><td><code>faq.json</code>, <code>videos.json</code>, <code>videos/*.mp4</code> (aide enseignant / étudiant)</td><td>L'équipe</td></tr>
+<tr><td><code>StreamingAssets/SherpaOnnx/</code>, <code>ffmpeg/</code></td><td>Modèles vocaux et encodeur vidéo</td><td>Fournis avec le jeu</td></tr>
+</tbody></table></div>
+<p>Dans un build, <code>StreamingAssets</code> est copié tel quel dans <code>Interv_You_Data/StreamingAssets</code>. On peut donc modifier ces JSON après le build, mais un ancien build garde son ancienne copie.</p>
+
+<!-- ================= BDD ================= -->
+<h2 class="sec" id="bdd">Base SQLite : les tables</h2>
+<p>Schéma lu sur la base locale. <b>Isolation par enseignant</b> : presque chaque table remonte à un <code>idEnseignant</code>, et chaque service vérifie que la ligne appartient à <code>TeacherSession.CurrentTeacherId</code> avant de lire ou d'écrire. Deux enseignants sur le même PC ne voient donc jamais les données de l'autre.</p>
+<pre class="mermaid">
+erDiagram
+  Enseignant ||--o{ Niveau : possede
+  Enseignant ||--o{ Glossaire : possede
+  Enseignant ||--o| QuestionSecuriteEnseignant : a
+  Niveau ||--o{ Questionnaire : contient
+  Niveau ||--o{ Groupe : contient
+  Questionnaire ||--o{ Question : contient
+  Question ||--o{ Declencheur : "source"
+  Declencheur }o--|| Question : "destination (suivi)"
+  Glossaire ||--o{ MotGlossaire : contient
+  Groupe ||--o{ MembreGroupe : contient
+  Etudiant ||--o{ MembreGroupe : appartient
+  Etudiant ||--o{ Tentative : passe
+  Questionnaire ||--o{ Tentative : "porte sur"
+  Etudiant ||--o{ EvaluationEtudiant : remet
+  Questionnaire ||--o{ EvaluationEtudiant : "porte sur"
+</pre>
+<div class="tbl"><table>
+<thead><tr><th>Table</th><th>Colonnes importantes</th><th>Rôle</th><th>Service</th></tr></thead>
+<tbody>
+<tr><td><code>Enseignant</code></td><td>prenom, nom, courriel, motDePasseHash, dateCreation</td><td>Comptes enseignants (mot de passe haché PBKDF2)</td><td>AuthService, RegisterController</td></tr>
+<tr><td><code>QuestionSecuriteEnseignant</code></td><td>idEnseignant, question, reponseHash</td><td>Question de récupération enseignant</td><td>TeacherRecoveryService</td></tr>
+<tr><td><code>CleRecuperation</code></td><td>idEnseignant, cleHash</td><td>Ancienne clé de récupération, plus utilisée, conservée</td><td>aucun</td></tr>
+<tr><td><code>Niveau</code></td><td>nom, description, ordre, idEnseignant</td><td>Niveaux d'anglais du compte</td><td>LevelService, TenantSchema</td></tr>
+<tr><td><code>Questionnaire</code></td><td>titre, description, idNiveau</td><td>Une entrevue (ensemble de questions)</td><td>QuestionnaireService</td></tr>
+<tr><td><code>Question</code></td><td>texte, ordre, idQuestionnaire, typeQuestion</td><td>Questions principales et de suivi</td><td>QuestionService, QuestionFlowEditService</td></tr>
+<tr><td><code>Declencheur</code></td><td>idQuestionSource, idQuestionDestination, motCle, points</td><td>Mot-clé qui rapporte des points et peut lancer une question de suivi</td><td>DeclencheurService, QuestionFlowEditService</td></tr>
+<tr><td><code>Glossaire</code>, <code>MotGlossaire</code></td><td>nom / mot, definition</td><td>Vocabulaire montré à l'étudiant</td><td>GlossaryService</td></tr>
+<tr><td><code>Groupe</code>, <code>MembreGroupe</code></td><td>nom, idNiveau / idGroupe, idEtudiant</td><td>Groupes d'étudiants par niveau (créées à la demande)</td><td>StudentGroupService</td></tr>
+<tr><td><code>Etudiant</code></td><td>prenom, nom, courriel, motDePasseHash, idNiveau_Actuel, questionSecurite, reponseSecuriteHash</td><td>Comptes étudiants (sur le PC étudiant) et fiches créées à l'import (sur le PC enseignant)</td><td>EtudiantAuthService, EvaluationService</td></tr>
+<tr><td><code>ChoixGroupeEtudiant</code></td><td>idEtudiant, nomDevoir, idGroupe, nomGroupe</td><td>Groupe choisi par l'étudiant pour un devoir</td><td>ChoixGroupeEtudiant</td></tr>
+<tr><td><code>Tentative</code></td><td>idEtudiant, idQuestionnaire, dateTentative, dureeSecondes, videoPath, estRemise, nomDevoir, nbMotsCles, pointsMotsCles</td><td>Chaque entrevue passée par l'étudiant</td><td>TentativeService</td></tr>
+<tr><td><code>EvaluationEtudiant</code></td><td>nom/courriel étudiant, idNiveau, idQuestionnaire, cheminVideo, noteAjustee, commentaireEnseignant, estCorrige, gradingDetails (JSON), detailsEntrevue</td><td>Une remise importée par l'enseignant, avec sa correction</td><td>EvaluationService, EvaluationGradingService</td></tr>
+<tr><td><code>TriggersDeclenchesEtudiant</code></td><td>idEvaluation, idQuestion, motCleDetecte, pointsGagnes</td><td>Mots-clés détectés dans une remise</td><td>EvaluationService</td></tr>
+<tr><td><code>CritereEvaluation</code>, <code>Evaluation</code>, <code>ReponseTentative</code>, <code>QuestionnaireQuestion</code>, <code>QuestionnaireGlossaire</code>, <code>MotDeclencheur</code></td><td>—</td><td>Tables du modèle d'origine, vides sur la base locale. La grille vient maintenant du JSON et les notes sont dans <code>gradingDetails</code></td><td>créées par TenantSchema</td></tr>
+</tbody></table></div>
+<p><b>Mots de passe</b> : <code>PasswordSecurity.Hash/Verify</code> (<code>TenantSecurity.cs</code>) utilise PBKDF2 avec un sel aléatoire. Les réponses aux questions de sécurité sont normalisées (minuscules, sans accents ni ponctuation) puis hachées de la même façon.</p>
+
+<!-- ================= TRANSFERTS ================= -->
+<h2 class="sec" id="transferts">Transferts enseignant ↔ étudiant</h2>
+<pre class="mermaid">
+sequenceDiagram
+  participant E as Enseignant
+  participant Z1 as devoir.zip
+  participant S as Étudiant
+  participant Z2 as remise.zip
+  E->>Z1: ExportExamService.ExportLevelToZip (exam_catalog.json)
+  Z1->>S: TableauBordController : import (.zip ou .json)
+  S->>S: Devoirs/etudiant_id/*.json, choix du groupe
+  S->>S: Entrevue : Tentative + vidéo .mp4
+  S->>Z2: ExportController : zip (vidéo + 3 JSON + résumé)
+  Z2->>E: ImportSubmissionsController puis EvaluationService
+  E->>E: EvaluationEtudiant + vidéo copiée, correction, PDF
+</pre>
+<div class="grid2">
+  <div class="box"><h4>devoir.zip (enseignant → étudiant)</h4>
+    Contient <code>exam_catalog.json</code> = <code>S_ExportStructure</code> : IdNiveau, NomNiveau, Questionnaires → Questions (Texte, TypeQuestion) → Declencheurs (MotCle, Points, IdQuestionDestination), GlossaireGlobal, Groupes. Côté étudiant, les mêmes champs sont lus par <code>CatalogueJson</code>, <code>QuestionnaireJson</code>, <code>QuestionJson</code>, <code>DeclencheurJson</code>… (<code>TableauBordController.cs</code>).</div>
+  <div class="box"><h4>remise.zip (étudiant → enseignant)</h4>
+    <code>student_recording.mp4</code> · <code>student_info.json</code> (Courriel, IdNiveau, IdQuestionnaire, groupe choisi…) · <code>questions.json</code> (questions posées, réponses reconnues, mots-clés détectés) · <code>glossary.json</code> · <code>summary.txt</code>. Nom : <code>Prenom_Nom_Devoir_date.zip</code>.</div>
+</div>
+<p class="note"><b>Point clé :</b> les identifiants <code>IdNiveau</code> et <code>IdQuestionnaire</code> sont ceux de la base <b>de l'enseignant</b>. Ils font l'aller-retour dans les deux .zip, et c'est grâce à eux que l'import retrouve le bon questionnaire. L'étudiant est reconnu par son <b>courriel</b>.</p>
+
+<!-- ================= ENSEIGNANT ================= -->
+<h2 class="sec">Parcours enseignant</h2>
+
+<section class="feature" id="t-auth">
+<h3>Connexion, inscription, code d'accès <span class="tag t">enseignant</span></h3>
+<h4>Fichiers</h4>
+<p><code>Scripts/UI/LoginController.cs</code>, <code>Scripts/UI/RegisterController.cs</code>, <code>DataBase/Services/AuthService.cs</code>, <code>DataBase/TeacherAccessCode.cs</code>, <code>DataBase/TenantSecurity.cs</code> (<code>TeacherSession</code>, <code>TenantSchema</code>), <code>DataBase/OfficialLevelCatalog.cs</code>, <code>Editor/InterviewTools/TeacherAccessCodeWindow.cs</code>. UXML : <code>LoginView.uxml</code>, <code>RegisterView.uxml</code>.</p>
+<h4>Appels</h4>
+<pre class="flow">Connexion
+LoginController (clic Sign in)
+  → AuthService.Authenticate(email, motDePasse)      PasswordSecurity.Verify sur Enseignant.motDePasseHash
+  → TenantSchema.EnsureTeacherWorkspace(idEnseignant)  crée les niveaux officiels manquants
+        → OfficialLevelCatalog.TryLoad()               lit StreamingAssets/official_levels.json
+  → TeacherSession.Open(idEnseignant)                  mémorise l'enseignant connecté (static)
+  → NavigationController : affiche le tableau de bord
+
+Inscription
+RegisterController (clic Create account)
+  → validations (courriel, 8 caractères, question de sécurité)
+  → TeacherAccessCode.Verify(code)      compare au hash de teacher_access.json, blocage après erreurs
+  → INSERT Enseignant + TeacherRecoveryService.SaveQuestion   dans la même transaction</pre>
+<h4>Logique</h4>
+<p>Le <b>code d'accès</b> empêche un étudiant de se créer un compte enseignant. L'école le définit dans l'éditeur Unity (menu <i>Interv_You &gt; Teacher access code</i>), seul son hash part avec le build. Sans <code>teacher_access.json</code>, l'inscription enseignant est refusée, mais la connexion reste possible.</p>
+</section>
+
+<section class="feature" id="t-recup">
+<h3>Mot de passe oublié <span class="tag t">enseignant</span></h3>
+<h4>Fichiers</h4>
+<p><code>DataBase/Services/TeacherRecoveryService.cs</code>, <code>Scripts/UI/PasswordResetPanel.cs</code>, <code>Scripts/UI/AccountRecoverySection.cs</code>, <code>LoginController.cs</code>, <code>RegisterController.cs</code>. UXML/USS : <code>LoginView</code>, <code>RegisterView</code>, <code>AccountView</code>, <code>AuthForms.uss</code>.</p>
+<h4>Appels</h4>
+<pre class="flow">PasswordResetPanel (lien Forgot password?)
+  saisie du courriel → TeacherRecoveryService.QuestionForEmail(email)   affiche la question
+  méthode « Security question » → ResetWithSecurityAnswer(email, réponse, nouveau)
+  méthode « Access code »       → ResetWithAccessCode(email, code, nouveau) → TeacherAccessCode.Verify
+  succès → LoginController.SetLoginSuccess (message vert)</pre>
+<h4>Logique</h4>
+<ul class="tight">
+  <li>Pas de courriel envoyé : le logiciel est hors ligne. On prouve son identité par la réponse ou par le code de l'école.</li>
+  <li>Courriel inconnu : une question « leurre » est affichée (choisie par un hash du courriel), pour ne pas révéler quels comptes existent.</li>
+  <li>5 échecs → blocage de 60 s. Les règles sont dans le service, pas dans le formulaire.</li>
+  <li>La liste des questions est partagée avec les étudiants (<code>EtudiantAuthService.QuestionsSecurite</code>).</li>
+</ul>
+</section>
+
+<section class="feature" id="t-nav">
+<h3>Navigation et tableau de bord <span class="tag t">enseignant</span></h3>
+<h4>Fichiers</h4>
+<p><code>Scripts/UI/NavigationController.cs</code>, <code>DashboardController.cs</code>, <code>DataBase/Services/DashboardService.cs</code>, <code>PageHeaderController.cs</code>, <code>ModalWindowFactory.cs</code>, fabriques de cartes (<code>LevelCardFactory</code>, <code>EvalLevelCardFactory</code>, <code>QuestionnaireCardFactory</code>, <code>QuestionCardFactory</code>, <code>TriggersCardFactory</code>). UXML : <code>MainLayout.uxml</code> (barre latérale + zone de contenu), <code>DashboardView.uxml</code>.</p>
+<h4>Logique</h4>
+<p>Un seul <code>UIDocument</code> (UI_ROOT) contient toutes les pages. <code>NavigationController</code> affiche une page et cache les autres : <code>ShowDashboard</code>, <code>ShowLevelsPage</code>, <code>ShowQuestionnaires</code>, <code>ShowQuestionFlow</code>, <code>ShowGlossaryPage</code>, <code>ShowExportExamPage</code>, <code>ShowImportSubmissionsPage</code>, <code>ShowEvaluationsPage</code>, <code>ShowEvaluationWorkspace</code>, <code>ShowStudentHistory</code>, <code>ShowAccountPage</code>, <code>ShowHelpPage</code>… Les « leave guards » (<code>AddLeaveGuard</code>) demandent Save / Discard / Stay quand on quitte un formulaire modifié.</p>
+<p>Le tableau de bord affiche 4 chiffres (à corriger, progression, moyenne, étudiants) et les dernières remises. <code>DashboardService.GetSummary</code> les calcule en lecture seule, limité à l'enseignant connecté.</p>
+</section>
+
+<section class="feature" id="t-quest">
+<h3>Niveaux, questionnaires, questions et déclencheurs <span class="tag t">enseignant</span></h3>
+<h4>Fichiers</h4>
+<p>Contrôleurs : <code>QuestionnaireController.cs</code>, <code>QuestionFlowController.cs</code> (éditeur actuel), <code>QuestionController.cs</code> et <code>TriggerController.cs</code> (anciens écrans en liste, toujours branchés). Services : <code>LevelService</code>, <code>QuestionnairesService</code> (classe <code>QuestionnaireService</code>), <code>QuestionService</code>, <code>DeclencheurService</code>, <code>QuestionFlowService</code>, <code>QuestionFlowAnalyzer</code>, <code>QuestionFlowEditService</code>. UXML : <code>LevelsView</code>, <code>QuestionnairesView</code>, <code>QuestionFlowView</code>, <code>QuestionsView</code>, <code>TriggersView</code>.</p>
+<h4>Appels (éditeur actuel, un écran à la fois)</h4>
+<pre class="flow">Questionnaire  →  Question principale  →  Déclencheur (mot-clé)  →  Question de suivi  →  …
+
+QuestionFlowController.Open(questionnaire)
+  lecture  : QuestionFlowService.LoadAndAnalyze → QuestionFlowAnalyzer.Analyze (arbre + erreurs)
+  écriture : QuestionFlowEditService.AddMainQuestion / UpdateQuestionText / MoveMainQuestion
+             AddTrigger / UpdateTrigger
+             PlanDeleteQuestion → DeleteQuestion   (montre d'abord ce qui sera supprimé)</pre>
+<h4>Logique (règle métier)</h4>
+<ul class="tight">
+  <li>Le flux est un <b>arbre strict</b> : une question de suivi appartient à <b>un seul</b> déclencheur et n'est jamais partagée.</li>
+  <li>Le parcours étudiant ne lit pas <code>typeQuestion</code> : une question est « de suivi » seulement si un déclencheur du même questionnaire pointe vers elle. Une question de suivi non reliée serait donc posée comme une question principale : l'analyseur le signale comme erreur.</li>
+  <li><code>QuestionnaireService.TryDeleteQuestionnaire</code> compte d'abord les remises d'étudiants (<code>CountStudentSubmissions</code>) pour ne pas effacer des résultats sans le dire.</li>
+</ul>
+</section>
+
+<section class="feature" id="t-glos">
+<h3>Glossaire <span class="tag t">enseignant</span></h3>
+<p><b>Fichiers</b> : <code>Scripts/UI/GlossaryController.cs</code>, <code>DataBase/Services/GlossaireService.cs</code> (classe <code>GlossaryService</code>), <code>GlossaryView.uxml</code>. <b>Appels</b> : <code>GetGlossaires</code>, <code>GetMotsDuGlossaire</code>, <code>AddMotGlossaireForCurrentTeacher</code>, <code>DeleteMotGlossaire</code>. <b>Données</b> : tables <code>Glossaire</code> et <code>MotGlossaire</code>. Les mots partent dans le devoir exporté (<code>GlossaireGlobal</code>) et l'étudiant les voit en salle d'attente.</p>
+</section>
+
+<section class="feature" id="t-export">
+<h3>Exporter un devoir <span class="tag t">enseignant</span></h3>
+<pre class="flow">ExportExamController (bouton Export (.zip) d'un niveau)
+  → StandaloneFileBrowser.SaveFilePanel(...)          l'enseignant choisit où enregistrer
+  → ExportExamService.ExportLevelToZip(niveau, chemin)
+       lit Questionnaire, Question, Declencheur, MotGlossaire, Groupe du niveau
+       écrit exam_catalog.json dans un dossier temporaire → ZipFile.CreateFromDirectory</pre>
+<p>Classes du JSON : <code>S_ExportStructure</code>, <code>S_ExportQuestionnaire</code>, <code>S_ExportQuestion</code>, <code>S_ExportTrigger</code>, <code>S_ExportMotGlossaire</code>, <code>S_ExportGroupe</code> (en haut de <code>ExportExamService.cs</code>).</p>
+</section>
+
+<section class="feature" id="t-import">
+<h3>Importer les remises <span class="tag t">enseignant</span></h3>
+<h4>Fichiers</h4>
+<p><code>Scripts/UI/ImportSubmissionsController.cs</code>, <code>DataBase/Services/EvaluationService.cs</code> (1 442 lignes), <code>ImportSubmissionsView.uxml</code>.</p>
+<h4>Appels (3 étapes)</h4>
+<pre class="flow">1. Choisir    StandaloneFileBrowser.OpenFolderPanel   dossier du devoir Teams (sous-dossiers inclus)
+2. Vérifier   EvaluationService.ScanFolder            analyse chaque .zip SANS rien écrire
+              → étudiant, niveau, questionnaire, statut (nouveau, doublon, invalide)
+              l'enseignant garde/ignore, choisit de remplacer une remise non corrigée,
+              choisit le groupe des étudiants sans groupe
+3. Importer   EvaluationService.ImportCandidates      extraction, copie de la vidéo dans
+              ImportedStudentVideos/, INSERT EvaluationEtudiant (+ fiche Etudiant si besoin),
+              puis bilan avec la raison de chaque fichier refusé</pre>
+<h4>Règles</h4>
+<ul class="tight">
+  <li>Le .zip doit contenir un <code>student_info.json</code> avec Courriel, IdNiveau et IdQuestionnaire. Sinon il est refusé avec un message clair.</li>
+  <li>Aucun questionnaire n'est créé automatiquement : il doit exister chez l'enseignant.</li>
+  <li>Une remise <b>déjà corrigée n'est jamais remplacée</b>.</li>
+</ul>
+</section>
+
+<section class="feature" id="t-groupes">
+<h3>Groupes d'étudiants <span class="tag t">enseignant</span> <span class="tag s">étudiant</span></h3>
+<p><b>Fichiers</b> : <code>DataBase/Services/StudentGroupService.cs</code> (enseignant), <code>Scripts/ChoixGroupeEtudiant.cs</code> (étudiant). <b>Logique</b> : l'enseignant crée des groupes par niveau (par exemple un par horaire). Ils partent dans le devoir exporté. L'étudiant choisit le sien après l'import (table <code>ChoixGroupeEtudiant</code>), et ce choix revient dans <code>student_info.json</code>. À l'import, l'étudiant est donc placé tout seul. Supprimer un groupe ne supprime jamais de résultats. Tables : <code>Groupe</code>, <code>MembreGroupe</code> (créées à la demande par <code>EnsureSchema</code>).</p>
+</section>
+
+<section class="feature" id="t-eval">
+<h3>Correction, grille et PDF <span class="tag t">enseignant</span></h3>
+<h4>Fichiers</h4>
+<p><code>Scripts/UI/EvaluationController.cs</code> (liste des niveaux et des remises), <code>EvaluationWorkspaceController.cs</code> (écran de correction), <code>DataBase/EvaluationRubricCatalog.cs</code> + <code>StreamingAssets/evaluation_rubric.json</code> (grille), <code>DataBase/Services/EvaluationGradingService.cs</code>, <code>Scripts/Reports/EvaluationPdfReport.cs</code>, <code>Scripts/Reports/SimplePdfDocument.cs</code>. UXML : <code>EvaluationsView.uxml</code>.</p>
+<h4>Appels</h4>
+<pre class="flow">EvaluationController → choix d'un niveau → liste des remises (filtre par groupe)
+  → NavigationController.ShowEvaluationWorkspace
+EvaluationWorkspaceController.InitializeWorkspaceForSubmission
+  → EvaluationRubricCatalog.TryLoad()        grille absente ou invalide = correction bloquée
+  → EvaluationGradingService.Load(id, grille)
+  gauche : vidéo + mots-clés détectés ; droite : note 1-5 par critère + descripteur du niveau
+  Save       → EvaluationGradingService.Save(id, grille, notes, commentaires, observations)
+               valide chaque critère, calcule le total, écrit gradingDetails (JSON) + noteAjustee
+  Export PDF → SaveFilePanel → EvaluationPdfReport.Build → SimplePdfDocument.ToBytes → File.WriteAllBytes</pre>
+<h4>Logique</h4>
+<p>Le contenu de la grille (critères, 4 niveaux Excellent → Needs improvement, guide de notation, observations) est dans le JSON, pas dans le code. Une note de 5 donne Excellent, 4 Good, 3 Satisfactory, 2 et 1 Needs improvement. Le PDF est écrit <b>sans bibliothèque externe</b> : <code>SimplePdfDocument</code> produit un PDF 1.4 A4 en Helvetica avec l'encodage WinAnsi, donc les accents français passent.</p>
+</section>
+
+<section class="feature" id="t-hist">
+<h3>Historique d'un étudiant <span class="tag t">enseignant</span></h3>
+<p><code>Scripts/UI/StudentHistoryPage.cs</code> → <code>DataBase/Services/StudentHistoryService.GetHistory</code> (lecture seule). Toutes les remises reçues d'un étudiant, avec l'évolution de ses notes et l'écart entre les deux dernières. La page est construite en C# dans le conteneur <code>student-history-page</code> de <code>MainLayout.uxml</code>.</p>
+</section>
+
+<section class="feature" id="t-compte">
+<h3>Mon compte et aide <span class="tag t">enseignant</span></h3>
+<p><code>Scripts/UI/AccountController.cs</code> (profil, changement de mot de passe) + <code>AccountRecoverySection.cs</code> (question de sécurité, exige le mot de passe actuel → <code>TeacherRecoveryService.SetQuestionWithPassword</code>). Aide : <code>HelpCenter.cs</code>, construit dans le conteneur <code>help-page</code> avec le contenu de <code>StreamingAssets/Help</code>.</p>
+</section>
+
+<!-- ================= ETUDIANT ================= -->
+<h2 class="sec">Parcours étudiant</h2>
+
+<section class="feature" id="s-auth">
+<h3>Compte et mot de passe <span class="tag s">étudiant</span></h3>
+<h4>Fichiers</h4>
+<p><code>Scripts/NavigationEtudiant.cs</code>, <code>Scripts/EtudiantAuthService.cs</code>, <code>Scripts/RecuperationMotDePasse.cs</code>, <code>Scripts/SessionEtudiant.cs</code>. UXML : <code>UI/Connexion.uxml</code>, <code>UI/Inscription.uxml</code>.</p>
+<h4>Appels</h4>
+<pre class="flow">Inscription : EtudiantAuthService.Inscrire(prenom, nom, courriel, mdp, question, réponse)
+Connexion   : EtudiantAuthService.Connecter(courriel, mdp) → SessionEtudiant.Ouvrir(...)
+              SessionEtudiant (static) = l'étudiant connecté, lu par tous les écrans
+Oubli       : RecuperationMotDePasse.AjouterLienOublie → fenêtre en 2 étapes
+              QuestionDe(courriel) → ReinitialiserMotDePasse(courriel, réponse, nouveau)</pre>
+<p><code>RecuperationMotDePasse</code> ajoute ses champs <b>par code</b> dans les écrans existants, sans modifier les UXML. Règle : 8 caractères minimum (<code>VerifierMotDePasse</code>). Chaque opération ouvre sa propre connexion SQLite.</p>
+</section>
+
+<section class="feature" id="s-tdb">
+<h3>Tableau de bord et devoirs <span class="tag s">étudiant</span></h3>
+<p><b>Fichiers</b> : <code>Scripts/TableauBordController.cs</code>, <code>Scripts/ChoixGroupeEtudiant.cs</code>, <code>UI/TableauBordEtudiant.uxml</code>.</p>
+<pre class="flow">Import teacher file → StandaloneFileBrowser.OpenFilePanel (.zip ou .json)
+  → lit exam_catalog.json (CatalogueJson) → copie dans Devoirs/etudiant_&lt;id&gt;/&lt;prefixe&gt;&lt;nom&gt;.json
+  → EtudiantAuthService.DefinirNiveauDepuisDevoir (niveau actuel de l'étudiant)
+  → ChoixGroupeEtudiant.OuvrirFenetre (si le devoir a des groupes)
+Liste des devoirs : ChargerDevoirs() + CompterTentatives()
+Commencer → TableauBordController.DevoirSelectionne + événement OnCommencerDevoir
+         → NavigationEtudiant affiche la salle d'attente</pre>
+</section>
+
+<section class="feature" id="s-attente">
+<h3>Salle d'attente <span class="tag s">étudiant</span></h3>
+<p><b>Fichiers</b> : <code>Scripts/SalleAttenteControler.cs</code>, <code>Scripts/Integrationscene3D.cs</code> (mode SalleAttente), <code>UI/SalleAttente.uxml</code>. <b>Logique</b> : affiche le glossaire du devoir, un panneau « Practice » (niveau du micro, Record / Play pour s'écouter) et la vue 3D de la salle d'attente. C'est ici qu'a lieu le <b>tirage de la salle</b> : <code>IntegrationScene3D</code> charge <code>Prototype</code> en mode Additive, puis <code>S_Controler.InitInterview</code> tire la salle et les intervieweurs. <code>RaisonBlocage()</code> empêche de commencer s'il manque quelque chose.</p>
+</section>
+
+<section class="feature" id="s-entrevue">
+<h3>L'entrevue, pas à pas <span class="tag s">étudiant</span></h3>
+<h4>Fichiers</h4>
+<p><code>Scripts/EntrevueController.cs</code> (chef de l'entrevue), <code>Entrevuequestions.cs</code> (classe <code>EntrevueQuestions</code>), <code>ScenarioEntrevue.cs</code>, <code>DialogueEntrevue.cs</code> + <code>interview_phrases.json</code>, <code>Scripts/UI/S_Controller.cs</code> (classe <code>S_Controler2</code>), <code>TentativeService.cs</code>, <code>UI/Entrevue.uxml</code>.</p>
+<h4>Ordre réel des appels</h4>
+<pre class="flow">1. NavigationEtudiant → EntrevueController.Demarrer()
+2. Demarrer : remise à zéro, webcam (une seule WebCamTexture) + micro → VerifierPuisDemarrer()
+3. Écran « Preparing your interview » : 4 vérifications (salle 3D, intervieweurs, webcam, micro)
+   échec après delaiVerification s → « Back to waiting room » / « Try again »
+4. ScenarioEntrevue.Entree()   le candidat entre, les intervieweurs se lèvent, « Please, have a seat »
+                               (rien n'est enregistré ; bouton Skip)
+5. En même temps : chronomètre + DemarrerEnregistrementVideo + EntrevueQuestions.Demarrer
+6. Boucle des questions (voir « Mots-clés »)
+7. Fin : DialogueEntrevue.Conclusion → ScenarioEntrevue.Sortie() → carte de fin
+   (ou bouton « End interview » → DemanderFin, avec confirmation)
+8. ArreterMinuteur → EnregistrerTentative → TentativeService.Enregistrer(...)  ligne dans Tentative
+9. Carte de fin : « Send to my teacher » (page Export) | « Try again » (nouvelle salle) | « Back to dashboard »
+   une vidéo non envoyée est supprimée du PC ; la tentative reste dans l'historique</pre>
+</section>
+
+<section class="feature" id="s-3d">
+<h3>3D, intervieweurs et animations <span class="tag s">étudiant</span></h3>
+<h4>Fichiers</h4>
+<p><code>Scenes/Prototype.unity</code>, <code>Scripts/S_Controler.cs</code> (Alexandre), <code>Scripts/Integrationscene3D.cs</code>, <code>Scripts/IntervieweurAnime.cs</code>, <code>Scripts/IntervieweurVoix.cs</code>, <code>Scripts/CameraVivante.cs</code>, <code>Scripts/ScenarioEntrevue.cs</code>, Animator Controllers des personnages.</p>
+<h4>Comment la 3D arrive dans l'interface</h4>
+<pre class="flow">IntegrationScene3D
+  1. SceneManager.LoadScene("Prototype", Additive)   une seule fois
+  2. S_Controler.InitRooms / InitInterview            tire la salle (tableau salleInt, 3 salles)
+                                                      + DeterminerIntervieweurs / InitInterviewers
+  3. la caméra de la salle dessine dans une RenderTexture
+  4. cette texture devient le fond du VisualElement « Viewport3D »
+  5. IntervieweurAnime.Installer(...) sur les intervieweurs ; CameraVivante.Installer(camera)</pre>
+<ul class="tight">
+  <li><code>IntervieweurAnime</code> (tourne dans <code>LateUpdate</code>, après l'Animator) : regard vers le candidat ou le collègue qui parle, bool <code>Talking</code> de l'Animator, hochements quand l'étudiant parle (lit le micro d'<code>EntrevueController</code>), respiration et posture.</li>
+  <li><code>IntervieweurVoix</code> : genre (Female = Amy, Male = Ryan), hauteur de voix propre à chacun et son gauche/droite selon la place.</li>
+  <li><code>CameraVivante</code> : léger balancement, la caméra se tourne vers celui qui parle et revient ensuite au plan large.</li>
+  <li>Animator : déclencheurs <code>Standing</code> / <code>Sitting</code>, bool <code>Talking</code>, états marqués Seated / Moving / Standing.</li>
+</ul>
+<p class="note"><b>Piège :</b> <code>IntegrationScene3D</code> lit les champs <b>privés</b> <code>numSalle</code>, <code>intervs</code> et <code>salleInt</code> de <code>S_Controler</code> par <b>réflexion</b>. Si quelqu'un les renomme, le code compile toujours, mais la console affiche « [3D] Champ 'numSalle' introuvable » et un tirage de secours est utilisé.</p>
+</section>
+
+<section class="feature" id="s-voix">
+<h3>Voix : synthèse et reconnaissance <span class="tag s">étudiant</span></h3>
+<div class="grid2">
+  <div class="box"><h4>Les intervieweurs parlent (TTS)</h4>
+  <code>DataBase/Services/TextToSpeechService.cs</code> avec le package Sherpa-ONNX et les modèles Piper <code>vits-piper-en_US-amy-medium</code> et <code>ryan-medium</code>. Appel : <code>S_Controler2.SpeakForInterviewerAsync</code> → <code>TextToSpeechService.SpeakToCompletionAsync</code>. La voix passe par l'AudioSource du personnage, avec la hauteur fixée par <code>IntervieweurVoix.AppliquerVoix</code>.</div>
+  <div class="box"><h4>L'étudiant répond (STT)</h4>
+  <code>Scripts/UI/SherpaSpeechRecognizer.cs</code>. Pendant la réponse : modèle <b>Zipformer 20M</b> en direct (texte approximatif). Au clic sur « Finish my answer » : <b>Whisper base</b> retranscrit toute la réponse ; c'est ce texte qui sert aux mots-clés et à l'export. Appels : <code>StartAnswerDictation</code> → <code>Feed</code> (dans un thread à part) → <code>StopAnswerDictationAsync</code>.</div>
+</div>
+<p><b>Isolation de la voix</b> : (1) un filtre de volume coupe le bruit et les voix lointaines ; (2) une empreinte vocale (Titanet small) apprend la voix de l'étudiant pendant ~4 s, puis remplace par du silence les phrases d'une autre personne. Sans le modèle Sherpa, <code>S_Controler2</code> revient à la dictée Windows (<code>DictationRecognizer</code>).</p>
+</section>
+
+<section class="feature" id="s-motscles">
+<h3>Mots-clés et questions de suivi <span class="tag s">étudiant</span></h3>
+<pre class="flow">EntrevueQuestions (pour chaque question principale du questionnaire, dans l'ordre)
+  DialogueEntrevue.TexteParle(...)          salutation, « Thank you », intro du suivi
+  S_Controler2.SpeakForInterviewerAsync     un intervieweur lit la question
+  dictée → clic « Finish my answer » → texte final (Whisper)
+  pour chaque Declencheur de la question :
+     MotCle.Trouve(réponse, motCle) ?
+        oui → points comptés ; si IdQuestionDestination ≠ 0 → la question de suivi est posée
+  question suivante … puis Conclusion</pre>
+<p><b>Comparaison tolérante</b> (<code>MotCle.Trouve</code> dans <code>Entrevuequestions.cs</code>) : compare des <b>mots entiers</b> (« yes » n'est plus trouvé dans « yesterday »), ignore majuscules, accents et ponctuation, accepte les pluriels proches (strength → strengths) et 1 ou 2 fautes de transcription sur les mots longs (distance de Levenshtein). Un mot-clé de plusieurs mots doit être dit dans le même ordre. À la fin, <code>EntrevueController</code> totalise <code>nbMotsCles</code> et <code>pointsMotsCles</code> dans la tentative.</p>
+<p class="note"><b>Attention :</b> <code>Entrevuequestions.cs</code> est encodé en <b>Windows-1252</b>, pas en UTF-8. Un éditeur qui le réenregistre en UTF-8 casse ses accents.</p>
+</section>
+
+<section class="feature" id="s-video">
+<h3>Enregistrement vidéo <span class="tag s">étudiant</span></h3>
+<p><b>Fichiers</b> : <code>Scripts/EnregistreurVideo.cs</code> (classe simple, recréée à chaque enregistrement), <code>Scripts/CaptureAudioJeu.cs</code> (copie le son du jeu, ajouté par code sur l'objet qui a l'AudioListener), <code>EntrevueController.cs</code>.</p>
+<pre class="flow">Demarrer : écran du jeu (3D + question) à gauche, webcam en grand à droite
+           images envoyées en direct à ffmpeg.exe (une vidéo écran + une vidéo webcam)
+           voix de l'étudiant + son du jeu écrits dans de petits fichiers audio
+Arreter  : statut « Sauvegarde » : ffmpeg assemble tout en un seul .mp4 → statut « Termine »
+Fichiers : persistentDataPath/Enregistrements/</pre>
+<p>Il ne faut jamais exporter ou supprimer le fichier avant le statut « Termine ». Le voyant « ● Recording 01:23 » devient cliquable seulement après une erreur, pour relancer l'enregistrement.</p>
+</section>
+
+<section class="feature" id="s-exportzip">
+<h3>Envoyer à l'enseignant <span class="tag s">étudiant</span></h3>
+<pre class="flow">ExportController.Preparer()      lit CheminVideo, DureeSecondes, IdTentativeActuelle d'EntrevueController
+Export (.zip) → SaveFilePanel → crée le zip :
+   student_recording.mp4 · student_info.json · questions.json · glossary.json · summary.txt
+→ TentativeService.MarquerRemise(idTentative)   Tentative.estRemise = 1
+Option « supprimer la vidéo de ce PC » : le .zip exporté est conservé</pre>
+<p>L'étudiant dépose ensuite lui-même le .zip dans le devoir Teams.</p>
+</section>
+
+<section class="feature" id="s-hist">
+<h3>Historique et mon compte <span class="tag s">étudiant</span></h3>
+<p><code>HistoriqueController.Rafraichir</code> → <code>TentativeService.Lister</code> (date, heure, durée, questionnaire, score). <code>MonCompteController.Rafraichir</code> : infos de l'étudiant, <code>EtudiantAuthService.ChangerMotDePasse</code> et la section de question de sécurité (<code>RecuperationMotDePasse.AjouterSectionCompte</code>). <code>NavigationEtudiant.BrancherMenus</code> branche le menu latéral de chaque page, y compris l'entrée FAQ (<code>StudentFaqPage.AddMenuItem</code>) et Help.</p>
+</section>
+
+<!-- ================= COMMUN ================= -->
+<h2 class="sec">Commun aux deux parcours</h2>
+
+<section class="feature" id="c-accueil">
+<h3>Accueil, About, Help, Quit <span class="tag x">commun</span></h3>
+<p><code>Scripts/S_Credits.cs</code> (scène Credits, <code>UI/UXML/Creditslayout.uxml</code>) : boutons Étudiant / Enseignant (<code>LoadSceneAsync</code>), About, Help et Quit.</p>
+<ul class="tight">
+  <li><b>About</b> : <code>CreditsAboutPanel.cs</code> lit <code>StreamingAssets/about.json</code> à chaque ouverture. La version vient de <code>bundleVersion</code> (0.1.0).</li>
+  <li><b>Help</b> : <code>HelpWindow.Open(root, audience, from, bothTabs)</code> + <code>HelpCenter</code>. Depuis l'accueil, deux onglets ; depuis un parcours, seulement l'aide de ce parcours. Contenu : <code>StreamingAssets/Help</code> (enseignant) et <code>Help/student</code> (étudiant). FAQ étudiante : <code>StudentFaqPage.cs</code>.</li>
+</ul>
+</section>
+
+<section class="feature" id="c-ui">
+<h3>Interface : responsive et curseur <span class="tag x">commun</span></h3>
+<ul class="tight">
+  <li><b>Mise à l'échelle</b> : <code>UI Toolkit/New Panel Settings.asset</code>, échelle selon l'écran, référence 1600×900, équilibre 0,5.</li>
+  <li><b>Responsive enseignant</b> : <code>ResponsiveLayout.Attach(root)</code> (appelé par <code>LoginController</code>) ajoute les classes <code>rl-compact</code> (&lt; 800 de haut), <code>rl-narrow</code> (&lt; 1320 de large), <code>rl-wide</code> (≥ 2200). <code>Responsive.uss</code> applique les styles. La classe est changée après le calcul de mise en page (<code>schedule.Execute</code>), sinon Unity boucle.</li>
+  <li><b>Curseur clignotant</b> : <code>CurseurClignotant.cs</code> se crée seul au démarrage (<code>[RuntimeInitializeOnLoadMethod]</code>) et fait clignoter le curseur de tous les champs texte (blanc sur fond foncé).</li>
+</ul>
+</section>
+
+<!-- ================= AUDIT ================= -->
+<h2 class="sec" id="audit">Constats de l'audit</h2>
+<p>Ce qui mérite une décision de l'équipe. Rien n'a été modifié pour ces points.</p>
+<div class="tbl"><table>
+<thead><tr><th>Constat</th><th>Conséquence</th><th>Piste</th></tr></thead>
+<tbody>
+<tr><td><code>EntrevueLogique.cs</code> (classe <code>EntrevueController2</code>, ancien contrôleur) est encore <b>activé</b> sur EcranEntrevue</td><td>Il s'abonne au bouton « Finish my answer » et a son propre <code>Update</code> (webcam, micro). Il ne fait rien tant qu'il n'est pas démarré, mais c'est du code mort actif.</td><td>Le retirer de la scène, puis supprimer le fichier, après test.</td></tr>
+<tr><td>Réflexion sur les champs privés de <code>S_Controler</code></td><td>Un renommage casse la 3D sans erreur de compilation.</td><td>Ajouter des propriétés publiques dans <code>S_Controler</code>.</td></tr>
+<tr><td>6 tables du modèle d'origine vides (<code>CritereEvaluation</code>, <code>Evaluation</code>, <code>ReponseTentative</code>, <code>QuestionnaireQuestion</code>, <code>QuestionnaireGlossaire</code>, <code>MotDeclencheur</code>) et <code>CleRecuperation</code></td><td>Elles sont encore créées au démarrage mais ne servent plus.</td><td>À documenter ou retirer. Ne jamais supprimer de données sans migration.</td></tr>
+<tr><td>Packages sans usage dans le code : <code>ai.navigation</code>, <code>inputsystem</code>, <code>visualscripting</code>, <code>timeline</code>, <code>collab-proxy</code></td><td>Build plus lourd, compilation plus longue.</td><td>Les retirer un par un en vérifiant la compilation (le pack 3D peut en dépendre).</td></tr>
+<tr><td><code>S_Door.cs</code> (vide) et <code>S_Player.cs</code> (posé sur aucune scène)</td><td>Code mort d'Alexandre.</td><td>À confirmer avec lui.</td></tr>
+<tr><td>Vidéo d'aide <code>06_forgot_password.mp4</code></td><td>Montre encore l'ancienne clé de récupération.</td><td>À réenregistrer.</td></tr>
+<tr><td>Anciennes bases dans <code>LocalLow\DefaultCompany\InterviewGame</code> et <code>LocalLow\Lykos Innovations\InvervYou</code></td><td>Restes d'anciens noms du projet ; le jeu actuel ne les lit pas.</td><td>Sans effet. Utile à savoir si on cherche des données.</td></tr>
+<tr><td>Fenêtre en plein écran sans bouton réduire (<code>fullscreenMode</code> 1, <code>resizableWindow</code> 0)</td><td>L'enseignant ne peut pas réduire la fenêtre.</td><td>Passer en Windowed redimensionnable (reporté par l'équipe).</td></tr>
+</tbody></table></div>
+<p style="color:var(--muted);font-size:14px">Méthode : lecture des en-têtes et des API de tous les scripts du projet, des liens scène → script (GUID), du schéma réel de la base locale (lecture seule) et des points d'appel clés. Les petits détails internes de chaque méthode n'ont pas tous été relus ligne par ligne.</p>
+</main>
+</div>
