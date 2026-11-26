@@ -90,10 +90,10 @@
    "membre": "Alexandre",
    "heures": 5,
    "fichiers": [],
-   "avancement": 75,
+   "avancement": 100,
    "bloquee": false,
    "cree": 1794859369476,
-   "maj": 1795118280545
+   "maj": 1795717400419
   },
   {
    "id": "s1nkzwosqcg",
@@ -261,11 +261,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793632479764,
-   "membre": "Grégory",
-   "txt": "est débloqué sur « Ajouter la section À propos dans les parcours »"
-  },
   {
    "t": 1793632545234,
    "membre": "Grégory",
@@ -1510,6 +1505,11 @@
    "t": 1795717398705,
    "membre": "Alexandre",
    "txt": "a mis « Remanier les animations de script vers des animations controller » à 100 %"
+  },
+  {
+   "t": 1795717400419,
+   "membre": "Alexandre",
+   "txt": "a mis « Build le programme vers MacOS (et Linux) » à 100 %"
   }
  ],
  "presences": [
@@ -1699,12 +1699,12 @@
   },
   "2026-11-26": {
    "total": 69.5,
-   "reste": 12.5,
+   "reste": 11.3,
    "pct": {
     "Salim": 100,
     "Irénée Parfait": 84,
     "Grégory": 65,
-    "Alexandre": 89,
+    "Alexandre": 95,
     "Patrick": 80
    }
   }
