@@ -262,11 +262,6 @@
  ],
  "activite": [
   {
-   "t": 1793631031638,
-   "membre": "Alexandre",
-   "txt": "a mis à jour les réglages du sprint"
-  },
-  {
    "t": 1793631043626,
    "membre": "Alexandre",
    "txt": "commence à travailler sur le projet"
@@ -1510,6 +1505,11 @@
    "t": 1795704656727,
    "membre": "Salim",
    "txt": "a travaillé 3 h 00"
+  },
+  {
+   "t": 1795705593490,
+   "membre": "Salim",
+   "txt": "se signale : En retard (arrivée vers 08 h 30) (jeu. 26 nov.)"
   }
  ],
  "presences": [
@@ -1552,6 +1552,16 @@
    "raison": "",
    "par": "Alexandre",
    "t": 1795103918256
+  },
+  {
+   "id": "qq2bgi7qv0u",
+   "membre": "Salim",
+   "date": "2026-11-26",
+   "statut": "retard",
+   "heure": "08:30",
+   "raison": "",
+   "par": "Salim",
+   "t": 1795705592718
   }
  ],
  "historique": {
