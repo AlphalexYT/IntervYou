@@ -179,7 +179,7 @@
    "heures": 8,
    "fichiers": [],
    "avancement": 25,
-   "bloquee": true,
+   "bloquee": false,
    "cree": 1795432029532,
    "maj": 1795460366756
   },
@@ -261,11 +261,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793630649201,
-   "membre": "Irénée Parfait",
-   "txt": "a mis « Ajouter la section À propos dans les parcours » à 0 %"
-  },
   {
    "t": 1793630651540,
    "membre": "Irénée Parfait",
@@ -1510,6 +1505,11 @@
    "t": 1795554881185,
    "membre": "Patrick",
    "txt": "a mis « trier les devoirs importés » à 100 %"
+  },
+  {
+   "t": 1795691397401,
+   "membre": "Grégory",
+   "txt": "est débloqué sur « Preparer le support visuel pour la formation de l'utilisateur »"
   }
  ],
  "presences": [
@@ -1677,6 +1677,17 @@
    }
   },
   "2026-11-24": {
+   "total": 69.5,
+   "reste": 18.8,
+   "pct": {
+    "Salim": 93,
+    "Irénée Parfait": 84,
+    "Grégory": 43,
+    "Alexandre": 80,
+    "Patrick": 80
+   }
+  },
+  "2026-11-26": {
    "total": 69.5,
    "reste": 18.8,
    "pct": {
