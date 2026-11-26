@@ -123,10 +123,10 @@
    "membre": "Salim",
    "heures": 2,
    "fichiers": [],
-   "avancement": 75,
+   "avancement": 100,
    "bloquee": false,
    "cree": 1794861133797,
-   "maj": 1795439249901
+   "maj": 1795707513394
   },
   {
    "id": "o0zvj01dr5t",
@@ -261,11 +261,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793632169728,
-   "membre": "Grégory",
-   "txt": "a supprimé « Ajouter le bouton quitter pour sortir définitivement de l’app »"
-  },
   {
    "t": 1793632457698,
    "membre": "Grégory",
@@ -1510,6 +1505,11 @@
    "t": 1795707508069,
    "membre": "Salim",
    "txt": "a travaillé 32 min"
+  },
+  {
+   "t": 1795707513394,
+   "membre": "Salim",
+   "txt": "a mis « Vidéo explicative d'installation du logiciel » à 100 %"
   }
  ],
  "presences": [
@@ -1699,9 +1699,9 @@
   },
   "2026-11-26": {
    "total": 69.5,
-   "reste": 15,
+   "reste": 14.5,
    "pct": {
-    "Salim": 93,
+    "Salim": 100,
     "Irénée Parfait": 84,
     "Grégory": 65,
     "Alexandre": 80,
