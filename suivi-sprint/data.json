@@ -68,10 +68,10 @@
    "membre": "Alexandre",
    "heures": 8,
    "fichiers": [],
-   "avancement": 75,
+   "avancement": 100,
    "bloquee": false,
    "cree": 1794859293120,
-   "maj": 1795103978956
+   "maj": 1795717398705
   },
   {
    "id": "xtziahmwdxm",
@@ -261,11 +261,6 @@
   }
  ],
  "activite": [
-  {
-   "t": 1793632457698,
-   "membre": "Grégory",
-   "txt": "est bloqué sur « Ajouter la section À propos dans les parcours »"
-  },
   {
    "t": 1793632479764,
    "membre": "Grégory",
@@ -1510,6 +1505,11 @@
    "t": 1795707513394,
    "membre": "Salim",
    "txt": "a mis « Vidéo explicative d'installation du logiciel » à 100 %"
+  },
+  {
+   "t": 1795717398705,
+   "membre": "Alexandre",
+   "txt": "a mis « Remanier les animations de script vers des animations controller » à 100 %"
   }
  ],
  "presences": [
@@ -1699,12 +1699,12 @@
   },
   "2026-11-26": {
    "total": 69.5,
-   "reste": 14.5,
+   "reste": 12.5,
    "pct": {
     "Salim": 100,
     "Irénée Parfait": 84,
     "Grégory": 65,
-    "Alexandre": 80,
+    "Alexandre": 89,
     "Patrick": 80
    }
   }
