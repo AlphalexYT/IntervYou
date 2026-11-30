@@ -47,7 +47,7 @@ public class LoginController : MonoBehaviour
 
         root.Q<Button>("login-button").clicked += Login;
         root.Q<Button>("go-to-register-link").clicked += navigation.ShowRegisterScreenOnly;
-        root.Q<Button>("login-help-link").clicked += () => HelpWindow.Open(root, HelpWindow.Audience.Teacher, "teacher sign-in");
+        root.Q<Button>("login-help-link").clicked += () => HelpWindow.Open(root, HelpWindow.Audience.Teacher);
         root.Q<Button>("back-to-credits-login-btn").clicked += () => SceneManager.LoadScene("Credits");
         root.Q<Button>("back-to-credits-register-btn").clicked += () => SceneManager.LoadScene("Credits");
 

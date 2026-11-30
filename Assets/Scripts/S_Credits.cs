@@ -129,19 +129,6 @@ public class S_Credits : MonoBehaviour
             boutonAide.clicked -= OuvrirAide;
             boutonAide.clicked += OuvrirAide;
         }
-        else
-            Debug.LogWarning("[HELP] Credits: button 'btn-help' not found in Creditslayout.uxml (old version of the file?).");
-
-        // DIAGNOSTIC: a press over the Help button says which element really received it
-        // (if it is not the button, something invisible covers it and blocks the click).
-        root.RegisterCallback<PointerDownEvent>(evt =>
-        {
-            if (boutonAide == null || !boutonAide.worldBound.Contains(evt.position)) return;
-            VisualElement picked = root.panel?.Pick(evt.position);
-            Debug.Log("[HELP] Credits: press over Help. Element under the pointer: "
-                + (picked == null ? "none" : picked.GetType().Name + " '" + picked.name + "'")
-                + (picked == boutonAide || (picked != null && boutonAide.Contains(picked)) ? " (the Help button: OK)" : " (NOT the Help button: something covers it)"));
-        }, TrickleDown.TrickleDown);
     }
 
     private void OuvrirAPropos()
@@ -153,12 +140,9 @@ public class S_Credits : MonoBehaviour
     private void OuvrirAide()
     {
         if (enChargement)
-        {
-            Debug.Log("[HELP] Credits: Help clicked while a space is loading: ignored.");
             return;
-        }
         // Home screen: the only place where both helps are offered (two tabs)
-        HelpWindow.Open(root, HelpWindow.Audience.Student, "home screen (Credits)", bothTabs: true);
+        HelpWindow.Open(root, HelpWindow.Audience.Student, bothTabs: true);
     }
 
     private void Quitter()
