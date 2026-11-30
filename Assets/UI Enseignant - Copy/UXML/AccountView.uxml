@@ -49,7 +49,7 @@
 
             <ui:Button text="Update password" name="btn-update-password" class="primary-button btn-update-password" />
 
-            <!-- Security question (AccountRecoverySection): lets the teacher reset a forgotten password without e-mail. -->
+            <!-- Security question (AccountController): lets the teacher reset a forgotten password without e-mail. -->
             <ui:VisualElement name="account-recovery-section" class="account-recovery-section">
                 <ui:Label text="Security question" class="panel-heading account-recovery-heading" />
                 <ui:Label text="" name="account-recovery-state" class="account-recovery-state" />

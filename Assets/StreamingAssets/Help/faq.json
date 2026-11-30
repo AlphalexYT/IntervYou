@@ -13,7 +13,7 @@
                 },
                 {
                     "question": "How do I choose or change my security question?",
-                    "answer": "You choose it when you create your account. To change it, go to My account, section Security question: pick a question, write the answer, enter your current password and choose \"Save security question\". Capitals and accents in the answer are ignored."
+                    "answer": "You choose it when you create your account. To change it, go to My account, section Security question: pick a question, write the answer, enter your current password and choose \"Save security question\". Capitals, accents and punctuation in the answer are ignored."
                 },
                 {
                     "question": "What happens after five wrong attempts?",
@@ -51,23 +51,23 @@
                 },
                 {
                     "question": "Why is a submission marked \"Skipped (already imported)\"?",
-                    "answer": "This student already has an ungraded submission for this questionnaire. Tick \"Replace the ungraded submission already imported\" to replace it. A submission that is already graded is never replaced."
+                    "answer": "This student already has an ungraded submission at this level. Tick \"Replace the ungraded submission already imported\" to replace it. A submission that is already graded is never replaced: the new one is added next to it."
                 },
                 {
-                    "question": "Why is a submission refused with \"No teacher questionnaire matches\"?",
-                    "answer": "The questionnaire of the submission no longer exists at this level, or it was renamed. Create a questionnaire with exactly the same title at the same level, then import the folder again. Interv_You never creates a questionnaire automatically."
+                    "question": "Why is a submission refused with \"The questionnaire of this submission no longer exists\"?",
+                    "answer": "The questionnaire was deleted from this level, or it was renamed. Create a questionnaire with exactly the same title at the same level, then import the folder again. Interv_You never creates a questionnaire automatically. A submission is also refused when its exam was exported from another teacher account (\"unknown level\")."
                 },
                 {
                     "question": "How are students placed in groups?",
                     "answer": "Students choose their group themselves. Create the groups of a level first (Evaluations, choose the level, \"Manage groups\"), then export the exam: the groups are included in the file. Right after importing the exam, the student picks their group (it must be chosen before the interview starts), and can change it from their dashboard. When you import the submissions, each student who has no group yet is placed in the group they chose. Nothing to do on your side."
                 },
                 {
-                    "question": "A student chose a different group from the one I gave them. What happens?",
-                    "answer": "The student stays in the group you chose. On the review step of the import, a line shows: Chose \"Group B\" · currently in \"Group A\", with a \"Move to Group B\" box. Tick it only if the student's choice is right."
+                    "question": "A student chose a different group from the one they are in. What happens?",
+                    "answer": "The student stays in the group they are in. On the review step of the import, a line shows: Chose \"Group B\" · currently in \"Group A\", with a \"Move to Group B\" box. Tick it only if the student's choice is right. You can also change a student's group later in Evaluations, \"Students\" tab."
                 },
                 {
-                    "question": "What does \"students did not choose a group\" mean on the review step?",
-                    "answer": "This section appears only for files that have no group and for students who are not in a group yet: a file made with an older version of the app, or an exam exported before the level had groups. Choose a group for them in \"Put them in\", create one with \"+ New group\", or leave \"No group\" and place them later. When every student chose a group, this section does not appear."
+                    "question": "What does \"Some students did not choose a group\" mean on the review step?",
+                    "answer": "This section appears only for files without a group, for students who are not in a group yet: a file made with an older version of the app, or an exam exported before the level had groups. Choose a group in the list next to the level, or leave \"No group\" and place them later in Evaluations, \"Students\" tab. To create a group, use \"Manage groups\" in Evaluations. When every student chose a group, this section does not appear."
                 }
             ]
         },
@@ -105,7 +105,7 @@
             "items": [
                 {
                     "question": "Where is my data stored?",
-                    "answer": "Everything stays on this computer: questionnaires, students, grades and the imported videos. No internet connection is needed. To keep a copy, ask your school's technician to back up the folder AppData\\LocalLow\\Lykos Innovations\\InvervYou of your Windows profile."
+                    "answer": "Everything stays on this computer: questionnaires, students, grades and the imported videos. No internet connection is needed. To keep a copy, ask your school's technician to back up the folder AppData\\LocalLow\\Lykos Innovations\\Interv_You of your Windows profile."
                 },
                 {
                     "question": "Can another teacher see my students?",

@@ -132,7 +132,7 @@ public class QuestionFlowController
         screen.Add(Section("Main questions", "+ Add main question", () => ShowForm("question")));
         screen.Add(UI.Label("Asked to the student in this order.", "qf-hint"));
         if (openForm == "question")
-            screen.Add(TextForm("Question", "", () => service.AddMainQuestion(questionnaire.IdQuestionnaire, textField.value)));
+            screen.Add(TextForm("Question", "", "Save question", () => service.AddMainQuestion(questionnaire.IdQuestionnaire, textField.value)));
         if (flow.MainQuestions.Count == 0 && openForm == null)
             screen.Add(Empty("No main question yet."));
 
@@ -160,7 +160,7 @@ public class QuestionFlowController
         if (openForm == "edit-question")
         {
             screen.Add(Header(kind, null, null));
-            screen.Add(TextForm("Question", question.Text, () => service.UpdateQuestionText(question.Id, textField.value)));
+            screen.Add(TextForm("Question", question.Text, "Save", () => service.UpdateQuestionText(question.Id, textField.value)));
         }
         else
             screen.Add(Header(kind, question.Text, () => ShowForm("edit-question")));
@@ -168,7 +168,7 @@ public class QuestionFlowController
         screen.Add(Section("Triggers", "+ Add trigger", () => ShowForm("trigger")));
         screen.Add(UI.Label("Keywords detected in the student’s answer to this question.", "qf-hint"));
         if (openForm == "trigger")
-            screen.Add(TriggerForm("", 1, () => service.AddTrigger(question.Id, textField.value, pointsField.value)));
+            screen.Add(TriggerForm("", 1, "Save trigger", () => service.AddTrigger(question.Id, textField.value, pointsField.value)));
         if (question.Triggers.Count == 0 && openForm != "trigger")
             screen.Add(Empty("No trigger on this question."));
 
@@ -196,7 +196,7 @@ public class QuestionFlowController
         if (openForm == "edit-trigger")
         {
             screen.Add(Header(kind, null, null));
-            screen.Add(TriggerForm(trigger.Keyword, trigger.Points, () => service.UpdateTrigger(trigger.Id, textField.value, pointsField.value)));
+            screen.Add(TriggerForm(trigger.Keyword, trigger.Points, "Save", () => service.UpdateTrigger(trigger.Id, textField.value, pointsField.value)));
         }
         else
         {
@@ -221,7 +221,7 @@ public class QuestionFlowController
             screen.Add(row);
         }
         else if (openForm == "follow-up")
-            screen.Add(TextForm("Follow-up question", "", () => service.AddFollowUp(questionnaire.IdQuestionnaire, trigger, textField.value)));
+            screen.Add(TextForm("Follow-up question", "", "Save follow-up question", () => service.AddFollowUp(questionnaire.IdQuestionnaire, trigger, textField.value)));
         else
         {
             VisualElement empty = Empty("No follow-up question for this trigger.");
@@ -286,7 +286,7 @@ public class QuestionFlowController
     }
 
     // Form with one text field. save returns null when it worked, otherwise the error to show.
-    private VisualElement TextForm(string label, string value, Func<string> save)
+    private VisualElement TextForm(string label, string value, string saveText, Func<string> save)
     {
         VisualElement form = UI.Box("qf-form");
         form.Add(UI.Label(label, "qf-label"));
@@ -294,11 +294,11 @@ public class QuestionFlowController
         textField.AddToClassList("qf-input");
         textField.AddToClassList("qf-input--multiline");
         form.Add(textField);
-        AddFormButtons(form, save);
+        AddFormButtons(form, saveText, save);
         return form;
     }
 
-    private VisualElement TriggerForm(string keyword, int points, Func<string> save)
+    private VisualElement TriggerForm(string keyword, int points, string saveText, Func<string> save)
     {
         VisualElement form = UI.Box("qf-form");
         VisualElement row = UI.Box("qf-form-row");
@@ -317,17 +317,17 @@ public class QuestionFlowController
         row.Add(pointsBox);
 
         form.Add(row);
-        AddFormButtons(form, save);
+        AddFormButtons(form, saveText, save);
         return form;
     }
 
-    private void AddFormButtons(VisualElement form, Func<string> save)
+    private void AddFormButtons(VisualElement form, string saveText, Func<string> save)
     {
         formError = UI.Label("", "qf-error");
         form.Add(formError);
         VisualElement actions = UI.Box("qf-form-actions");
         actions.Add(UI.Button("Cancel", () => ShowForm(null), "qf-btn"));
-        actions.Add(UI.Button("Save", () =>
+        actions.Add(UI.Button(saveText, () =>
         {
             string error = save();
             if (error != null)

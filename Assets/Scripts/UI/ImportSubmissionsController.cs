@@ -153,6 +153,12 @@ public class ImportSubmissionsController : MonoBehaviour
             body.Add(UI.Label("No .zip file was found in this folder or its sub-folders.", "imp-status-error"));
         else
         {
+            VisualElement tiles = UI.Box("imp-tiles");
+            tiles.Add(Tile(toImport, "Will be imported", "imp-tile--ok"));
+            tiles.Add(Tile(candidates.FindAll(c => c.WillBeImported && c.IsNewStudent).Count, "New students", null));
+            tiles.Add(Tile(candidates.FindAll(c => c.Error == null && !c.WillBeImported).Count, "Skipped", "imp-tile--warn"));
+            tiles.Add(Tile(candidates.FindAll(c => c.Error != null).Count, "Can't be imported", "imp-tile--err"));
+            body.Add(tiles);
             DrawGroupChoices();
             DrawTable();
         }
@@ -200,7 +206,8 @@ public class ImportSubmissionsController : MonoBehaviour
     {
         VisualElement table = UI.Box("imp-table");
         VisualElement head = UI.Box("imp-row", "imp-row--head");
-        foreach (var column in new[] { ("", "imp-col-check"), ("Student", "imp-col-student"), ("Level · questionnaire", "imp-col-level"), ("Status", "imp-col-status") })
+        foreach (var column in new[] { ("", "imp-col-check"), ("Student", "imp-col-student"), ("Level · questionnaire", "imp-col-level"),
+                                       ("Submitted", "imp-col-date"), ("Status", "imp-col-status") })
             head.Add(UI.Label(column.Item1, "imp-head-text", column.Item2));
         table.Add(head);
 
@@ -220,13 +227,18 @@ public class ImportSubmissionsController : MonoBehaviour
 
             VisualElement student = UI.Box("imp-col-student");
             student.Add(UI.Label(c.FullName, "imp-cell", "imp-cell--strong"));
-            student.Add(UI.Label(c.Student != null ? c.Email : "", "imp-sub"));
+            student.Add(UI.Label(c.Student != null ? c.Email + (c.HasGroup ? "  ·  " + c.CurrentGroupName : "") : "", "imp-sub"));
+            AddGroupNote(student, c);
             row.Add(student);
 
             VisualElement level = UI.Box("imp-col-level");
             level.Add(UI.Label(c.LevelName ?? "—", "imp-cell"));
             level.Add(UI.Label(c.QuestionnaireTitle, "imp-sub"));
             row.Add(level);
+
+            VisualElement date = UI.Box("imp-col-date");
+            date.Add(UI.Label(c.Student?.DateSession ?? "—", "imp-cell"));
+            row.Add(date);
 
             VisualElement status = UI.Box("imp-col-status");
             status.Add(StatusPill(c));
@@ -248,6 +260,31 @@ public class ImportSubmissionsController : MonoBehaviour
         body.Add(table);
     }
 
+    // Group chosen by the student in their path, shown under their name.
+    private void AddGroupNote(VisualElement cell, ImportCandidate c)
+    {
+        if (c.Error != null || c.ChosenGroupId == 0)
+            return;
+        if (!c.HasGroup)
+        {
+            cell.Add(UI.Label("Will join \"" + c.ChosenGroupName + "\" (chosen by the student)", "imp-group-note"));
+            return;
+        }
+        if (!c.GroupConflict)
+            return;
+
+        // The student chose another group than the one they are in: the teacher decides.
+        cell.Add(UI.Label("Chose \"" + c.ChosenGroupName + "\" · currently in \"" + c.CurrentGroupName + "\"", "imp-group-note", "imp-group-note--warn"));
+        if (c.WillBeImported)
+        {
+            Toggle move = new Toggle { text = "Move to " + c.ChosenGroupName, value = c.MoveToChosenGroup };
+            move.AddToClassList("imp-toggle");
+            move.AddToClassList("imp-replace");
+            move.RegisterValueChangedCallback(e => c.MoveToChosenGroup = e.newValue);
+            cell.Add(move);
+        }
+    }
+
     private static Label StatusPill(ImportCandidate c)
     {
         if (c.Error != null) return UI.Label("Can't be imported", "imp-pill", "imp-pill--err");
@@ -264,8 +301,10 @@ public class ImportSubmissionsController : MonoBehaviour
         body.Add(UI.Label(folder, "imp-hint"));
         VisualElement tiles = UI.Box("imp-tiles");
         tiles.Add(Tile(result.Imported, "Submissions imported", "imp-tile--ok"));
-        tiles.Add(Tile(result.NewStudents, "New students", null));
+        tiles.Add(Tile(result.NewStudents, "New students registered", null));
+        tiles.Add(Tile(result.PlacedInGroup, "Placed in a group", null));
         tiles.Add(Tile(result.Replaced, "Ungraded replaced", "imp-tile--warn"));
+        tiles.Add(Tile(result.Skipped, "Skipped", "imp-tile--warn"));
         tiles.Add(Tile(result.Problems.Count, "Not imported", "imp-tile--err"));
         body.Add(tiles);
 

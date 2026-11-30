@@ -160,7 +160,6 @@
                             <ui:Button name="eval-tab-roster" text="Students" class="eval-tab" />
                         </ui:VisualElement>
                         <ui:Label name="eval-groups-message" class="egr-message" />
-                        <ui:VisualElement name="eval-bulk-bar" class="egr-bulk" />
                         <ui:VisualElement name="eval-students-table" class="eval-students-table">
                             <ui:VisualElement name="eval-students-table-header" class="eval-student-row eval-student-table-header table-row">
                                 <ui:Label name="eval-header-select" text="" class="eval-column-select" />
@@ -190,7 +189,6 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <ui:VisualElement name="card-actions-overlay" class="card-actions-overlay" picking-mode="Ignore" />
         <ui:VisualElement name="overlay-container" />
     </ui:VisualElement>
 </ui:UXML>

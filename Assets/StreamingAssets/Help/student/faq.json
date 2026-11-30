@@ -5,11 +5,11 @@
             "items": [
                 {
                     "question": "How do I create my student account?",
-                    "answer": "On the home screen, choose \"Student space\", then \"Sign Up\". Enter your first name, your last name, your e-mail address and a password of at least 4 characters. Use an address from gmail.com, cegeplapocatiere.qc.ca or cegep-la-pocatiere.qc.ca. Then sign in with this e-mail and password."
+                    "answer": "On the home screen, choose \"Student space\", then \"Sign Up\". Enter your first name, your last name, your e-mail address, a password of at least 8 characters, and a security question with its answer (it lets you reset a forgotten password). Then sign in with this e-mail and password."
                 },
                 {
                     "question": "I forgot my password. What can I do?",
-                    "answer": "In this version, a student password cannot be reset from the app. Talk to your teacher. To change a password you still know, open My Account, section Password: enter your current password, then the new one."
+                    "answer": "On the sign-in screen, click \"Forgot your password?\". Enter your e-mail address: your security question appears. Write your answer, then choose a new password. Capitals, accents and punctuation in the answer are ignored. If your account has no security question yet, choose one in My Account. To change a password you still know, open My Account, section Password."
                 },
                 {
                     "question": "Can I read the help without signing in?",

@@ -25,7 +25,6 @@
                 </ui:VisualElement>
             </ui:VisualElement>
 
-            <ui:Label name="eval-previous-banner" class="eg-banner" />
 
             <ui:VisualElement name="eval-grid" class="eg-grid">
                 <ui:VisualElement class="eg-card eg-side">

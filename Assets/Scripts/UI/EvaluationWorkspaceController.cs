@@ -53,7 +53,6 @@ public class EvaluationWorkspaceController : MonoBehaviour
         pauseButton = page.Q<Button>("eval-video-pause");
         theaterButton = page.Q<Button>("eval-video-theater");
         grid = page.Q("eval-grid");
-        UI.Show(page.Q("eval-previous-banner"), false);
 
         // Questions panel, placed under the keywords
         questionsBox = UI.Box("eg-questions");

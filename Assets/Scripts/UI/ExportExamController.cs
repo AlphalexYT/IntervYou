@@ -25,7 +25,7 @@ public class ExportExamController : MonoBehaviour
             VisualElement text = UI.Box("export-card-text-section");
             text.Add(UI.Label(level.Nom, "export-card-title"));
             text.Add(UI.Label("Exam package to give to your students on Microsoft Teams.", "export-card-desc"));
-            Label status = UI.Label("", "export-status-text");
+            VisualElement status = UI.Box("export-status");   // result of the last export (hidden until then)
             UI.Show(status, false);
             text.Add(status);
             card.Add(text);
@@ -34,25 +34,32 @@ public class ExportExamController : MonoBehaviour
         }
     }
 
-    private void Export(S_Niveau level, Label status)
+    private void Export(S_Niveau level, VisualElement status)
     {
         string downloads = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
         string path = StandaloneFileBrowser.SaveFilePanel("Save exam package", downloads, "Exam_Subject_" + level.Nom.Replace(" ", "_"), "zip");
         if (string.IsNullOrWhiteSpace(path))
             return; // cancelled
 
+        status.Clear();
+        bool ok;
         try
         {
             exportService.ExportLevelToZip(level, path);
-            status.text = "Saved: " + path + "\nShare this file with the students of " + level.Nom + ".";
-            status.EnableInClassList("status-error", false);
+            ok = true;
+            status.Add(UI.Label("Exam package saved: " + Path.GetFileName(path) + "\nShare this file with the students of " + level.Nom
+                + " (Teams assignment).", "export-status-text"));
+            status.Add(UI.Button("Show in folder", () => System.Diagnostics.Process.Start("explorer.exe", "/select,\"" + path.Replace('/', '\\') + "\""),
+                "export-status-open"));
         }
         catch (Exception exception)
         {
             Debug.LogException(exception);
-            status.text = "The exam package could not be created. Choose a folder you can write to (for example Downloads).";
-            status.EnableInClassList("status-error", true);
+            ok = false;
+            status.Add(UI.Label("The exam package could not be created. Choose a folder you can write to (for example Downloads).", "export-status-text"));
         }
+        status.EnableInClassList("export-status--ok", ok);
+        status.EnableInClassList("export-status--error", !ok);
         UI.Show(status, true);
     }
 }

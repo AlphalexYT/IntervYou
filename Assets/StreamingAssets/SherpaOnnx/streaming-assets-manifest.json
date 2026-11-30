@@ -1,6 +1,6 @@
 {
-    "version": "729_406918731",
-    "totalSizeBytes": 406918731,
+    "version": "729_406926410",
+    "totalSizeBytes": 406926410,
     "files": [],
     "shared": [
         "SherpaOnnx/speaker-models/nemo_en_titanet_small.onnx",
@@ -18,7 +18,7 @@
     "profileGroups": [
         {
             "subdir": "tts-models/vits-piper-en_US-amy-medium",
-            "sizeBytes": 81199160,
+            "sizeBytes": 81202922,
             "files": [
                 "SherpaOnnx/tts-models/vits-piper-en_US-amy-medium/en_US-amy-medium.onnx",
                 "SherpaOnnx/tts-models/vits-piper-en_US-amy-medium/en_US-amy-medium.onnx.json",
@@ -383,7 +383,7 @@
         },
         {
             "subdir": "tts-models/vits-piper-en_US-ryan-medium",
-            "sizeBytes": 81146959,
+            "sizeBytes": 81150721,
             "files": [
                 "SherpaOnnx/tts-models/vits-piper-en_US-ryan-medium/en_US-ryan-medium.onnx",
                 "SherpaOnnx/tts-models/vits-piper-en_US-ryan-medium/en_US-ryan-medium.onnx.json",

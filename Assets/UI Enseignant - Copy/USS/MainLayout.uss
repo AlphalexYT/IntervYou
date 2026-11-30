@@ -5,8 +5,6 @@
 @import url("Dashboard.uss");
 @import url("Evaluations.uss");
 @import url("Questionnaires.uss");
-@import url("Question.uss");
-@import url("Triggers.uss");
 @import url("ImportSubmissions.uss");
 @import url("Account.uss");
 @import url("ExportExam.uss");
@@ -55,16 +53,6 @@
 }
 
 /* FLEX-BASED MODAL HOST */
-#card-actions-overlay {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    display: none;
-    overflow: visible;
-}
-
 #overlay-container {
     display: none;
     position: absolute; /* over the current screen (Modal.cs) */

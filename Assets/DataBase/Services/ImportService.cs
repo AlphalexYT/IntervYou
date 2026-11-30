@@ -20,20 +20,24 @@ public class ImportCandidate
     public bool IsNewStudent;
     public bool HasGraded;            // a graded submission exists (it is kept, the new one is added)
     public bool HasUngraded;          // an ungraded submission exists (imported again only if Replace is ticked)
-    public bool HasGroup;             // the student already has a group in this level
+    public string CurrentGroupName;   // group of the student in this level (null = none)
+    public bool HasGroup => CurrentGroupName != null;
     public int ChosenGroupId;         // group chosen by the student, if it still exists in the level
+    public string ChosenGroupName;
+    public bool GroupConflict => ChosenGroupId > 0 && HasGroup && CurrentGroupName != ChosenGroupName;
     public string Error;              // null when the file can be imported
 
     // Teacher's choices in the review table
     public bool Include = true;
     public bool Replace;
+    public bool MoveToChosenGroup;    // only when the student chose another group than the one they are in
 
     public bool WillBeImported => Error == null && Include && (!HasUngraded || Replace);
 }
 
 public class ImportResult
 {
-    public int Imported, NewStudents, Replaced;
+    public int Imported, NewStudents, Replaced, PlacedInGroup, Skipped;
     public List<string> Problems = new List<string>();   // "file — reason"
 }
 
@@ -93,10 +97,11 @@ public class ImportService
                 if (owner != 0 && owner != teacher)
                     throw new InvalidDataException("This student belongs to another teacher's workspace.");
                 c.IsNewStudent = studentId == 0;
-                c.HasGroup = db.Number(@"SELECT COUNT(*) FROM MembreGroupe m JOIN Groupe g ON g.idGroupe=m.idGroupe
-                                         WHERE m.idEtudiant=@s AND g.idNiveau=@level", "@s", studentId, "@level", c.LevelId) > 0;
+                c.CurrentGroupName = db.Text(@"SELECT g.nom FROM MembreGroupe m JOIN Groupe g ON g.idGroupe=m.idGroupe
+                                               WHERE m.idEtudiant=@s AND g.idNiveau=@level", "@s", studentId, "@level", c.LevelId);
                 c.ChosenGroupId = (int)db.Number("SELECT idGroupe FROM Groupe WHERE idGroupe=@g AND idNiveau=@level",
                     "@g", c.Student.IdGroupe, "@level", c.LevelId);
+                c.ChosenGroupName = db.Text("SELECT nom FROM Groupe WHERE idGroupe=@g", "@g", c.ChosenGroupId);
 
                 string submissions = "SELECT COUNT(*) FROM EvaluationEtudiant WHERE lower(courrielEtudiant)=lower(@email) AND idNiveau=@level AND estCorrige=@graded";
                 c.HasGraded = db.Number(submissions, "@email", c.Email, "@level", c.LevelId, "@graded", 1) > 0;
@@ -118,7 +123,11 @@ public class ImportService
         foreach (ImportCandidate c in candidates)
         {
             if (!c.WillBeImported)
+            {
+                if (c.Error == null)
+                    result.Skipped++;
                 continue;
+            }
             string video = Path.Combine(VideoFolder, Guid.NewGuid().ToString("N") + ".mp4");
             try
             {
@@ -159,10 +168,14 @@ public class ImportService
             db.Exec("UPDATE Etudiant SET idEnseignant=@teacher, idNiveau_Actuel=COALESCE(idNiveau_Actuel, @level) WHERE idEtudiant=@id",
                 "@teacher", teacher, "@level", c.LevelId, "@id", studentId);
 
-        // Group: the one the student chose, otherwise the one the teacher picked, only if the student has none.
+        // Group: the one the student chose, otherwise the one the teacher picked, only if the student has none
+        // (or if the teacher ticked "Move to" for a student who chose another group).
         int group = c.ChosenGroupId > 0 ? c.ChosenGroupId : groupByLevel.TryGetValue(c.LevelId, out int picked) ? picked : 0;
-        if (!c.HasGroup && group > 0)
+        if (group > 0 && (!c.HasGroup || (c.GroupConflict && c.MoveToChosenGroup)))
+        {
             StudentGroupService.PutInGroup(db, c.LevelId, studentId, group);
+            result.PlacedInGroup++;
+        }
 
         db.Exec(@"INSERT INTO EvaluationEtudiant(nomEtudiant, prenomEtudiant, courrielEtudiant, idNiveau, idQuestionnaire,
                       cheminVideo, dateSoumission, idEnseignant, idEtudiant, detailsEntrevue)

@@ -1,4 +1,5 @@
 using System;
+using System.Text;
 using Microsoft.Data.Sqlite;
 
 // Forgotten teacher password (the app is offline, so no e-mail is sent). Two ways to prove who you are:
@@ -106,6 +107,16 @@ public class TeacherRecoveryService
         return null;
     }
 
-    // "Paris " and "paris" are the same answer.
-    private static string Normalize(string answer) => (answer ?? "").Trim().ToLowerInvariant();
+    // Capitals, accents, punctuation and extra spaces are ignored: "Montréal !" = "montreal" (same rule as the students).
+    private static string Normalize(string answer)
+    {
+        string decomposed = (answer ?? "").ToLowerInvariant().Normalize(NormalizationForm.FormD);
+        StringBuilder kept = new StringBuilder();
+        foreach (char c in decomposed)
+            if (char.IsLetterOrDigit(c))
+                kept.Append(c);
+            else if (char.IsWhiteSpace(c) || char.IsPunctuation(c))
+                kept.Append(' ');
+        return string.Join(" ", kept.ToString().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries));
+    }
 }

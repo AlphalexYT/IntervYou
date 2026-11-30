@@ -19,7 +19,7 @@ public class EvaluationController : MonoBehaviour
     private readonly EvaluationService evaluationService = new EvaluationService();
     private readonly StudentGroupService groupService = new StudentGroupService();
 
-    private VisualElement levelsGrid, rows, table, tableHeader, groupChips, groupsPanel, bulkBar;
+    private VisualElement levelsGrid, rows, table, tableHeader, groupChips, groupsPanel;
     private Label rosterNote, groupsMessage;
     private Label[] headers;
     private Button toGradeTab, gradedTab, studentsTab;
@@ -46,7 +46,6 @@ public class EvaluationController : MonoBehaviour
         rosterNote = root.Q<Label>("eval-roster-note");
         groupChips = root.Q("eval-group-chips");
         groupsPanel = root.Q("eval-groups-panel");
-        bulkBar = root.Q("eval-bulk-bar");
         groupsMessage = root.Q<Label>("eval-groups-message");
         headers = new[] { root.Q<Label>("eval-header-candidate"), root.Q<Label>("eval-header-email"), root.Q<Label>("eval-header-status"),
                           root.Q<Label>("eval-header-date"), root.Q<Label>("eval-header-score") };
@@ -59,7 +58,6 @@ public class EvaluationController : MonoBehaviour
         studentsTab.clicked += () => ShowTab(Tab.Students);
         root.Q<Button>("back-to-eval-levels-button").clicked += navigation.ShowEvaluationsPage;
         root.Q<Button>("eval-manage-groups-button").clicked += () => ShowGroupsPanel(groupsPanel.style.display != DisplayStyle.Flex);
-        UI.Show(bulkBar, false);
     }
 
     // ---------------- Levels ----------------
@@ -252,11 +250,12 @@ public class EvaluationController : MonoBehaviour
     private void DrawGroupChips()
     {
         groupChips.Clear();
-        groupChips.Add(Chip("All students", AllGroups));
+        groupChips.Add(Chip("All students (" + students.Count + ")", AllGroups));
         foreach (StudentGroup g in groups)
             groupChips.Add(Chip(g.Name + " (" + g.MemberCount + ")", g.Id));
-        if (groups.Count > 0)
-            groupChips.Add(Chip("No group", NoGroup));
+        int withoutGroup = students.FindAll(s => GroupOf(s.Id) == 0).Count;
+        if (groups.Count > 0 && withoutGroup > 0)
+            groupChips.Add(Chip("No group (" + withoutGroup + ")", NoGroup));
     }
 
     private Button Chip(string text, int filter)
