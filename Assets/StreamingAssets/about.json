@@ -17,11 +17,11 @@
     "technology": "Built with Unity 6. Speech recognition works offline and all data stays on this computer.",
     "teamTitle": "Development team",
     "team": [
-        { "name": "Irénée Parfait Akakpo", "role": "" },
-        { "name": "Grégory J. Obiang", "role": "" },
-        { "name": "Patrick Tchigui", "role": "" },
-        { "name": "Wommagui Nelson Salim Snni", "role": "" },
-        { "name": "Alexandre Boucher", "role": "" }
+        { "name": "Irénée Parfait Akakpo", "role": "Developer" },
+        { "name": "Grégory J. Obiang", "role": "Developer" },
+        { "name": "Patrick Tchigui", "role": "Developer" },
+        { "name": "Wommagui Nelson Salim Sanni", "role": "Developer" },
+        { "name": "Alexandre Bouchard", "role": "Developer" }
     ],
     "organization": "Lykos Innovations",
     "context": "Student project, Cégep de La Pocatière, Fall 2026"

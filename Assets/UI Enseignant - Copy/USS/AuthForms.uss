@@ -198,6 +198,14 @@
     margin-top: -8px;
     font-size: 12px;
 }
+/* Question of the teacher, shown under "Your security question" */
+#login-view #reset-box .reset-question-text {
+    margin-bottom: 8px;
+    font-size: 14px;
+    color: #FFFFFF;
+    -unity-font-style: bold;
+    white-space: normal;
+}
 #login-view #reset-box .field-label {
     margin-bottom: 5px;
     font-size: 13px;
@@ -225,7 +233,7 @@
     padding: 0 13px;
 }
 
-/* Method switch: recovery key / school access code */
+/* Method switch: security question / school access code */
 #login-view #reset-box .reset-method {
     flex-direction: row;
     flex-shrink: 0;

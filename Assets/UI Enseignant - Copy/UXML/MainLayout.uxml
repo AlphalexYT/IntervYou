@@ -14,8 +14,6 @@
     <ui:Template name="DashboardTemplate" src="DashboardView.uxml" />
     <ui:Template name="LevelsTemplate" src="LevelsView.uxml" />
     <ui:Template name="QuestionnairesTemplate" src="QuestionnairesView.uxml" />
-    <ui:Template name="QuestionsTemplate" src="QuestionsView.uxml" />
-    <ui:Template name="TriggersTemplate" src="TriggersView.uxml" />
     <ui:Template name="ImportSubmissionsTemplate" src="ImportSubmissionsView.uxml" />
     <ui:Template name="AccountTemplate" src="AccountView.uxml" />
     <ui:Template name="EvaluationWorkspaceTemplate" src="EvaluationsView.uxml" />
@@ -113,9 +111,6 @@
                         <ui:Instance template="QuestionnairesTemplate" />
                     </ui:VisualElement>
 
-                    <ui:VisualElement name="questions-page" class="page-view">
-                        <ui:Instance template="QuestionsTemplate" />
-                    </ui:VisualElement>
 
                     <ui:VisualElement name="question-flow-page" class="page-view">
                         <ui:Instance template="QuestionFlowTemplate" />
@@ -125,9 +120,6 @@
                         <ui:Instance template="GlossaryTemplate" />
                     </ui:VisualElement>
 
-                    <ui:VisualElement name="triggers-page" class="page-view">
-                        <ui:Instance template="TriggersTemplate" />
-                    </ui:VisualElement>
 
                     <ui:VisualElement name="import-submissions-page" class="page-view">
                         <ui:Instance template="ImportSubmissionsTemplate" />
@@ -168,7 +160,6 @@
                             <ui:Button name="eval-tab-roster" text="Students" class="eval-tab" />
                         </ui:VisualElement>
                         <ui:Label name="eval-groups-message" class="egr-message" />
-                        <ui:VisualElement name="eval-bulk-bar" class="egr-bulk" />
                         <ui:VisualElement name="eval-students-table" class="eval-students-table">
                             <ui:VisualElement name="eval-students-table-header" class="eval-student-row eval-student-table-header table-row">
                                 <ui:Label name="eval-header-select" text="" class="eval-column-select" />
@@ -198,7 +189,6 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <ui:VisualElement name="card-actions-overlay" class="card-actions-overlay" picking-mode="Ignore" />
         <ui:VisualElement name="overlay-container" />
     </ui:VisualElement>
 </ui:UXML>

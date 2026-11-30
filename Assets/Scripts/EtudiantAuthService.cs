@@ -25,12 +25,6 @@ public sealed class EtudiantAuthService
     }
     private readonly string connectionString;
 
-    private static readonly string[] AllowedEmailDomains =
-    {
-        "gmail.com",
-        "cegeplapocatiere.qc.ca",
-        "cegep-la-pocatiere.qc.ca"
-    };
 
     public EtudiantAuthService()
     {
@@ -73,7 +67,7 @@ public sealed class EtudiantAuthService
     // Adds the 2 columns to the Etudiant table if they do not exist yet (older databases).
     private static void AjouterColonnesSecurite(SqliteConnection connection)
     {
-        foreach (string column in new[] { "questionSecurite", "reponseSecuriteHash" })
+        foreach (string column in new[] { "questionSecurite", "reponseSecuriteHash", "nomNiveauActuel" })
         {
             using (SqliteCommand check = connection.CreateCommand())
             {
@@ -324,7 +318,25 @@ public sealed class EtudiantAuthService
             return false;
         }
 
-        return Array.IndexOf(AllowedEmailDomains, domain) >= 0;
+        // Any provider is accepted: only the shape of the domain is checked (a.b, no spaces, no empty parts).
+        if (domain.Length < 3 || domain.StartsWith(".", StringComparison.Ordinal) ||
+            domain.EndsWith(".", StringComparison.Ordinal) || domain.Contains("..") || !domain.Contains("."))
+        {
+            return false;
+        }
+
+        foreach (char character in domain)
+        {
+            bool allowedCharacter =
+                (character >= 'a' && character <= 'z') ||
+                (character >= '0' && character <= '9') ||
+                character == '.' || character == '-';
+
+            if (!allowedCharacter)
+                return false;
+        }
+
+        return true;
     }
 
     /// <summary>Creates the student account and signs the student in on success.</summary>
@@ -346,7 +358,7 @@ public sealed class EtudiantAuthService
         string normalizedEmail = courriel.Trim().ToLowerInvariant();
         if (!CourrielValide(normalizedEmail))
         {
-            return "Use a valid email address from gmail.com, cegeplapocatiere.qc.ca, or cegep-la-pocatiere.qc.ca.";
+            return "Use a valid email address.";
         }
 
         string faible = VerifierMotDePasse(motDePasse);
@@ -536,10 +548,11 @@ public sealed class EtudiantAuthService
             using (SqliteConnection connection = new SqliteConnection("Data Source=" + databasePath))
             {
                 connection.OpenWithForeignKeys();
+                AjouterColonnesSecurite(connection);
                 using (SqliteCommand command = connection.CreateCommand())
                 {
                     command.CommandText = @"
-                        SELECT n.nom
+                        SELECT COALESCE(NULLIF(trim(e.nomNiveauActuel), ''), n.nom)
                         FROM Etudiant e
                         LEFT JOIN Niveau n ON n.idNiveau = e.idNiveau_Actuel
                         WHERE e.idEtudiant = @studentId
@@ -607,7 +620,41 @@ public sealed class EtudiantAuthService
     /// <summary>Compatibility overload for assignment metadata that includes the level name.</summary>
     public static bool DefinirNiveauDepuisDevoir(int idEtudiant, string nomNiveau, int idNiveau)
     {
-        return DefinirNiveauDepuisDevoir(idEtudiant, idNiveau);
+        if (idEtudiant <= 0)
+            return false;
+
+        nomNiveau = string.IsNullOrWhiteSpace(nomNiveau) ? string.Empty : nomNiveau.Trim();
+        if (nomNiveau.Length == 0 && idNiveau <= 0)
+            return false;
+
+        try
+        {
+            string databasePath = Path.Combine(Application.persistentDataPath, "InterviewSimulator.db");
+            using (SqliteConnection connection = new SqliteConnection("Data Source=" + databasePath))
+            {
+                connection.OpenWithForeignKeys();
+                AjouterColonnesSecurite(connection);
+                using (SqliteCommand command = connection.CreateCommand())
+                {
+                    // The teacher's file already names the level: keep that name on the student.
+                    // The link to a Niveau row is only set when that row exists on this computer.
+                    command.CommandText = @"
+                        UPDATE Etudiant
+                        SET idNiveau_Actuel = COALESCE((SELECT idNiveau FROM Niveau WHERE idNiveau = @levelId), idNiveau_Actuel),
+                            nomNiveauActuel = NULLIF(@levelName, '')
+                        WHERE idEtudiant = @studentId;";
+                    command.Parameters.AddWithValue("@levelId", idNiveau);
+                    command.Parameters.AddWithValue("@levelName", nomNiveau);
+                    command.Parameters.AddWithValue("@studentId", idEtudiant);
+                    return command.ExecuteNonQuery() == 1;
+                }
+            }
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError("[STUDENT AUTH] Could not assign the level: " + exception);
+            return false;
+        }
     }
     // SHA-256 password digest retained for compatibility with existing student credentials.
     private string Hacher(string texte)

@@ -2,169 +2,118 @@ using System;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-/// <summary>
-/// "Forgot password?" card of the teacher sign-in screen. Only the form lives here; every rule
-/// (proof, password length, lock after failures, new key) is enforced by TeacherRecoveryService.
-/// </summary>
+// "Forgot password?" card of the teacher sign-in screen (LoginView.uxml).
+// The teacher proves who they are with the security question or the school's access code;
+// the rules are in TeacherRecoveryService.
 public class PasswordResetPanel
 {
-    private enum Method { RecoveryKey, AccessCode }
-
-    private readonly VisualElement root;
-    private readonly VisualElement loginBox;
-    private readonly VisualElement resetBox;
-    private readonly TextField loginEmailField;
-    private readonly TextField loginPasswordField;
-    private readonly TextField emailField;
-    private readonly TextField secretField;
-    private readonly TextField newPasswordField;
-    private readonly TextField confirmPasswordField;
-    private readonly Label secretLabel;
-    private readonly Label secretHint;
-    private readonly Label errorLabel;
-    private readonly Button keyOption;
-    private readonly Button codeOption;
-    private readonly Button submitButton;
-    private readonly Action clearLoginError;
+    private readonly VisualElement loginBox, resetBox;
+    private readonly TextField loginEmailField, emailField, secretField, newPasswordField, confirmField;
+    private readonly Label secretLabel, questionLabel, hintLabel, errorLabel;
+    private readonly Button questionOption, codeOption;
+    private readonly Action<string> onPasswordChanged;
     private readonly TeacherRecoveryService service = new TeacherRecoveryService();
-    private Method method = Method.RecoveryKey;
-    private bool busy;
+    private bool useAccessCode;
 
-    public bool IsAvailable => loginBox != null && resetBox != null && submitButton != null;
-
-    public PasswordResetPanel(VisualElement root, Action clearLoginError)
+    // onOpen: called when the card opens; onPasswordChanged: message to show on the sign-in card.
+    public PasswordResetPanel(VisualElement root, Action onOpen, Action<string> onPasswordChanged)
     {
-        this.root = root;
-        this.clearLoginError = clearLoginError;
-        loginBox = root.Q<VisualElement>("login-box");
-        resetBox = root.Q<VisualElement>("reset-box");
+        this.onPasswordChanged = onPasswordChanged;
+        loginBox = root.Q("login-box");
+        resetBox = root.Q("reset-box");
         loginEmailField = root.Q<TextField>("email-field");
-        loginPasswordField = root.Q<TextField>("password-field");
         emailField = root.Q<TextField>("reset-email-field");
         secretField = root.Q<TextField>("reset-secret-field");
         newPasswordField = root.Q<TextField>("reset-new-password-field");
-        confirmPasswordField = root.Q<TextField>("reset-confirm-password-field");
+        confirmField = root.Q<TextField>("reset-confirm-password-field");
         secretLabel = root.Q<Label>("reset-secret-label");
-        secretHint = root.Q<Label>("reset-secret-hint");
+        questionLabel = root.Q<Label>("reset-question-text");
+        hintLabel = root.Q<Label>("reset-secret-hint");
         errorLabel = root.Q<Label>("reset-error-label");
-        keyOption = root.Q<Button>("reset-method-key");
+        questionOption = root.Q<Button>("reset-method-question");
         codeOption = root.Q<Button>("reset-method-code");
-        submitButton = root.Q<Button>("reset-submit-button");
 
-        if (!IsAvailable)
+        root.Q<Button>("forgot-password-link").clicked += () =>
         {
-            Debug.LogError("[RESET] LoginView.uxml: the reset card elements were not found.");
-            return;
-        }
-
-        Bind(root.Q<Button>("forgot-password-link"), ShowReset);
-        Bind(root.Q<Button>("reset-back-link"), ShowSignIn);
-        Bind(keyOption, () => SetMethod(Method.RecoveryKey));
-        Bind(codeOption, () => SetMethod(Method.AccessCode));
-        Bind(submitButton, Submit);
-        foreach (TextField field in new[] { emailField, secretField, newPasswordField, confirmPasswordField })
-            field?.RegisterCallback<KeyDownEvent>(evt =>
-            {
-                if (evt.keyCode != KeyCode.Return && evt.keyCode != KeyCode.KeypadEnter)
-                    return;
-                evt.StopPropagation();
-                Submit();
-            }, TrickleDown.TrickleDown);
-        SetError(string.Empty);
+            onOpen();
+            Open();
+        };
+        root.Q<Button>("reset-back-link").clicked += Close;
+        questionOption.clicked += () => SetMethod(false);
+        codeOption.clicked += () => SetMethod(true);
+        root.Q<Button>("reset-submit-button").clicked += Submit;
+        emailField.RegisterValueChangedCallback(e => RefreshQuestion());
     }
 
-    private static void Bind(Button button, Action action)
+    private void Open()
     {
-        if (button != null)
-            button.clicked += action;
-    }
-
-    public void ShowReset()
-    {
-        if (!IsAvailable)
-            return;
-        clearLoginError?.Invoke();
         ClearFields();
-        emailField.value = loginEmailField?.value?.Trim() ?? string.Empty;
-        SetMethod(Method.RecoveryKey);
-        loginBox.style.display = DisplayStyle.None;
-        resetBox.style.display = DisplayStyle.Flex;
-        (string.IsNullOrEmpty(emailField.value) ? emailField : secretField).Focus();
+        emailField.value = loginEmailField.value.Trim();
+        SetMethod(false);
+        UI.Show(loginBox, false);
+        UI.Show(resetBox, true);
     }
 
-    public void ShowSignIn()
+    private void Close()
     {
-        if (!IsAvailable)
-            return;
         ClearFields();
-        resetBox.style.display = DisplayStyle.None;
-        loginBox.style.display = DisplayStyle.Flex;
+        UI.Show(resetBox, false);
+        UI.Show(loginBox, true);
     }
 
-    private void SetMethod(Method value)
+    private void SetMethod(bool accessCode)
     {
-        method = value;
-        keyOption.EnableInClassList("reset-method-option--active", value == Method.RecoveryKey);
-        codeOption.EnableInClassList("reset-method-option--active", value == Method.AccessCode);
-        secretField.value = string.Empty;
-        secretField.isPasswordField = value == Method.AccessCode;
-        if (secretLabel != null)
-            secretLabel.text = value == Method.RecoveryKey ? "Recovery key" : "School teacher access code";
-        if (secretHint != null)
-            secretHint.text = value == Method.RecoveryKey
-                ? "The key you saved when you created your account, for example ABCD-EFGH-JKLM-NPQR."
-                : "The code your school gives to teachers (the same one used to create an account).";
-        SetError(string.Empty);
+        useAccessCode = accessCode;
+        questionOption.EnableInClassList("reset-method-option--active", !accessCode);
+        codeOption.EnableInClassList("reset-method-option--active", accessCode);
+        secretField.value = "";
+        secretField.isPasswordField = accessCode;
+        secretLabel.text = accessCode ? "School teacher access code" : "Your security question";
+        hintLabel.text = accessCode
+            ? "The code your school gives to teachers (the same one used to create an account)."
+            : "Write your answer. If you never chose a question, use the school access code.";
+        RefreshQuestion();
+        ShowError(null);
+    }
+
+    private void RefreshQuestion()
+    {
+        UI.Show(questionLabel, !useAccessCode);
+        if (useAccessCode)
+            return;
+        string question = emailField.value.Trim() == "" ? null : service.QuestionForEmail(emailField.value);
+        questionLabel.text = question ?? "Enter the e-mail of your account above to see your question.";
     }
 
     private void Submit()
     {
-        if (busy || !IsAvailable)
+        string email = emailField.value.Trim();
+        string error = useAccessCode
+            ? service.ResetWithAccessCode(email, secretField.value, newPasswordField.value, confirmField.value)
+            : service.ResetWithSecurityAnswer(email, secretField.value, newPasswordField.value, confirmField.value);
+        if (error != null)
+        {
+            ShowError(error);
+            secretField.value = "";
             return;
-        busy = true;
-        submitButton.SetEnabled(false);
-        try
-        {
-            string email = emailField.value?.Trim() ?? string.Empty;
-            RecoveryResult result = method == Method.RecoveryKey
-                ? service.ResetWithRecoveryKey(email, secretField.value, newPasswordField.value, confirmPasswordField.value)
-                : service.ResetWithAccessCode(email, secretField.value, newPasswordField.value, confirmPasswordField.value);
-
-            if (!result.Success)
-            {
-                SetError(result.Error);
-                secretField.value = string.Empty;
-                return;
-            }
-
-            ShowSignIn();
-            if (loginEmailField != null) loginEmailField.value = email;
-            if (loginPasswordField != null) loginPasswordField.value = string.Empty;
-            RecoveryKeyDialog.Show(root, result.NewRecoveryKey,
-                "Your password has been changed. Your previous recovery key no longer works: save this new one, then sign in with your new password.",
-                () => loginPasswordField?.Focus());
         }
-        finally
-        {
-            busy = false;
-            submitButton.SetEnabled(true);
-        }
+
+        Close();
+        loginEmailField.value = email;
+        onPasswordChanged("Your password has been changed. Sign in with your new password.");
     }
 
     private void ClearFields()
     {
-        foreach (TextField field in new[] { emailField, secretField, newPasswordField, confirmPasswordField })
-            field?.SetValueWithoutNotify(string.Empty);
-        SetError(string.Empty);
+        foreach (TextField field in new[] { emailField, secretField, newPasswordField, confirmField })
+            field.SetValueWithoutNotify("");
+        ShowError(null);
     }
 
-    private void SetError(string message)
+    private void ShowError(string message)
     {
-        if (errorLabel == null)
-            return;
-        errorLabel.text = message ?? string.Empty;
-        bool visible = !string.IsNullOrEmpty(errorLabel.text);
-        errorLabel.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
-        errorLabel.EnableInClassList("status-error", visible);
+        errorLabel.text = message ?? "";
+        UI.Show(errorLabel, message != null);
+        errorLabel.EnableInClassList("status-error", message != null);
     }
 }

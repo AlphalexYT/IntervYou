@@ -4,11 +4,11 @@ using UnityEngine;
 // Rend les intervieweurs vivants pendant l'entrevue (ajouté par le code : la scène Prototype n'est pas modifiée).
 //  Regard   : ils regardent le candidat (la caméra affichée) ; quand un collègue commence à parler,
 //             les autres le regardent un moment ; de temps en temps, un coup d'œil aux notes ou à un collègue.
-//  Parole   : celui qui parle joue "Talking" si son Animator l'a, sinon il hoche et incline la tête au rythme
-//             de la voix ; à la fin de sa question, un petit hochement ("à vous").
+//  Parole   : donne le bool "Talking" à l'Animator Controller de celui qui parle (le clip de parole fait
+//             les gestes) ; à la fin de sa question, un petit hochement ("à vous").
 //  Écoute   : quand le candidat parle (micro), ils hochent la tête de temps en temps et penchent la tête.
 //  Posture  : respiration, petits mouvements de tête, changements de posture lents.
-//  Voix     : chaque intervieweur a sa propre hauteur de voix, qui vient de sa place (gauche/droite).
+// (La hauteur de voix et le son gauche/droite sont dans IntervieweurVoix.)
 // Ne fait que corriger le cou, la tête et le buste APRÈS l'Animator : l'animation de base continue de jouer.
 //
 // ===================== GUIDE POUR MODIFIER CE FICHIER =====================
@@ -17,11 +17,12 @@ using UnityEngine;
 //    présents (tirés au sort par S_Controler) et donne la caméra du candidat comme cible du regard.
 //  - S_Controler2 (voix, Assets/Scripts/UI/S_Controller.cs) appelle Parole(qui, true/false) autour de
 //    chaque phrase lue, et Silence() quand on coupe la voix.
-//  - TextToSpeechService appelle AppliquerVoix() au début de chaque lecture (hauteur + gauche/droite).
+//  - IntervieweurVoix.AppliquerVoix() lit Parleur(), TeteDe() et CameraCandidat() pour régler la voix.
 //  - CameraVivante lit TeteDuParleur() pour se tourner vers celui qui parle.
+//  - ScenarioEntrevue se sert du même bool "Talking" (les controllers jouent Sitting/Standing Talking).
 //
 // ORDRE D'EXÉCUTION À CHAQUE IMAGE (important pour comprendre les rotations)
-//  1. Update()      : demande l'animation "Talking" à l'Animator (s'il a ce paramètre).
+//  1. Update()      : demande l'animation "Talking" à l'Animator Controller.
 //  2. L'Animator    : Unity calcule la pose de base (assis, respiration de l'animation, etc.).
 //  3. LateUpdate()  : ce script AJOUTE de petites rotations par-dessus cette pose :
 //                     posture du buste -> regard (cou + tête) -> gestes (hochements, inclinaison).
@@ -30,23 +31,20 @@ using UnityEngine;
 //  alors à repartir de la pose de l'Animator au lieu de tourner un peu plus à chaque image.
 //
 // POUR CHANGER LE COMPORTEMENT
-//  - Rapidité / amplitude du regard et des gestes : champs [SerializeField] de la section "Réglages"
-//    (angleMax, vitesseRegard, amplitudeGestes, dureeRegardCollegue). Ils sont visibles dans
+//  - Rapidité / amplitude du regard : champs [SerializeField] de la section "Réglages"
+//    (angleMax, vitesseRegard, dureeRegardCollegue). Ils sont visibles dans
 //    l'inspecteur si on met le composant à la main sur un intervieweur.
 //  - Fréquence des hochements d'écoute, coups d'œil, changements de posture : PlanifierComportements()
 //    (les Random.Range(min, max) sont des durées en secondes).
 //  - Respiration : AppliquerPosture() (4.2 s par respiration, 0.9 degré d'amplitude).
-//  - Voix : hauteur par personne dans le composant IntervieweurVoix (champ Hauteur), sinon répartie
-//    automatiquement dans HauteurVoix().
-//  - Nouvelle animation de parole : ajouter un paramètre bool "Talking" dans l'Animator Controller de
-//    l'intervieweur ; ce script l'activera tout seul (sinon il se contente de bouger la tête).
+//  - Gestes pendant la parole : dans le clip "Talking" de l'Animator Controller (Assets/Animations),
+//    pas dans ce script.
 //
 // PIÈGES
-//  - Les angles sont en DEGRÉS. Une valeur trop grande (ex. amplitudeGestes = 30) donne des mouvements
+//  - Les angles sont en DEGRÉS. Une valeur trop grande (ex. angleMax = 120) donne des mouvements
 //    de tête irréalistes.
-//  - Les os sont trouvés par le squelette humanoïde (Animator) ou, à défaut, par leur nom ("Head", "Neck",
-//    "Spine1", "Spine", éventuellement préfixés "mixamorig:"). Un modèle avec d'autres noms d'os
-//    n'aura pas de regard animé (un avertissement [3D] est écrit dans la console).
+//  - Les os sont trouvés par le squelette humanoïde de l'Animator (Rig "Humanoid" dans l'import du modèle).
+//    Un modèle non humanoïde n'aura pas de regard animé (un avertissement [3D] est écrit dans la console).
 //  - "parleur" peut être écrit depuis la tâche de synthèse vocale (hors thread principal) : il est
 //    volatile et on ne fait que le comparer, jamais l'utiliser pour appeler l'API Unity hors thread.
 // ==========================================================================
@@ -58,9 +56,7 @@ public class IntervieweurAnime : MonoBehaviour
     private static readonly List<IntervieweurAnime> tous = new List<IntervieweurAnime>();   // tous les intervieweurs qui ont ce composant
     private static volatile object parleur;      // GameObject qui parle (peut être écrit hors du thread principal)
     private static Transform cible;              // caméra du candidat
-    private static readonly float[] echantillons = new float[256];   // tampon audio réutilisé (évite d'allouer à chaque image)
-    private static int imageVolume = -1;         // numéro d'image où volumeVoix a été mesuré (une mesure par image)
-    private static float volumeVoix;             // volume lissé de la voix lue (0..1)
+    private static readonly float[] echantillons = new float[256];   // tampon audio du micro réutilisé (évite d'allouer à chaque image)
 
     // Micro du candidat (écoute active)
     private static EntrevueController entrevue;  // fournit le micro (MicClip / MicDevice) ; recherché toutes les 2 s s'il manque
@@ -120,74 +116,19 @@ public class IntervieweurAnime : MonoBehaviour
         return Time.time < finParoleCandidat || NiveauMicro() > 0.02f;
     }
 
-    // ---------------- Voix ----------------
-
-    // Hauteur de voix déjà calculée pour chaque intervieweur (pour qu'elle ne change pas d'une phrase à l'autre)
-    private static readonly Dictionary<GameObject, float> hauteurs = new Dictionary<GameObject, float>();
-
-    // Appelée par TextToSpeechService quand la lecture d'une question commence.
-    // Règle la source audio : pitch = hauteur de voix (1 = normale, < 1 plus grave, > 1 plus aiguë)
-    // et panStereo = position gauche/droite (-1 = tout à gauche, 0 = centre, 1 = tout à droite).
-    public static void AppliquerVoix(AudioSource source)
+    // Pour IntervieweurVoix.AppliquerVoix() : qui parle, sa tête, et la caméra du candidat
+    public static GameObject Parleur() => parleur as GameObject;
+    public static Camera CameraCandidat() => cible != null ? cible.GetComponent<Camera>() : null;
+    public static Transform TeteDe(GameObject qui)
     {
-        if (source == null) return;
-
-        GameObject qui = parleur as GameObject;
-        if (qui == null)
-        {
-            // Personne d'identifié (ex. phrase lue sans intervieweur) : voix normale, au centre
-            source.pitch = 1f;
-            source.panStereo = 0f;
-            return;
-        }
-
-        source.pitch = HauteurVoix(qui);
-
-        // Gauche / droite selon la place de l'intervieweur à l'écran :
-        // WorldToViewportPoint donne x = 0 au bord gauche de l'image et 1 au bord droit (z > 0 = devant la caméra).
-        // (x - 0.5) * 0.9 transforme cela en -0.45..0.45 : un effet léger, la voix reste audible des deux côtés.
-        float pan = 0f;
-        Camera cam = cible != null ? cible.GetComponent<Camera>() : null;
-        IntervieweurAnime a = qui.GetComponent<IntervieweurAnime>();
-        if (cam != null && a != null && a.tete != null)
-        {
-            Vector3 v = cam.WorldToViewportPoint(a.tete.position);
-            if (v.z > 0f) pan = Mathf.Clamp((v.x - 0.5f) * 0.9f, -0.45f, 0.45f);
-        }
-        source.panStereo = pan;
-    }
-
-    // Hauteur fixe par personne : réglée dans IntervieweurVoix, sinon répartie entre les personnes du même genre.
-    // Exemple sans réglage : 3 hommes -> 0.91, 0.99, 1.07 (du plus grave au plus aigu, dans l'ordre alphabétique
-    // de leur nom dans la scène). Ainsi deux intervieweurs du même genre n'ont jamais exactement la même voix.
-    public static float HauteurVoix(GameObject qui)
-    {
-        if (hauteurs.TryGetValue(qui, out float h)) return h;
-
-        // 1. Valeur choisie à la main dans l'inspecteur (IntervieweurVoix.Hauteur, 0 = automatique)
-        IntervieweurVoix fiche = qui.GetComponent<IntervieweurVoix>();
-        if (fiche != null && fiche.Hauteur > 0.5f)
-            return hauteurs[qui] = fiche.Hauteur;
-
-        // 2. Répartition automatique entre "basse" et "haute" parmi les intervieweurs du même genre
-        bool femme = fiche != null && fiche.Genre == InterviewerGender.Female;
-        var memeGenre = new List<IntervieweurVoix>();
-        foreach (IntervieweurVoix v in FindObjectsByType<IntervieweurVoix>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            if ((v.Genre == InterviewerGender.Female) == femme) memeGenre.Add(v);
-        memeGenre.Sort((x, y) => string.CompareOrdinal(x.gameObject.name, y.gameObject.name));
-
-        int i = fiche != null ? memeGenre.IndexOf(fiche) : -1;
-        int n = memeGenre.Count;
-        float basse = femme ? 0.95f : 0.91f, haute = femme ? 1.06f : 1.07f;
-        h = (i < 0 || n <= 1) ? 1f : Mathf.Lerp(basse, haute, (float)i / (n - 1));
-        return hauteurs[qui] = h;
+        IntervieweurAnime a = qui != null ? qui.GetComponent<IntervieweurAnime>() : null;
+        return a != null ? a.tete : null;
     }
 
     // ---------------- Réglages ----------------
 
     [SerializeField] private float angleMax = 65f;          // rotation maximale de la tête vers la cible
     [SerializeField] private float vitesseRegard = 4f;      // plus grand = regard plus rapide
-    [SerializeField] private float amplitudeGestes = 7f;    // degrés des hochements quand il parle
     [SerializeField] private float dureeRegardCollegue = 1.6f;
 
     // ---------------- État ----------------
@@ -202,7 +143,6 @@ public class IntervieweurAnime : MonoBehaviour
 
     private float poids;                         // 0 = animation d'origine, 1 = regard complet
     private Vector3 regardLisse;                 // direction du regard, lissée (évite les mouvements brusques)
-    private float force;                         // intensité des gestes de parole (0..1)
     private float phase;                         // décalage aléatoire : tous les intervieweurs ne bougent pas en même temps
     private bool parlaitAvant;                   // pour détecter la fin d'une phrase (hochement "à vous")
     private object dernierParleur;               // parleur de l'image précédente (détecte qu'un collègue commence)
@@ -230,7 +170,7 @@ public class IntervieweurAnime : MonoBehaviour
     // Recherche des os et du paramètre "Talking", une seule fois quand le composant est ajouté
     private void Awake()
     {
-        // Squelette humanoïde : Unity connaît les os par leur rôle (HumanBodyBones) ; sinon on les cherche par nom
+        // Squelette humanoïde : Unity connaît les os par leur rôle (HumanBodyBones)
         animator = GetComponentInChildren<Animator>();
         if (animator != null && animator.isHuman)
         {
@@ -239,10 +179,6 @@ public class IntervieweurAnime : MonoBehaviour
             buste = animator.GetBoneTransform(HumanBodyBones.Chest);
             colonne = animator.GetBoneTransform(HumanBodyBones.Spine);
         }
-        if (tete == null) tete = ChercherOs(transform, "Head");
-        if (cou == null) cou = ChercherOs(transform, "Neck");
-        if (buste == null) buste = ChercherOs(transform, "Spine1");
-        if (colonne == null) colonne = ChercherOs(transform, "Spine");
 
         osTouches[0] = colonne; osTouches[1] = buste; osTouches[2] = cou; osTouches[3] = tete;
 
@@ -324,10 +260,9 @@ public class IntervieweurAnime : MonoBehaviour
                 poidsVoulu = angleHorizontal < 95f ? 1f : 0f;
             }
         }
-        // MoveTowards avance d'au plus "dt * vitesse" par image : le regard s'installe en ~0.7 s,
-        // les gestes de parole en ~0.4 s (pas de saut brusque quand quelqu'un commence ou s'arrête).
+        // MoveTowards avance d'au plus "dt * vitesse" par image : le regard s'installe en ~0.7 s
+        // (pas de saut brusque quand quelqu'un commence ou s'arrête).
         poids = Mathf.MoveTowards(poids, poidsVoulu, dt * 1.5f);
-        force = Mathf.MoveTowards(force, jeParle ? 1f : 0f, dt * 2.5f);
 
         if (jeParle != parlaitAvant)
         {
@@ -336,7 +271,7 @@ public class IntervieweurAnime : MonoBehaviour
         }
 
         // Plus rien à faire (absent et tous les effets sont retombés à 0) : on laisse l'Animator seul
-        if (!present && poids <= 0.001f && force <= 0.001f && maintenant > debutHochement + dureeHochement)
+        if (!present && poids <= 0.001f && maintenant > debutHochement + dureeHochement)
             return;
 
         // On mémorise la pose calculée par l'Animator avant de la modifier
@@ -373,7 +308,8 @@ public class IntervieweurAnime : MonoBehaviour
             tete.rotation = Quaternion.AngleAxis(angle, axe) * tete.rotation;
         }
 
-        // 3. Gestes : parole, hochements, inclinaison d'écoute, petits mouvements naturels
+        // 3. Gestes : hochements, inclinaison d'écoute, petits mouvements naturels
+        //    (les gestes pendant la parole viennent du clip "Talking" de l'Animator)
         // Les trois rotations ajoutées à la tête (en degrés) :
         //   hochement   = oui de la tête (autour de l'axe gauche-droite du regard)
         //   lacet       = petit non / regard qui flotte (autour de la verticale)
@@ -389,14 +325,6 @@ public class IntervieweurAnime : MonoBehaviour
         float hochement = (Mathf.PerlinNoise(t * 0.35f, 1.1f) - 0.5f) * 3f * vie;     // petits mouvements de tête
         float lacet = (Mathf.PerlinNoise(2.3f, t * 0.3f) - 0.5f) * 4f * vie;
         float inclinaison = 0f;
-
-        // Pendant qu'il parle : la tête bouge davantage quand la voix est plus forte (volume 0..1)
-        if (force > 0f)
-        {
-            float voix = jeParle ? VolumeVoix() : 0f;
-            hochement += (Mathf.PerlinNoise(t * 1.7f, 0.3f) - 0.5f) * 2f * amplitudeGestes * (0.35f + voix) * force;
-            inclinaison += (Mathf.PerlinNoise(0.7f, t * 0.8f) - 0.5f) * 2f * amplitudeGestes * 0.5f * force;
-        }
 
         // Hochement programmé (Hocher) : u va de 0 à 1 pendant sa durée ; sin(u * PI) monte puis redescend,
         // ce qui donne un seul mouvement "oui" qui revient à la position de départ.
@@ -529,22 +457,6 @@ public class IntervieweurAnime : MonoBehaviour
         return choix.Count == 0 ? null : choix[Random.Range(0, choix.Count)];
     }
 
-    // Volume de la voix lue (0..1), mesuré une seule fois par image pour tous.
-    // GetOutputData lit ce que l'AudioListener entend ; la moyenne quadratique (RMS) donne le volume,
-    // * 8 le ramène vers 0..1 pour une voix normale, et le Lerp lisse les variations d'une image à l'autre.
-    private static float VolumeVoix()
-    {
-        if (imageVolume == Time.frameCount) return volumeVoix;
-        imageVolume = Time.frameCount;
-
-        AudioListener.GetOutputData(echantillons, 0);
-        float somme = 0f;
-        foreach (float e in echantillons) somme += e * e;
-        float rms = Mathf.Sqrt(somme / echantillons.Length);
-        volumeVoix = Mathf.Lerp(volumeVoix, Mathf.Clamp01(rms * 8f), 0.5f);
-        return volumeVoix;
-    }
-
     // Niveau du micro du candidat (RMS), mesuré une seule fois par image.
     // Le micro enregistre dans un AudioClip en boucle : on lit les 256 derniers échantillons avant la
     // position d'écriture actuelle. Seuil "le candidat parle" : 0.02 (à monter si le bruit ambiant
@@ -584,22 +496,5 @@ public class IntervieweurAnime : MonoBehaviour
     {
         v.y = 0f;
         return v;
-    }
-
-    // Os d'un modèle non humanoïde : "mixamorig:Head", "Head"... (jamais "HeadTop_End")
-    // Parcours en largeur (niveau par niveau) : on trouve l'os le plus proche de la racine.
-    private static Transform ChercherOs(Transform racine, string nom)
-    {
-        var file = new Queue<Transform>();
-        file.Enqueue(racine);
-        while (file.Count > 0)
-        {
-            Transform t = file.Dequeue();
-            if (t.name == nom || t.name.EndsWith(":" + nom))
-                return t;
-            foreach (Transform enfant in t)
-                file.Enqueue(enfant);
-        }
-        return null;
     }
 }

@@ -1,64 +1,29 @@
 ﻿using Microsoft.Data.Sqlite;
-using UnityEngine;
-using System;
-using System.IO;
 
+// Teacher sign-in.
 public class AuthService
 {
-    private readonly string connectionString;
-    public AuthService() { connectionString = "Data Source=" + Path.Combine(Application.persistentDataPath, "InterviewSimulator.db"); }
-
-    public bool Authenticate(string courriel, string motDePasse)
+    public bool Authenticate(string email, string password)
     {
-        if (string.IsNullOrWhiteSpace(courriel) || string.IsNullOrEmpty(motDePasse)) return false;
-        using (SqliteConnection connection = new SqliteConnection(connectionString))
+        using (SqliteConnection db = Db.Open())
         {
-            connection.OpenWithForeignKeys();
-            int id; string stored;
-            using (SqliteCommand command = connection.CreateCommand())
-            {
-                command.CommandText = "SELECT idEnseignant, motDePasseHash FROM Enseignant WHERE lower(courriel)=lower(@email) AND idEnseignant > 0;";
-                command.Parameters.AddWithValue("@email", courriel.Trim());
-                using (SqliteDataReader reader = command.ExecuteReader())
-                {
-                    if (!reader.Read() || reader.IsDBNull(1)) return false;
-                    id = reader.GetInt32(0); stored = reader.GetString(1);
-                }
-            }
-            bool needsUpgrade;
-            if (!PasswordSecurity.TryVerify(motDePasse, stored, out needsUpgrade)) return false;
-            if (needsUpgrade)
-            {
-                using (SqliteCommand update = connection.CreateCommand())
-                {
-                    update.CommandText = "UPDATE Enseignant SET motDePasseHash=@hash WHERE idEnseignant=@id AND motDePasseHash=@old;";
-                    update.Parameters.AddWithValue("@hash", PasswordSecurity.Hash(motDePasse)); update.Parameters.AddWithValue("@id", id); update.Parameters.AddWithValue("@old", stored); update.ExecuteNonQuery();
-                }
-            }
-            return true;
+            string hash = db.Text("SELECT motDePasseHash FROM Enseignant WHERE lower(courriel)=lower(@email)", "@email", email.Trim());
+            return PasswordSecurity.Verify(password, hash);
         }
     }
 
-    public S_Enseignant GetTeacherProfile(string courriel)
+    public S_Enseignant GetTeacherProfile(string email) => FindTeacher("lower(courriel)=lower(@key)", email.Trim());
+
+    public S_Enseignant GetTeacher(int teacherId) => FindTeacher("idEnseignant=@key", teacherId);
+
+    private static S_Enseignant FindTeacher(string condition, object key)
     {
-        using (SqliteConnection connection = new SqliteConnection(connectionString))
+        using (SqliteConnection db = Db.Open())
         {
-            connection.OpenWithForeignKeys();
-            using (SqliteCommand command = connection.CreateCommand())
-            {
-                command.CommandText = "SELECT idEnseignant, prenom, nom, courriel, motDePasseHash, dateCreation FROM Enseignant WHERE lower(courriel)=lower(@email) AND idEnseignant > 0;";
-                command.Parameters.AddWithValue("@email", courriel.Trim());
-                using (SqliteDataReader reader = command.ExecuteReader())
-                {
-                    if (!reader.Read()) return null;
-                    return new S_Enseignant
-                    {
-                        IdEnseignant = reader.GetInt32(0), Prenom = reader.IsDBNull(1) ? "Teacher" : reader.GetString(1),
-                        Nom = reader.IsDBNull(2) ? string.Empty : reader.GetString(2), Courriel = reader.IsDBNull(3) ? courriel : reader.GetString(3),
-                        MotDePasseHash = reader.IsDBNull(4) ? string.Empty : reader.GetString(4), DateCreation = reader.IsDBNull(5) ? string.Empty : reader.GetString(5)
-                    };
-                }
-            }
+            var teachers = db.Rows("SELECT idEnseignant, prenom, nom, courriel, dateCreation FROM Enseignant WHERE " + condition,
+                r => new S_Enseignant { IdEnseignant = r.Int(0), Prenom = r.Str(1), Nom = r.Str(2), Courriel = r.Str(3), DateCreation = r.Str(4) },
+                "@key", key);
+            return teachers.Count > 0 ? teachers[0] : null;
         }
     }
 }
