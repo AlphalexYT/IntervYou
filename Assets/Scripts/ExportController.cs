@@ -21,6 +21,7 @@ public class ExportController : MonoBehaviour
 {
     // Branché par NavigationEtudiant
     public Action RetourTableauBord;
+    public Action ExportReussi;     // le zip est créé : le devoir est terminé
 
     [Serializable]
     private class QuestionsJson
@@ -244,6 +245,7 @@ public class ExportController : MonoBehaviour
         {
             entrevue.MarquerExportee();
             if (idTentative > 0) new TentativeService().MarquerRemise(idTentative);
+            ExportReussi?.Invoke();
             boutonDossier.style.display = DisplayStyle.Flex;
             if (VideoPrete()) boutonSupprimerVideo.style.display = DisplayStyle.Flex;
             Message("Export done! Send this file to your teacher (Teams, email...):\n" + cheminZip, CouleurOk);
