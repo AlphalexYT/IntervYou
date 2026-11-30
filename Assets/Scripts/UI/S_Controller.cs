@@ -35,6 +35,7 @@ public class S_Controler2 : MonoBehaviour
     private string micDevice;
     private bool ownsMic;
     private int micLastPos;
+    private int voixApprisePour;   // id de l'étudiant dont Sherpa a appris la voix (0 = personne)
 
     public event Action<string> DictationUpdated;
     public event Action<string> DictationStatusUpdated;
@@ -94,30 +95,6 @@ public class S_Controler2 : MonoBehaviour
         return salles;
     }
 
-    // S_Controler n'est pas modifie : on lit son tableau prive "intervs" par reflexion.
-    private static readonly System.Reflection.FieldInfo champIntervs = typeof(S_Controler).GetField(
-        "intervs", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-
-    private static GameObject[] LireIntervieweursPresents(S_Controler source)
-    {
-        if (champIntervs == null)
-        {
-            Debug.LogError("[Entrevue] Champ 'intervs' introuvable dans S_Controler (renomme ?).");
-            return Array.Empty<GameObject>();
-        }
-
-        var presents = new List<GameObject>();
-        if (champIntervs.GetValue(source) is GameObject[] valeur)
-        {
-            foreach (GameObject g in valeur)
-            {
-                if (g != null && !presents.Contains(g))
-                    presents.Add(g);
-            }
-        }
-        return presents.ToArray();
-    }
-
     // Ne tire plus de salle (S_Controler le fait) : récupère les intervieweurs présents et leurs voix.
     // Gardé sous ce nom pour EntrevueQuestions, qui l'appelle au début de l'entrevue.
     public void InitEntrevue()
@@ -137,7 +114,7 @@ public class S_Controler2 : MonoBehaviour
             return;
         }
 
-        GameObject[] presents = LireIntervieweursPresents(source);
+        GameObject[] presents = source.IntervieweursPresents();
 
         // S_Controler n'a pas encore choisi ses intervieweurs (son Start() n'a pas encore tourné,
         // ou il a planté : regarder la Console). Avant, on cachait alors TOUT LE MONDE :
@@ -152,12 +129,6 @@ public class S_Controler2 : MonoBehaviour
         intervs = presents;
 
         // S_Controler2 ne cache et ne montre AUCUN personnage : c'est le travail de S_Controler (Alexandre).
-        // (Avant, on cachait ici les intervieweurs "non choisis", et ça faisait disparaître tout le monde.)
-        var noms = new List<string>();
-        foreach (GameObject g in intervs)
-            if (g != null) noms.Add(g.name + (g.activeInHierarchy ? "" : " (INACTIF)"));
-        Debug.Log("[Entrevue] Intervieweurs présents (lus dans S_Controler) : " + string.Join(", ", noms));
-
         foreach (GameObject interviewer in intervs)
         {
             if (interviewer == null) continue;
@@ -186,16 +157,8 @@ public class S_Controler2 : MonoBehaviour
         if (intervs == null || intervs.Length == 0)
             return null;
 
-        var attendees = new List<GameObject>();
-        foreach (GameObject interviewer in intervs)
-        {
-            if (interviewer != null)
-                attendees.Add(interviewer);
-        }
-
-        return attendees.Count == 0
-            ? null
-            : attendees[UnityEngine.Random.Range(0, attendees.Count)];
+        // intervs vient de S_Controler.IntervieweursPresents() : jamais de null dedans
+        return intervs[UnityEngine.Random.Range(0, intervs.Length)];
     }
 
     public bool TryGetVoiceProfile(
@@ -388,8 +351,7 @@ public class S_Controler2 : MonoBehaviour
         if (sherpa.LoadError != null)
         {
             sherpaPendingStart = false;
-            if (FallbackToWindowsDictation("Le modèle Sherpa n'a pas pu être chargé : " + sherpa.LoadError))
-                return;
+            FallbackToWindowsDictation("Le modèle Sherpa n'a pas pu être chargé : " + sherpa.LoadError);
             return;
         }
 
@@ -414,6 +376,14 @@ public class S_Controler2 : MonoBehaviour
         {
             SetDictationError("No microphone available.");
             return false;
+        }
+
+        // Un autre étudiant s'est connecté sur ce PC : Sherpa oublie la voix apprise du précédent
+        // (sinon la voix du nouvel étudiant serait coupée comme "une autre personne")
+        if (voixApprisePour != SessionEtudiant.Id)
+        {
+            sherpa.ResetSpeaker();
+            voixApprisePour = SessionEtudiant.Id;
         }
 
         try

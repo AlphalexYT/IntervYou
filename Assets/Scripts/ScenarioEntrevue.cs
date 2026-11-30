@@ -57,7 +57,6 @@ public class ScenarioEntrevue : MonoBehaviour
     [SerializeField] private float vitesseMarche = 1.1f;      // m/s
 
     private VisualElement voile;        // fondu au noir sur la vue 3D
-    private Label texteVoile;           // texte optionnel au centre du voile (caché par défaut)
     private Button boutonPasser;        // bouton "Skip" de l'entrée
     private bool passer;                // true quand "Skip" a été cliqué
     private Coroutine sortie;           // coroutine de sortie en cours (null sinon)
@@ -66,8 +65,6 @@ public class ScenarioEntrevue : MonoBehaviour
     // Paramètres des Animator Controllers des intervieweurs (Assets/Animations/Anim_*.controller)
     private static readonly int TriggerSeLever = Animator.StringToHash("Standing");
     private static readonly int TriggerSAsseoir = Animator.StringToHash("Sitting");
-
-    public bool SortieTerminee { get; private set; }
 
     // Appelée quand le candidat est sorti de la salle (EntrevueController affiche alors la carte de fin)
     public System.Action ApresSortie;
@@ -82,14 +79,12 @@ public class ScenarioEntrevue : MonoBehaviour
         Reinitialiser();
         PreparerInterface();
         passer = false;
-        SortieTerminee = false;
 
         Camera cam = CameraAffichee();
         GameObject[] presents = IntegrationScene3D.IntervieweursPresents();
 
         // Distance libre derrière la chaise (on ne traverse pas un mur)
         float recul = DistanceLibre(cam, -1f);
-        Debug.Log("[Scenario] Entrée : " + recul.ToString("0.0") + " m de marche, " + presents.Length + " intervieweur(s).");
 
         CameraVivante.DecalageScenario = new Vector3(0f, hauteurDebout, -recul);
         CameraVivante.RotationScenario = Vector2.zero;
@@ -189,9 +184,8 @@ public class ScenarioEntrevue : MonoBehaviour
             yield return null;
         }
 
-        SortieTerminee = true;
         sortie = null;
-        if (ApresSortie != null) ApresSortie();
+        ApresSortie?.Invoke();
     }
 
     // ---------------- Remise à zéro ----------------
@@ -205,9 +199,7 @@ public class ScenarioEntrevue : MonoBehaviour
         RasseoirTout();
         debout.Clear();
         if (voile != null) voile.style.opacity = 0f;
-        if (texteVoile != null) texteVoile.style.display = DisplayStyle.None;
         MontrerPasser(false);
-        SortieTerminee = false;
     }
 
     // L'écran d'entrevue est caché ou détruit : on ne laisse rien en plan (caméra, intervieweurs debout, voile)
@@ -355,17 +347,6 @@ public class ScenarioEntrevue : MonoBehaviour
         voile.style.left = 0; voile.style.top = 0; voile.style.right = 0; voile.style.bottom = 0;
         voile.style.backgroundColor = Color.black;
         voile.style.opacity = 0f;
-        voile.style.alignItems = Align.Center;
-        voile.style.justifyContent = Justify.Center;
-
-        texteVoile = new Label { pickingMode = PickingMode.Ignore };
-        texteVoile.style.color = Color.white;
-        texteVoile.style.fontSize = 20;
-        texteVoile.style.whiteSpace = WhiteSpace.Normal;
-        texteVoile.style.unityTextAlign = TextAnchor.MiddleCenter;
-        texteVoile.style.maxWidth = Length.Percent(80);
-        texteVoile.style.display = DisplayStyle.None;
-        voile.Add(texteVoile);
         vue.Add(voile);
 
         boutonPasser = new Button(() => passer = true) { name = "BoutonPasserScenario", text = "Skip" };

@@ -50,8 +50,6 @@ public class TextToSpeechService : MonoBehaviour
     private bool _cleanupScheduled;
 
     public bool IsReady => _amy.IsReady || _ryan.IsReady;
-    public bool IsAmyReady => _amy.IsReady;
-    public bool IsRyanReady => _ryan.IsReady;
 
     private void Start()
     {

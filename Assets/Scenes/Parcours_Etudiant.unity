@@ -825,16 +825,6 @@ MonoBehaviour:
   nomScenePrototype: Prototype
   nomViewport: Viewport3D
   renderTexture: {fileID: 8400000, guid: 5bc98b29c1dc09949bd2dfe9c56b8c8d, type: 2}
-  salles:
-  - Nom: Conference
-    CameraAttente: Cam_AttConf
-    CameraEntrevue: Cam_Conference
-  - Nom: Bureau
-    CameraAttente: Cam_AttBure
-    CameraEntrevue: Cam_Bureau
-  - Nom: Planning
-    CameraAttente: Cam_AttPlan
-    CameraEntrevue: Cam_Planning
 --- !u!1 &969157709
 GameObject:
   m_ObjectHideFlags: 0
@@ -974,7 +964,6 @@ GameObject:
   - component: {fileID: 1621623981}
   - component: {fileID: 1621623983}
   - component: {fileID: 1621623984}
-  - component: {fileID: 1621623985}
   m_Layer: 5
   m_Name: EcranEntrevue
   m_TagString: Untagged
@@ -1037,7 +1026,6 @@ MonoBehaviour:
   imagesParSeconde: 24
   inverserImageEcran: 0
   delaiVerification: 10
-  delaiAvantQuestions: 6
 --- !u!114 &1621623984
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1054,28 +1042,6 @@ MonoBehaviour:
   nomScenePrototype: Prototype
   nomViewport: Viewport3D
   renderTexture: {fileID: 8400000, guid: 5bc98b29c1dc09949bd2dfe9c56b8c8d, type: 2}
-  salles:
-  - Nom: Conference
-    CameraAttente: Cam_AttConf
-    CameraEntrevue: Cam_Conference
-  - Nom: Bureau
-    CameraAttente: Cam_AttBure
-    CameraEntrevue: Cam_Bureau
-  - Nom: Planning
-    CameraAttente: Cam_AttPlan
-    CameraEntrevue: Cam_Planning
---- !u!114 &1621623985
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1621623980}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b5b277cec36e5f44cad79269430168d5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EntrevueController2
 --- !u!1 &1826727657
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,34 +1,20 @@
-using System.Collections.Generic;
+using System;
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-// Remplit la page "History" avec les tentatives de l'étudiant connecté
-// (date, heure, durée, questionnaire, score).
-// À mettre sur le MÊME objet que le UIDocument de Historique.uxml.
-// NavigationEtudiant appelle Rafraichir() quand on arrive sur cet écran.
+// Page "History" : les tentatives de l'étudiant connecté (date, heures, devoir, durée, score ou état).
+// Sur le même objet que le UIDocument de Historique.uxml. NavigationEtudiant appelle Rafraichir().
 public class HistoriqueController : MonoBehaviour
 {
-    private UIDocument document;
-    private TentativeService service;
-
-    private void Awake()
-    {
-        document = GetComponent<UIDocument>();
-    }
+    private readonly TentativeService service = new TentativeService();
 
     public void Rafraichir()
     {
-        if (document == null) document = GetComponent<UIDocument>();
-        if (document == null || document.rootVisualElement == null) return;
-        if (service == null) service = new TentativeService();
-
-        VisualElement liste = document.rootVisualElement.Q<VisualElement>("ListeTentatives");
-        if (liste == null) return;
-
+        VisualElement liste = GetComponent<UIDocument>().rootVisualElement.Q("ListeTentatives");
         liste.Clear();
 
-        List<TentativeAffichee> tentatives = service.Lister(SessionEtudiant.Id);
-
+        var tentatives = service.Lister(SessionEtudiant.Id);
         foreach (TentativeAffichee t in tentatives)
             liste.Add(CreerLigne(t));
 
@@ -41,43 +27,33 @@ public class HistoriqueController : MonoBehaviour
         }
     }
 
-    private VisualElement CreerLigne(TentativeAffichee t)
+    private static VisualElement CreerLigne(TentativeAffichee t)
     {
-        var ligne = new VisualElement();
-        ligne.AddToClassList("ligne");
-
         // La date est enregistrée à la FIN de l'entrevue : le début = fin - durée
         string date = t.Date;
         string heures = "";
-        System.DateTime fin;
-        if (System.DateTime.TryParseExact(t.Date, "yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture,
-                System.Globalization.DateTimeStyles.None, out fin))
+        if (DateTime.TryParseExact(t.Date, "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime fin))
         {
-            System.DateTime debut = fin.AddSeconds(-t.DureeSecondes);
-            date = fin.ToString("MMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture);
-            heures = debut.ToString("HH:mm") + " - " + fin.ToString("HH:mm");
+            date = fin.ToString("MMM d, yyyy", CultureInfo.InvariantCulture);
+            heures = fin.AddSeconds(-t.DureeSecondes).ToString("HH:mm") + " - " + fin.ToString("HH:mm");
         }
 
+        var ligne = new VisualElement();
+        ligne.AddToClassList("ligne");
         ligne.Add(Cellule(date, 20));
         ligne.Add(Cellule(heures, 20));
         ligne.Add(Cellule(t.Questionnaire, 28));
-        ligne.Add(Cellule(FormaterDuree(t.DureeSecondes), 15));
+        ligne.Add(Cellule((t.DureeSecondes / 60).ToString("00") + ":" + (t.DureeSecondes % 60).ToString("00"), 15));
         // Score de l'enseignant s'il existe, sinon : envoyée (en attente de note) ou simple pratique
         ligne.Add(Cellule(t.Score > 0 ? Mathf.RoundToInt(t.Score) + " %" : t.EstRemise ? "Sent - pending" : "Practice (not sent)", 17));
-
         return ligne;
     }
 
-    private Label Cellule(string texte, float largeurPourcent)
+    private static Label Cellule(string texte, float largeurPourcent)
     {
         var cellule = new Label(texte);
         cellule.AddToClassList("cellule");
         cellule.style.width = Length.Percent(largeurPourcent);
         return cellule;
-    }
-
-    private string FormaterDuree(int secondes)
-    {
-        return (secondes / 60).ToString("00") + ":" + (secondes % 60).ToString("00");
     }
 }

@@ -1,182 +1,100 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 
-// Remplit la page "My Account" avec les infos de l'étudiant connecté
-// et gère le changement de mot de passe.
-// À mettre sur le MÊME objet que le UIDocument de MonCompte.uxml.
-// NavigationEtudiant appelle Rafraichir() quand on arrive sur cet écran.
+// Page "My Account" : infos de l'étudiant connecté, changement de mot de passe, question de sécurité.
+// Sur le même objet que le UIDocument de MonCompte.uxml. NavigationEtudiant appelle Rafraichir().
 public class MonCompteController : MonoBehaviour
 {
-    private UIDocument document;
-    private EtudiantAuthService authEtudiant;
+    private static readonly string[] ChampsMotDePasse = { "ChampAncienMotDePasse", "ChampNouveauMotDePasse", "ChampConfirmerMotDePasse" };
 
-    private bool boutonsBranches = false;
-    private bool motsDePasseVisibles = false;
-
-    private void Awake()
-    {
-        document = GetComponent<UIDocument>();
-    }
+    private readonly EtudiantAuthService authEtudiant = new EtudiantAuthService();
+    private VisualElement racine;
+    private bool motsDePasseVisibles;
 
     public void Rafraichir()
     {
-        if (document == null || document.rootVisualElement == null) return;
+        if (racine == null)
+        {
+            racine = GetComponent<UIDocument>().rootVisualElement;
+            racine.Q<Button>("BoutonChangerMotDePasse").clicked += ChangerMotDePasse;
+            racine.Q<Button>("BoutonVoirMotDePasse").clicked += () =>
+            {
+                motsDePasseVisibles = !motsDePasseVisibles;
+                AppliquerVisibilite();
+            };
+        }
 
-        var racine = document.rootVisualElement;
-
-        BrancherBoutons(racine);
-
-        string prenom = string.IsNullOrEmpty(SessionEtudiant.Prenom) ? "" : SessionEtudiant.Prenom;
-        string nom = string.IsNullOrEmpty(SessionEtudiant.Nom) ? "" : SessionEtudiant.Nom;
-        string courriel = string.IsNullOrEmpty(SessionEtudiant.Courriel) ? "-" : SessionEtudiant.Courriel;
-
+        string prenom = SessionEtudiant.Prenom ?? "";
+        string nom = SessionEtudiant.Nom ?? "";
         string nomComplet = (prenom + " " + nom).Trim();
-        if (nomComplet == "") nomComplet = "Student";
-
         // Les deux lettres dans le rond (première lettre du prénom + du nom)
-        string initiales = "";
-        if (prenom.Length > 0) initiales += prenom.Substring(0, 1).ToUpper();
-        if (nom.Length > 0) initiales += nom.Substring(0, 1).ToUpper();
-        if (initiales == "") initiales = "?";
+        string initiales = (prenom.Length > 0 ? prenom.Substring(0, 1) : "") + (nom.Length > 0 ? nom.Substring(0, 1) : "");
 
-        Ecrire(racine, "AvatarInitiales", initiales);
-        Ecrire(racine, "CompteNom", nomComplet);
-        Ecrire(racine, "ComptePrenom", prenom == "" ? "-" : prenom);
-        Ecrire(racine, "CompteNomFamille", nom == "" ? "-" : nom);
-        Ecrire(racine, "CompteCourriel", courriel);
-        Ecrire(racine, "CompteId", SessionEtudiant.Id.ToString());
-        Ecrire(racine, "CompteEntrevues", TableauBordController.CompterTentatives(SessionEtudiant.Id).ToString());
+        Ecrire("AvatarInitiales", initiales == "" ? "?" : initiales.ToUpper());
+        Ecrire("CompteNom", nomComplet == "" ? "Student" : nomComplet);
+        Ecrire("ComptePrenom", prenom == "" ? "-" : prenom);
+        Ecrire("CompteNomFamille", nom == "" ? "-" : nom);
+        Ecrire("CompteCourriel", string.IsNullOrEmpty(SessionEtudiant.Courriel) ? "-" : SessionEtudiant.Courriel);
+        Ecrire("CompteId", SessionEtudiant.Id.ToString());
+        Ecrire("CompteEntrevues", TentativeService.Compter(SessionEtudiant.Id).ToString());
+        // Le mot de passe actuel n'est jamais affiché en clair
+        Ecrire("CompteMotDePasse", "********");
 
         // On repart avec les mots de passe cachés et le formulaire vide
         motsDePasseVisibles = false;
-        ViderFormulaire(racine);
-        AppliquerVisibilite(racine);
+        ViderFormulaire();
+        AppliquerVisibilite();
 
         // Section "Security question" (sert à récupérer un mot de passe oublié)
-        RecuperationMotDePasse.AjouterSectionCompte(racine, Service, () => SessionEtudiant.Id);
+        RecuperationMotDePasse.AjouterSectionCompte(racine);
     }
 
-    private EtudiantAuthService Service()
+    // Montre ou cache ce qu'on tape dans les 3 champs
+    private void AppliquerVisibilite()
     {
-        if (authEtudiant == null)
-            authEtudiant = new EtudiantAuthService();
-        return authEtudiant;
-    }
-
-    // ---------------- Mot de passe ----------------
-
-    private void BrancherBoutons(VisualElement racine)
-    {
-        if (boutonsBranches) return;
-
-        Button changer = racine.Q<Button>("BoutonChangerMotDePasse");
-        if (changer != null)
-            changer.clicked += ChangerMotDePasse;
-
-        Button voir = racine.Q<Button>("BoutonVoirMotDePasse");
-        if (voir != null)
-            voir.clicked += BasculerVisibilite;
-
-        boutonsBranches = true;
-    }
-
-    private void BasculerVisibilite()
-    {
-        motsDePasseVisibles = !motsDePasseVisibles;
-        AppliquerVisibilite(document.rootVisualElement);
-    }
-
-    // Montre ou cache ce qu'on tape dans les 3 champs.
-    // Sécurité : le mot de passe ACTUEL n'est jamais affiché en clair (quelqu'un pourrait le lire par-dessus l'épaule).
-    private void AppliquerVisibilite(VisualElement racine)
-    {
-        Ecrire(racine, "CompteMotDePasse", "********");
-
-        foreach (string nom in new[] { "ChampAncienMotDePasse", "ChampNouveauMotDePasse", "ChampConfirmerMotDePasse" })
-        {
-            TextField champ = racine.Q<TextField>(nom);
-            if (champ != null)
-                champ.isPasswordField = !motsDePasseVisibles;
-        }
-
-        Button voir = racine.Q<Button>("BoutonVoirMotDePasse");
-        if (voir != null)
-            voir.text = motsDePasseVisibles ? "Hide passwords" : "Show passwords";
+        foreach (string nom in ChampsMotDePasse)
+            racine.Q<TextField>(nom).isPasswordField = !motsDePasseVisibles;
+        racine.Q<Button>("BoutonVoirMotDePasse").text = motsDePasseVisibles ? "Hide passwords" : "Show passwords";
     }
 
     private void ChangerMotDePasse()
     {
-        var racine = document.rootVisualElement;
+        string ancien = racine.Q<TextField>(ChampsMotDePasse[0]).value;
+        string nouveau = racine.Q<TextField>(ChampsMotDePasse[1]).value;
+        string confirmation = racine.Q<TextField>(ChampsMotDePasse[2]).value;
 
-        string ancien = racine.Q<TextField>("ChampAncienMotDePasse").value;
-        string nouveau = racine.Q<TextField>("ChampNouveauMotDePasse").value;
-        string confirmation = racine.Q<TextField>("ChampConfirmerMotDePasse").value;
+        string erreur;
+        if (ancien == "" || nouveau == "" || confirmation == "")
+            erreur = "Please fill in all fields.";
+        else if (nouveau != confirmation)
+            erreur = "The new passwords do not match.";
+        else if (nouveau == ancien)
+            erreur = "The new password must be different from the current one.";
+        else
+            erreur = authEtudiant.ChangerMotDePasse(SessionEtudiant.Id, ancien, nouveau); // vérifie aussi la longueur
 
-        if (string.IsNullOrEmpty(ancien) || string.IsNullOrEmpty(nouveau) || string.IsNullOrEmpty(confirmation))
-        {
-            AfficherMessage("Please fill in all fields.", true);
-            return;
-        }
-
-        string faible = EtudiantAuthService.VerifierMotDePasse(nouveau);
-        if (faible != "")
-        {
-            AfficherMessage(faible, true);
-            return;
-        }
-
-        if (nouveau != confirmation)
-        {
-            AfficherMessage("The new passwords do not match.", true);
-            return;
-        }
-
-        if (nouveau == ancien)
-        {
-            AfficherMessage("The new password must be different from the current one.", true);
-            return;
-        }
-
-        if (authEtudiant == null)
-            authEtudiant = new EtudiantAuthService();
-
-        string erreur = authEtudiant.ChangerMotDePasse(SessionEtudiant.Id, ancien, nouveau);
-        if (erreur != "")
+        if (erreur != null)
         {
             AfficherMessage(erreur, true);
             return;
         }
-
-        SessionEtudiant.MotDePasse = nouveau;
-        ViderFormulaire(racine);
-        AppliquerVisibilite(racine);
+        ViderFormulaire();
         AfficherMessage("Password updated.", false);
     }
 
-    private void ViderFormulaire(VisualElement racine)
+    private void ViderFormulaire()
     {
-        foreach (string nom in new[] { "ChampAncienMotDePasse", "ChampNouveauMotDePasse", "ChampConfirmerMotDePasse" })
-        {
-            TextField champ = racine.Q<TextField>(nom);
-            if (champ != null)
-                champ.value = "";
-        }
+        foreach (string nom in ChampsMotDePasse)
+            racine.Q<TextField>(nom).value = "";
         AfficherMessage("", false);
     }
 
     private void AfficherMessage(string texte, bool erreur)
     {
-        Label message = document.rootVisualElement.Q<Label>("MessageMotDePasse");
-        if (message == null) return;
-
+        Label message = racine.Q<Label>("MessageMotDePasse");
         message.text = texte;
         message.style.color = erreur ? new Color(0.75f, 0.22f, 0.17f) : new Color(0.15f, 0.6f, 0.3f);
     }
 
-    private void Ecrire(VisualElement racine, string nomElement, string texte)
-    {
-        Label label = racine.Q<Label>(nomElement);
-        if (label != null)
-            label.text = texte;
-    }
+    private void Ecrire(string nomElement, string texte) => racine.Q<Label>(nomElement).text = texte;
 }

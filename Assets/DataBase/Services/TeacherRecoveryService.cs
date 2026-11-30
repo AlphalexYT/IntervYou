@@ -1,5 +1,4 @@
 using System;
-using System.Text;
 using Microsoft.Data.Sqlite;
 
 // Forgotten teacher password (the app is offline, so no e-mail is sent). Two ways to prove who you are:
@@ -9,7 +8,7 @@ using Microsoft.Data.Sqlite;
 // Every method returns null when it worked, otherwise the message to show.
 public class TeacherRecoveryService
 {
-    public static string[] Questions => EtudiantAuthService.QuestionsSecurite; // same questions as the students
+    public static string[] Questions => PasswordSecurity.SecurityQuestions; // same questions as the students
 
     private static int failures;
     private static DateTime lockedUntil = DateTime.MinValue;
@@ -18,7 +17,7 @@ public class TeacherRecoveryService
     {
         if (Array.IndexOf(Questions, question) < 0)
             return "Choose a security question.";
-        if (Normalize(answer).Length < 2)
+        if (PasswordSecurity.NormalizeAnswer(answer).Length < 2)
             return "Write an answer to your security question (at least 2 characters).";
         return null;
     }
@@ -28,7 +27,7 @@ public class TeacherRecoveryService
     {
         db.Exec(@"INSERT OR REPLACE INTO QuestionSecuriteEnseignant(idEnseignant, question, reponseHash, dateModification)
                   VALUES(@id, @question, @hash, date('now'))",
-            "@id", teacherId, "@question", question, "@hash", PasswordSecurity.Hash(Normalize(answer)));
+            "@id", teacherId, "@question", question, "@hash", PasswordSecurity.Hash(PasswordSecurity.NormalizeAnswer(answer)));
     }
 
     // My Account: changing the question asks for the current password.
@@ -64,7 +63,7 @@ public class TeacherRecoveryService
     public string ResetWithSecurityAnswer(string email, string answer, string newPassword, string confirm)
     {
         return Reset(email, newPassword, confirm, "The e-mail or the answer is not correct.", (db, teacherId) =>
-            PasswordSecurity.Verify(Normalize(answer),
+            PasswordSecurity.Verify(PasswordSecurity.NormalizeAnswer(answer),
                 db.Text("SELECT reponseHash FROM QuestionSecuriteEnseignant WHERE idEnseignant=@id", "@id", teacherId)));
     }
 
@@ -107,16 +106,4 @@ public class TeacherRecoveryService
         return null;
     }
 
-    // Capitals, accents, punctuation and extra spaces are ignored: "Montréal !" = "montreal" (same rule as the students).
-    private static string Normalize(string answer)
-    {
-        string decomposed = (answer ?? "").ToLowerInvariant().Normalize(NormalizationForm.FormD);
-        StringBuilder kept = new StringBuilder();
-        foreach (char c in decomposed)
-            if (char.IsLetterOrDigit(c))
-                kept.Append(c);
-            else if (char.IsWhiteSpace(c) || char.IsPunctuation(c))
-                kept.Append(' ');
-        return string.Join(" ", kept.ToString().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries));
-    }
 }

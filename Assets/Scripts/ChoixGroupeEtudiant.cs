@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using Microsoft.Data.Sqlite;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -12,22 +11,6 @@ using UnityEngine.UIElements;
 // Gardé par étudiant ET par devoir (les devoirs importés sont partagés par tous les comptes du PC).
 public static class ChoixGroupeEtudiant
 {
-    private static string Connexion => "Data Source=" + Path.Combine(Application.persistentDataPath, "InterviewSimulator.db");
-
-    private static void AssurerTable(SqliteConnection c)
-    {
-        using (SqliteCommand cmd = c.CreateCommand())
-        {
-            cmd.CommandText = @"CREATE TABLE IF NOT EXISTS ChoixGroupeEtudiant(
-                idEtudiant INTEGER NOT NULL,
-                nomDevoir TEXT NOT NULL,
-                idGroupe INTEGER NOT NULL,
-                nomGroupe TEXT NOT NULL,
-                PRIMARY KEY(idEtudiant, nomDevoir));";
-            cmd.ExecuteNonQuery();
-        }
-    }
-
     // Groupes exportés avec le devoir (sans doublon)
     public static List<GroupeJson> GroupesDe(DevoirImporte devoir)
     {
@@ -47,56 +30,22 @@ public static class ChoixGroupeEtudiant
     public static GroupeJson Lire(int idEtudiant, DevoirImporte devoir)
     {
         if (idEtudiant <= 0 || devoir == null || string.IsNullOrEmpty(devoir.NomDevoir)) return null;
-        try
+        using (SqliteConnection db = Db.Open())
         {
-            using (var c = new SqliteConnection(Connexion))
-            {
-                c.Open();
-                AssurerTable(c);
-                using (SqliteCommand cmd = c.CreateCommand())
-                {
-                    cmd.CommandText = "SELECT idGroupe, nomGroupe FROM ChoixGroupeEtudiant WHERE idEtudiant=@e AND nomDevoir=@d;";
-                    cmd.Parameters.AddWithValue("@e", idEtudiant);
-                    cmd.Parameters.AddWithValue("@d", devoir.NomDevoir);
-                    using (SqliteDataReader r = cmd.ExecuteReader())
-                        if (r.Read()) return new GroupeJson { IdGroupe = r.GetInt32(0), Nom = r.GetString(1) };
-                }
-            }
+            List<GroupeJson> choix = db.Rows("SELECT idGroupe, nomGroupe FROM ChoixGroupeEtudiant WHERE idEtudiant=@e AND nomDevoir=@d",
+                r => new GroupeJson { IdGroupe = r.Int(0), Nom = r.Str(1) }, "@e", idEtudiant, "@d", devoir.NomDevoir);
+            return choix.Count > 0 ? choix[0] : null;
         }
-        catch (Exception e)
-        {
-            Debug.LogWarning("[GROUPE] Choix de groupe illisible : " + e.Message);
-        }
-        return null;
     }
 
     public static bool Enregistrer(int idEtudiant, DevoirImporte devoir, GroupeJson groupe)
     {
         if (idEtudiant <= 0 || devoir == null || groupe == null) return false;
-        try
-        {
-            using (var c = new SqliteConnection(Connexion))
-            {
-                c.Open();
-                AssurerTable(c);
-                using (SqliteCommand cmd = c.CreateCommand())
-                {
-                    cmd.CommandText = @"INSERT INTO ChoixGroupeEtudiant(idEtudiant, nomDevoir, idGroupe, nomGroupe) VALUES(@e, @d, @g, @n)
-                        ON CONFLICT(idEtudiant, nomDevoir) DO UPDATE SET idGroupe=excluded.idGroupe, nomGroupe=excluded.nomGroupe;";
-                    cmd.Parameters.AddWithValue("@e", idEtudiant);
-                    cmd.Parameters.AddWithValue("@d", devoir.NomDevoir);
-                    cmd.Parameters.AddWithValue("@g", groupe.IdGroupe);
-                    cmd.Parameters.AddWithValue("@n", groupe.Nom);
-                    cmd.ExecuteNonQuery();
-                }
-            }
-            return true;
-        }
-        catch (Exception e)
-        {
-            Debug.LogWarning("[GROUPE] Choix de groupe non enregistré : " + e.Message);
-            return false;
-        }
+        using (SqliteConnection db = Db.Open())
+            db.Exec(@"INSERT INTO ChoixGroupeEtudiant(idEtudiant, nomDevoir, idGroupe, nomGroupe) VALUES(@e, @d, @g, @n)
+                      ON CONFLICT(idEtudiant, nomDevoir) DO UPDATE SET idGroupe=excluded.idGroupe, nomGroupe=excluded.nomGroupe",
+                "@e", idEtudiant, "@d", devoir.NomDevoir, "@g", groupe.IdGroupe, "@n", groupe.Nom);
+        return true;
     }
 
     // ---------------- Fenêtre "Which group are you in?" ----------------

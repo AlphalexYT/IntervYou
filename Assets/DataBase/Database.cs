@@ -154,6 +154,29 @@ public static class PasswordSecurity
         using (Rfc2898DeriveBytes derive = new Rfc2898DeriveBytes(password, salt, iterations, HashAlgorithmName.SHA256))
             return derive.GetBytes(length);
     }
+
+    // Security questions offered to students and teachers (to reset a forgotten password).
+    public static readonly string[] SecurityQuestions =
+    {
+        "What was the name of your first pet?",
+        "In which city were you born?",
+        "What is the name of your favorite teacher?",
+        "What was the name of your first school?",
+        "What is your favorite food?"
+    };
+
+    // Capitals, accents, punctuation and extra spaces are ignored: "Montréal !" = "montreal".
+    public static string NormalizeAnswer(string answer)
+    {
+        string decomposed = (answer ?? "").ToLowerInvariant().Normalize(System.Text.NormalizationForm.FormD);
+        System.Text.StringBuilder kept = new System.Text.StringBuilder();
+        foreach (char c in decomposed)
+            if (char.IsLetterOrDigit(c))
+                kept.Append(c);
+            else if (char.IsWhiteSpace(c) || char.IsPunctuation(c))
+                kept.Append(' ');
+        return string.Join(" ", kept.ToString().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries));
+    }
 }
 
 public static class TenantSchema

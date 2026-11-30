@@ -176,9 +176,27 @@ public class S_Controler : MonoBehaviour
         salleInt[numSalle].cameraAtt.enabled = true;
     }
 
-    // Update is called once per frame
-    void Update()
-    {
+    // ---- Lecture seule pour l'interface étudiante (IntegrationScene3D, S_Controler2, ScenarioEntrevue) ----
 
+    // Numéro de la salle tirée
+    public int NumSalle => numSalle;
+
+    // Intervieweurs présents dans la salle tirée (sans doublon ; vide tant que rien n'est tiré)
+    public GameObject[] IntervieweursPresents()
+    {
+        var presents = new System.Collections.Generic.List<GameObject>();
+        if (intervs != null)
+            foreach (GameObject g in intervs)
+                if (g != null && !presents.Contains(g))
+                    presents.Add(g);
+        return presents.ToArray();
+    }
+
+    // Caméra d'une salle : celle de la salle d'attente (attente = true) ou celle de l'entrevue
+    public static Camera CameraSalle(int salle, bool attente)
+    {
+        if (salleInt == null || salle < 0 || salle >= salleInt.Length)
+            return null;
+        return attente ? salleInt[salle].cameraAtt : salleInt[salle].cameraITV;
     }
 }

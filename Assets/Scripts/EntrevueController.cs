@@ -60,6 +60,9 @@ public class EntrevueController : MonoBehaviour
     [SerializeField] private bool inverserImageEcran = false;
 
     private VisualElement racine;
+    private ScenarioEntrevue scenario;
+    private EntrevueQuestions questions;
+    private IntegrationScene3D scene3D;
 
     // Webcam
     private WebCamTexture webcam;
@@ -87,10 +90,8 @@ public class EntrevueController : MonoBehaviour
     private Color dernierCouleurBouton;
     private bool erreurAffichee;
     private bool attenteEnregistrement;          // on attend que la caméra soit prête
-    private Coroutine coroutineAuto;
-    private bool exportApresSauvegarde;          // l'étudiant a cliqué sur Stop : on propose l'export dès que la vidéo est prête
 
-    private TentativeService tentativeService;
+    private readonly TentativeService tentativeService = new TentativeService();
     private bool videoExportee;                  // true quand l'étudiant a exporté sa vidéo
 
     // Branché par NavigationEtudiant : ouvre la page Export quand la vidéo est prête
@@ -101,7 +102,6 @@ public class EntrevueController : MonoBehaviour
 
     // Vérification avant l'entrevue : caméra 3D, intervieweurs, webcam, micro
     [SerializeField] private float delaiVerification = 10f;     // secondes max pour que tout soit prêt
-    [SerializeField] private float delaiAvantQuestions = 3f;    // compte à rebours avant la 1re question
     private Coroutine coroutineVerification;
     private VisualElement panneauVerification;
     private Label titreVerification;
@@ -161,6 +161,9 @@ public class EntrevueController : MonoBehaviour
     private void Initialiser()
     {
         racine = GetComponent<UIDocument>().rootVisualElement;
+        scenario = GetComponent<ScenarioEntrevue>() ?? gameObject.AddComponent<ScenarioEntrevue>();
+        questions = GetComponent<EntrevueQuestions>() ?? gameObject.AddComponent<EntrevueQuestions>();
+        scene3D = GetComponent<IntegrationScene3D>(); // null = pas de vue 3D sur cet écran
 
         barresMicro = new VisualElement[5];
         for (int i = 0; i < 5; i++)
@@ -184,16 +187,12 @@ public class EntrevueController : MonoBehaviour
 
         enregistreur = null; // nouvelle entrevue = nouvel enregistrement
         erreurAffichee = false;
-        exportApresSauvegarde = false;
         videoExportee = false;
         videoSupprimee = false;
         IdTentativeActuelle = 0;
         CacherCarteFin();
 
         // Après la sortie de la salle (au revoir), la carte de fin s'affiche
-        ScenarioEntrevue scenario = GetComponent<ScenarioEntrevue>();
-        if (scenario == null)
-            scenario = gameObject.AddComponent<ScenarioEntrevue>();
         scenario.ApresSortie = FinNaturelle;
 
         // Bouton "Quit interview" devient "End interview" (NavigationEtudiant le branche sur DemanderFin)
@@ -208,12 +207,6 @@ public class EntrevueController : MonoBehaviour
         tempsEcoule = 0f;
         minuteurEnCours = false;
         MettreAJourMinuteur();
-
-        if (coroutineAuto != null)
-        {
-            StopCoroutine(coroutineAuto);
-            coroutineAuto = null;
-        }
 
         // On vérifie que tout est prêt AVANT de lancer l'enregistrement et les questions
         if (coroutineVerification != null)
@@ -230,18 +223,14 @@ public class EntrevueController : MonoBehaviour
         attenteEnregistrement = true;
         AfficherVerification();
 
-        bool[] ok = new bool[4];
+        bool[] ok;
         float attente = 0f;
         bool relance3D = false;
         while (true)
         {
-            ok[0] = Camera3DPrete();
-            ok[1] = IntervieweursVisibles();
-            ok[2] = WebcamPrete();
-            ok[3] = MicroPret();
+            ok = Verifier();
             MettreAJourVerification(ok, false);
-
-            if (ok[0] && ok[1] && ok[2] && ok[3])
+            if (System.Array.TrueForAll(ok, x => x))
                 break;
 
             // Si l'étudiant démarre très vite, la salle 3D finit parfois de se charger APRÈS l'affichage
@@ -249,23 +238,14 @@ public class EntrevueController : MonoBehaviour
             if (!relance3D && attente > 2f && (!ok[0] || !ok[1]))
             {
                 relance3D = true;
-                IntegrationScene3D scene3D = GetComponent<IntegrationScene3D>();
                 if (scene3D != null)
-                {
-                    Debug.Log("[VERIF] Salle 3D pas prête après 2 s : on la réaffiche.");
                     scene3D.Demarrer();
-                }
             }
 
             attente += Time.unscaledDeltaTime;
             if (attente >= delaiVerification)
             {
-                MettreAJourVerification(ok, true);
                 AfficherEchecVerification(ok);
-                attenteEnregistrement = false;
-                coroutineVerification = null;
-                Debug.LogWarning("[VERIF] Entrevue bloquée : 3D=" + ok[0] + " intervieweurs=" + ok[1]
-                    + " webcam=" + ok[2] + " micro=" + ok[3]);
                 yield break;
             }
             yield return null;
@@ -282,25 +262,14 @@ public class EntrevueController : MonoBehaviour
         // les intervieweurs se lèvent, l'accueillent, puis tout le monde s'assoit (ScenarioEntrevue).
         // Plus de liste de vérification après la scène : l'entrevue enchaîne directement.
         CacherVerification();
-        ScenarioEntrevue scenario = GetComponent<ScenarioEntrevue>();
-        if (scenario == null)
-            scenario = gameObject.AddComponent<ScenarioEntrevue>();
         yield return scenario.Entree();
 
         // Dernière vérification silencieuse (webcam débranchée pendant la scène, par exemple)
-        ok[0] = Camera3DPrete();
-        ok[1] = IntervieweursVisibles();
-        ok[2] = WebcamPrete();
-        ok[3] = MicroPret();
-        if (!(ok[0] && ok[1] && ok[2] && ok[3]))
+        ok = Verifier();
+        if (!System.Array.TrueForAll(ok, x => x))
         {
             AfficherVerification();
-            MettreAJourVerification(ok, true);
             AfficherEchecVerification(ok);
-            attenteEnregistrement = false;
-            coroutineVerification = null;
-            Debug.LogWarning("[VERIF] Perte juste avant le départ : 3D=" + ok[0] + " intervieweurs=" + ok[1]
-                + " webcam=" + ok[2] + " micro=" + ok[3]);
             yield break;
         }
 
@@ -308,7 +277,6 @@ public class EntrevueController : MonoBehaviour
         CacherVerification();
         coroutineVerification = null;
 
-        Debug.Log("[VERIF] Début de l'enregistrement + chrono + questions.");
         tempsEcoule = 0f;
         minuteurEnCours = true;
         MettreAJourMinuteur();
@@ -316,16 +284,15 @@ public class EntrevueController : MonoBehaviour
         DemarrerEnregistrementVideo();
 
         // Les questions : affichées, lues par un intervieweur, puis les déclencheurs
-        EntrevueQuestions questions = GetComponent<EntrevueQuestions>();
-        if (questions == null)
-            questions = gameObject.AddComponent<EntrevueQuestions>();
         questions.Demarrer(TableauBordController.DevoirSelectionne);
     }
+
+    // Les 4 vérifications, dans l'ordre de nomsVerification
+    private bool[] Verifier() => new[] { Camera3DPrete(), IntervieweursVisibles(), WebcamPrete(), MicroPret() };
 
     // La caméra 3D de la salle d'entrevue filme bien dans le cadre
     private bool Camera3DPrete()
     {
-        IntegrationScene3D scene3D = GetComponent<IntegrationScene3D>();
         if (scene3D == null)
             return true; // pas de vue 3D sur cet écran : rien à vérifier
 
@@ -336,7 +303,6 @@ public class EntrevueController : MonoBehaviour
     // Au moins un intervieweur actif est dans le champ de la caméra affichée
     private bool IntervieweursVisibles()
     {
-        IntegrationScene3D scene3D = GetComponent<IntegrationScene3D>();
         Camera cam = scene3D != null ? scene3D.CameraAffichee : null;
         if (cam == null)
             return false;
@@ -511,6 +477,10 @@ public class EntrevueController : MonoBehaviour
     // "Back to waiting room" ou "Try again". Rien n'a été enregistré à ce stade.
     private void AfficherEchecVerification(bool[] ok)
     {
+        MettreAJourVerification(ok, true);
+        attenteEnregistrement = false;
+        coroutineVerification = null;
+        Debug.LogWarning("[VERIF] Entrevue bloquée : 3D=" + ok[0] + " intervieweurs=" + ok[1] + " webcam=" + ok[2] + " micro=" + ok[3]);
         titreVerification.text = "Something is not ready";
 
         string raisons = "";
@@ -534,7 +504,6 @@ public class EntrevueController : MonoBehaviour
         if (!MicroPret())
             DemarrerMicro();
 
-        IntegrationScene3D scene3D = GetComponent<IntegrationScene3D>();
         if (scene3D != null && (!Camera3DPrete() || !IntervieweursVisibles()))
             scene3D.NouveauTirage();   // nouvelle salle + intervieweurs
 
@@ -548,32 +517,7 @@ public class EntrevueController : MonoBehaviour
     {
         CacherVerification();
         ArreterMinuteur();
-        if (RetourSalleAttente != null)
-            RetourSalleAttente();
-    }
-
-    // Attend que la caméra soit prête (1-2 secondes parfois), puis lance la vidéo.
-    // REMARQUE : plus lancée nulle part depuis que l'enregistrement démarre dans VerifierPuisDemarrer()
-    // (les vérifications attendent déjà la webcam). Gardée pour référence ; peut être supprimée.
-    private IEnumerator DemarrerEnregistrementAuto()
-    {
-        attenteEnregistrement = true;
-
-        float attente = 0f;
-        while (webcam != null && (!webcam.isPlaying || webcam.width < 64) && attente < 5f)
-        {
-            attente += Time.unscaledDeltaTime;
-            yield return null;
-        }
-
-        attenteEnregistrement = false;
-        coroutineAuto = null;
-
-        // Pas de caméra, ou l'étudiant a déjà quitté : pas de vidéo
-        if (webcam == null || !minuteurEnCours)
-            yield break;
-
-        DemarrerEnregistrementVideo();
+        RetourSalleAttente?.Invoke();
     }
 
     // Appelée par NavigationEtudiant quand on quitte l'entrevue.
@@ -582,11 +526,6 @@ public class EntrevueController : MonoBehaviour
         bool entrevueEtaitEnCours = minuteurEnCours;
         minuteurEnCours = false;
 
-        if (coroutineAuto != null)
-        {
-            StopCoroutine(coroutineAuto);
-            coroutineAuto = null;
-        }
         if (coroutineVerification != null)
         {
             StopCoroutine(coroutineVerification);
@@ -595,14 +534,12 @@ public class EntrevueController : MonoBehaviour
         CacherVerification();
         attenteEnregistrement = false;
 
-        // Caméra, intervieweurs et fondu reviennent à l'état normal
-        ScenarioEntrevue scenario = GetComponent<ScenarioEntrevue>();
+        // Caméra, intervieweurs et fondu reviennent à l'état normal ; les questions s'arrêtent
         if (scenario != null)
+        {
             scenario.Reinitialiser();
-
-        EntrevueQuestions questions = GetComponent<EntrevueQuestions>();
-        if (questions != null)
             questions.Arreter();
+        }
 
         // Si on quitte en plein enregistrement, on sauvegarde quand même la vidéo
         if (enregistreur != null && enregistreur.EtatActuel == EnregistreurVideo.Statut.EnCours)
@@ -614,57 +551,6 @@ public class EntrevueController : MonoBehaviour
 
         ArreterCaptures();
         FermerPopup();
-    }
-
-    // Appelée quand l'étudiant clique sur "Quit interview".
-    // On vérifie d'abord que sa vidéo est exportée, puis on appelle "quitter".
-    public void DemanderQuitter(System.Action quitter)
-    {
-        VisualElement rangee;
-
-        EnregistreurVideo.Statut etat = EnregistreurVideo.Statut.Erreur;
-        if (enregistreur != null)
-            etat = enregistreur.EtatActuel;
-
-        if (enregistreur != null && etat == EnregistreurVideo.Statut.EnCours)
-        {
-            rangee = OuvrirPopup("Recording in progress",
-                "The video is still being recorded. Stop it and export it before leaving?");
-            AjouterBoutonPopup(rangee, "Continue interview", gris, null);
-            AjouterBoutonPopup(rangee, "Stop and export", vert, () =>
-            {
-                exportApresSauvegarde = true;
-                enregistreur.Arreter();
-            });
-        }
-        else if (enregistreur != null && etat == EnregistreurVideo.Statut.Sauvegarde)
-        {
-            rangee = OuvrirPopup("Saving video",
-                "Your video is being saved. Please wait a few seconds: the export page will open.");
-            AjouterBoutonPopup(rangee, "OK", marine, null);
-            exportApresSauvegarde = true;
-        }
-        else if (enregistreur != null && etat == EnregistreurVideo.Statut.Termine && !videoExportee)
-        {
-            rangee = OuvrirPopup("Video not exported",
-                "You have not exported your video yet. Do you want to export it now?");
-            AjouterBoutonPopup(rangee, "Leave without exporting", rouge, quitter);
-            AjouterBoutonPopup(rangee, "Go to export", vert, OuvrirPageExport);
-        }
-        else if (enregistreur != null && etat == EnregistreurVideo.Statut.Termine)
-        {
-            rangee = OuvrirPopup("Leave the interview?",
-                "Your video is exported. Do you want to leave the interview?");
-            AjouterBoutonPopup(rangee, "Stay", gris, null);
-            AjouterBoutonPopup(rangee, "Leave", vert, quitter);
-        }
-        else
-        {
-            rangee = OuvrirPopup("Video not recorded",
-                "The video was not recorded. If you leave now, you will not have a video of your interview.");
-            AjouterBoutonPopup(rangee, "Stay", gris, null);
-            AjouterBoutonPopup(rangee, "Leave without video", rouge, quitter);
-        }
     }
 
     // ---------------- Fin de l'entrevue (bouton "End interview" et carte de fin) ----------------
@@ -716,8 +602,7 @@ public class EntrevueController : MonoBehaviour
     {
         if (carteFin == null) CreerCarteFin();
 
-        EntrevueQuestions questions = GetComponent<EntrevueQuestions>();
-        int nbQuestions = questions != null ? questions.QuestionsPosees.Count : 0;
+        int nbQuestions = questions.QuestionsPosees.Count;
         int s = Mathf.RoundToInt(tempsEcoule);
 
         titreFin.text = complete ? "Interview complete" : "Interview ended";
@@ -759,7 +644,6 @@ public class EntrevueController : MonoBehaviour
     {
         SupprimerVideoNonEnvoyee();
         CacherCarteFin();
-        IntegrationScene3D scene3D = GetComponent<IntegrationScene3D>();
         if (scene3D != null) scene3D.NouveauTirage();
         Demarrer();
     }
@@ -769,7 +653,7 @@ public class EntrevueController : MonoBehaviour
     {
         SupprimerVideoNonEnvoyee();
         CacherCarteFin();
-        if (RetourTableauBord != null) RetourTableauBord();
+        RetourTableauBord?.Invoke();
     }
 
     // Bouton "Send to my teacher" : ouvre la page Export (création du fichier ZIP à remettre dans Teams)
@@ -892,9 +776,6 @@ public class EntrevueController : MonoBehaviour
     {
         if (!SessionEtudiant.EstConnecte) return;
 
-        if (tentativeService == null)
-            tentativeService = new TentativeService();
-
         // Quel questionnaire était affiché dans la salle d'attente ?
         int idQuestionnaire = 1;
         SalleAttenteControler salle = FindFirstObjectByType<SalleAttenteControler>();
@@ -908,15 +789,11 @@ public class EntrevueController : MonoBehaviour
         // Mots-clés détectés pendant cette entrevue (résumé envoyé à l'enseignant, sans la vidéo)
         int nbMotsCles = 0;
         int pointsMotsCles = 0;
-        EntrevueQuestions questions = GetComponent<EntrevueQuestions>();
-        if (questions != null)
+        foreach (S_TriggerLog mot in questions.DeclencheursDetectes)
         {
-            foreach (S_TriggerLog mot in questions.DeclencheursDetectes)
-            {
-                if (mot == null) continue;
-                nbMotsCles++;
-                pointsMotsCles += mot.Points;
-            }
+            if (mot == null) continue;
+            nbMotsCles++;
+            pointsMotsCles += mot.Points;
         }
 
         IdTentativeActuelle = tentativeService.Enregistrer(SessionEtudiant.Id, idQuestionnaire, Mathf.RoundToInt(tempsEcoule), "",
@@ -1037,98 +914,11 @@ public class EntrevueController : MonoBehaviour
             DemarrerEnregistrementVideo();   // "Retry recording"
     }
 
-    // Quand la vidéo est prête après un clic sur "Stop", on ouvre tout de suite la page Export
-    private void VerifierExportAuto()
-    {
-        if (!exportApresSauvegarde || enregistreur == null) return;
-
-        if (enregistreur.EtatActuel == EnregistreurVideo.Statut.Termine)
-        {
-            exportApresSauvegarde = false;
-            OuvrirPageExport();
-        }
-        else if (enregistreur.EtatActuel == EnregistreurVideo.Statut.Erreur)
-        {
-            exportApresSauvegarde = false;
-        }
-    }
-
-    // Ouvre la page Export du jeu (branchée par NavigationEtudiant).
-    // Si elle n'existe pas, on garde l'ancienne fenêtre "Enregistrer sous".
+    // Ouvre la page Export du jeu (branchée par NavigationEtudiant)
     private void OuvrirPageExport()
     {
         FermerPopup();
-
-        if (DemandeExport != null)
-            DemandeExport();
-        else
-            ExporterVideo();
-    }
-
-    // Fenêtre "Enregistrer sous" : l'étudiant choisit où mettre sa vidéo (et son nom)
-    private void ExporterVideo()
-    {
-        string chemin = CheminVideo;
-        if (chemin == "" || !File.Exists(chemin)) return;
-
-        string depart = System.Environment.GetFolderPath(System.Environment.SpecialFolder.MyVideos);
-        if (string.IsNullOrEmpty(depart) || !Directory.Exists(depart))
-            depart = System.Environment.GetFolderPath(System.Environment.SpecialFolder.MyDocuments);
-
-        string nomParDefaut = Path.GetFileNameWithoutExtension(chemin);
-        string choix = SFB.StandaloneFileBrowser.SaveFilePanel("Export your interview video", depart, nomParDefaut, "mp4");
-
-        if (string.IsNullOrEmpty(choix))
-            return; // l'étudiant a annulé : il pourra recliquer sur "Export video"
-
-        if (!choix.EndsWith(".mp4", System.StringComparison.OrdinalIgnoreCase))
-            choix += ".mp4";
-
-        try
-        {
-            if (Path.GetFullPath(choix) != Path.GetFullPath(chemin))
-                File.Copy(chemin, choix, true);
-            videoExportee = true;
-
-            VisualElement rangee = OuvrirPopup("Video exported", "Your video was saved here:\n" + choix);
-            AjouterBoutonPopup(rangee, "Show in folder", gris, () => MontrerDansDossier(choix));
-            AjouterBoutonPopup(rangee, "OK", vert, null);
-        }
-        catch (System.Exception e)
-        {
-            VisualElement rangee = OuvrirPopup("Export failed",
-                "The video could not be copied there (" + e.Message + "). Choose another folder.");
-            AjouterBoutonPopup(rangee, "Try again", marine, ExporterVideo);
-            AjouterBoutonPopup(rangee, "Cancel", gris, null);
-        }
-    }
-
-    // Ouvre le dossier avec le fichier sélectionné
-    private void MontrerDansDossier(string chemin)
-    {
-        if (!File.Exists(chemin)) return;
-
-        try
-        {
-            switch (Application.platform)
-            {
-                case RuntimePlatform.WindowsEditor:
-                case RuntimePlatform.WindowsPlayer:
-                    System.Diagnostics.Process.Start("explorer.exe", "/select,\"" + chemin.Replace('/', '\\') + "\"");
-                    break;
-                case RuntimePlatform.OSXEditor:
-                case RuntimePlatform.OSXPlayer:
-                    System.Diagnostics.Process.Start("open", "-R \"" + chemin + "\"");
-                    break;
-                default:
-                    Application.OpenURL("file:///" + Path.GetDirectoryName(chemin).Replace('\\', '/'));
-                    break;
-            }
-        }
-        catch (System.Exception e)
-        {
-            Debug.LogWarning("[Enregistrement] Impossible d'ouvrir le dossier : " + e.Message);
-        }
+        DemandeExport?.Invoke();
     }
 
     // Crée un EnregistreurVideo (webcam + micro + son du jeu + image de l'écran, assemblés par ffmpeg)
@@ -1387,7 +1177,6 @@ public class EntrevueController : MonoBehaviour
         if (enregistreur != null)
             enregistreur.MettreAJour();
         MettreAJourBoutonEnregistrer();
-        VerifierExportAuto();
         MettreAJourCarteFin();
 
         // Vidéos non envoyées à supprimer dès que leur assemblage est fini
@@ -1463,12 +1252,13 @@ public class EntrevueController : MonoBehaviour
 
     // Volume actuel du micro (RMS des 128 derniers échantillons × 10) pour les 5 barres du niveau micro :
     // la barre i s'allume quand le volume dépasse i/5.
+    private readonly float[] echantillons = new float[128];
+
     private float VolumeMicro()
     {
-        int position = Microphone.GetPosition(micDevice) - 128;
-        if (position < 0 || position + 128 > micClip.samples) return 0f;
+        int position = Microphone.GetPosition(micDevice) - echantillons.Length;
+        if (position < 0 || position + echantillons.Length > micClip.samples) return 0f;
 
-        float[] echantillons = new float[128];
         micClip.GetData(echantillons, position);
 
         float somme = 0f;

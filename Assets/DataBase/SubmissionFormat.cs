@@ -24,6 +24,7 @@ public class S_StudentMetadata
     public int DureeSecondes;
     public List<S_QuestionPosee> QuestionsPosees;
     public List<S_TentativeEtudiant> Tentatives;
+    public int FormatVersion = 2;        // version of this file (written by the student export)
 }
 
 [Serializable] public class S_TriggerLog { public int IdQuestion; public string MotCle; public int Points; }

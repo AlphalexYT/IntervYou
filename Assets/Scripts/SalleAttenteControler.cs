@@ -1,25 +1,28 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.UIElements;
-using System.Collections;
-using System.Collections.Generic;
 
 // Waiting room:
-// - shows the glossary of the work selected in the dashboard
+// - summary of the assignment chosen in the dashboard (title, chips) and its glossary
 // - "Practice" panel: mic level + Record / Play so the student can hear himself
-// Attach to the EcranSalleAttente object.
+// - "Start interview" only with an assignment AND a camera
+// On the EcranSalleAttente object. NavigationEtudiant calls Rafraichir() and ArreterPratique().
 public class SalleAttenteControler : MonoBehaviour
 {
-    // Read by EntrevueController (questions from the database)
+    // Read by EntrevueController when it saves the attempt
     public int idQuestionnaire = 1;
 
     // Max length of a practice recording (seconds)
     [SerializeField] private int dureeMaxEnregistrement = 30;
 
     private const int Frequence = 44100;
-    private static readonly Color rouge = new Color(0.75f, 0.22f, 0.17f);
-    private static readonly Color bleuBarre = new Color(0.21f, 0.36f, 0.55f);
+    private static readonly Color Rouge = new Color(0.75f, 0.22f, 0.17f);
+    private static readonly Color BleuBarre = new Color(0.21f, 0.36f, 0.55f);
 
-    private UIDocument document;
+    private VisualElement racine;
+    private Button boutonCommencer;
+    private Label messageCommencer;
+    private float prochaineVerif;
 
     // --- Practice (mic + playback) ---
     private string micDevice;
@@ -30,19 +33,13 @@ public class SalleAttenteControler : MonoBehaviour
     private bool enregistrement;
     private bool lectureEnCours;
     private float debutEnregistrement;
-
     private Button boutonEnregistrer;
     private Button boutonEcouter;
     private Label etatPratique;
-    private VisualElement[] barres;
-    private bool boutonsBranches;
+    private readonly VisualElement[] barres = new VisualElement[5];
+    private readonly float[] echantillons = new float[128];
 
-    // Bouton "Start interview" : seulement avec un devoir choisi ET une caméra branchée
-    private Button boutonCommencer;
-    private Label messageCommencer;
-    private float prochaineVerif;
-
-    // Utilisé aussi par NavigationEtudiant (double sécurité). Renvoie "" si on peut commencer.
+    // Also used by NavigationEtudiant. Returns "" when the interview can start.
     public static string RaisonBlocage()
     {
         if (TableauBordController.DevoirSelectionne == null)
@@ -52,116 +49,99 @@ public class SalleAttenteControler : MonoBehaviour
         return "";
     }
 
-    private void OnEnable()
-    {
-        document = GetComponent<UIDocument>();
-        StartCoroutine(RemplirQuandPret());
-    }
-
     private void OnDisable()
     {
         ArreterPratique();
     }
 
-    private IEnumerator RemplirQuandPret()
-    {
-        // On some PCs rootVisualElement is still null at first: wait
-        while (document.rootVisualElement == null)
-            yield return null;
-
-        RemplirContenu();
-        BrancherPratique();
-    }
-
     // Called by NavigationEtudiant each time we enter the waiting room
     public void Rafraichir()
     {
-        RemplirContenu();
+        if (racine == null)
+            Initialiser();
+
+        DevoirImporte devoir = TableauBordController.DevoirSelectionne;
+        racine.Q<Label>("FilDevoir").text = devoir != null ? "Waiting room  >  " + devoir.NomDevoir : "Waiting Room";
+        RemplirEnTete(devoir);
+        RemplirGlossaire(devoir);
+        MettreAJourBoutonCommencer();
         DemarrerPratique();
     }
 
-    private void RemplirContenu()
+    // Once: buttons, the message above "Start interview", the 5 mic level bars
+    private void Initialiser()
     {
-        if (document == null) document = GetComponent<UIDocument>();
-        if (document == null || document.rootVisualElement == null) return;
+        racine = GetComponent<UIDocument>().rootVisualElement;
 
-        VisualElement racine = document.rootVisualElement;
-        DevoirImporte devoir = TableauBordController.DevoirSelectionne;
+        boutonCommencer = racine.Q<Button>("BoutonCommencerEntrevue");
+        messageCommencer = new Label();
+        messageCommencer.AddToClassList("sa-message-cta");
+        boutonCommencer.parent.Insert(boutonCommencer.parent.IndexOf(boutonCommencer), messageCommencer);
 
-        // Work name in the banner
-        Label fil = racine.Q<Label>("FilDevoir");
-        if (fil != null)
-            fil.text = devoir != null ? "Waiting room  >  " + devoir.NomDevoir : "Waiting Room";
+        boutonEnregistrer = racine.Q<Button>("BoutonPratiqueEnregistrer");
+        boutonEcouter = racine.Q<Button>("BoutonPratiqueEcouter");
+        etatPratique = racine.Q<Label>("EtatPratique");
+        boutonEnregistrer.clicked += CliqueEnregistrer;
+        boutonEcouter.clicked += CliqueEcouter;
 
-        RemplirEnTete(racine, devoir);
-        RemplirGlossaire(racine, devoir);
-        MettreAJourBoutonCommencer();
+        VisualElement zone = racine.Q("NiveauMicroSalle");
+        zone.Clear();
+        for (int i = 0; i < barres.Length; i++)
+        {
+            var barre = new VisualElement();
+            barre.style.width = 6;
+            barre.style.height = 6;
+            barre.style.marginRight = 3;
+            barre.style.backgroundColor = BleuBarre;
+            barre.style.borderTopLeftRadius = 2; barre.style.borderTopRightRadius = 2;
+            barre.style.borderBottomLeftRadius = 2; barre.style.borderBottomRightRadius = 2;
+            zone.Add(barre);
+            barres[i] = barre;
+        }
+
+        sourceAudio = gameObject.AddComponent<AudioSource>();
+        sourceAudio.playOnAwake = false;
+        sourceAudio.spatialBlend = 0f; // 2D sound
     }
 
+    // Device status under the button + button enabled only when nothing blocks
     private void MettreAJourBoutonCommencer()
     {
-        if (document == null || document.rootVisualElement == null) return;
-
-        if (boutonCommencer == null)
-            boutonCommencer = document.rootVisualElement.Q<Button>("BoutonCommencerEntrevue");
-        if (boutonCommencer == null) return;
-
-        // Petit message juste au-dessus du bouton (créé par le code)
-        if (messageCommencer == null && boutonCommencer.parent != null)
-        {
-            messageCommencer = new Label();
-            messageCommencer.AddToClassList("sa-message-cta");
-            boutonCommencer.parent.Insert(boutonCommencer.parent.IndexOf(boutonCommencer), messageCommencer);
-        }
-
-        // État des appareils sous le bouton
         bool camera = WebCamTexture.devices.Length > 0;
         bool micro = Microphone.devices.Length > 0;
-        Label etatCamera = document.rootVisualElement.Q<Label>("EtatCamera");
-        if (etatCamera != null)
-        {
-            etatCamera.text = camera ? "Camera ready" : "No camera";
-            etatCamera.EnableInClassList("sa-appareil-absent", !camera);
-        }
-        Label etatMicro = document.rootVisualElement.Q<Label>("EtatMicro");
-        if (etatMicro != null)
-        {
-            etatMicro.text = micro ? "Microphone ready" : "No microphone";
-            etatMicro.EnableInClassList("sa-appareil-absent", !micro);
-        }
+        Label etatCamera = racine.Q<Label>("EtatCamera");
+        etatCamera.text = camera ? "Camera ready" : "No camera";
+        etatCamera.EnableInClassList("sa-appareil-absent", !camera);
+        Label etatMicro = racine.Q<Label>("EtatMicro");
+        etatMicro.text = micro ? "Microphone ready" : "No microphone";
+        etatMicro.EnableInClassList("sa-appareil-absent", !micro);
 
         string raison = RaisonBlocage();
         boutonCommencer.SetEnabled(raison == "");
-        if (messageCommencer != null)
-        {
-            messageCommencer.text = raison;
-            messageCommencer.style.display = raison == "" ? DisplayStyle.None : DisplayStyle.Flex;
-        }
+        messageCommencer.text = raison;
+        messageCommencer.style.display = raison == "" ? DisplayStyle.None : DisplayStyle.Flex;
     }
 
     // ---------------- Interview summary (title + chips over the 3D reception) ----------------
 
-    private void RemplirEnTete(VisualElement racine, DevoirImporte devoir)
+    private void RemplirEnTete(DevoirImporte devoir)
     {
         var questionnaires = new List<QuestionnaireJson>();
         string niveau = "";
-        if (devoir != null && devoir.Catalogues != null)
+        if (devoir != null)
             foreach (CatalogueJson c in devoir.Catalogues)
             {
-                if (c == null || c.Questionnaires == null) continue;
+                if (c?.Questionnaires == null) continue;
                 if (string.IsNullOrEmpty(niveau)) niveau = c.NomNiveau;
                 foreach (QuestionnaireJson q in c.Questionnaires)
-                    if (q != null && q.Questions != null && q.Questions.Count > 0) questionnaires.Add(q);
+                    if (q?.Questions != null && q.Questions.Count > 0) questionnaires.Add(q);
             }
 
-        Label titre = racine.Q<Label>("TitreQuestionnaire");
-        if (titre != null)
-            titre.text = devoir == null ? "Choose an assignment in the Dashboard"
-                : questionnaires.Count == 1 ? questionnaires[0].Titre
-                : devoir.NomDevoir;
+        racine.Q<Label>("TitreQuestionnaire").text = devoir == null ? "Choose an assignment in the Dashboard"
+            : questionnaires.Count == 1 ? questionnaires[0].Titre
+            : devoir.NomDevoir;
 
-        VisualElement pastilles = racine.Q<VisualElement>("PastillesEntrevue");
-        if (pastilles == null) return;
+        VisualElement pastilles = racine.Q("PastillesEntrevue");
         pastilles.Clear();
         if (devoir == null) return;
 
@@ -169,13 +149,13 @@ public class SalleAttenteControler : MonoBehaviour
         GroupeJson groupe = ChoixGroupeEtudiant.Lire(SessionEtudiant.Id, devoir);
         if (groupe != null) AjouterPastille(pastilles, groupe.Nom);
 
-        // Questions principales (les questions de suivi ne viennent que si un mot-clé est dit)
+        // Main questions (follow-up questions only come when a keyword is said)
         int principales = 0;
         foreach (QuestionnaireJson q in questionnaires)
         {
             var suivis = new HashSet<int>();
             foreach (QuestionJson x in q.Questions)
-                if (x != null && x.Declencheurs != null)
+                if (x?.Declencheurs != null)
                     foreach (DeclencheurJson d in x.Declencheurs)
                         if (d != null && d.IdQuestionDestination > 0) suivis.Add(d.IdQuestionDestination);
             int n = 0;
@@ -202,43 +182,31 @@ public class SalleAttenteControler : MonoBehaviour
 
     // ---------------- Glossary ----------------
 
-    private void RemplirGlossaire(VisualElement racine, DevoirImporte devoir)
+    private void RemplirGlossaire(DevoirImporte devoir)
     {
-        VisualElement liste = racine.Q<VisualElement>("ListeGlossaire");
-        if (liste == null)
-        {
-            Debug.LogWarning("[WAITING] 'ListeGlossaire' not found in the UXML.");
-            return;
-        }
-
+        VisualElement liste = racine.Q("ListeGlossaire");
         liste.Clear();
 
-        if (devoir == null)
-        {
-            liste.Add(CreerMessage("Choose a work in the Dashboard to see its glossary."));
-            return;
-        }
-
         List<MotGlossaireJson> mots = TableauBordController.GlossaireDe(devoir);
-        Debug.Log("[WAITING] Glossary of '" + devoir.NomDevoir + "' : " + mots.Count + " word(s)");
-
-        if (mots.Count == 0)
+        if (devoir == null || mots.Count == 0)
         {
-            liste.Add(CreerMessage("No glossary for this work. Import the teacher's file again from the Dashboard."));
+            Label vide = new Label(devoir == null ? "Choose a work in the Dashboard to see its glossary."
+                : "No glossary for this work. Import the teacher's file again from the Dashboard.");
+            vide.AddToClassList("sa-mot-vide");
+            vide.style.whiteSpace = WhiteSpace.Normal;
+            liste.Add(vide);
             return;
         }
 
+        // One card per word: the full definition opens on click
         foreach (MotGlossaireJson m in mots)
         {
-            // Une carte par mot : la définition complète s'ouvre au clic
             var carte = new VisualElement();
             carte.AddToClassList("sa-mot");
-
             Label mot = new Label(m.Mot);
             mot.AddToClassList("sa-mot-titre");
             Label definition = new Label(m.Definition);
             definition.AddToClassList("sa-mot-definition");
-
             carte.Add(mot);
             carte.Add(definition);
             carte.RegisterCallback<ClickEvent>(evt => carte.ToggleInClassList("sa-mot-ouvert"));
@@ -246,76 +214,26 @@ public class SalleAttenteControler : MonoBehaviour
         }
     }
 
-    private Label CreerMessage(string texte)
-    {
-        Label label = new Label(texte);
-        label.AddToClassList("sa-mot-vide");
-        label.style.whiteSpace = WhiteSpace.Normal;
-        return label;
-    }
-
-    // ---------------- Practice: setup ----------------
-
-    // Connects the buttons and creates the 5 mic level bars (once)
-    private void BrancherPratique()
-    {
-        if (boutonsBranches || document == null || document.rootVisualElement == null) return;
-
-        VisualElement racine = document.rootVisualElement;
-
-        boutonEnregistrer = racine.Q<Button>("BoutonPratiqueEnregistrer");
-        boutonEcouter = racine.Q<Button>("BoutonPratiqueEcouter");
-        etatPratique = racine.Q<Label>("EtatPratique");
-
-        if (boutonEnregistrer != null) boutonEnregistrer.clicked += CliqueEnregistrer;
-        if (boutonEcouter != null) boutonEcouter.clicked += CliqueEcouter;
-
-        VisualElement zone = racine.Q<VisualElement>("NiveauMicroSalle");
-        if (zone != null)
-        {
-            zone.Clear();
-            barres = new VisualElement[5];
-            for (int i = 0; i < barres.Length; i++)
-            {
-                var barre = new VisualElement();
-                barre.style.width = 6;
-                barre.style.height = 6;
-                barre.style.marginRight = 3;
-                barre.style.backgroundColor = bleuBarre;
-                barre.style.borderTopLeftRadius = 2;
-                barre.style.borderTopRightRadius = 2;
-                barre.style.borderBottomLeftRadius = 2;
-                barre.style.borderBottomRightRadius = 2;
-                zone.Add(barre);
-                barres[i] = barre;
-            }
-        }
-
-        boutonsBranches = true;
-        MettreAJourBoutons();
-    }
+    // ---------------- Practice: mic ----------------
 
     // Starts the mic (level meter) when the student enters the waiting room
     private void DemarrerPratique()
     {
-        BrancherPratique();
         if (pratiqueActive) return;
-
         clipPratique = null;
 
         if (Microphone.devices.Length == 0)
         {
             micDevice = null;
             Etat("No microphone detected.");
-            MettreAJourBoutons();
-            return;
         }
-
-        micDevice = Microphone.devices[0];
-        DemarrerNiveauMicro();
-        pratiqueActive = true;
-
-        Etat("Say the glossary words out loud, then listen to yourself.");
+        else
+        {
+            micDevice = Microphone.devices[0];
+            DemarrerNiveauMicro();
+            pratiqueActive = true;
+            Etat("Say the glossary words out loud, then listen to yourself.");
+        }
         MettreAJourBoutons();
     }
 
@@ -323,18 +241,15 @@ public class SalleAttenteControler : MonoBehaviour
     public void ArreterPratique()
     {
         ArreterLecture();
-
         if (micDevice != null && Microphone.IsRecording(micDevice))
             Microphone.End(micDevice);
 
         enregistrement = false;
         pratiqueActive = false;
         clipMicro = null;
-
-        if (barres != null)
-            foreach (VisualElement b in barres)
-                if (b != null) b.style.height = 6;
-
+        if (racine == null) return;
+        foreach (VisualElement b in barres)
+            b.style.height = 6;
         MettreAJourBoutons();
     }
 
@@ -343,7 +258,6 @@ public class SalleAttenteControler : MonoBehaviour
     {
         if (Microphone.IsRecording(micDevice))
             Microphone.End(micDevice);
-
         clipMicro = Microphone.Start(micDevice, true, 1, Frequence);
         enregistrement = false;
     }
@@ -354,7 +268,6 @@ public class SalleAttenteControler : MonoBehaviour
     {
         if (!pratiqueActive) DemarrerPratique();
         if (micDevice == null) return;
-
         if (enregistrement)
         {
             TerminerEnregistrement();
@@ -362,12 +275,10 @@ public class SalleAttenteControler : MonoBehaviour
         }
 
         ArreterLecture();
-
         Microphone.End(micDevice);
         clipMicro = Microphone.Start(micDevice, false, dureeMaxEnregistrement, Frequence);
         enregistrement = true;
         debutEnregistrement = Time.time;
-
         Etat("Recording... speak now.");
         MettreAJourBoutons();
     }
@@ -385,17 +296,12 @@ public class SalleAttenteControler : MonoBehaviour
         {
             float[] donnees = new float[position * clipMicro.channels];
             clipMicro.GetData(donnees, 0);
-
             clipPratique = AudioClip.Create("Practice", position, clipMicro.channels, clipMicro.frequency, false);
             clipPratique.SetData(donnees, 0);
-
-            float secondes = (float)position / clipMicro.frequency;
-            Etat("Recording ready (" + secondes.ToString("0.0") + " s). Click Play to listen to yourself.");
+            Etat("Recording ready (" + ((float)position / clipMicro.frequency).ToString("0.0") + " s). Click Play to listen to yourself.");
         }
         else
-        {
             Etat("Nothing was recorded. Try again.");
-        }
 
         DemarrerNiveauMicro();
         MettreAJourBoutons();
@@ -403,29 +309,20 @@ public class SalleAttenteControler : MonoBehaviour
 
     private void CliqueEcouter()
     {
-        if (sourceAudio == null)
-        {
-            sourceAudio = gameObject.AddComponent<AudioSource>();
-            sourceAudio.playOnAwake = false;
-            sourceAudio.spatialBlend = 0f; // 2D sound
-        }
-
         if (lectureEnCours)
         {
             ArreterLecture();
             Etat("Playback stopped.");
-            MettreAJourBoutons();
-            return;
         }
-
-        if (enregistrement) TerminerEnregistrement();
-        if (clipPratique == null) return;
-
-        sourceAudio.clip = clipPratique;
-        sourceAudio.Play();
-        lectureEnCours = true;
-
-        Etat("Playing your recording...");
+        else
+        {
+            if (enregistrement) TerminerEnregistrement();
+            if (clipPratique == null) return;
+            sourceAudio.clip = clipPratique;
+            sourceAudio.Play();
+            lectureEnCours = true;
+            Etat("Playing your recording...");
+        }
         MettreAJourBoutons();
     }
 
@@ -438,33 +335,22 @@ public class SalleAttenteControler : MonoBehaviour
 
     // ---------------- Practice: display ----------------
 
-    private void Etat(string texte)
-    {
-        if (etatPratique != null)
-            etatPratique.text = texte;
-    }
+    private void Etat(string texte) => etatPratique.text = texte;
 
     private void MettreAJourBoutons()
     {
-        if (boutonEnregistrer != null)
-        {
-            boutonEnregistrer.text = enregistrement ? "Stop" : "Record";
-            boutonEnregistrer.style.backgroundColor = enregistrement
-                ? new StyleColor(rouge)
-                : new StyleColor(StyleKeyword.Null);   // back to the USS color
-            boutonEnregistrer.SetEnabled(micDevice != null);
-        }
-
-        if (boutonEcouter != null)
-        {
-            boutonEcouter.text = lectureEnCours ? "Stop" : "Play";
-            boutonEcouter.SetEnabled(clipPratique != null && !enregistrement);
-        }
+        boutonEnregistrer.text = enregistrement ? "Stop" : "Record";
+        boutonEnregistrer.style.backgroundColor = enregistrement ? new StyleColor(Rouge) : new StyleColor(StyleKeyword.Null); // Null = USS color
+        boutonEnregistrer.SetEnabled(micDevice != null);
+        boutonEcouter.text = lectureEnCours ? "Stop" : "Play";
+        boutonEcouter.SetEnabled(clipPratique != null && !enregistrement);
     }
 
     private void Update()
     {
-        // Une caméra peut être branchée pendant que l'étudiant attend : on revérifie chaque seconde
+        if (racine == null) return;
+
+        // A camera can be plugged in while the student waits: check again every second
         if (Time.unscaledTime >= prochaineVerif)
         {
             prochaineVerif = Time.unscaledTime + 1f;
@@ -473,19 +359,16 @@ public class SalleAttenteControler : MonoBehaviour
 
         if (!pratiqueActive || micDevice == null) return;
 
-        // Max length reached: the mic stops by itself
-        if (enregistrement && !Microphone.IsRecording(micDevice))
-            TerminerEnregistrement();
-
-        // Recording time on the button
-        if (enregistrement && boutonEnregistrer != null)
+        if (enregistrement)
         {
-            int s = Mathf.FloorToInt(Time.time - debutEnregistrement);
-            boutonEnregistrer.text = "Stop (" + s + " s / " + dureeMaxEnregistrement + " s)";
+            if (!Microphone.IsRecording(micDevice))
+                TerminerEnregistrement(); // max length reached: the mic stopped by itself
+            else
+                boutonEnregistrer.text = "Stop (" + Mathf.FloorToInt(Time.time - debutEnregistrement) + " s / " + dureeMaxEnregistrement + " s)";
         }
 
         // End of playback
-        if (lectureEnCours && sourceAudio != null && !sourceAudio.isPlaying)
+        if (lectureEnCours && !sourceAudio.isPlaying)
         {
             lectureEnCours = false;
             Etat("Done. Record again or play it back.");
@@ -493,32 +376,21 @@ public class SalleAttenteControler : MonoBehaviour
         }
 
         // Mic level bars
-        if (barres != null && clipMicro != null)
-        {
-            float volume = VolumeMicro();
-            for (int i = 0; i < barres.Length; i++)
-            {
-                if (barres[i] == null) continue;
-                float seuil = (i + 1) / 5f;
-                barres[i].style.height = volume > seuil ? 20f : 6f;
-            }
-        }
+        float volume = VolumeMicro();
+        for (int i = 0; i < barres.Length; i++)
+            barres[i].style.height = volume > (i + 1) / 5f ? 20f : 6f;
     }
 
     private float VolumeMicro()
     {
-        if (!Microphone.IsRecording(micDevice)) return 0f;
+        if (clipMicro == null || !Microphone.IsRecording(micDevice)) return 0f;
+        int position = Microphone.GetPosition(micDevice) - echantillons.Length;
+        if (position < 0 || position + echantillons.Length > clipMicro.samples) return 0f;
 
-        int position = Microphone.GetPosition(micDevice) - 128;
-        if (position < 0 || position + 128 > clipMicro.samples) return 0f;
-
-        float[] echantillons = new float[128];
         clipMicro.GetData(echantillons, position);
-
         float somme = 0f;
         foreach (float e in echantillons)
             somme += e * e;
-
         return Mathf.Sqrt(somme / echantillons.Length) * 10f;
     }
 }

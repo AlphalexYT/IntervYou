@@ -14,7 +14,7 @@ using UnityEngine.UIElements;
 // - un intervieweur (personnage 3D) la lit à voix haute (TextToSpeechService via S_Controler2)
 // - l'étudiant répond, puis clique sur "Finish my answer"
 // - si sa réponse contient le mot-clé d'un déclencheur, l'intervieweur pose la question de suivi
-// C'est le code de la partie "questions" de l'ancien EntrevueController2 (de l'équipe),
+// C'est le code de la partie "questions" de l'ancien contrôleur d'entrevue (de l'équipe),
 // mis dans un script à part pour ne pas toucher à EntrevueController (webcam, micro, vidéo).
 // À mettre sur EcranEntrevue (EntrevueController l'ajoute tout seul s'il manque).
 //
@@ -54,10 +54,6 @@ using UnityEngine.UIElements;
 //  - Détection des mots-clés : classe MotCle (bas de ce fichier) ; phrases dites : interview_phrases.json.
 //  - Désactiver la reconnaissance vocale : décocher utiliserDictee dans l'inspecteur (plus de déclencheurs).
 //
-// REMARQUE DE LECTURE
-//  Plusieurs lignes s'écrivent :  if (boutonTerminer != null) boutonTerminer.SetEnabled(x); MettreAJourRepeter(x);
-//  Seul SetEnabled dépend du "if" : MettreAJourRepeter est TOUJOURS appelé (c'est voulu, il vérifie lui-même
-//  que son bouton existe).
 // ==========================================================================
 public class EntrevueQuestions : MonoBehaviour
 {
@@ -95,20 +91,9 @@ public class EntrevueQuestions : MonoBehaviour
     private Task arretDictee = Task.CompletedTask;   // arrêt de la dictée précédente (attendu avant de recommencer)
     private Coroutine preparation;
 
-    // ---------------- Pour la page Export (lu par ExportController) ----------------
-    [Serializable]
-    public class QuestionPosee
-    {
-        public int IdQuestion;
-        public string Texte;
-        public bool EstSuivi;
-        public string Reponse;
-        public int NbRepetitions;   // combien de fois l'etudiant a demande de repeter la question
-        public float SecondeDebut;  // moment de la question dans la video (secondes depuis le debut de l'enregistrement)
-    }
-
+    // ---------------- Pour la page Export (lu par ExportController ; classes de SubmissionFormat.cs) ----------------
     // Questions posees pendant l'entrevue (dans l'ordre), avec la reponse reconnue
-    public readonly List<QuestionPosee> QuestionsPosees = new List<QuestionPosee>();
+    public readonly List<S_QuestionPosee> QuestionsPosees = new List<S_QuestionPosee>();
     // Mots-cles detectes dans les reponses (format attendu par l'import de l'enseignant)
     public readonly List<S_TriggerLog> DeclencheursDetectes = new List<S_TriggerLog>();
     // Questionnaire tire au hasard pour cette entrevue
@@ -165,8 +150,7 @@ public class EntrevueQuestions : MonoBehaviour
             arretDictee = controleur.StopAnswerDictationAsync();
         }
 
-        if (boutonTerminer != null)
-            boutonTerminer.SetEnabled(false); MettreAJourRepeter(false);
+        ActiverBoutons(false);
     }
 
     private void OnDisable()
@@ -232,36 +216,25 @@ public class EntrevueQuestions : MonoBehaviour
 
     // ---------------- Choix du questionnaire ----------------
 
-    // Un questionnaire au hasard parmi ceux du devoir qui ont au moins une question non vide
-    private QuestionnaireJson ChoisirQuestionnaire(DevoirImporte devoir)
+    // Tous les questionnaires du devoir (tous les catalogues)
+    private static IEnumerable<QuestionnaireJson> Questionnaires(DevoirImporte devoir)
     {
-        if (devoir == null || devoir.Catalogues == null)
-            return null;
-
-        var candidats = new List<QuestionnaireJson>();
+        if (devoir?.Catalogues == null) yield break;
         foreach (CatalogueJson catalogue in devoir.Catalogues)
-        {
-            if (catalogue == null || catalogue.Questionnaires == null) continue;
+            if (catalogue?.Questionnaires != null)
+                foreach (QuestionnaireJson questionnaire in catalogue.Questionnaires)
+                    if (questionnaire?.Questions != null)
+                        yield return questionnaire;
+    }
 
-            foreach (QuestionnaireJson questionnaire in catalogue.Questionnaires)
-            {
-                if (questionnaire == null || questionnaire.Questions == null) continue;
-
-                foreach (QuestionJson question in questionnaire.Questions)
-                {
-                    if (question != null && !string.IsNullOrWhiteSpace(question.Texte))
-                    {
-                        candidats.Add(questionnaire);
-                        break;
-                    }
-                }
-            }
-        }
-
-        if (candidats.Count == 0)
-            return null;
-
-        return candidats[UnityEngine.Random.Range(0, candidats.Count)];
+    // Un questionnaire au hasard parmi ceux du devoir qui ont au moins une question non vide
+    private static QuestionnaireJson ChoisirQuestionnaire(DevoirImporte devoir)
+    {
+        var candidats = new List<QuestionnaireJson>();
+        foreach (QuestionnaireJson questionnaire in Questionnaires(devoir))
+            if (questionnaire.Questions.Exists(q => q != null && !string.IsNullOrWhiteSpace(q.Texte)))
+                candidats.Add(questionnaire);
+        return candidats.Count == 0 ? null : candidats[UnityEngine.Random.Range(0, candidats.Count)];
     }
 
     // Une question qui est la destination d'un déclencheur est une question de suivi :
@@ -331,7 +304,7 @@ public class EntrevueQuestions : MonoBehaviour
 
         // Pour l'export : on garde la question posee
         EntrevueController chrono = GetComponent<EntrevueController>();
-        QuestionsPosees.Add(new QuestionPosee
+        QuestionsPosees.Add(new S_QuestionPosee
         {
             SecondeDebut = chrono != null ? chrono.DureeSecondes : 0f,
             IdQuestion = question.IdQuestion,
@@ -351,8 +324,7 @@ public class EntrevueQuestions : MonoBehaviour
             labelProgression.text = (estRebond ? "Follow-up question  -  " : "Question ") + principalesPosees + "/" + total;
         if (barreProgression != null && total > 0)
             barreProgression.style.width = Length.Percent(Mathf.Clamp01((float)principalesPosees / total) * 100f);
-        if (boutonTerminer != null)
-            boutonTerminer.SetEnabled(false); MettreAJourRepeter(false);
+        ActiverBoutons(false);
 
         if (controleur != null)
             controleur.StopInterviewSpeech();
@@ -406,8 +378,7 @@ public class EntrevueQuestions : MonoBehaviour
                     labelStatut.text = "Speech recognition unavailable. Click \"Finish my answer\" to continue.";
             }
 
-            if (boutonTerminer != null)
-                boutonTerminer.SetEnabled(true); MettreAJourRepeter(true);
+            ActiverBoutons(true);
         }
         catch (OperationCanceledException) { }
         catch (Exception ex)
@@ -418,8 +389,7 @@ public class EntrevueQuestions : MonoBehaviour
             {
                 if (labelStatut != null)
                     labelStatut.text = "The question is shown. Click \"Finish my answer\" to continue.";
-                if (boutonTerminer != null)
-                    boutonTerminer.SetEnabled(true); MettreAJourRepeter(true);
+                ActiverBoutons(true);
             }
         }
         finally
@@ -439,8 +409,7 @@ public class EntrevueQuestions : MonoBehaviour
 
         int presentation = numeroPresentation;
         traitementReponse = true;
-        if (boutonTerminer != null)
-            boutonTerminer.SetEnabled(false); MettreAJourRepeter(false);
+        ActiverBoutons(false);
         if (labelStatut != null)
             labelStatut.text = "Processing your answer...";
 
@@ -478,17 +447,12 @@ public class EntrevueQuestions : MonoBehaviour
         {
             if (declencheur == null || string.IsNullOrWhiteSpace(declencheur.MotCle)) continue;
 
-            // Pour l'export : on note chaque mot-cle trouve (meme sans question de suivi)
-            bool trouve = MotCle.Trouve(reponse, declencheur.MotCle);
-            if (trouve)
-                NoterDeclencheur(questionActuelle.IdQuestion, declencheur);
-            if (declencheur.IdQuestionDestination <= 0) continue;
+            // Le mot-clé est-il dans la réponse ? Pour l'export, on le note (même sans question de suivi)
+            if (!MotCle.Trouve(reponse, declencheur.MotCle)) continue;
+            NoterDeclencheur(questionActuelle.IdQuestion, declencheur);
 
-            // Le mot-clé est-il dans la réponse ?
-            if (!trouve) continue;
-
-            // Une même question de rebond n'est posée qu'une fois
-            if (!rebondsDejaProgrammes.Add(declencheur.IdQuestionDestination)) continue;
+            // Question de suivi : posée ensuite, une seule fois
+            if (declencheur.IdQuestionDestination <= 0 || !rebondsDejaProgrammes.Add(declencheur.IdQuestionDestination)) continue;
 
             QuestionJson rebond = TrouverQuestion(declencheur.IdQuestionDestination);
             if (rebond == null)
@@ -497,7 +461,6 @@ public class EntrevueQuestions : MonoBehaviour
                 continue;
             }
 
-            Debug.Log("[Questions] Déclencheur '" + declencheur.MotCle + "' -> rebond question " + rebond.IdQuestion);
             rebondsEnAttente.Enqueue(rebond);
         }
     }
@@ -519,20 +482,11 @@ public class EntrevueQuestions : MonoBehaviour
     // (la question de suivi d'un déclencheur peut être rangée dans un autre questionnaire)
     private QuestionJson TrouverQuestion(int idQuestion)
     {
-        foreach (CatalogueJson catalogue in devoirActuel.Catalogues)
+        foreach (QuestionnaireJson questionnaire in Questionnaires(devoirActuel))
         {
-            if (catalogue == null || catalogue.Questionnaires == null) continue;
-
-            foreach (QuestionnaireJson questionnaire in catalogue.Questionnaires)
-            {
-                if (questionnaire == null || questionnaire.Questions == null) continue;
-
-                foreach (QuestionJson question in questionnaire.Questions)
-                {
-                    if (question != null && question.IdQuestion == idQuestion)
-                        return question;
-                }
-            }
+            QuestionJson question = questionnaire.Questions.Find(q => q != null && q.IdQuestion == idQuestion);
+            if (question != null)
+                return question;
         }
         return null;
     }
@@ -562,8 +516,7 @@ public class EntrevueQuestions : MonoBehaviour
             labelProgression.text = "Finished";
         if (barreProgression != null)
             barreProgression.style.width = Length.Percent(100f);
-        if (boutonTerminer != null)
-            boutonTerminer.SetEnabled(false); MettreAJourRepeter(false);
+        ActiverBoutons(false);
     }
 
     // Lit la conclusion (DialogueEntrevue.Conclusion), puis lance la scène de sortie si l'étudiant est encore là
@@ -600,8 +553,7 @@ public class EntrevueQuestions : MonoBehaviour
             QuestionsPosees[QuestionsPosees.Count - 1].NbRepetitions = repetitionsQuestion;
 
         int presentation = ++numeroPresentation;
-        if (boutonTerminer != null) boutonTerminer.SetEnabled(false);
-        MettreAJourRepeter(false);
+        ActiverBoutons(false);
         if (labelStatut != null) labelStatut.text = "Listen to the question again...";
         if (labelReponse != null) labelReponse.text = "Your recognized answer will appear here.";
 
@@ -624,10 +576,12 @@ public class EntrevueQuestions : MonoBehaviour
         LireQuestionPuisEcouter(DialogueEntrevue.Repetition() + " " + questionActuelle.Texte, intervieweur, presentation);
     }
 
-    // Active le bouton de répétition seulement pendant le tour de l'étudiant et s'il reste des répétitions
-    private void MettreAJourRepeter(bool tourDeRepondre)
+    // "Finish my answer" et "Repeat the question" : actifs seulement pendant le tour de l'étudiant
+    // (repeat : seulement s'il reste des répétitions)
+    private void ActiverBoutons(bool tourDeRepondre)
     {
-        if (boutonRepeter == null) return;
+        if (boutonTerminer == null) return; // interface pas encore créée
+        boutonTerminer.SetEnabled(tourDeRepondre);
         int reste = MaxRepetitions - repetitionsQuestion;
         boutonRepeter.SetEnabled(tourDeRepondre && actif && reste > 0);
         boutonRepeter.text = reste <= 0 ? "No more repeats for this question"
@@ -657,7 +611,7 @@ public class EntrevueQuestions : MonoBehaviour
         if (labelQuestion != null) labelQuestion.text = "...";
         if (labelStatut != null) labelStatut.text = message;
         if (labelProgression != null) labelProgression.text = "Waiting";
-        if (boutonTerminer != null) boutonTerminer.SetEnabled(false); MettreAJourRepeter(false);
+        ActiverBoutons(false);
     }
 
     // Ajoute le panneau "Your answer" dans la colonne de droite (créé par le code, pas besoin de toucher au UXML)
@@ -709,7 +663,6 @@ public class EntrevueQuestions : MonoBehaviour
         boutonTerminer.text = "Finish my answer";
         boutonTerminer.AddToClassList("bouton");
         boutonTerminer.style.marginTop = 8;
-        boutonTerminer.SetEnabled(false); MettreAJourRepeter(false);
 
         panneau.Add(titre);
         panneau.Add(labelReponse);

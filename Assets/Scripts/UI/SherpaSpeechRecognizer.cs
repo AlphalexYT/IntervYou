@@ -52,8 +52,6 @@ public sealed class SherpaSpeechRecognizer : IDisposable
     private const string WhisperDecoderFile = "base-decoder.int8.onnx";
     private const string WhisperTokensFile = "base-tokens.txt";
 
-    public enum SpeakerState { Off, Learning, Ready }
-
     private sealed class Chunk
     {
         public float[] Samples;
@@ -188,22 +186,9 @@ public sealed class SherpaSpeechRecognizer : IDisposable
 
     public string LoadError { get; private set; }
     public bool IsLoaded { get { return recognizer != null; } }
-    public bool IsWhisperReady { get { return whisper != null; } }
-    public bool IsSessionRunning { get { return worker != null && worker.IsAlive; } }
 
     // Change à chaque nouveau texte (sert à ne publier que quand il y a du nouveau)
     public int Version { get { return Volatile.Read(ref version); } }
-
-    // Off = pas d'isolation par la voix, Learning = apprend la voix, Ready = voix mémorisée
-    public SpeakerState SpeakerStatus
-    {
-        get
-        {
-            if (!SpeakerIsolation || extractor == null)
-                return SpeakerState.Off;
-            return profile != null ? SpeakerState.Ready : SpeakerState.Learning;
-        }
-    }
 
     public SherpaSpeechRecognizer()
     {
@@ -234,12 +219,7 @@ public sealed class SherpaSpeechRecognizer : IDisposable
             && File.Exists(Path.Combine(dir, TokensFile));
     }
 
-    public static bool IsSpeakerModelInstalled()
-    {
-        return File.Exists(GetSpeakerModelPath());
-    }
-
-    // À appeler quand un NOUVEL étudiant commence : la voix mémorisée est oubliée.
+    // Appelée par S_Controler2 quand un AUTRE étudiant commence : la voix mémorisée est oubliée.
     public void ResetSpeaker()
     {
         lock (speakerLock)
