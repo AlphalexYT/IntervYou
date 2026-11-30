@@ -20,6 +20,7 @@ public class ExportController : MonoBehaviour
 {
     // Branché par NavigationEtudiant
     public System.Action RetourTableauBord;
+    public System.Action ExportReussi;     // le zip est créé : le devoir est terminé
 
     // ---------------- Contenu des fichiers JSON ----------------
 
@@ -319,6 +320,7 @@ public class ExportController : MonoBehaviour
         {
             if (entrevue != null) entrevue.MarquerExportee();
             if (idTentative > 0) new TentativeService().MarquerRemise(idTentative);
+            if (ExportReussi != null) ExportReussi();
             if (boutonDossier != null) boutonDossier.style.display = DisplayStyle.Flex;
             if (boutonSupprimerVideo != null && VideoPrete()) boutonSupprimerVideo.style.display = DisplayStyle.Flex;
             Message("Export done! Send this file to your teacher (Teams, email...):\n" + cheminZip, couleurOk);

@@ -228,7 +228,11 @@ public class NavigationEtudiant : MonoBehaviour
 
             ExportController export = ecranExport.GetComponent<ExportController>();
             if (export != null)
+            {
                 export.RetourTableauBord = AllerAuTableauBord;
+                // Export réussi = devoir terminé : "Waiting Room" redevient grisé
+                export.ExportReussi = () => DefinirSalleAttenteDebloquee(false);
+            }
             else
                 Debug.LogWarning("[NAV] ExportController manque sur EcranExport.");
         }
@@ -243,7 +247,38 @@ public class NavigationEtudiant : MonoBehaviour
     // Appelé quand l'élève clique "Start" sur un devoir
     private void SurCommencerDevoir(DevoirImporte devoir)
     {
+        DefinirSalleAttenteDebloquee(true);   // "Waiting Room" devient cliquable
         AllerALaSalleAttente();
+    }
+
+    // ---------------- Menu "Waiting Room" ----------------
+    // Grisé au départ. Débloqué par le bouton Start d'un devoir. Regrisé après l'export ou à la déconnexion.
+    private bool salleAttenteDebloquee;
+    private readonly System.Collections.Generic.List<Label> menusSalleAttente = new System.Collections.Generic.List<Label>();
+
+    private void DefinirSalleAttenteDebloquee(bool debloquee)
+    {
+        salleAttenteDebloquee = debloquee;
+        MettreAJourMenusSalleAttente();
+    }
+
+    // Applique le gris (ou non) sur le menu "Waiting Room" de tous les écrans
+    private void MettreAJourMenusSalleAttente()
+    {
+        foreach (Label menu in menusSalleAttente)
+        {
+            if (menu == null) continue;
+            // Sur l'écran de la salle d'attente, le menu reste en surbrillance (page actuelle)
+            bool surSalleAttente = ecranSalleAttente != null && ecranSalleAttente.rootVisualElement != null
+                && ecranSalleAttente.rootVisualElement.Contains(menu);
+            menu.EnableInClassList("menu-item-desactive", !salleAttenteDebloquee && !surSalleAttente);
+        }
+    }
+
+    private void CliqueMenuSalleAttente()
+    {
+        if (salleAttenteDebloquee && TableauBordController.DevoirSelectionne != null)
+            AllerALaSalleAttente();
     }
 
     private void BrancherMenus(UIDocument ecran)
@@ -254,13 +289,13 @@ public class NavigationEtudiant : MonoBehaviour
         if (menuTableauBord != null)
             menuTableauBord.RegisterCallback<ClickEvent>(evt => AllerAuTableauBord());
 
-        // "Waiting Room" n'est plus cliquable : on y entre seulement avec le bouton Start d'un devoir.
-        // Grisé partout, sauf sur l'écran de la salle d'attente où il reste en surbrillance (page actuelle).
+        // "Waiting Room" : cliquable seulement après le bouton Start d'un devoir (voir DefinirSalleAttenteDebloquee)
         Label menuSalleAttente = racine.Q<Label>("MenuSalleAttente");
         if (menuSalleAttente != null)
         {
-            if (ecran != ecranSalleAttente)
-                menuSalleAttente.AddToClassList("menu-item-desactive");
+            menuSalleAttente.RegisterCallback<ClickEvent>(evt => CliqueMenuSalleAttente());
+            menusSalleAttente.Add(menuSalleAttente);
+            menuSalleAttente.EnableInClassList("menu-item-desactive", !salleAttenteDebloquee && ecran != ecranSalleAttente);
         }
 
         Label menuHistorique = racine.Q<Label>("MenuHistorique");
@@ -310,6 +345,7 @@ public class NavigationEtudiant : MonoBehaviour
     // --- Déconnexion : vide la session et revient à la connexion ---
     private void Deconnexion()
     {
+        DefinirSalleAttenteDebloquee(false);   // le prochain étudiant repart avec "Waiting Room" grisé
         ArreterPratiqueSalle();
         SessionEtudiant.Fermer();
         TableauBordController.DevoirSelectionne = null;
