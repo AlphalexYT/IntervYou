@@ -120,7 +120,9 @@ public class TableauBordController : MonoBehaviour
         catch (Exception e)
         {
             Debug.LogWarning("[IMPORT] Erreur : " + e.Message);
-            AfficherMessage("Error reading the file.", true);
+            // AfficherMessage("Error reading the file.", true);
+            // Message ajouté pour débuggage (le prochain dev n'aura pas le projet unity)
+            AfficherMessage(e.Message, true);
         }
     }
 

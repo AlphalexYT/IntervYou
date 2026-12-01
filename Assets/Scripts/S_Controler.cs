@@ -15,9 +15,8 @@ public class S_Controler : MonoBehaviour
     GameObject[] interviewers;
 
     // Variables de numéro de salle et nombre d'interviewers
-    int numSalle;
-    int nbIntervs;
-
+    public static int numSalle;
+    public static int nbIntervs;
 
     GameObject[] intervs;
 
@@ -179,7 +178,7 @@ public class S_Controler : MonoBehaviour
     // ---- Lecture seule pour l'interface étudiante (IntegrationScene3D, S_Controler2, ScenarioEntrevue) ----
 
     // Numéro de la salle tirée
-    public int NumSalle => numSalle;
+    // public int NumSalle => numSalle;
 
     // Intervieweurs présents dans la salle tirée (sans doublon ; vide tant que rien n'est tiré)
     public GameObject[] IntervieweursPresents()

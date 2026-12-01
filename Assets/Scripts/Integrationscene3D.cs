@@ -109,10 +109,14 @@ public class IntegrationScene3D : MonoBehaviour
             TirerSalle(controleur);
         forcerTirage = false;
 
-        Camera cam = S_Controler.CameraSalle(controleur.NumSalle, mode == ModeEcran.SalleAttente);
+        // Camera cam = S_Controler.CameraSalle(controleur.NumSalle, mode == ModeEcran.SalleAttente);
+        // Code ajuste avec une variable publique et statique
+        Camera cam = S_Controler.CameraSalle(S_Controler.numSalle, mode == ModeEcran.SalleAttente);
         if (cam == null)
         {
-            Debug.LogWarning("[3D] Aucune caméra pour la salle " + controleur.NumSalle + " (" + mode + ").");
+            // Debug.LogWarning("[3D] Aucune caméra pour la salle " + controleur.NumSalle + " (" + mode + ").");
+            // Code ajuste avec une variable publique et statique
+            Debug.LogWarning("[3D] Aucune caméra pour la salle " + S_Controler.numSalle + " (" + mode + ").");
             yield break;
         }
         AfficherCamera(cam);
@@ -161,8 +165,15 @@ public class IntegrationScene3D : MonoBehaviour
 
         Label attente = viewport.Q<Label>();
         if (attente != null) attente.style.display = DisplayStyle.None;
-        viewport.style.backgroundImage = Background.FromRenderTexture(renderTexture);
-        viewport.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop;
+        // viewport.style.backgroundImage = Background.FromRenderTexture(renderTexture);
+        // viewport.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop;
+        // Code ajusté pour retirer l'avertissement de code déprécié
+        {
+            viewport.style.backgroundImage = Background.FromRenderTexture(renderTexture);
+            viewport.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Cover);
+            viewport.style.backgroundPositionX = new BackgroundPosition (BackgroundPositionKeyword.Center, 0);
+            viewport.style.backgroundPositionY = new BackgroundPosition (BackgroundPositionKeyword.Center, 0);
+        }
 
         PlacerEcouteurPrincipal(cam);
         CameraAffichee = cam;
@@ -190,7 +201,9 @@ public class IntegrationScene3D : MonoBehaviour
     // (les voix des intervieweurs sont entendues comme si on était dans la pièce)
     private void PlacerEcouteurPrincipal(Camera cam)
     {
-        foreach (AudioListener ecouteur in FindObjectsByType<AudioListener>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+        // foreach (AudioListener ecouteur in FindObjectsByType<AudioListener>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+        // Code ajusté pour retirer l'avertissement de code déprécié
+        foreach (AudioListener ecouteur in FindObjectsByType<AudioListener>(FindObjectsInactive.Exclude))
         {
             if (!ecouteur.enabled || ecouteur.gameObject.scene.name == nomScenePrototype) continue;
             ecouteur.transform.SetPositionAndRotation(cam.transform.position, cam.transform.rotation);
