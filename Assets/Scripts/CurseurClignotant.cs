@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -37,6 +38,7 @@ public class CurseurClignotant : MonoBehaviour
 
     // ---------------- Boucle ----------------
 
+    [Obsolete]
     private void Update()
     {
         if (Time.unscaledTime >= prochaineRecherche)
@@ -57,6 +59,7 @@ public class CurseurClignotant : MonoBehaviour
         bool visible = ((Time.unscaledTime - debut) % (DemiPeriode * 2f)) < DemiPeriode;
         Color couleur = visible ? couleurCurseur : new Color(couleurCurseur.r, couleurCurseur.g, couleurCurseur.b, 0f);
 
+        
         // On réapplique à chaque image : un changement de style (ex. :focus) peut remettre la couleur du USS
         champActif.textSelection.cursorColor = couleur;
 
@@ -72,7 +75,7 @@ public class CurseurClignotant : MonoBehaviour
     // Tous les UIDocument d'un même PanelSettings partagent un panneau : on écoute le panneau entier
     private void BrancherPanneaux()
     {
-        foreach (UIDocument doc in FindObjectsByType<UIDocument>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+        foreach (UIDocument doc in FindObjectsByType<UIDocument>(FindObjectsInactive.Exclude))
         {
             if (doc == null || doc.rootVisualElement == null) continue;
 
@@ -87,6 +90,7 @@ public class CurseurClignotant : MonoBehaviour
         }
     }
 
+    [Obsolete]
     private void SurFocusIn(FocusInEvent evt)
     {
         TextField champ = TrouverChamp(evt.target as VisualElement);

@@ -778,7 +778,9 @@ public class EntrevueController : MonoBehaviour
 
         // Quel questionnaire était affiché dans la salle d'attente ?
         int idQuestionnaire = 1;
-        SalleAttenteControler salle = FindFirstObjectByType<SalleAttenteControler>();
+        //SalleAttenteControler salle = FindFirstObjectByType<SalleAttenteControler>();
+        SalleAttenteControler salle = FindAnyObjectByType<SalleAttenteControler>();
+
         if (salle != null)
             idQuestionnaire = salle.idQuestionnaire;
 
@@ -853,7 +855,8 @@ public class EntrevueController : MonoBehaviour
     {
         if (audioJeu != null) return;
 
-        AudioListener ecouteur = FindFirstObjectByType<AudioListener>();
+        // AudioListener ecouteur = FindFirstObjectByType<AudioListener>();
+        AudioListener ecouteur = FindAnyObjectByType<AudioListener>();
         if (ecouteur == null) return;
 
         audioJeu = ecouteur.GetComponent<CaptureAudioJeu>();
