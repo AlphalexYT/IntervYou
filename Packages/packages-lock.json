@@ -24,6 +24,12 @@
       },
       "hash": "ebfccf15158d430f8ec15a17344f48ce632adc75"
     },
+    "com.unity.2d.sprite": {
+      "version": "1.0.0",
+      "depth": 0,
+      "source": "builtin",
+      "dependencies": {}
+    },
     "com.unity.ai.navigation": {
       "version": "2.0.14",
       "depth": 0,
