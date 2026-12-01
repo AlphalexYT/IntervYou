@@ -63,7 +63,9 @@ public class IntervieweurVoix : MonoBehaviour
         // 2. Répartition automatique entre "basse" et "haute" parmi les intervieweurs du même genre
         bool femme = fiche != null && fiche.Genre == InterviewerGender.Female;
         var memeGenre = new List<IntervieweurVoix>();
-        foreach (IntervieweurVoix v in FindObjectsByType<IntervieweurVoix>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        // foreach (IntervieweurVoix v in FindObjectsByType<IntervieweurVoix>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        // Code ajusté pour enveler l'obscelence
+        foreach (IntervieweurVoix v in FindObjectsByType<IntervieweurVoix>(FindObjectsInactive.Include))
             if ((v.Genre == InterviewerGender.Female) == femme) memeGenre.Add(v);
         memeGenre.Sort((x, y) => string.CompareOrdinal(x.gameObject.name, y.gameObject.name));
 
