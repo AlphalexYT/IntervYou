@@ -76,7 +76,7 @@
             "items": [
                 {
                     "question": "How is the score calculated?",
-                    "answer": "The evaluation grid has 20 criteria in 5 sections. Each criterion is scored from 1 to 5, for a total out of 100. The total and each section subtotal are updated as you click."
+                    "answer": "The evaluation grid has 20 criteria in 5 sections. Each criterion is scored from 0 to 5, for a total out of 100. Give 0 when the criterion was not demonstrated at all (for example, the student did not answer). The total and each section subtotal are updated as you click."
                 },
                 {
                     "question": "Can I jump to a question in the video?",

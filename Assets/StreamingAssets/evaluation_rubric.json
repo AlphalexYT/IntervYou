@@ -1,10 +1,12 @@
 {
   "rubricId": "esl-job-interview",
-  "version": 3,
+  "version": 4,
   "title": "ESL Job Interview Evaluation Rubric",
-  "minScore": 1,
+  "minScore": 0,
   "maxScore": 5,
   "levelLabels": ["Excellent", "Good", "Satisfactory", "Needs improvement"],
+  "zeroLabel": "Not demonstrated",
+  "zeroDescriptor": "Not shown in the interview (for example, no answer was given for this criterion)",
   "sections": [
     {
       "id": "language-use",

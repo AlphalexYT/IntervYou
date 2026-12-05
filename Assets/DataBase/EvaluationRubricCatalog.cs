@@ -19,6 +19,8 @@ public class EvaluationRubric
     public int minScore;
     public int maxScore;
     public List<string> levelLabels = new List<string>();      // Excellent, Good, Satisfactory, Needs improvement
+    public string zeroLabel;                                   // score 0: the criterion was not demonstrated
+    public string zeroDescriptor;
     public List<Section> sections = new List<Section>();
     public List<GuideBand> scoringGuide = new List<GuideBand>();
     public List<Observation> observations = new List<Observation>();
@@ -52,12 +54,12 @@ public class EvaluationRubric
 
     public int SectionMax(Section section) => section.criteria.Count * maxScore;
 
-    // Score -> level: 5 = Excellent, 4 = Good, 3 = Satisfactory, 2 and 1 = Needs improvement.
+    // Score -> level: 5 = Excellent, 4 = Good, 3 = Satisfactory, 2 and 1 = Needs improvement (0: see zeroLabel).
     public int LevelIndex(int score) => Math.Max(0, Math.Min(levelLabels.Count - 1, maxScore - score));
 
-    public string LevelLabel(int score) => levelLabels[LevelIndex(score)];
+    public string LevelLabel(int score) => score <= 0 ? zeroLabel : levelLabels[LevelIndex(score)];
 
-    public string LevelDescriptor(Criterion criterion, int score) => criterion.levels[LevelIndex(score)];
+    public string LevelDescriptor(Criterion criterion, int score) => score <= 0 ? zeroDescriptor : criterion.levels[LevelIndex(score)];
 
     // Text of the scoring guide for a total.
     public string GuideText(int total)
