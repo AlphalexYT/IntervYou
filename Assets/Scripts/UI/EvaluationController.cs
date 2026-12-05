@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 // "Evaluations" section (EvaluationsView.uxml):
 //  - one card per level with the number of submissions to grade;
 //  - in a level: tabs "To grade", "Graded" and "Students", a filter by group, and the groups window
-//    (add, rename, delete). Clicking a submission opens the grading screen (EvaluationWorkspaceController);
+//    (GroupsWindow: add, rename, delete; also opened from Levels > level). Clicking a submission opens the grading screen (EvaluationWorkspaceController);
 //    clicking a student's name opens their history (StudentHistoryPage).
 public class EvaluationController : MonoBehaviour
 {
@@ -19,7 +19,8 @@ public class EvaluationController : MonoBehaviour
     private readonly EvaluationService evaluationService = new EvaluationService();
     private readonly StudentGroupService groupService = new StudentGroupService();
 
-    private VisualElement levelsGrid, rows, table, tableHeader, groupChips, groupsPanel;
+    private VisualElement levelsGrid, rows, table, tableHeader, groupChips;
+    private GroupsWindow groupsWindow;
     private Label rosterNote, groupsMessage;
     private Label[] headers;
     private Button toGradeTab, gradedTab, studentsTab;
@@ -31,7 +32,6 @@ public class EvaluationController : MonoBehaviour
     private List<LevelStudent> students = new List<LevelStudent>();
     private List<StudentGroup> groups = new List<StudentGroup>();
     private Dictionary<int, int> groupOfStudent = new Dictionary<int, int>();
-    private string panelError;
 
     public void Initialize(VisualElement root, NavigationController navigation)
     {
@@ -45,7 +45,11 @@ public class EvaluationController : MonoBehaviour
         tableHeader = root.Q("eval-students-table-header");
         rosterNote = root.Q<Label>("eval-roster-note");
         groupChips = root.Q("eval-group-chips");
-        groupsPanel = root.Q("eval-groups-panel");
+        groupsWindow = new GroupsWindow(root.Q("eval-groups-panel"), message =>
+        {
+            ShowMessage(message, false);
+            RefreshCurrentLevel();
+        });
         groupsMessage = root.Q<Label>("eval-groups-message");
         headers = new[] { root.Q<Label>("eval-header-candidate"), root.Q<Label>("eval-header-email"), root.Q<Label>("eval-header-status"),
                           root.Q<Label>("eval-header-date"), root.Q<Label>("eval-header-score") };
@@ -57,7 +61,11 @@ public class EvaluationController : MonoBehaviour
         gradedTab.clicked += () => ShowTab(Tab.Graded);
         studentsTab.clicked += () => ShowTab(Tab.Students);
         root.Q<Button>("back-to-eval-levels-button").clicked += navigation.ShowEvaluationsPage;
-        root.Q<Button>("eval-manage-groups-button").clicked += () => ShowGroupsPanel(groupsPanel.style.display != DisplayStyle.Flex);
+        root.Q<Button>("eval-manage-groups-button").clicked += () =>
+        {
+            if (groupsWindow.IsOpen) groupsWindow.Close();
+            else groupsWindow.Open(level);
+        };
     }
 
     // ---------------- Levels ----------------
@@ -78,6 +86,7 @@ public class EvaluationController : MonoBehaviour
     {
         this.level = level;
         groupFilter = AllGroups;
+        groupsWindow.Close();
         ShowMessage(null, false);
         navigation.ShowEvaluationStudentsList(level.Nom);
         Reload();
@@ -267,63 +276,6 @@ public class EvaluationController : MonoBehaviour
         }, "egr-chip");
         chip.EnableInClassList("egr-chip--on", groupFilter == filter);
         return chip;
-    }
-
-    // Window to add, rename and delete the groups of the level.
-    private void ShowGroupsPanel(bool open)
-    {
-        groupsPanel.Clear();
-        UI.Show(groupsPanel, open);
-        if (!open)
-            return;
-        groupsPanel.BringToFront();
-
-        VisualElement card = UI.Box("egr-panel-card");
-        VisualElement head = UI.Box("egr-panel-head");
-        head.Add(UI.Label("Groups of " + level.Nom, "egr-panel-title"));
-        head.Add(UI.Button("Done", () => { panelError = null; ShowGroupsPanel(false); }, "egr-btn", "egr-btn--primary"));
-        card.Add(head);
-        ScrollView list = new ScrollView();
-        list.AddToClassList("egr-panel-list");
-        list.Add(UI.Label("Groups only organize students for grading. Deleting a group never deletes results: its students move to “No group”.", "egr-panel-hint"));
-
-        foreach (StudentGroup group in groups)
-        {
-            VisualElement row = UI.Box("egr-group-row");
-            TextField name = new TextField { value = group.Name, maxLength = StudentGroupService.MaxNameLength };
-            name.AddToClassList("egr-input");
-            row.Add(name);
-            row.Add(UI.Label(UI.Count(group.MemberCount, "student"), "egr-group-count"));
-            row.Add(UI.Button("Rename", () => AfterGroupChange(groupService.RenameGroup(group, name.value), "Group renamed."), "egr-btn"));
-            row.Add(UI.Button("Delete", () =>
-            {
-                groupService.DeleteGroup(group.Id);
-                AfterGroupChange(null, "Group deleted. Its students now have no group; no result was deleted.");
-            }, "egr-btn", "egr-btn--danger"));
-            list.Add(row);
-        }
-
-        VisualElement add = UI.Box("egr-group-row");
-        TextField newName = new TextField { maxLength = StudentGroupService.MaxNameLength };
-        newName.AddToClassList("egr-input");
-        add.Add(newName);
-        add.Add(UI.Button("Add group", () => AfterGroupChange(groupService.CreateGroup(level.IdNiveau, newName.value, out _),
-            "Group added. Assign students in the Students tab."), "egr-btn", "egr-btn--primary"));
-        list.Add(add);
-        if (panelError != null)
-            list.Add(UI.Label(panelError, "egr-error"));
-
-        card.Add(list);
-        groupsPanel.Add(card);
-    }
-
-    private void AfterGroupChange(string error, string successMessage)
-    {
-        panelError = error;
-        if (error == null)
-            ShowMessage(successMessage, false);
-        RefreshCurrentLevel();
-        ShowGroupsPanel(true);
     }
 
     private void ShowMessage(string message, bool isError)

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using SFB;
 using UnityEngine;
@@ -10,6 +11,7 @@ public class ExportExamController : MonoBehaviour
     private VisualElement grid;
     private readonly LevelService levelService = new LevelService();
     private readonly ExportExamService exportService = new ExportExamService();
+    private readonly StudentGroupService groupService = new StudentGroupService();
 
     public void Initialize(VisualElement root)
     {
@@ -25,6 +27,7 @@ public class ExportExamController : MonoBehaviour
             VisualElement text = UI.Box("export-card-text-section");
             text.Add(UI.Label(level.Nom, "export-card-title"));
             text.Add(UI.Label("Exam package to give to your students on Microsoft Teams.", "export-card-desc"));
+            text.Add(GroupsLine(level));
             VisualElement status = UI.Box("export-status");   // result of the last export (hidden until then)
             UI.Show(status, false);
             text.Add(status);
@@ -32,6 +35,17 @@ public class ExportExamController : MonoBehaviour
             card.Add(UI.Button("📦 Export (.zip)", () => Export(level, status), "export-card-btn"));
             grid.Add(card);
         }
+    }
+
+    // Groups included in the file, or a reminder when the level has none (students then choose no group)
+    private Label GroupsLine(S_Niveau level)
+    {
+        List<StudentGroup> groups = groupService.GetGroups(level.IdNiveau);
+        Label line = UI.Label(groups.Count == 0
+            ? "No groups yet: students won't choose a group. To add them: Levels > " + level.Nom + " > Manage groups."
+            : "Groups included: " + string.Join(", ", groups.ConvertAll(g => g.Name)), "export-card-groups");
+        line.EnableInClassList("export-card-groups--none", groups.Count == 0);
+        return line;
     }
 
     private void Export(S_Niveau level, VisualElement status)

@@ -59,7 +59,7 @@
                 },
                 {
                     "question": "How are students placed in groups?",
-                    "answer": "Students choose their group themselves. Create the groups of a level first (Evaluations, choose the level, \"Manage groups\"), then export the exam: the groups are included in the file. Right after importing the exam, the student picks their group (it must be chosen before the interview starts), and can change it from their dashboard. When you import the submissions, each student who has no group yet is placed in the group they chose. Nothing to do on your side."
+                    "answer": "Students choose their group themselves. Create the groups of a level first (Levels, choose the level, \"Manage groups\"; the same button is also in Evaluations), then export the exam: the groups are included in the file. Right after importing the exam, the student picks their group (it must be chosen before the interview starts), and can change it from their dashboard. When you import the submissions, each student who has no group yet is placed in the group they chose. Nothing to do on your side."
                 },
                 {
                     "question": "A student chose a different group from the one they are in. What happens?",
@@ -67,7 +67,7 @@
                 },
                 {
                     "question": "What does \"Some students did not choose a group\" mean on the review step?",
-                    "answer": "This section appears only for files without a group, for students who are not in a group yet: a file made with an older version of the app, or an exam exported before the level had groups. Choose a group in the list next to the level, or leave \"No group\" and place them later in Evaluations, \"Students\" tab. To create a group, use \"Manage groups\" in Evaluations. When every student chose a group, this section does not appear."
+                    "answer": "This section appears only for files without a group, for students who are not in a group yet: a file made with an older version of the app, or an exam exported before the level had groups. Choose a group in the list next to the level, or leave \"No group\" and place them later in Evaluations, \"Students\" tab. To create a group, use \"Manage groups\" in Levels (choose the level) or in Evaluations. When every student chose a group, this section does not appear."
                 }
             ]
         },

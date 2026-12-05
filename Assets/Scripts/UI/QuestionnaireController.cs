@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 
 // "Questionnaires" page of a level: list, create, edit, delete, and open the interview flow editor.
+// The groups of the level are prepared here too ("Manage groups"), before the exam is exported.
 public class QuestionnaireController : MonoBehaviour
 {
     private VisualElement grid;
@@ -10,6 +11,9 @@ public class QuestionnaireController : MonoBehaviour
     private QuestionFlowController flowEditor;
     private readonly QuestionnaireService service = new QuestionnaireService();
     private S_Niveau currentLevel;
+    private Label groupsSummary;
+    private GroupsWindow groupsWindow;
+    private readonly StudentGroupService groupService = new StudentGroupService();
 
     public void Initialize(VisualElement root, NavigationController navigation)
     {
@@ -21,6 +25,10 @@ public class QuestionnaireController : MonoBehaviour
             back.clicked += navigation.ShowLevelsPage;
 
         flowEditor = new QuestionFlowController(root, navigation, onBack: () => LoadQuestionnaires(currentLevel));
+
+        groupsSummary = root.Q<Label>("level-groups-summary");
+        groupsWindow = new GroupsWindow(root.Q("level-groups-panel"), message => ShowGroupsSummary());
+        root.Q<Button>("level-manage-groups-button").clicked += () => groupsWindow.Open(currentLevel);
     }
 
     public void LoadQuestionnaires(S_Niveau level)
@@ -28,6 +36,8 @@ public class QuestionnaireController : MonoBehaviour
         currentLevel = level;
         navigation.ShowQuestionnaires(level.Nom);
         navigation.ConfigureHeaderButton("+ Add Questionnaire", OpenCreateForm);
+        groupsWindow.Close();
+        ShowGroupsSummary();
 
         grid.Clear();
         List<S_Questionnaire> questionnaires = service.GetQuestionnairesByLevel(level.IdNiveau);
@@ -44,6 +54,15 @@ public class QuestionnaireController : MonoBehaviour
             grid.Add(UI.EmptyState("No questionnaires yet",
                 "Create a questionnaire to organize the interview questions for this level.",
                 "+ Create your first questionnaire", OpenCreateForm));
+    }
+
+    // "Groups: A, B" or a reminder to create them before exporting the exam
+    private void ShowGroupsSummary()
+    {
+        List<StudentGroup> groups = groupService.GetGroups(currentLevel.IdNiveau);
+        groupsSummary.text = groups.Count == 0
+            ? "No groups yet. Create them before exporting the exam so students can choose theirs."
+            : "Groups: " + string.Join(", ", groups.ConvertAll(g => g.Name));
     }
 
     private void OpenCreateForm()

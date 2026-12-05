@@ -2,8 +2,13 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <ui:VisualElement class="view-page">
     <ui:Button text="← Back to levels" name="back-to-dashboard-button" />
+        <ui:VisualElement name="level-groups-bar" class="egr-groups-bar">
+            <ui:Label name="level-groups-summary" class="egr-groups-summary" />
+            <ui:Button name="level-manage-groups-button" text="Manage groups" class="egr-btn" />
+        </ui:VisualElement>
         <ui:ScrollView name="questionnaires-scroll">
             <ui:VisualElement name="questionnaires-grid" class="numbered-list" />
         </ui:ScrollView>
+        <ui:VisualElement name="level-groups-panel" class="egr-panel" />
     </ui:VisualElement>
 </ui:UXML>

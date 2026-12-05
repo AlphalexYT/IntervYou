@@ -302,6 +302,17 @@
     margin: 0 0 8px 0;
 }
 
+/* Exam export: groups included in the file (or a reminder when the level has none). */
+#root #dashboard-view #content #export-exam-page .export-card-groups {
+    margin-top: 6px;
+    font-size: 13px;
+    color: #1C376B;
+    white-space: normal;
+}
+#root #dashboard-view #content #export-exam-page .export-card-groups--none {
+    color: #8A4B00;
+}
+
 /* Exam export: result shown in the level card after "Export (.zip)". */
 #root #dashboard-view #content #export-exam-page .export-status {
     flex-direction: column;
