@@ -135,7 +135,6 @@ public class NavigationEtudiant : MonoBehaviour
         racine.Q<Label>("MenuMonCompte")?.RegisterCallback<ClickEvent>(evt => AllerAMonCompte());
         racine.Q<Label>("MenuDeconnexion")?.RegisterCallback<ClickEvent>(evt => Deconnexion());
         racine.Q<Label>("MenuAide")?.RegisterCallback<ClickEvent>(evt => HelpWindow.Open(racine, HelpWindow.Audience.Student));
-        StudentFaqPage.AddMenuItem(racine); // "FAQ", juste au-dessus de "Help"
 
         // "Waiting Room" : cliquable seulement après le bouton Start d'un devoir (voir DefinirSalleAttenteDebloquee)
         Label menuSalleAttente = racine.Q<Label>("MenuSalleAttente");
@@ -290,9 +289,8 @@ public class NavigationEtudiant : MonoBehaviour
     // Affiche un seul écran et cache tous les autres
     private void MontrerSeulement(UIDocument ecranVisible)
     {
-        // Le centre d'aide et la FAQ appartiennent à la page qui les a ouverts
+        // Le centre d'aide (vidéos + FAQ) appartient à la page qui l'a ouvert
         HelpWindow.Close();
-        StudentFaqPage.Close();
 
         foreach (UIDocument ecran in tousLesEcrans)
             if (ecran.rootVisualElement != null)

@@ -8,7 +8,7 @@
         {
             "file": "02_export_exam.mp4",
             "title": "Share the exam with your students",
-            "description": "Export the exam file of a level and add it to a Microsoft Teams assignment."
+            "description": "Export the exam file of a level (its groups are included) and add it to a Microsoft Teams assignment."
         },
         {
             "file": "03_import_submissions.mp4",
@@ -18,12 +18,12 @@
         {
             "file": "04_grade_interview.mp4",
             "title": "Grade an interview",
-            "description": "Open a submission, score the 20 criteria, add comments, save and export the PDF report."
+            "description": "Open a submission, score the 20 criteria from 0 to 5, add comments, save and export the PDF report."
         },
         {
             "file": "05_student_groups.mp4",
             "title": "Organize students in groups",
-            "description": "Create the groups of a level and export the exam: each student chooses their group, then filter the submissions by group."
+            "description": "Create the groups of a level (Levels, choose the level, Manage groups) and export the exam: each student chooses their group, then filter the submissions by group."
         },
         {
             "file": "07_student_history.mp4",

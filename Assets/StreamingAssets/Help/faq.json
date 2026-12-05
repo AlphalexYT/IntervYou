@@ -5,7 +5,7 @@
             "items": [
                 {
                     "question": "How do I create a teacher account?",
-                    "answer": "On the sign-in screen, choose \"Create an account\". Enter your name, your e-mail address, a password of at least 8 characters, a security question with its answer, and the teacher access code given by your school. Students cannot create a teacher account without this code."
+                    "answer": "On the sign-in screen, choose \"Create an account\". Enter your first name, your last name, your e-mail address, a password of at least 8 characters, a security question with its answer, and the teacher access code given by your school. Students cannot create a teacher account without this code."
                 },
                 {
                     "question": "I forgot my password. What can I do?",

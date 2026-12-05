@@ -49,7 +49,7 @@ public class GroupsWindow
 
         ScrollView list = new ScrollView();
         list.AddToClassList("egr-panel-list");
-        list.Add(UI.Label("Students choose their group when they import the exam: export the exam again after adding or renaming a group. "
+        list.Add(UI.Label("Students choose their group when they import the exam. "
             + "Deleting a group never deletes results: its students move to “No group”.", "egr-panel-hint"));
 
         foreach (StudentGroup group in service.GetGroups(level.IdNiveau))

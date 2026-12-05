@@ -26,7 +26,7 @@
                 },
                 {
                     "question": "What is the window \"Which group are you in?\"",
-                    "answer": "If your teacher created groups, this window opens right after the import. Choose your group: your teacher receives your interview in this group. You can click \"Choose later\", but you must choose a group before starting the interview. To change it, click \"Change\" in the GROUP column of the Dashboard."
+                    "answer": "If your teacher created groups, this window opens right after the import. Choose your group: your teacher receives your interview in this group. You can click \"Choose later\", but you must choose a group before starting the interview. To choose or change it later, click \"Choose my group\" or \"Change\" in the GROUP column of the Dashboard."
                 },
                 {
                     "question": "The import says \"No valid JSON file found.\"",
@@ -39,7 +39,11 @@
             "items": [
                 {
                     "question": "How do I start an interview?",
-                    "answer": "On the Dashboard, click \"Start\" next to the assignment. The Waiting Room opens: read the key words, warm up your voice, then click \"I'm ready - start the interview\"."
+                    "answer": "On the Dashboard, click \"Start\" next to the assignment (if you have not chosen your group yet, the app asks you first). The Waiting Room opens: read the key words, warm up your voice, then click \"I'm ready - start the interview\"."
+                },
+                {
+                    "question": "Why is \"Waiting Room\" grey in the menu?",
+                    "answer": "The Waiting Room opens only for an assignment you chose. Click \"Start\" next to the assignment on the Dashboard: the menu entry becomes available. After you export your interview, it is grey again until you click \"Start\" for another assignment."
                 },
                 {
                     "question": "What are the key words?",
