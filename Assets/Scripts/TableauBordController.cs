@@ -44,7 +44,7 @@ public class TableauBordController : MonoBehaviour
 
         if (devoirs.Count == 0)
         {
-            Label vide = new Label("No assignments yet. Click \"Import\" to add your teacher's file.");
+            Label vide = new Label("No assignments yet. Click \"Import teacher file (.zip)\" to add your teacher's file.");
             vide.AddToClassList("cellule");
             liste.Add(vide);
         }
