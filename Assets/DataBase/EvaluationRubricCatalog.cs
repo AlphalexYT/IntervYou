@@ -18,7 +18,7 @@ public class EvaluationRubric
     public string title;
     public int minScore;
     public int maxScore;
-    public List<string> levelLabels = new List<string>();      // Excellent, Good, Satisfactory, Needs improvement
+    public List<string> levelLabels = new List<string>();      // Excellent, Good, Satisfactory, Needs improvement, Absent
     public List<Section> sections = new List<Section>();
     public List<GuideBand> scoringGuide = new List<GuideBand>();
     public List<Observation> observations = new List<Observation>();
@@ -52,8 +52,8 @@ public class EvaluationRubric
 
     public int SectionMax(Section section) => section.criteria.Count * maxScore;
 
-    // Score -> level: 5 = Excellent, 4 = Good, 3 = Satisfactory, 2 and 1 = Needs improvement.
-    public int LevelIndex(int score) => Math.Max(0, Math.Min(levelLabels.Count - 1, maxScore - score));
+    // Score -> level: 5 = Excellent, 4 = Good, 3 = Satisfactory, 2 and 1 = Needs improvement, 0 = Absent
+    public int LevelIndex(int score) => Math.Max(0, Math.Min(levelLabels.Count, maxScore - score));
 
     public string LevelLabel(int score) => levelLabels[LevelIndex(score)];
 
