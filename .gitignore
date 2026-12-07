@@ -116,3 +116,6 @@ InitTestScene*.unity*
 # Dossier de sauvegarde cree par Unity a la compilation (ne pas livrer ni versionner)
 *_BackUpThisFolder_ButDontShipItWithYourGame/
 *_BurstDebugInformation_DoNotShip/
+
+# Installateur compile (Inno Setup) : a joindre a la release GitHub, pas a versionner
+/Installer/Output/
