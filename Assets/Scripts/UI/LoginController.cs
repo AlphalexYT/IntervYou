@@ -103,8 +103,7 @@ public class LoginController : MonoBehaviour
 
         navigation.UpdateTeacherHeader(teacher);
         GetComponent<AccountController>().SetupProfileData(teacher);
-        RefreshLevelCards();
-        navigation.ShowDashboard();
+        navigation.ShowDashboard();   // also builds the level cards
     }
 
     // Errors in the default color, success (after a password reset) in green.

@@ -147,6 +147,7 @@ public class NavigationController : MonoBehaviour
     {
         ShowPage(dashboardPage, dashboardBtn, "Dashboard", "Dashboard", "Your teaching workspace at a glance.");
         GetComponent<DashboardController>().RefreshDashboardStats();
+        GetComponent<LoginController>().RefreshLevelCards();   // "Your levels": counts up to date after editing questionnaires
     }
 
     public void ShowLevelsPage()
