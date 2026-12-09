@@ -262,11 +262,6 @@
  ],
  "activite": [
   {
-   "t": 1793632771379,
-   "membre": "Salim",
-   "txt": "a mis à jour les réglages du sprint"
-  },
-  {
    "t": 1793632777328,
    "membre": "Salim",
    "txt": "est débloqué sur « Ajouter la section À propos dans les parcours »"
@@ -1510,6 +1505,11 @@
    "t": 1796066263935,
    "membre": "Grégory",
    "txt": "a mis « Preparer le support visuel pour la formation de l'utilisateur » à 100 %"
+  },
+  {
+   "t": 1796834142039,
+   "membre": "Irénée Parfait",
+   "txt": "a travaillé 10 h 00"
   }
  ],
  "presences": [
@@ -1709,6 +1709,17 @@
    }
   },
   "2026-11-30": {
+   "total": 69.5,
+   "reste": 5.3,
+   "pct": {
+    "Salim": 100,
+    "Irénée Parfait": 84,
+    "Grégory": 100,
+    "Alexandre": 95,
+    "Patrick": 80
+   }
+  },
+  "2026-12-09": {
    "total": 69.5,
    "reste": 5.3,
    "pct": {
@@ -1957,7 +1968,7 @@
    "id": "eim03h44gli",
    "membre": "Irénée Parfait",
    "debut": 1795439168262,
-   "fin": null,
+   "fin": 1795475168262,
    "note": "",
    "tache": ""
   },
